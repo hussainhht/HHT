@@ -1,0 +1,71 @@
+# Design System — "The Crimson Architect" (leader-owned creative direction)
+
+## Concept
+The site is an **architect's drawing set for a body of software**. Each page is a *sheet*; each project is a *building* with its own materials (its world), all drafted by the same hand. Visual vocabulary: hairline blueprint grids, registration crosshairs, dimension lines, sheet numbers, title blocks, orbital ellipses (the "orrery" of the journey). Editorial confidence: huge expanded type, generous negative space, one crimson accent doing the talking.
+
+**Signature motifs (use consistently, never decoratively):**
+1. **Title Block** — the stamped table in the corner of architectural drawings. Used as the fact-sheet of every project (PROJECT · ROLE · TEAM · STACK · YEAR · STATUS · SHEET n/N · links). Mono labels, hairline cells.
+2. **Sheet numbering** — sections labelled `A-01 / Selected Work`, `A-02 / About`… (mono, titanium). Project worlds use their own prefix (`SN-01`, `GD-01`…).
+3. **Draft-in motion** — lines draw before content arrives (SVG stroke-dashoffset), like a pen drafting. Text reveals by masked lines. Never bouncy.
+4. **Orrery** — the hero orbit is a real data visualisation of the journey (see Hero) and reappears as the navigation metaphor between worlds ("next orbit").
+5. **Crosshair marks** (`+`) at section corners and on hover targets; subtle cursor crosshair on the hero only (desktop, pointer:fine).
+6. **Evidence chips** — small mono chips stating provenance: `PERSONAL`, `TEAM · 4`, `TEAM LEAD`, `AI-GENERATED · EXPERIMENT`, `VERIFIED · REPO`, `SIMULATION`. Honesty as a design feature.
+
+## Colour tokens (`src/styles/tokens.css`)
+```
+--c-obsidian: #0B0B0D;   /* page background */
+--c-graphite: #151518;   /* surfaces */
+--c-graphite-2: #1C1C21; /* raised / hover */
+--c-ink-line: rgb(245 245 245 / 0.08);   /* hairlines, grid */
+--c-ink-line-strong: rgb(245 245 245 / 0.16);
+--c-crimson: #B91C1C;    /* signature: monogram, large marks, fills, active node */
+--c-red: #EF4444;        /* small red text/links/focus (AA on obsidian) */
+--c-titanium: #A1A1AA;   /* secondary text, labels */
+--c-platinum: #F5F5F5;   /* primary text */
+--c-paper: #F2F1EE;      /* rare inverted "paper" sheets (editorial rhythm) */
+--c-paper-ink: #0B0B0D;
+```
+Rules: crimson ≤ ~5% of any viewport's pixels. Body text platinum on obsidian; secondary titanium. Red text only ≥ AA (use `--c-red`, never `--c-crimson`, for text < 24px). No gradients except (a) a single soft crimson radial "heat" behind the hero orrery at ≤ 12% opacity and (b) world-specific atmospheres. No glassmorphism. Glow allowed only on the active orbit node and inside 3D scenes. Dark-only site (`color-scheme: dark`), with occasional **paper sheets** (inverted sections) for rhythm: the About quote, the Journey timeline header, case-study "Lessons".
+
+## Typography
+- **Display**: *Archivo* variable (axes `wdth` 62–125, `wght` 100–900). Headlines in **expanded** cut (`font-stretch: 112%–125%`, weight 700–800, tracking −0.02 to −0.035em, uppercase for sheet titles / mixed case for long titles). Condensed cut (`font-stretch: 75%`) for dense numerals/metrics.
+- **Text**: Archivo at normal width (`wdth` 100), 400/500, line-height 1.6, measure 60–72ch.
+- **Editorial accent**: *Instrument Serif* Italic — single words only (e.g. "Always *building*. Always *evolving*.", "The Crimson *Architect*"). Max one accent phrase per viewport.
+- **Technical**: *JetBrains Mono* (400/500) — labels, sheet numbers, title-block cells, code, metrics units. Uppercase + `letter-spacing: .08em` at ≤ 12px.
+- Fluid scale (clamp): `--fs-mono: .75rem` · `--fs-sm: .875rem` · `--fs-base: clamp(1rem,.95rem+.25vw,1.125rem)` · `--fs-lg: clamp(1.125rem,1rem+.5vw,1.375rem)` · `--fs-xl: clamp(1.5rem,1.2rem+1.2vw,2.25rem)` · `--fs-2xl: clamp(2rem,1.4rem+2.6vw,3.75rem)` · `--fs-3xl: clamp(2.75rem,1.6rem+5vw,6.5rem)` · `--fs-display: clamp(3.25rem,1rem+9vw,11rem)`.
+Licences: all OFL — record in ASSET_REGISTRY.md.
+
+## Layout
+- 12-col grid, `--max: 1440px`, gutter `clamp(16px, 4vw, 56px)`, column gap `clamp(12px, 2vw, 24px)`. Mobile: 4-col, 16px side gutter, never horizontal scroll.
+- Vertical rhythm: section padding `clamp(80px, 12vw, 200px)`. Spacing scale 4/8/12/16/24/32/48/64/96/128/192.
+- Background: obsidian + very faint blueprint grid (CSS `background-image`, 1px lines every 8rem at ~3% alpha) fading out with a mask; crosshairs at section corners.
+- Asymmetric editorial compositions — avoid uniform card grids. Selected Work alternates: full-bleed feature → split 7/5 → offset 5/7 → compact typographic list for the rest.
+- Radii: `--r-0: 0` (default — architectural, sharp), `--r-1: 2px` for chips/inputs, `--r-pill` only for filter toggles.
+
+## Motion
+- Easings: `--ease-out: cubic-bezier(.16,1,.3,1)` (expo-out, default), `--ease-io: cubic-bezier(.65,0,.35,1)`, `--ease-draft: cubic-bezier(.4,0,.2,1)`.
+- Durations: `--t-ui: 160ms` · `--t-sm: 320ms` · `--t-md: 640ms` · `--t-lg: 1100ms`.
+- Patterns: draft-in lines (stroke), masked line reveal for headings (≤ 3 per page), fade+translateY(16px) for body blocks, scrubbed parallax only for imagery in worlds, counters for metrics (once).
+- Each section gets at most ONE signature motion. Only infinite loop allowed: the hero orrery's slow rotation (pauses offscreen, stops under reduced motion) and 3D world scenes (pause offscreen).
+- Page transitions: CSS cross-document View Transitions — 280ms fade + 8px rise; the header persists (`view-transition-name: site-header`).
+- Hover: underline draws left→right in red (links); crosshair snaps to cards; buttons fill crimson from left.
+- Reduced motion: everything instant/fade-only; demos still interactive.
+
+## Components (contracts)
+Button (primary = crimson fill/platinum text, square; secondary = hairline outline; link = text + `→` that slides 4px) · Tag (mono, hairline) · EvidenceChip · SectionHeader (sheet no. + title + optional kicker + hairline rule with dimension ticks) · TitleBlock (responsive table, collapses to 2-col on mobile) · MetricStat (big condensed numeral + mono label + evidence chip) · ArchitectureDiagram (SVG from `architectureGraph` JSON; layers as horizontal bands; nodes hairline boxes; edges orthogonal; keyboard-focusable nodes with descriptions; draft-in animation) · DemoFrame (label bar: title · `INTERACTIVE` · `SIMULATION`/`PORT` chip · reset button; reduced-motion/no-JS fallback slot) · ScreenshotFrame (hairline frame + mono caption with source) · ProjectCard{Feature, Split, Row} · Timeline · SkillMap · Filters (chips; URL query sync; `aria-pressed`) · Crosshair · Monogram.
+
+## HHT monogram
+Original geometric mark built like a **facade**: three vertical pillars (H-stem, shared H/T stem, H-stem) under a single **lintel** (the T's crossbar), with the two H crossbars as floor slabs at different heights (asymmetric — reads as H·H and as a structure). Lintel in crimson, pillars in platinum. Optional thin orbit ellipse passing behind with one node. Must work at 16px (favicon: drop the orbit), 32px, and as a large hero/footer watermark. Deliver `src/components/Monogram.astro` (inline SVG, `currentColor` + `--c-crimson`), `public/favicon.svg`, `public/apple-touch-icon.png` (180), `public/og/default.png` (1200×630).
+
+## Hero — "The Orrery of Work"
+Name (display, expanded) · "Full-Stack Developer" · *Always building. Always evolving.* · CTAs (Explore my work / View GitHub / Download résumé).
+The orrery (SVG, vanilla TS, ~10 KB): projected 3D ellipses (tilted plane). **Rings = years** (2024 inner → 2026/now outer). **Angular sectors = domains** (Systems & Backend · Web & Real-time · Algorithms · Games & 3D · Research & AI). **Nodes = real projects** from the content collection, placed by year (ring) and primary domain (sector), sized by tier. Thin constellation lines connect projects sharing a key technology when a node or a tech filter is hovered/focused. Current/in-development work glows crimson on the outer ring. Nodes are real `<a>` links (focusable, labelled). Pointer: subtle parallax tilt (±4°) + crosshair cursor. Slow rotation (≈1 rev / 4 min). Mobile: static-ish, tap a node → label card. Reduced motion: no rotation. No-JS: SVG renders server-side with nodes positioned (Astro computes layout at build).
+
+## Project worlds (each scoped under `[data-world="<slug>"]` with `--w-*` tokens)
+`--w-bg --w-surface --w-fg --w-muted --w-accent --w-accent-2 --w-line --w-font-display --w-font-mono`
+Shared chrome (header, footer, title block, section headers, evidence chips) stays brand; the world owns hero, atmosphere, demo, palette, imagery. Header shows a world indicator: `● SPATIAL NETWORK` + "Exit to index". Palettes come from the real projects (see RESEARCH/projects/*.md); fall back to brand tokens if unknown.
+Page sequence (T1): World hero + TitleBlock → Overview → Signature interactive → Architecture → My contribution (personal / team / AI, with evidence chips + numbers) → Engineering challenges → Process & leadership (if relevant) → Outcomes & recognition → Lessons → Gallery → Next orbit.
+T2: hero + TitleBlock → overview → demo → contribution → challenges (1–2) → links.
+
+## Writing voice
+Precise, first person, confident, unhyped. Verbs over adjectives; numbers with provenance. No "passionate", "cutting-edge", "seamless", "leveraging", "journey" clichés, no emoji. Short sentences. Each project starts with the outcome, then how.

@@ -1,0 +1,19 @@
+# deps / build
+node_modules/
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# private material — never commit
+private/
+.env
+.env.*
+!.env.example
+
+# local caches
+.research-cache/
+.DS_Store
+Thumbs.db

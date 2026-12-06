@@ -1,0 +1,78 @@
+# Architecture (leader-owned)
+
+## Stack
+- **Astro** (latest stable major; exact versions in RESEARCH/stack-versions.md) — `output: 'static'`, `build.format: 'directory'`, `trailingSlash: 'ignore'`.
+- **TypeScript strict** (`astro/tsconfigs/strictest`), `astro check` must pass with 0 errors.
+- **Custom CSS design system** (CSS custom properties, Astro-scoped styles). No Tailwind.
+- **GSAP + ScrollTrigger** (+ SplitText if licence allows — see stack-versions) — motion only; always via `gsap.matchMedia()` with reduced-motion branch.
+- **Three.js (vanilla)** — never in the initial bundle; dynamic `import()` on visibility. No R3F unless a world genuinely needs React state + 3D together.
+- **React 19 islands** (`@astrojs/react`) ONLY for complex stateful demos, hydrated `client:visible`. Core chrome (nav, reveals, hero orbit) = vanilla TS (`<script>` / custom elements).
+- `@astrojs/mdx` (prose with embedded components), `@astrojs/sitemap`.
+- Fonts self-hosted via `@fontsource-variable/*` / `@fontsource/*` (no Google Fonts runtime calls).
+- Tests: **Vitest** (pure logic in `src/lib/**`), **Playwright** + `@axe-core/playwright` (e2e, a11y, visual screenshots), Lighthouse CLI for perf evidence.
+- Package manager: **npm**. Node 22.
+
+## Static-only constraints
+No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on bundled synthetic data. Simulations are labelled in UI ("Browser simulation", "Simplified model", "TypeScript port of original Rust algorithm").
+
+## Base path
+`astro.config.mjs`: `site = process.env.SITE_URL ?? 'https://hussainhht.github.io'`, `base = process.env.BASE_PATH ?? '/'`. **Every internal URL goes through `withBase()`** from `src/lib/url.ts` (handles slashes). Assets in `public/` referenced via `withBase` too. CI builds both `/` and `/HHT/` and runs link checks on both.
+
+## Routes
+| Route | Purpose |
+|---|---|
+| `/` | Home: hero orbit, selected work, about teaser, skills map, journey, achievements teaser, contact |
+| `/work/` | Full catalog (T1+T2+T3) with filters: technology, category, language, status, solo/team, live demo |
+| `/work/[slug]/` | Project world (T1 bespoke, T2 themed template). T3 = catalog row only (links to repo) |
+| `/about/` | Story, engineering mindset, skill→project map, education, languages |
+| `/achievements/` | Recognition, competitions, hackathons, leadership, community/volunteering, speaking, certifications (only if evidenced) |
+| `/playground/` | Curated interactive lab reusing world demos (no duplicated code) |
+| `/contact/` | Direct links (email, GitHub, LinkedIn, CV). No form |
+| `/404` | Themed not-found |
+| `/cv/Hussain-Ali-Hassan-CV.pdf` | Public-safe CV (static file) |
+
+## Source layout
+```
+src/
+  components/        shared chrome + primitives (SiteHeader, SiteFooter, Monogram, TitleBlock, SectionHeader,
+                     Crosshair, Button, Tag, EvidenceBadge, MetricStat, ArchitectureDiagram, DemoFrame,
+                     ScreenshotFrame, ProjectCard*, Timeline, SkillMap, Filters ...)
+  layouts/           BaseLayout (head/SEO/OG, skip link, header/footer), WorldLayout (adds data-world + world tokens)
+  content/           collections (validated by src/content.config.ts):
+    projects/<slug>.mdx   frontmatter = structured facts; body = case-study prose
+    profile/*.json|yaml   identity, experience, education, achievements, volunteering, skills map, journey
+  worlds/<slug>/     bespoke world: World.astro, world.css (tokens scoped to [data-world=slug]), demo code,
+                     *.test.ts. One folder = one owner.
+  lib/               url.ts, motion/, three/ (lazy scene kit, WebGL detect, dispose), algorithms/ (pure TS
+                     ports shared by worlds + playground), data/ (synthetic datasets)
+  styles/            tokens.css, base.css, utilities.css, fonts.css
+  pages/             thin route files only
+public/
+  cv/  og/  worlds/<slug>/ (optimised images/models)  favicon.svg  robots.txt
+tests/
+  e2e/ (Playwright)  unit tests live beside code
+scripts/             deterministic checks: link-check, asset-inventory, overflow, lighthouse runner
+```
+
+## Content model (Zod, `src/content.config.ts`)
+`projects`: slug, name, tier (1|2|3), order, tagline, summary, status (complete|in-development|prototype|archived), year/dates, role, team {solo|team, size}, contribution {personal[], team[], ai[]} each with evidence status, stack[], languages[], categories[], repo?, liveDemo? {url, kind, verifiedAt}, recognition?, metrics[] {label, value, status}, world {theme, hasDemo, demoLabel}, cover?, gallery[], sources[] (evidence refs — not rendered verbatim), draft.
+`profile`: see PROFILE_MASTER.json (generated from vault by the content agent).
+Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/work/[slug].astro` resolves bespoke world via an import map in `src/worlds/index.ts`, else the themed T2 template.
+
+## Performance budgets (per route, gzip)
+- Initial JS on `/` ≤ 60 KB (no React, no Three on home). Fonts ≤ 180 KB total, preload ≤ 2 files.
+- Worlds: Three.js chunk loaded lazily after first paint; DPR clamp ≤ 1.75 (≤ 1.25 on mobile); pause render loop when offscreen/tab hidden; dispose geometry/material/texture/renderer on `pagehide`.
+- Images: `astro:assets` `<Image>`/`<Picture>` → AVIF/WebP, explicit sizes. LCP image eager + `fetchpriority=high`.
+- Lighthouse targets (desktop & mobile, documented conditions): Perf ≥ 90 home/catalog, ≥ 80 3D worlds; A11y ≥ 95; BP ≥ 95; SEO ≥ 95.
+
+## Resilience
+- `prefers-reduced-motion`: no scroll-scrubbed motion, no auto-rotation, instant reveals; 3D shows a still frame.
+- WebGL unavailable → static poster image/SVG + note; no console errors.
+- JS disabled → all content readable, links work; demos show a static explanation.
+- Cross-document View Transitions via CSS `@view-transition { navigation: auto; }` (progressive; no client router).
+
+## Quality gates (each agent before handoff)
+`npm run check` (astro check + tsc) · `npm run test` (vitest) · `npm run build` · relevant `npm run test:e2e -- <spec>` · zero console errors on owned routes · screenshots at 390 & 1440 of owned routes into `.project-memory/QA/<task-id>/`.
+
+## Git / agents
+Implementation agents work in **isolated worktrees** on branches `agent/<task-id>`, commit there; leader reviews + merges into `master`. No new dependencies without leader approval (foundation installs the full set). Never force-push.
