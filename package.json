@@ -1,0 +1,50 @@
+{
+  "name": "hht-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HHT — The Crimson Architect. Static portfolio of Hussain Ali Hassan, Full-Stack Developer.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:subpath": "node scripts/build-subpath.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check:links": "node scripts/check-links.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "test:all": "npm run check && npm run test && npm run build && npm run check:links && npm run build:subpath && npm run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "6.0.3",
+    "@astrojs/react": "5.0.7",
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "astro": "6.4.8",
+    "gsap": "3.15.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "sharp": "$sharp"
+  }
+}
