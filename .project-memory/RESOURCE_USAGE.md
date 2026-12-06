@@ -1,0 +1,34 @@
+# Resource Usage & Model Routing
+
+Measurements: T3 does not expose per-agent token counts to the leader; entries below are **assignments + outcomes**, not measured tokens, unless stated.
+
+## Routing policy (updated 2026-12-07 after user added OpenCode)
+| Work type | Primary | Fallback |
+|---|---|---|
+| Architecture, creative direction, synthesis decisions, final acceptance | Leader (Claude Opus 5.5, Claude Pro) | — |
+| Pure-logic ports with tests, routine components, asset optimisation, link/inventory scripts | OpenCode free models (after probe passes) | Antigravity Gemini 4 / Sonnet |
+| Complex/creative implementation (3D worlds, homepage, design-critical UI) | Antigravity Claude Opus 5.5 / Gemini 4 Neon (separate quota) | Claude Pro Opus/Sonnet, Codex |
+| Research / repo analysis | Claude Sonnet 5.5, Codex | Antigravity Gemini |
+| Independent review | a different provider than the implementer | — |
+Privacy: unverified providers (OpenCode) receive only public-repo-derived material; never the original CV, `private/`, or credentials.
+
+## Constraints observed
+- Antigravity **third-party (Claude) quota exhausted** at ~02:22 (reset ≈ 07:10). Gemini models on Antigravity still available.
+- Codex GPT-6.2 Sol: two research runs ended with API 400 near the end (cause unknown; possibly large image input) — retrying on code-only work.
+
+## Ledger
+| Agent | Provider / model | Outcome |
+|---|---|---|
+| R0 | Antigravity Gemini 4 Neon (medium) | done — good quality |
+| R1 | Claude Sonnet 5.5 (high) | done — 46 repos, 11 live demos verified, excellent attribution caveats |
+| R6 | Antigravity Gemini 4 Hydrogen (high) | running (3 extra deep dives; model evaluation) |
+| R2, R3 | Codex GPT-6.2 Sol (high) | both failed with API 400 Bad Request near the end (9 of 11 files written, good quality) |
+| R2b | Claude Sonnet 5.5 (high) | running (retry of the 2 missing files) |
+| R4 | Claude Sonnet 5.5 (medium) | done — LinkedIn blocked (HTTP 999) |
+| R5 | Claude Sonnet 5.5 (medium) | done — verified |
+| F0 | Claude Opus 5.5 (high), worktree | running |
+| OC1 | OpenCode DeepSeek V4.1 Flash Free | running (probe) |
+| OC2 | OpenCode Big Pickle | **probe passed** — 21/21 tests (leader re-ran), strict tsc clean, parity comments with original file:line; good code quality → eligible for routine + moderate logic tasks |
+| AG1 | Antigravity Claude Opus 5.5 (high) | **quota exhausted** (Antigravity third-party quota; resets ~4h50m from 02:22) after writing full module — 87/89 tests, 2 timeouts → AG1b |
+| AG1b | Codex GPT-6.2 Sol (high) | running (perf fix + finish) |
+| AG2 | Antigravity Gemini 4 Neon (high) | running |

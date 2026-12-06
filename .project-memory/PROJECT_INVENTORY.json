@@ -1,0 +1,2828 @@
+{
+  "generatedAt": "2026-12-06T23:15:14.444Z",
+  "userIdentities": [
+    "GitHub: hussainhht (HUSSAIN ALI H. ALI)",
+    "git author name: hussainali7 (also Reboot01/Netlify handle)",
+    "git author names: HUSSAIN ALI H. ALI, HUSSAIN ALI, Hussain",
+    "GitHub: Coder1002 (UNVERIFIED probable second account - commits authored as \"hussainali7\")",
+    "commit emails not recorded (privacy)"
+  ],
+  "projects": [
+    {
+      "slug": "hht",
+      "name": "HHT",
+      "displayNameGuess": "HHT (this portfolio)",
+      "repo": "hussainhht/HHT",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "The portfolio source repo itself (private, 1 commit).",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {},
+      "technologies": [],
+      "status": "in-development",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 1,
+      "dates": {
+        "created": "2026-12-06",
+        "lastPush": "2026-12-06",
+        "firstUserCommit": "2026-12-06",
+        "lastUserCommit": "2026-12-06"
+      },
+      "summary": "Private portfolio repo.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/HHT"
+      ],
+      "notes": "PRIVATE - metadata only."
+    },
+    {
+      "slug": "devil-patrick",
+      "name": "Devil-Patrick",
+      "displayNameGuess": "Devil Patrick",
+      "repo": "hussainhht/Devil-Patrick",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T1",
+      "tierRationale": "Directive flagship; 3D browser game built autonomously by AI agents as an academic experiment the user designed; live on GitHub Pages.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "game",
+        "research"
+      ],
+      "languages": {
+        "JavaScript": 75.5,
+        "Python": 19.1,
+        "HTML": 3.1,
+        "CSS": 2.3
+      },
+      "technologies": [
+        "Three.js",
+        "Vite",
+        "JavaScript",
+        "Playwright",
+        "GitHub Pages"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 32
+        }
+      ],
+      "userCommits": 32,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 32,
+      "dates": {
+        "created": "2026-12-06",
+        "lastPush": "2026-12-06",
+        "firstUserCommit": "2026-12-05",
+        "lastUserCommit": "2026-12-06"
+      },
+      "summary": "Small 3D cartoon underwater rampage sandbox (\"Coral Row\") for desktop+mobile browsers; case-study artifact of the academic project \"The Impact of Generative AI on Indie Game Development\". README states code was written by AI agents, not by hand.",
+      "readmeHighlights": [
+        "Built autonomously by a team of AI agents",
+        "Research docs + analysis in repo",
+        "Three.js with third-party asset licence notices",
+        "Original concept replaced to avoid copyrighted IP"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/Devil-Patrick/",
+        "status": "verified",
+        "kind": "game",
+        "evidence": "HTTP 200; title 'Devil Patrick'; Playwright canvas renders menu 'Coral Row will never be the same' + 'An academic AI-development experiment' at 1440 and 390 widths.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "majority",
+      "aiEvidence": "README: not written by hand; 24 commits Co-Authored-By Claude Opus 5.5 + 1 Sonnet 5.5; .claude/ dir. All 32 commits pushed by the user (2026-12-05..06).",
+      "evidence": [
+        "https://github.com/hussainhht/Devil-Patrick",
+        "https://hussainhht.github.io/Devil-Patrick/"
+      ],
+      "notes": "User designed the experiment (README + mission)."
+    },
+    {
+      "slug": "profile-readme",
+      "name": "hussainhht",
+      "displayNameGuess": "Profile README",
+      "repo": "hussainhht/hussainhht",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "GitHub profile README repo; self-description source, not a project.",
+      "ownerDecisionNeeded": false,
+      "category": [],
+      "languages": {},
+      "technologies": [],
+      "status": "in-development",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 9
+        }
+      ],
+      "userCommits": 9,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 9,
+      "dates": {
+        "created": "2026-09-29",
+        "lastPush": "2026-12-04",
+        "firstUserCommit": "2026-09-29",
+        "lastUserCommit": "2026-12-04"
+      },
+      "summary": "Profile README: \"Computer Science Student · Full-Stack & Systems Developer\"; lists 6 featured works with roles.",
+      "readmeHighlights": [
+        "Featured: FilsPay, Spacial Network (team lead), HHT.js, The Other Me, GridDominion, Real-Time Forum"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/hussainhht"
+      ],
+      "notes": "Headline says \"Computer Science Student\" - differs from mission headline; leader to align."
+    },
+    {
+      "slug": "uniplan",
+      "name": "UniPlan",
+      "displayNameGuess": "UniPlan",
+      "repo": "hussainhht/UniPlan",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Directive: deprioritised; private; single commit.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app",
+        "academic"
+      ],
+      "languages": {
+        "TypeScript": 79.3,
+        "CSS": 17.1,
+        "JavaScript": 3.5
+      },
+      "technologies": [
+        "TypeScript",
+        "Vite",
+        "Drizzle",
+        "Worker"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 1,
+      "dates": {
+        "created": "2026-12-04",
+        "lastPush": "2026-12-04",
+        "firstUserCommit": "2026-12-04",
+        "lastUserCommit": "2026-12-04"
+      },
+      "summary": "Private TypeScript/Vite app (drizzle, worker dir); one commit on 2026-12-04.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": ".openai/ directory in root.",
+      "evidence": [
+        "https://github.com/hussainhht/UniPlan"
+      ],
+      "notes": "PRIVATE - metadata only. No Pages site (404)."
+    },
+    {
+      "slug": "zomoroda",
+      "name": "widing-app",
+      "displayNameGuess": "Zomoroda (wedding guest management)",
+      "repo": "hussainhht/widing-app",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "PRIVATE Next.js app with a live Vercel deployment; confirm with owner before using.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "TypeScript": 99.1,
+        "CSS": 0.8
+      },
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Drizzle",
+        "Vitest",
+        "Vercel"
+      ],
+      "status": "in-development",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 26
+        },
+        {
+          "login": "claude",
+          "commits": 11
+        }
+      ],
+      "userCommits": 26,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 37,
+      "dates": {
+        "created": "2026-10-03",
+        "lastPush": "2026-11-23",
+        "firstUserCommit": "2026-10-03",
+        "lastUserCommit": "2026-11-23"
+      },
+      "summary": "Wedding guest management app (\"Thoughtful wedding guest management, from invitations to a warm welcome\"); sign-in with Admin/Reception roles.",
+      "readmeHighlights": [],
+      "liveDemo": {
+        "url": "https://widing-app.vercel.app/",
+        "status": "verified",
+        "kind": "full app",
+        "evidence": "HTTP 200; title 'Zomoroda'; Playwright shows Sign in with Admin/Reception. Login wall. Repo is PRIVATE.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "majority",
+      "aiEvidence": "AGENTS.md + CLAUDE.md; 11 commits authored by \"claude\" + 22 Co-Authored-By Claude Sonnet 5.5 trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/widing-app"
+      ],
+      "notes": "PRIVATE - metadata only. Client/confidential risk: owner decides. Possibly commercial."
+    },
+    {
+      "slug": "spatial-network",
+      "name": "Spacial-Network",
+      "displayNameGuess": "Spatial Network",
+      "repo": "hussainhht/Spacial-Network",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T1",
+      "tierRationale": "Directive flagship; 531 commits, 4-person team, Go+Next.js+Three.js, deployed full app + static demo preview.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "TypeScript": 43.2,
+        "Go": 32.9,
+        "CSS": 17.2,
+        "JavaScript": 4.2,
+        "Shell": 2
+      },
+      "technologies": [
+        "Go",
+        "Next.js",
+        "React",
+        "TypeScript",
+        "SQLite",
+        "WebSocket",
+        "Three.js",
+        "Docker",
+        "Playwright",
+        "Cloudflare",
+        "Proxmox"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 4,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 224
+        },
+        {
+          "login": "Sayed-Salman",
+          "commits": 38
+        },
+        {
+          "login": "l3acler",
+          "commits": 7
+        }
+      ],
+      "userCommits": 224,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 54,
+      "totalCommits": 531,
+      "dates": {
+        "created": "2026-09-29",
+        "lastPush": "2026-11-08",
+        "firstUserCommit": "2026-08-20",
+        "lastUserCommit": "2026-11-08"
+      },
+      "summary": "Full-stack social network (follow/posts/groups/events/realtime chat+notifications) with a WebGL solar-system that drives the app theme; built by a four-person team in ~4 weeks. Profile README lists the user as team lead (USER-REPORTED; repo shows the user as top committer by login).",
+      "readmeHighlights": [
+        "Privacy rules enforced on backend",
+        "WebSocket realtime messaging + notifications",
+        "WebGL planet drives live colour theme",
+        "Docker compose + deploy/ scripts",
+        "Demo mode build for GitHub Pages"
+      ],
+      "liveDemo": {
+        "url": "https://social.l3acler.com/",
+        "status": "verified",
+        "kind": "full app",
+        "evidence": "HTTP 200, redirects to /login?next=%2F; title 'Spatial Network'; Playwright renders login ('Welcome back') with WebGL canvas. Real backend, login wall. Hosted on teammate domain l3acler.com.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No Co-authored-by trailers found; docs/deployment/LIVE_DEMO.md is a leftover agent task prompt (suggests AI coding tools were used by someone). R2 to assess.",
+      "evidence": [
+        "https://github.com/hussainhht/Spacial-Network",
+        "https://hussainhht.github.io/Spacial-Network/"
+      ],
+      "notes": "Shortlisted (not winner) per mission. Teammates by git author: Bader (l3acler; unlinked \"Bader Alafoo\" 110 commits), ahmedhasan1 (unlinked, 96), Sayed-Salman (38). Repo hosted under user account; no separate team repo found.",
+      "liveDemoSecondary": {
+        "url": "https://hussainhht.github.io/Spacial-Network/",
+        "status": "verified",
+        "kind": "static preview",
+        "checkedAt": "2026-12-06T23:15:14.444Z",
+        "evidence": "HTTP 200; title 'Spatial Network'; demo-mode SPA with 'DEMO' badge, fictional users (Nova Reed), no backend (merged PR #1 demo mode, PR #2 Next.js Pages workflow)."
+      }
+    },
+    {
+      "slug": "localbeat",
+      "name": "LocalBeat",
+      "displayNameGuess": "LocalBeat",
+      "repo": "hussainhht/LocalBeat",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "HIDDEN GEM: Kotlin/Jetpack Compose offline music player in crimson theme; the only mobile project; README is candid it is 100% AI vibe-coded.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "mobile"
+      ],
+      "languages": {
+        "Kotlin": 100
+      },
+      "technologies": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Android",
+        "Gradle"
+      ],
+      "status": "in-development",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 10
+        }
+      ],
+      "userCommits": 10,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 10,
+      "dates": {
+        "created": "2026-11-02",
+        "lastPush": "2026-11-04",
+        "firstUserCommit": "2026-11-02",
+        "lastUserCommit": "2026-11-04"
+      },
+      "summary": "Offline-first Android music player with native audio import/download in a dark crimson UI; README badge: \"Built with 100% AI Vibe Coding\"; milestones 5-6 documented.",
+      "readmeHighlights": [
+        "Dark crimson UI",
+        "Offline-first",
+        "Milestone docs"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "majority",
+      "aiEvidence": "README badge \"100% AI Vibe Coding\" + \"Vibe Coded with AI\" section.",
+      "evidence": [
+        "https://github.com/hussainhht/LocalBeat"
+      ],
+      "notes": "Present honestly as AI-built / design-directed."
+    },
+    {
+      "slug": "fils-pay",
+      "name": "fils-pay",
+      "displayNameGuess": "FilsPay (hackathon fork)",
+      "repo": "hussainhht/fils-pay",
+      "visibility": "public",
+      "fork": true,
+      "forkParent": "MJ5-byte/fils-pay",
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "FinTech hackathon work: 45 user commits on a BHD payment platform (TOTP, webhooks, load testing); fork.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app",
+        "hackathon"
+      ],
+      "languages": {
+        "PLpgSQL": 87.7,
+        "TypeScript": 10.2,
+        "Go": 1.2
+      },
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Fastify",
+        "PostgreSQL",
+        "Docker",
+        "Vite"
+      ],
+      "status": "archived",
+      "teamOrSolo": "team",
+      "teamSize": null,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 45
+        }
+      ],
+      "userCommits": 45,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 128,
+      "dates": {
+        "created": "2026-10-29",
+        "lastPush": "2026-11-02",
+        "firstUserCommit": "2026-10-29",
+        "lastUserCommit": "2026-11-02"
+      },
+      "summary": "Fork of MJ5-byte/fils-pay (hackathon base repo) where the user's team 'Cherry Pickers' added admin/merchant TOTP, webhook events with retries, capacity testing and evidence reports. User PR to upstream (#11) is open; fork PR #1 merged.",
+      "readmeHighlights": [
+        "TOTP enrollment/verification",
+        "payment.failed + payment_link.expired webhooks",
+        "Capacity/load tests",
+        "Evidence dossier"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "majority",
+      "aiEvidence": "AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/ in root; README has \"AI workflow\" section; 1 Co-Authored-By Claude trailer; many .webhook-*.log artefacts.",
+      "evidence": [
+        "https://github.com/hussainhht/fils-pay"
+      ],
+      "notes": "Pre-existing base history from 4 other authors (Aug 2025-Sep 2026) is NOT the user's. During the hackathon: user 45 commits, 'qalnasha' 26 (unlinked, likely teammate). Featured as work #1 on his profile README."
+    },
+    {
+      "slug": "hht-js",
+      "name": "HHT.js",
+      "displayNameGuess": "HHT.js",
+      "repo": "hussainhht/HHT.js",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "HIDDEN GEM: zero-dependency JS UI framework (vDOM, router, state, events) + TodoMVC; all 37 commits by user.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "tool",
+        "web-app"
+      ],
+      "languages": {
+        "JavaScript": 76.4,
+        "HTML": 22,
+        "CSS": 1.6
+      },
+      "technologies": [
+        "JavaScript",
+        "Virtual DOM",
+        "Hash router",
+        "Vite"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 37
+        }
+      ],
+      "userCommits": 37,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 37,
+      "dates": {
+        "created": "2026-10-28",
+        "lastPush": "2026-10-28",
+        "firstUserCommit": "2026-09-20",
+        "lastUserCommit": "2026-10-28"
+      },
+      "summary": "Small zero-dependency JavaScript framework written from scratch with virtual DOM diffing, hash router, state and events, plus a TodoMVC app and a docs page.",
+      "readmeHighlights": [
+        "Virtual DOM diffing with keys",
+        "Hash router + 404",
+        "state/subscribe",
+        "TodoMVC + docs.html"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers/agent files.",
+      "evidence": [
+        "https://github.com/hussainhht/HHT.js"
+      ],
+      "notes": "No deployment; docs.html + TodoMVC could be hosted on Pages (needs owner OK)."
+    },
+    {
+      "slug": "lem-in-3d",
+      "name": "3d-lim-in-solver",
+      "displayNameGuess": "Lem-in 3D Ant Colony Solver",
+      "repo": "hussainhht/3d-lim-in-solver",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "HIDDEN GEM: Go solver compiled to WebAssembly + 3D visualizer, live on Pages; algorithm world candidate.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "algorithm",
+        "game"
+      ],
+      "languages": {
+        "Go": 93.6,
+        "Shell": 3.5,
+        "PowerShell": 2.9
+      },
+      "technologies": [
+        "Go",
+        "WebAssembly",
+        "React",
+        "Three.js",
+        "Vite",
+        "raylib"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 3,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 41
+        },
+        {
+          "login": "basayed",
+          "commits": 20
+        },
+        {
+          "login": "hussainhht",
+          "commits": 6
+        }
+      ],
+      "userCommits": 6,
+      "userCommitsViaAltLogin": 41,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 86,
+      "dates": {
+        "created": "2026-10-28",
+        "lastPush": "2026-10-28",
+        "firstUserCommit": "2025-08-15",
+        "lastUserCommit": "2026-10-28"
+      },
+      "summary": "Go lem-in pathfinding solver with a 3D replay visualizer; the live site runs the real Go solver in-browser via WASM. Team: Coder1002 account (41), basayed (20), Bader (18) alongside the user login (6).",
+      "readmeHighlights": [
+        "Go solver in WASM",
+        "Playground for custom maps",
+        "Turn-by-turn 3D replay"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/3d-lim-in-solver/",
+        "status": "verified",
+        "kind": "full app (static)",
+        "evidence": "HTTP 200; title 'Lem-in | 3D Ant Colony Solver'; Playwright shows 'Colony playground' with canvas at 1440/390.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/3d-lim-in-solver",
+        "https://hussainhht.github.io/3d-lim-in-solver/"
+      ],
+      "notes": "Original solver team repo also l3acler/lem-in (hussainhht 5 commits). Reboot01 learn repo: hussainali7/lem-in."
+    },
+    {
+      "slug": "null-pointer-forum",
+      "name": "Forum---A-Programming-Community-Platform",
+      "displayNameGuess": "Null Pointer Forum",
+      "repo": "hussainhht/Forum---A-Programming-Community-Platform",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Largest hand-coded Go project (194 user commits); a static demo build is live on Pages.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "CSS": 36.8,
+        "Go": 31.9,
+        "HTML": 31
+      },
+      "technologies": [
+        "Go",
+        "SQLite",
+        "HTML",
+        "CSS",
+        "Docker",
+        "JavaScript"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 4,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 194
+        },
+        {
+          "login": "basayed",
+          "commits": 35
+        },
+        {
+          "login": "shalkaabi",
+          "commits": 6
+        }
+      ],
+      "userCommits": 194,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 1,
+      "totalCommits": 304,
+      "dates": {
+        "created": "2026-05-06",
+        "lastPush": "2026-10-27",
+        "firstUserCommit": "2025-08-25",
+        "lastUserCommit": "2026-05-06"
+      },
+      "summary": "Programming community forum in Go (posts, categories, comments, auth, Docker); team repo of a Reboot01 group (mirror l3acler/Forum: hussainhht 111 + Coder1002 81 commits). Pages build is a browser-only demo of the UI.",
+      "readmeHighlights": [
+        "Eight language boards + playground (demo)",
+        "Docker deployment",
+        "All activity local in demo"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/Forum---A-Programming-Community-Platform/",
+        "status": "verified",
+        "kind": "static preview",
+        "evidence": "HTTP 200; title 'Null Pointer · Forum Demo'; renders 'Welcome to Null Pointer' with posts at 1440/390; data stays in browser.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/Forum---A-Programming-Community-Platform",
+        "https://hussainhht.github.io/Forum---A-Programming-Community-Platform/"
+      ],
+      "notes": "Team: basayed 35, shalkaabi 6, Bader (3 identities ~66)."
+    },
+    {
+      "slug": "ascii-art-web",
+      "name": "ascii-art-web",
+      "displayNameGuess": "ASCII Art Web",
+      "repo": "hussainhht/ascii-art-web",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Reboot01 Go web project; themed (Mario/Terminal) UI with a Pages demo; 1 user-login commit, 5 via alt.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "Go": 35.3,
+        "HTML": 34,
+        "CSS": 27.6,
+        "Dockerfile": 3.1
+      },
+      "technologies": [
+        "Go",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Docker"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 3,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 5
+        },
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 5,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 6,
+      "dates": {
+        "created": "2025-09-12",
+        "lastPush": "2026-10-27",
+        "firstUserCommit": "2025-09-12",
+        "lastUserCommit": "2025-10-06"
+      },
+      "summary": "Go web app converting text to ASCII art in four banner fonts with four themes, cookie counter, custom error pages and downloads; team of 3 (Reboot01 learn handles in README).",
+      "readmeHighlights": [
+        "4 themes",
+        "4 fonts",
+        "Export .txt/.zip"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/ascii-art-web/",
+        "status": "verified",
+        "kind": "static preview",
+        "evidence": "HTTP 200; title 'ASCII Art Web - Theme Selection'; theme chooser renders (livedemo branch).",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "none-found",
+      "aiEvidence": "No trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/ascii-art-web",
+        "https://hussainhht.github.io/ascii-art-web/"
+      ],
+      "notes": "Team repo l3acler/ascii-art-web: Coder1002 30, l3acler 21, basayed 4."
+    },
+    {
+      "slug": "gamerevive",
+      "name": "GameRevive",
+      "displayNameGuess": "GameRevive",
+      "repo": "hussainhht/GameRevive",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "PRIVATE repo with a PUBLIC Pages site; catalogue of restored/original games incl. a restored third-party classic (IP risk); owner decision.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app",
+        "creative"
+      ],
+      "languages": {
+        "TypeScript": 98.2,
+        "CSS": 1.6
+      },
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Vitest",
+        "Tailwind"
+      ],
+      "status": "in-development",
+      "teamOrSolo": "team",
+      "teamSize": 2,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 15
+        },
+        {
+          "login": "aliabdulla5",
+          "commits": 4
+        }
+      ],
+      "userCommits": 15,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 19,
+      "dates": {
+        "created": "2026-10-24",
+        "lastPush": "2026-10-27",
+        "firstUserCommit": "2026-10-24",
+        "lastUserCommit": "2026-10-26"
+      },
+      "summary": "Game catalogue site (\"Reverse. Restore. Replay.\") listing restored classics and original games (reboot, the-other-me, boomtown, maze-wars-cs, super-nico-bros, ...).",
+      "readmeHighlights": [],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/GameRevive/",
+        "status": "verified",
+        "kind": "full app (static)",
+        "evidence": "HTTP 200; title 'GameRevive — Reverse. Restore. Replay.'; renders featured 'LEGO Ninjago Tournament — ARM64 Edition'. Repo is PRIVATE but Pages is public.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers; not inspected (private).",
+      "evidence": [
+        "https://github.com/hussainhht/GameRevive",
+        "https://hussainhht.github.io/GameRevive/"
+      ],
+      "notes": "PRIVATE - metadata only. Teammate aliabdulla5 (4 commits). Third-party IP (LEGO) -> recommend not featuring."
+    },
+    {
+      "slug": "the-other-me",
+      "name": "Past-Future",
+      "displayNameGuess": "The Other Me",
+      "repo": "hussainhht/Past-Future",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Godot 3D asymmetric co-op for Reboot CHECKPOINT Game Jam 2026; real team + heavy Claude use; strong narrative piece.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "game",
+        "hackathon"
+      ],
+      "languages": {
+        "GDScript": 76.5,
+        "Python": 22.5,
+        "GDShader": 0.7
+      },
+      "technologies": [
+        "Godot 4",
+        "GDScript",
+        "Jolt Physics",
+        "ENet/UDP"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 2,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 44
+        },
+        {
+          "login": "claude",
+          "commits": 23
+        }
+      ],
+      "userCommits": 44,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 92,
+      "dates": {
+        "created": "2026-10-19",
+        "lastPush": "2026-10-22",
+        "firstUserCommit": "2026-10-19",
+        "lastUserCommit": "2026-10-22"
+      },
+      "summary": "Asymmetric sci-fi co-op 3D puzzle adventure (Past/Future 31 years apart) for Reboot CHECKPOINT Game Jam 2026, theme TWO; LAN co-op + solo mode. Built with Bader Alafoo per profile README.",
+      "readmeHighlights": [
+        "Three 3D levels",
+        "Journal & investigation system",
+        "DataPad/dialogue",
+        "LAN multiplayer"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "majority",
+      "aiEvidence": "23 commits authored by GitHub user \"claude\" + 22 Co-Authored-By Claude trailers; 8 claude/* branches. R3 to quantify.",
+      "evidence": [
+        "https://github.com/hussainhht/Past-Future"
+      ],
+      "notes": "Windows build only (builds/); no web demo. Also featured in private GameRevive catalog."
+    },
+    {
+      "slug": "griddominion",
+      "name": "GridDominion",
+      "displayNameGuess": "GridDominion (Filler bot)",
+      "repo": "hussainhht/GridDominion",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T1",
+      "tierRationale": "Directive flagship; Rust territory-control algorithm bot with BFS, SDL2 visualizer; all 14 commits by user.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "algorithm",
+        "game",
+        "systems"
+      ],
+      "languages": {
+        "Rust": 84.5,
+        "Python": 13.9,
+        "Shell": 1.4
+      },
+      "technologies": [
+        "Rust",
+        "BFS",
+        "Manhattan distance",
+        "SDL2",
+        "Docker",
+        "Cargo",
+        "Clippy"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 14
+        }
+      ],
+      "userCommits": 14,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 14,
+      "dates": {
+        "created": "2026-10-10",
+        "lastPush": "2026-10-10",
+        "firstUserCommit": "2026-10-07",
+        "lastUserCommit": "2026-10-10"
+      },
+      "summary": "Rust robot for the Filler challenge: parses Anfield + piece from stdin, enumerates legal placements and scores territory with multi-source BFS/Manhattan transforms; includes replay visualizer and Docker tooling.",
+      "readmeHighlights": [
+        "Multi-source BFS territory evaluation",
+        "Replay visualizer",
+        "Match recording/debug tools",
+        "docs/TECHNICAL.md"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "No trailers, no agent files. Not exhaustive.",
+      "evidence": [
+        "https://github.com/hussainhht/GridDominion"
+      ],
+      "notes": "No web demo; propose recorded visualizer replay or in-browser WASM port if leader wants a playable world."
+    },
+    {
+      "slug": "linearlab",
+      "name": "LinearLab_",
+      "displayNameGuess": "LinearLab",
+      "repo": "hussainhht/LinearLab_",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Math tool with working step-by-step solver; live on GH Pages; maps to \"math -> working math\" requirement.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app",
+        "academic"
+      ],
+      "languages": {
+        "TypeScript": 57.6,
+        "JavaScript": 17.6,
+        "CSS": 15.7,
+        "MDX": 5.1,
+        "HTML": 4
+      },
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "MDX",
+        "Vitest",
+        "Playwright",
+        "GitHub Pages"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 39
+        },
+        {
+          "login": "hussainhht",
+          "commits": 16
+        }
+      ],
+      "userCommits": 16,
+      "userCommitsViaAltLogin": 39,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 55,
+      "dates": {
+        "created": "2025-10-23",
+        "lastPush": "2026-10-03",
+        "firstUserCommit": "2025-10-23",
+        "lastUserCommit": "2026-10-03"
+      },
+      "summary": "Interactive linear algebra course (13 chapters, MATHS211) plus step-by-step Gauss-Jordan system solver and matrix operations with exact fractions; EN/AR interface.",
+      "readmeHighlights": [
+        "Exact fraction math engine",
+        "RREF steps with notation",
+        "LaTeX/copy/print reports",
+        "Arabic/English UI"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/LinearLab_/",
+        "status": "verified",
+        "kind": "full app (static)",
+        "evidence": "HTTP 200; title 'LinearLab — learn linear algebra step by step'; renders course home at 1440/390.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "partial",
+      "aiEvidence": "AGENTS.md + CLAUDE.md in root; 1 co-authored-by trailer. 39 commits via Coder1002 account (author name hussainali7).",
+      "evidence": [
+        "https://github.com/hussainhht/LinearLab_",
+        "https://hussainhht.github.io/LinearLab_/"
+      ],
+      "notes": "Empty duplicate repo LinearLab excluded."
+    },
+    {
+      "slug": "reboot-fighting-game",
+      "name": "make-your-game",
+      "displayNameGuess": "REBOOT (fighting game)",
+      "repo": "hussainhht/make-your-game",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Hand-written ~7,400-line vanilla JS 2D fighting game, playable on GH Pages.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "game"
+      ],
+      "languages": {
+        "HTML": 100
+      },
+      "technologies": [
+        "JavaScript (ES modules)",
+        "Canvas/DOM",
+        "HTML",
+        "CSS"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 4
+        },
+        {
+          "login": "Coder1002",
+          "commits": 4
+        }
+      ],
+      "userCommits": 4,
+      "userCommitsViaAltLogin": 4,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 8,
+      "dates": {
+        "created": "2026-02-08",
+        "lastPush": "2026-10-01",
+        "firstUserCommit": "2026-02-08",
+        "lastUserCommit": "2026-10-01"
+      },
+      "summary": "Browser-based 2D fighting game with 15 fighters, story/arcade/tower/training modes and a charge-based block system; README says ~7,400 lines hand-written ES-module JS, no framework.",
+      "readmeHighlights": [
+        "15 fighters",
+        "Story/Arcade/Tower/Training",
+        "Charge-based block + stamina escapes"
+      ],
+      "liveDemo": {
+        "url": "https://hussainhht.github.io/make-your-game/",
+        "status": "redirect-mismatch",
+        "kind": "game",
+        "evidence": "Root is a meta-refresh redirect to ./docs/ (HTTP 200); final page 'Character Select - Fighting Game' renders; one console TypeError ('split' of undefined) on load. Works but README link points at root.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers found.",
+      "evidence": [
+        "https://github.com/hussainhht/make-your-game",
+        "https://hussainhht.github.io/make-your-game/"
+      ],
+      "notes": "NOT a Bomberman/\"Bombing Bad\" game. No Bombing Bad repo found anywhere (searched repos, owner l3acler, code). Teammate-org copy l3acler/make-your-game: Coder1002 67, hussainhht 2 commits."
+    },
+    {
+      "slug": "shot-share",
+      "name": "shot_share",
+      "displayNameGuess": "Shot Share",
+      "repo": "hussainhht/shot_share",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "University PHP/MySQL course project, 3-person team.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app",
+        "academic"
+      ],
+      "languages": {
+        "PHP": 43.9,
+        "CSS": 32.2,
+        "HTML": 13.6,
+        "JavaScript": 7.2,
+        "SCSS": 2.5,
+        "Hack": 0.5
+      },
+      "technologies": [
+        "PHP",
+        "MySQL",
+        "PDO",
+        "JavaScript",
+        "CSS"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 3,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 19
+        },
+        {
+          "login": "yalkhedri0",
+          "commits": 14
+        },
+        {
+          "login": "AbdulazizHassan03",
+          "commits": 8
+        }
+      ],
+      "userCommits": 19,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 41,
+      "dates": {
+        "created": "2026-07-30",
+        "lastPush": "2026-10-01",
+        "firstUserCommit": "2026-07-30",
+        "lastUserCommit": "2026-10-01"
+      },
+      "summary": "Community photo-sharing/blogging platform (ITCS 333, University of Bahrain): posts with image upload, likes, comments, live search, light/dark themes. Hidden-gem candidate for PHP + SQL skill.",
+      "readmeHighlights": [
+        "Light/dark theme",
+        "Image upload",
+        "Live search"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/shot_share"
+      ],
+      "notes": "Teammates yalkhedri0 (14), AbdulazizHassan03 (8)."
+    },
+    {
+      "slug": "real-time-forum",
+      "name": "real-time-forum",
+      "displayNameGuess": "Real-Time Forum",
+      "repo": "hussainhht/real-time-forum",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Go + WebSocket SPA, two-person team, solid README with screenshots.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app",
+        "systems"
+      ],
+      "languages": {
+        "JavaScript": 34,
+        "Go": 33.2,
+        "CSS": 32.5
+      },
+      "technologies": [
+        "Go",
+        "SQLite",
+        "Gorilla WebSocket",
+        "JavaScript ES modules",
+        "bcrypt"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 2,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 51
+        },
+        {
+          "login": "NawraaSayed",
+          "commits": 36
+        }
+      ],
+      "userCommits": 51,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 87,
+      "dates": {
+        "created": "2026-10-01",
+        "lastPush": "2026-10-01",
+        "firstUserCommit": "2026-06-28",
+        "lastUserCommit": "2026-10-01"
+      },
+      "summary": "Single-page forum with WebSocket-pushed presence and private messages; built without a frontend framework by a two-person team (with Nawraa Sayed).",
+      "readmeHighlights": [
+        "WebSocket presence + chat",
+        "Cursor pagination",
+        "Cookie sessions + bcrypt"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "Co-authored-by trailers are between the two humans only.",
+      "evidence": [
+        "https://github.com/hussainhht/real-time-forum"
+      ],
+      "notes": "Predecessor private repo real-time-forum-old (101 commits) excluded."
+    },
+    {
+      "slug": "reboot-guild-hall",
+      "name": "Reboot-Guild-Hall",
+      "displayNameGuess": "Reboot Guild Hall",
+      "repo": "hussainhht/Reboot-Guild-Hall",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T2",
+      "tierRationale": "Reboot01 GraphQL profile project reimagined as dark-fantasy guild hall; live on Netlify (login wall).",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "JavaScript": 61,
+        "CSS": 38.8
+      },
+      "technologies": [
+        "React",
+        "Vite",
+        "GraphQL",
+        "JWT",
+        "SVG charts",
+        "Motion",
+        "Netlify"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 47
+        }
+      ],
+      "userCommits": 47,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 3,
+      "totalCommits": 50,
+      "dates": {
+        "created": "2026-09-29",
+        "lastPush": "2026-09-30",
+        "firstUserCommit": "2026-08-18",
+        "lastUserCommit": "2026-09-30"
+      },
+      "summary": "Reboot01 GraphQL profile project: sign in with a Reboot01 account to see XP, level, audits, skills as a character sheet with hand-built SVG charts.",
+      "readmeHighlights": [
+        "GraphQL + JWT auth",
+        "Hand-built SVG charts",
+        "Dark fantasy theme"
+      ],
+      "liveDemo": {
+        "url": "https://hussainali7.netlify.app/",
+        "status": "verified",
+        "kind": "full app",
+        "evidence": "HTTP 200; <title> is 'graphql' (default Vite title); Playwright shows 'REBOOT GUILD HALL — enter the hall, traveler' login form. Login needs a Reboot01 account; README links this URL. Handle 'hussainali7' = his Reboot01/Netlify handle.",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "No trailers/agent files.",
+      "evidence": [
+        "https://github.com/hussainhht/Reboot-Guild-Hall"
+      ],
+      "notes": "CV annotation links the Netlify URL (github.io 404s)."
+    },
+    {
+      "slug": "itcs333-study",
+      "name": "itcs333-study",
+      "displayNameGuess": "itcs333-study",
+      "repo": "hussainhht/itcs333-study",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE midterm-lab study material incl. prompt material.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "academic"
+      ],
+      "languages": {
+        "TypeScript": 96.9,
+        "CSS": 1.6,
+        "PowerShell": 0.7,
+        "Shell": 0.5
+      },
+      "technologies": [
+        "TypeScript"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 3
+        }
+      ],
+      "userCommits": 3,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 3,
+      "dates": {
+        "created": "2026-07-18",
+        "lastPush": "2026-07-18",
+        "firstUserCommit": "2026-07-18",
+        "lastUserCommit": "2026-07-18"
+      },
+      "summary": "Private ITCS333 midterm lab + prompt material.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "promt-material dir.",
+      "evidence": [
+        "https://github.com/hussainhht/itcs333-study"
+      ],
+      "notes": "PRIVATE - metadata only."
+    },
+    {
+      "slug": "itcs333-lap",
+      "name": "itcs333-lap",
+      "displayNameGuess": "itcs333-lap",
+      "repo": "hussainhht/itcs333-lap",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE course lab assignment.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "academic"
+      ],
+      "languages": {
+        "HTML": 95.3,
+        "CSS": 4.7
+      },
+      "technologies": [
+        "HTML"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 2
+        }
+      ],
+      "userCommits": 2,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 2,
+      "dates": {
+        "created": "2026-07-10",
+        "lastPush": "2026-07-12",
+        "firstUserCommit": "2026-07-10",
+        "lastUserCommit": "2026-07-12"
+      },
+      "summary": "Private ITCS333 assignment 1.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/itcs333-lap"
+      ],
+      "notes": "PRIVATE - metadata only."
+    },
+    {
+      "slug": "live-support-hub",
+      "name": "live-support-hub",
+      "displayNameGuess": "Live Support Hub",
+      "repo": "hussainhht/live-support-hub",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Small Go WebSocket helpdesk backend; thin repo (2 commits).",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "Go": 100
+      },
+      "technologies": [
+        "Go",
+        "WebSocket"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 2
+        }
+      ],
+      "userCommits": 2,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 2,
+      "dates": {
+        "created": "2026-07-01",
+        "lastPush": "2026-07-01",
+        "firstUserCommit": "2026-07-01",
+        "lastUserCommit": "2026-07-01"
+      },
+      "summary": "Real-time ticketing/helpdesk SPA with WebSocket live chat and persistent history (per README).",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/live-support-hub"
+      ],
+      "notes": "Only backend/ present in repo."
+    },
+    {
+      "slug": "real-time-forum-old",
+      "name": "real-time-forum-old",
+      "displayNameGuess": "real-time-forum-old",
+      "repo": "hussainhht/real-time-forum-old",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE earlier incarnation of real-time-forum (duplicate).",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "JavaScript": 41.7,
+        "CSS": 35,
+        "Go": 23.1
+      },
+      "technologies": [
+        "Go",
+        "JavaScript"
+      ],
+      "status": "archived",
+      "teamOrSolo": "team",
+      "teamSize": 2,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 88
+        },
+        {
+          "login": "NawraaSayed",
+          "commits": 12
+        }
+      ],
+      "userCommits": 88,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 1,
+      "totalCommits": 101,
+      "dates": {
+        "created": "2026-05-02",
+        "lastPush": "2026-06-11",
+        "firstUserCommit": "2026-01-18",
+        "lastUserCommit": "2026-06-11"
+      },
+      "summary": "Private predecessor of real-time-forum; 101 commits (user 88, NawraaSayed 12).",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/real-time-forum-old"
+      ],
+      "notes": "PRIVATE - metadata only. History only (first commit 2026-01-18)."
+    },
+    {
+      "slug": "database-management-systems-05",
+      "name": "DATABASE-MANAGEMENT-SYSTEMS-05",
+      "displayNameGuess": "Research Publication Tracker",
+      "repo": "hussainhht/DATABASE-MANAGEMENT-SYSTEMS-05",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "ITCS285 DB course project (Go + SQL, report PDF); 2 Copilot co-author trailers.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "academic"
+      ],
+      "languages": {
+        "Go": 49.3,
+        "HTML": 22.2,
+        "JavaScript": 20.7,
+        "CSS": 7.8
+      },
+      "technologies": [
+        "Go",
+        "SQL"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 2,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 18
+        },
+        {
+          "login": "hussainhht",
+          "commits": 5
+        }
+      ],
+      "userCommits": 5,
+      "userCommitsViaAltLogin": 18,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 23,
+      "dates": {
+        "created": "2026-04-26",
+        "lastPush": "2026-05-21",
+        "firstUserCommit": "2026-04-26",
+        "lastUserCommit": "2026-05-21"
+      },
+      "summary": "University of Bahrain ITCS285 final project (submitted 17 May 2026): research publication tracker with schema, report and code.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "partial",
+      "aiEvidence": "2 Co-authored-by: Copilot trailers.",
+      "evidence": [
+        "https://github.com/hussainhht/DATABASE-MANAGEMENT-SYSTEMS-05"
+      ],
+      "notes": "Repo holds report .pdf/.docx with student IDs in filenames - do not republish."
+    },
+    {
+      "slug": "net-cat",
+      "name": "net-cat",
+      "displayNameGuess": "net-cat TCP Chat",
+      "repo": "hussainhht/net-cat",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "HIDDEN GEM: concurrent Go TCP chat server with rooms and an admin TUI; 44 user commits.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "systems"
+      ],
+      "languages": {
+        "Go": 100
+      },
+      "technologies": [
+        "Go",
+        "TCP",
+        "TUI"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 3,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 44
+        },
+        {
+          "login": "l3acler",
+          "commits": 19
+        },
+        {
+          "login": "basayed",
+          "commits": 12
+        }
+      ],
+      "userCommits": 44,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 77,
+      "dates": {
+        "created": "2026-05-08",
+        "lastPush": "2026-05-08",
+        "firstUserCommit": "2025-08-03",
+        "lastUserCommit": "2026-05-08"
+      },
+      "summary": "Concurrent TCP chat server (10 clients, rooms, history, admin TUI to kick users) made at Reboot Coding Institute.",
+      "readmeHighlights": [
+        "Rooms + history sync",
+        "Admin TUI"
+      ],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "None.",
+      "evidence": [
+        "https://github.com/hussainhht/net-cat"
+      ],
+      "notes": "Team mirror l3acler/Netcat."
+    },
+    {
+      "slug": "atm-management-system",
+      "name": "atm-management-system",
+      "displayNameGuess": "ATM Management System",
+      "repo": "hussainhht/atm-management-system",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "HIDDEN GEM (systems range): C console banking app, 25 user commits.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "systems",
+        "academic"
+      ],
+      "languages": {
+        "C": 99.7
+      },
+      "technologies": [
+        "C"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 25
+        },
+        {
+          "login": "Coder1002",
+          "commits": 1
+        }
+      ],
+      "userCommits": 25,
+      "userCommitsViaAltLogin": 1,
+      "userCommitsUnlinkedNameMatch": 1,
+      "totalCommits": 27,
+      "dates": {
+        "created": "2026-05-06",
+        "lastPush": "2026-05-06",
+        "firstUserCommit": "2026-02-02",
+        "lastUserCommit": "2026-02-11"
+      },
+      "summary": "Console ATM in C: registration/login, multiple accounts, deposits/withdrawals, interest, text-file persistence.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "None.",
+      "evidence": [
+        "https://github.com/hussainhht/atm-management-system"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "coding-forum",
+      "name": "Coding-Forum",
+      "displayNameGuess": "Coding-Forum (private copy)",
+      "repo": "hussainhht/Coding-Forum",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE duplicate of Forum with TLS certs/encrypted db committed.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "Go": 44.4,
+        "HTML": 28.7,
+        "CSS": 26.5
+      },
+      "technologies": [
+        "Go"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 3
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 3,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 3,
+      "dates": {
+        "created": "2026-05-06",
+        "lastPush": "2026-05-06",
+        "firstUserCommit": "2026-03-08",
+        "lastUserCommit": "2026-03-08"
+      },
+      "summary": "Private Go forum copy (3 commits via Coder1002 account).",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/Coding-Forum"
+      ],
+      "notes": "PRIVATE - metadata only. server.key/.crt present in repo - secrets hygiene; never link."
+    },
+    {
+      "slug": "tetris-optimizer",
+      "name": "tetris-optimizer",
+      "displayNameGuess": "Tetris Optimizer",
+      "repo": "hussainhht/tetris-optimizer",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Go backtracking tetromino-packing solver; small algorithm piece.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "algorithm"
+      ],
+      "languages": {
+        "Go": 89,
+        "Shell": 11
+      },
+      "technologies": [
+        "Go",
+        "Backtracking"
+      ],
+      "status": "complete",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 4
+        },
+        {
+          "login": "Coder1002",
+          "commits": 1
+        }
+      ],
+      "userCommits": 4,
+      "userCommitsViaAltLogin": 1,
+      "userCommitsUnlinkedNameMatch": 2,
+      "totalCommits": 7,
+      "dates": {
+        "created": "2026-05-02",
+        "lastPush": "2026-05-02",
+        "firstUserCommit": "2026-02-14",
+        "lastUserCommit": "2026-04-30"
+      },
+      "summary": "Reads tetrominoes from a file, validates them, and backtracks to the smallest square board.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "None.",
+      "evidence": [
+        "https://github.com/hussainhht/tetris-optimizer"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "learn-gsap",
+      "name": "learn-GSAP-",
+      "displayNameGuess": "Learn GSAP",
+      "repo": "hussainhht/learn-GSAP-",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "GSAP learning log + dead Vercel homepage; skill evidence for GSAP.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "learning"
+      ],
+      "languages": {
+        "JavaScript": 61.5,
+        "CSS": 37.2,
+        "HTML": 1.3
+      },
+      "technologies": [
+        "GSAP",
+        "React",
+        "Vite",
+        "Tailwind"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 16
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 16,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 16,
+      "dates": {
+        "created": "2026-03-22",
+        "lastPush": "2026-03-28",
+        "firstUserCommit": "2026-03-22",
+        "lastUserCommit": "2026-03-28"
+      },
+      "summary": "Follow-along notes/code for a GSAP crash-course video; all 16 commits via Coder1002 account.",
+      "readmeHighlights": [],
+      "liveDemo": {
+        "url": "https://orang-juse.vercel.app",
+        "status": "broken",
+        "kind": "dead",
+        "evidence": "Repo homepage field. HTTP 404, body 'DEPLOYMENT_NOT_FOUND' (Vercel).",
+        "checkedAt": "2026-12-06T23:15:14.444Z"
+      },
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/learn-GSAP-"
+      ],
+      "notes": "R3 reviews deeply."
+    },
+    {
+      "slug": "gsap-cc-starter",
+      "name": "gsap-cc-starter",
+      "displayNameGuess": "GSAP Crash Course starter",
+      "repo": "hussainhht/gsap-cc-starter",
+      "visibility": "public",
+      "fork": true,
+      "forkParent": "jsmastery-pro/gsap-cc-starter",
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Fork of jsmastery-pro starter; no original work.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "learning"
+      ],
+      "languages": {
+        "JavaScript": 95,
+        "CSS": 3.1,
+        "HTML": 1.9
+      },
+      "technologies": [
+        "GSAP",
+        "React",
+        "Vite"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "basedhound",
+          "commits": 2
+        },
+        {
+          "login": "Coder1002",
+          "commits": 2
+        },
+        {
+          "login": "TidbitsJS",
+          "commits": 1
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 2,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 5,
+      "dates": {
+        "created": "2026-03-22",
+        "lastPush": "2026-03-22",
+        "firstUserCommit": "2026-03-22",
+        "lastUserCommit": "2026-03-22"
+      },
+      "summary": "Fork of jsmastery-pro tutorial starter; 2 commits by Coder1002 account.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/gsap-cc-starter"
+      ],
+      "notes": "Upstream demo gsap-crash-course.vercel.app is not the user's."
+    },
+    {
+      "slug": "ai-founder",
+      "name": "ai-founder",
+      "displayNameGuess": "AI Founder",
+      "repo": "hussainhht/ai-founder",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Frontend-only AI tools discovery homepage; early prototype.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "TypeScript": 97.1,
+        "CSS": 2.3,
+        "JavaScript": 0.6
+      },
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 7
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 7,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 7,
+      "dates": {
+        "created": "2026-03-17",
+        "lastPush": "2026-03-18",
+        "firstUserCommit": "2026-03-17",
+        "lastUserCommit": "2026-03-18"
+      },
+      "summary": "Frontend-only homepage UI for an AI tools discovery platform with static data.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "deep-research-report.md in repo.",
+      "evidence": [
+        "https://github.com/hussainhht/ai-founder"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "maths",
+      "name": "maths",
+      "displayNameGuess": "maths (Polytechnic notes)",
+      "repo": "hussainhht/maths",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE, 2 commits, looks like a client/study site with payment pages.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "HTML": 50.8,
+        "Go": 21.5,
+        "CSS": 16.9,
+        "JavaScript": 10.8
+      },
+      "technologies": [
+        "HTML",
+        "JavaScript"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 2
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 2,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 2,
+      "dates": {
+        "created": "2026-01-04",
+        "lastPush": "2026-01-04",
+        "firstUserCommit": "2026-01-04",
+        "lastUserCommit": "2026-01-04"
+      },
+      "summary": "Private site with exam-info/statistics/support/terms pages and an SQLite db.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/maths"
+      ],
+      "notes": "PRIVATE - metadata only. Contains polytechnic_notes.db - private data risk."
+    },
+    {
+      "slug": "family-tree",
+      "name": "famle-tree",
+      "displayNameGuess": "Family Tree Builder",
+      "repo": "hussainhht/famle-tree",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Small interactive family tree app; prompt files committed (AI-assisted).",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "JavaScript": 49.9,
+        "HTML": 34.2,
+        "CSS": 15.9
+      },
+      "technologies": [
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "File System Access API"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 5
+        },
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 5,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 6,
+      "dates": {
+        "created": "2025-12-12",
+        "lastPush": "2025-12-14",
+        "firstUserCommit": "2025-12-12",
+        "lastUserCommit": "2025-12-14"
+      },
+      "summary": "Pan/zoom family tree with origin tracking, JSON import/export and print.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "partial",
+      "aiEvidence": "prompt.html + promt.md in repo.",
+      "evidence": [
+        "https://github.com/hussainhht/famle-tree"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "rooted-tree",
+      "name": "roted-tree",
+      "displayNameGuess": "Rooted Tree",
+      "repo": "hussainhht/roted-tree",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "PRIVATE; tree visualisation, docs-heavy; has a (dead) Pages config.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "JavaScript": 64.5,
+        "CSS": 32.3,
+        "HTML": 3.2
+      },
+      "technologies": [
+        "JavaScript"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 9
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 9,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 9,
+      "dates": {
+        "created": "2025-10-30",
+        "lastPush": "2025-12-08",
+        "firstUserCommit": "2025-10-30",
+        "lastUserCommit": "2025-11-19"
+      },
+      "summary": "Private repo with ARCHITECTURE/ANIMATION_GUIDE docs for a tree visualiser; 9 commits via Coder1002 account.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "Docs-style .md set suggests AI assistance (UNVERIFIED).",
+      "evidence": [
+        "https://github.com/hussainhht/roted-tree",
+        "https://hussainhht.github.io/roted-tree/"
+      ],
+      "notes": "PRIVATE - metadata only. github.io/roted-tree 404."
+    },
+    {
+      "slug": "itcs214-projet",
+      "name": "itcs214-projet",
+      "displayNameGuess": "ITCS214 Java project",
+      "repo": "hussainhht/itcs214-projet",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "University Java course project; README is VS Code boilerplate.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "academic"
+      ],
+      "languages": {
+        "Java": 100
+      },
+      "technologies": [
+        "Java"
+      ],
+      "status": "complete",
+      "teamOrSolo": "team",
+      "teamSize": 3,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 10
+        },
+        {
+          "login": "yalkhedri0",
+          "commits": 10
+        },
+        {
+          "login": "mrymm-b",
+          "commits": 1
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 10,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 21,
+      "dates": {
+        "created": "2025-11-13",
+        "lastPush": "2025-12-07",
+        "firstUserCommit": "2025-11-13",
+        "lastUserCommit": "2025-12-07"
+      },
+      "summary": "Java project for ITCS214 with PDF brief; teammates yalkhedri0 (thunder-bh) and mrymm-b.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "IMPROVEMENTS.md present.",
+      "evidence": [
+        "https://github.com/hussainhht/itcs214-projet"
+      ],
+      "notes": "Commits all via Coder1002 account (author name hussainali7)."
+    },
+    {
+      "slug": "ai-muraqaba",
+      "name": "AI-Muraqaba",
+      "displayNameGuess": "AI Muraqaba",
+      "repo": "hussainhht/AI-Muraqaba",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Arabic daily self-accountability web app idea; very small.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "web-app",
+        "creative"
+      ],
+      "languages": {
+        "JavaScript": 41.3,
+        "CSS": 30.7,
+        "HTML": 28
+      },
+      "technologies": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 5
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 5,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 5,
+      "dates": {
+        "created": "2025-10-28",
+        "lastPush": "2025-10-28",
+        "firstUserCommit": "2025-10-28",
+        "lastUserCommit": "2025-10-28"
+      },
+      "summary": "Arabic/English web app for daily spiritual self-accounting; 5 commits.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/AI-Muraqaba"
+      ],
+      "notes": "Religious content - leader to decide suitability."
+    },
+    {
+      "slug": "linearlab",
+      "name": "LinearLab",
+      "displayNameGuess": "LinearLab (empty)",
+      "repo": "hussainhht/LinearLab",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": true,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Empty duplicate of LinearLab_.",
+      "ownerDecisionNeeded": false,
+      "category": [],
+      "languages": {},
+      "technologies": [],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 0,
+      "dates": {
+        "created": "2025-10-23",
+        "lastPush": "2025-10-23",
+        "firstUserCommit": null,
+        "lastUserCommit": null
+      },
+      "summary": "Empty repository.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/LinearLab"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "wain-garagna",
+      "name": "wain-garagna",
+      "displayNameGuess": "Wain Garagna",
+      "repo": "hussainhht/wain-garagna",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Prototype web app with Python/Node servers and SQLite; README minimal (\"car-sandwich\").",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "web-app"
+      ],
+      "languages": {
+        "HTML": 52.1,
+        "JavaScript": 23.5,
+        "CSS": 13.2,
+        "Python": 10.6,
+        "Batchfile": 0.5
+      },
+      "technologies": [
+        "Python",
+        "Node.js",
+        "SQLite",
+        "HTML"
+      ],
+      "status": "prototype",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 8
+        },
+        {
+          "login": "hussainhht",
+          "commits": 3
+        }
+      ],
+      "userCommits": 3,
+      "userCommitsViaAltLogin": 8,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 11,
+      "dates": {
+        "created": "2025-10-10",
+        "lastPush": "2025-10-11",
+        "firstUserCommit": "2025-10-10",
+        "lastUserCommit": "2025-10-11"
+      },
+      "summary": "Small ordering-style web prototype (db migration scripts, tests).",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/wain-garagna"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "finding-exoplanets",
+      "name": "Finding-exoplanets",
+      "displayNameGuess": "Finding Exoplanets",
+      "repo": "hussainhht/Finding-exoplanets",
+      "visibility": "public",
+      "fork": true,
+      "forkParent": "mohaabdulla/Finding-exoplanets",
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Fork of teammate repo; NASA KOI ML classifier (IsolationForest + RF/DT/LR); 3 user commits.",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "research",
+        "hackathon"
+      ],
+      "languages": {
+        "HTML": 88.2,
+        "Python": 8.1,
+        "JavaScript": 1.8,
+        "CSS": 1.7
+      },
+      "technologies": [
+        "Python",
+        "scikit-learn",
+        "Flask"
+      ],
+      "status": "archived",
+      "teamOrSolo": "team",
+      "teamSize": 5,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 3
+        },
+        {
+          "login": "Copilot",
+          "commits": 2
+        },
+        {
+          "login": "mohaabdulla",
+          "commits": 1
+        },
+        {
+          "login": "NawraaSayed",
+          "commits": 1
+        }
+      ],
+      "userCommits": 3,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 23,
+      "dates": {
+        "created": "2025-10-05",
+        "lastPush": "2025-10-05",
+        "firstUserCommit": "2025-10-05",
+        "lastUserCommit": "2025-10-05"
+      },
+      "summary": "Two-stage exoplanet classifier on NASA Kepler KOI data (anomaly detection then classification). Upstream mohaabdulla/Finding-exoplanets lists hussainhht 3, Copilot 2, mohaabdulla 1, NawraaSayed 1 as contributors.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "partial",
+      "aiEvidence": "2 commits by copilot-swe-agent[bot].",
+      "evidence": [
+        "https://github.com/hussainhht/Finding-exoplanets"
+      ],
+      "notes": "\"NASA Space Apps 2025\" NOT stated in README (UNVERIFIED; repo dates 2025-10-03..05 plausible). Keynote .pptx in repo."
+    },
+    {
+      "slug": "my-md",
+      "name": "my.md",
+      "displayNameGuess": "my.md (notes vault)",
+      "repo": "hussainhht/my.md",
+      "visibility": "private",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "PRIVATE Obsidian notes (Reboot study notes).",
+      "ownerDecisionNeeded": true,
+      "category": [
+        "learning"
+      ],
+      "languages": {
+        "Go": 100
+      },
+      "technologies": [
+        "Markdown",
+        "Obsidian"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 4
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 4,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 4,
+      "dates": {
+        "created": "2025-08-22",
+        "lastPush": "2025-09-12",
+        "firstUserCommit": "2025-08-22",
+        "lastUserCommit": "2025-09-12"
+      },
+      "summary": "Private personal notes vault.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "unknown",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/my.md"
+      ],
+      "notes": "PRIVATE - metadata only. Personal."
+    },
+    {
+      "slug": "solveproblom",
+      "name": "SolveProblom",
+      "displayNameGuess": "SolveProblom",
+      "repo": "hussainhht/SolveProblom",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Go \"easy day1\" exercise stub.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "learning"
+      ],
+      "languages": {
+        "Go": 100
+      },
+      "technologies": [
+        "Go"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "Coder1002",
+          "commits": 2
+        }
+      ],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 2,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 2,
+      "dates": {
+        "created": "2025-08-17",
+        "lastPush": "2025-08-17",
+        "firstUserCommit": "2025-08-17",
+        "lastUserCommit": "2025-08-17"
+      },
+      "summary": "Day-1 Go exercises.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/SolveProblom"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "leetcode",
+      "name": "leetcode",
+      "displayNameGuess": "leetcode (empty)",
+      "repo": "hussainhht/leetcode",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": true,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Empty.",
+      "ownerDecisionNeeded": false,
+      "category": [],
+      "languages": {},
+      "technologies": [],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [],
+      "userCommits": 0,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 0,
+      "dates": {
+        "created": "2025-08-17",
+        "lastPush": "2025-08-17",
+        "firstUserCommit": null,
+        "lastUserCommit": null
+      },
+      "summary": "Empty repository.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/leetcode"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "solveproblem",
+      "name": "SolveProblem",
+      "displayNameGuess": "SolveProblem",
+      "repo": "hussainhht/SolveProblem",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Single README commit.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "learning"
+      ],
+      "languages": {},
+      "technologies": [],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 1,
+      "dates": {
+        "created": "2025-08-17",
+        "lastPush": "2025-08-17",
+        "firstUserCommit": "2025-08-17",
+        "lastUserCommit": "2025-08-17"
+      },
+      "summary": "Only a README.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/SolveProblem"
+      ],
+      "notes": ""
+    },
+    {
+      "slug": "gamegen",
+      "name": "AI-Gaming",
+      "displayNameGuess": "GameGen (AI-Gaming)",
+      "repo": "hussainhht/AI-Gaming",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "T3",
+      "tierRationale": "Early (Jun 2025) React no-code game tool built via OpenAI Codex branches.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "tool",
+        "learning"
+      ],
+      "languages": {
+        "JavaScript": 69.2,
+        "CSS": 16.5,
+        "HTML": 10.7,
+        "Go": 3.5
+      },
+      "technologies": [
+        "React",
+        "Tailwind",
+        "Vite",
+        "Go",
+        "JavaScript"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 28
+        },
+        {
+          "login": "Coder1002",
+          "commits": 3
+        }
+      ],
+      "userCommits": 28,
+      "userCommitsViaAltLogin": 3,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 31,
+      "dates": {
+        "created": "2025-06-28",
+        "lastPush": "2025-08-04",
+        "firstUserCommit": "2025-06-28",
+        "lastUserCommit": "2025-08-04"
+      },
+      "summary": "No-code classic-game maker UI (templates, reskin prompt page, packaging script); 12 PRs merged from codex/* branches.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "majority",
+      "aiEvidence": "12 PRs from codex/* branches (PR titles like \"Implement React GameGen tool\"); README in Arabic.",
+      "evidence": [
+        "https://github.com/hussainhht/AI-Gaming"
+      ],
+      "notes": "Earliest substantive project."
+    },
+    {
+      "slug": "java-hht",
+      "name": "java-hht-",
+      "displayNameGuess": "java-hht-",
+      "repo": "hussainhht/java-hht-",
+      "visibility": "public",
+      "fork": false,
+      "forkParent": null,
+      "isEmpty": false,
+      "tierProposal": "EXCLUDE",
+      "tierRationale": "Single hello.py, Mar 2025 - the account's first repo.",
+      "ownerDecisionNeeded": false,
+      "category": [
+        "learning"
+      ],
+      "languages": {
+        "Python": 100
+      },
+      "technologies": [
+        "Python"
+      ],
+      "status": "archived",
+      "teamOrSolo": "solo",
+      "teamSize": 1,
+      "contributors": [
+        {
+          "login": "hussainhht",
+          "commits": 1
+        }
+      ],
+      "userCommits": 1,
+      "userCommitsViaAltLogin": 0,
+      "userCommitsUnlinkedNameMatch": 0,
+      "totalCommits": 1,
+      "dates": {
+        "created": "2025-02-23",
+        "lastPush": "2025-03-09",
+        "firstUserCommit": "2025-03-09",
+        "lastUserCommit": "2025-03-09"
+      },
+      "summary": "One hello.py file.",
+      "readmeHighlights": [],
+      "liveDemo": null,
+      "aiInvolvement": "none-found",
+      "aiEvidence": "",
+      "evidence": [
+        "https://github.com/hussainhht/java-hht-"
+      ],
+      "notes": "Earliest repo (2025-02-23): journey timeline start."
+    }
+  ],
+  "collaborativeReposOutsideAccount": [
+    {
+      "repo": "l3acler/Forum",
+      "role": "team repo (Reboot01 group)",
+      "contrib": {
+        "hussainhht": 111,
+        "Coder1002": 81,
+        "l3acler": 66,
+        "basayed": 35,
+        "shalkaabi": 6
+      },
+      "note": "Mirror of hussainhht/Forum---A-Programming-Community-Platform"
+    },
+    {
+      "repo": "l3acler/lem-in",
+      "role": "team repo (Reboot01 group)",
+      "contrib": {
+        "Coder1002": 41,
+        "basayed": 20,
+        "l3acler": 19,
+        "hussainhht": 5
+      },
+      "note": "Mirror of 3d-lim-in-solver base"
+    },
+    {
+      "repo": "l3acler/make-your-game",
+      "role": "teammate copy (REBOOT fighting game)",
+      "contrib": {
+        "Coder1002": 67,
+        "hussainhht": 2
+      },
+      "note": "NOT Bomberman"
+    },
+    {
+      "repo": "l3acler/Netcat",
+      "role": "team repo",
+      "contrib": {
+        "Coder1002": 43,
+        "l3acler": 19,
+        "basayed": 12
+      }
+    },
+    {
+      "repo": "l3acler/ascii-art-web",
+      "role": "team repo",
+      "contrib": {
+        "Coder1002": 30,
+        "l3acler": 21,
+        "basayed": 4
+      }
+    },
+    {
+      "repo": "mohaabdulla/Finding-exoplanets",
+      "role": "upstream of user fork (NASA KOI ML)",
+      "contrib": {
+        "hussainhht": 3,
+        "Copilot": 2,
+        "mohaabdulla": 1,
+        "NawraaSayed": 1
+      }
+    },
+    {
+      "repo": "MJ5-byte/fils-pay",
+      "role": "upstream of user fork (FilsPay hackathon base)",
+      "contrib": {},
+      "note": "User PR #11 open (\"Speedup/fork mined fixes\"); contributors API empty"
+    }
+  ],
+  "nonAccountEvidence": {
+    "prs": "gh search prs --author hussainhht: 31 PRs, all inside own repos except MJ5-byte/fils-pay#11 (open)",
+    "orgs": "public orgs: none",
+    "recentPublicEvents": "Spacial-Network pushes 2026-11-05/06/08; Devil-Patrick 2026-12-06"
+  }
+}
