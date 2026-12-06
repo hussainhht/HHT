@@ -1,0 +1,246 @@
+/* ==========================================================================
+   Base — modern reset, type defaults, focus, selection, view transitions
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -moz-text-size-adjust: none;
+  hanging-punctuation: first last;
+  scroll-padding-top: calc(var(--header-h) + var(--s-5));
+  scrollbar-color: var(--c-graphite-2) var(--c-obsidian);
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: var(--lh-text);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  overflow-x: clip;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--line-strong);
+  transition: text-decoration-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: var(--accent-text);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+em > .serif,
+.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+hr {
+  border: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* — Focus — always visible for keyboard users, crimson-red ring, offset off the element — */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-red);
+  outline-offset: 3px;
+  border-radius: var(--r-0);
+}
+
+/* — Selection — */
+::selection {
+  background: var(--c-crimson);
+  color: var(--c-platinum);
+}
+
+/* — Scrollbar (WebKit) — */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--c-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--c-graphite-2);
+  border: 2px solid var(--c-obsidian);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2a2a31;
+}
+
+/* — Cross-document View Transitions (progressive; no client router) — */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: 200ms var(--ease-io) both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 280ms var(--ease-out) both vt-rise-in;
+}
+
+::view-transition-group(site-header) {
+  animation-duration: 0s;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* — Motion-ready states (JS adds .js-motion to <html>; without JS everything is visible) — */
+.js-motion [data-reveal='fade'],
+.js-motion [data-reveal='lines'] {
+  opacity: 0;
+}
+
+/* — Reduced motion: instant, fade-only — */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js-motion [data-reveal='fade'],
+  .js-motion [data-reveal='lines'] {
+    opacity: 1;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
