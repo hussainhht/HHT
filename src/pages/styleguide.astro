@@ -1,0 +1,556 @@
+---
+/**
+ * /styleguide/ — internal review sheet (noindex, excluded from sitemap, not linked).
+ * Renders every token, type role, component, motion sample and the lazy 3D kit.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import Monogram from '@/components/Monogram.astro';
+import Button from '@/components/Button.astro';
+import Tag from '@/components/Tag.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import Crosshair from '@/components/Crosshair.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import SceneFrame from '@/components/SceneFrame.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import ProjectCardFeature from '@/components/ProjectCardFeature.astro';
+import ProjectCardSplit from '@/components/ProjectCardSplit.astro';
+import ProjectRow from '@/components/ProjectRow.astro';
+import Filters from '@/components/Filters.astro';
+import Timeline from '@/components/Timeline.astro';
+import SkillMap from '@/components/SkillMap.astro';
+import { buildDimensions } from '@/lib/filters';
+import { FILTER_SPEC, getProjects, projectFacets } from '@/lib/projects';
+import { deriveSkillMap } from '@/lib/skills';
+import type { DiagramGraph } from '@/lib/diagram/layout';
+
+const projects = await getProjects();
+const dims = buildDimensions(projects.map(projectFacets), FILTER_SPEC);
+const skill = deriveSkillMap(projects);
+
+const colors = [
+  ['--c-obsidian', '#0B0B0D', 'Page'],
+  ['--c-graphite', '#151518', 'Surface'],
+  ['--c-graphite-2', '#1C1C21', 'Raised'],
+  ['--c-crimson', '#B91C1C', 'Signature'],
+  ['--c-red', '#EF4444', 'Small red text / focus'],
+  ['--c-titanium', '#A1A1AA', 'Secondary'],
+  ['--c-platinum', '#F5F5F5', 'Primary text'],
+  ['--c-paper', '#F2F1EE', 'Paper sheet'],
+];
+const scale = [
+  ['t-display', '--fs-display', 'Display'],
+  ['t-3xl', '--fs-3xl', 'Sheet title'],
+  ['t-2xl', '--fs-2xl', 'Section'],
+  ['t-xl', '--fs-xl', 'Subhead'],
+  ['t-lg', '--fs-lg', 'Lead'],
+];
+const space = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192];
+
+const tetrisGraph: DiagramGraph = {
+  nodes: [
+    { id: 'cli', label: 'CLI / input file', layer: 'interface', detail: 'Reads one path argument; prints ERROR on bad usage.' },
+    { id: 'parse', label: 'Validation and normalization', layer: 'domain', detail: 'Checks syntax and 4-cell connectivity, normalises offsets.' },
+    { id: 'search', label: 'Backtracking search', layer: 'domain', detail: 'Grows the square from the area lower bound.' },
+    { id: 'board', label: 'Square board / stdout', layer: 'output', detail: 'Prints labelled rows.' },
+  ],
+  edges: [
+    { from: 'cli', to: 'parse', label: 'LF-separated 4×4 blocks' },
+    { from: 'parse', to: 'search', label: 'fixed offsets and labels' },
+    { from: 'search', to: 'board', label: 'first feasible square' },
+  ],
+};
+
+// Illustrative sample only (styleguide) — not a claim about any project's architecture.
+const sampleGraph: DiagramGraph = {
+  nodes: [
+    { id: 'ui', label: 'Web client', layer: 'client', detail: 'Renders views; opens a socket.' },
+    { id: 'scene', label: '3D scene', layer: 'client', detail: 'Lazy WebGL view.' },
+    { id: 'api', label: 'HTTP API', layer: 'service', detail: 'Validates and authorises requests.' },
+    { id: 'hub', label: 'Real-time hub', layer: 'service', detail: 'Fans events out to subscribers.' },
+    { id: 'jobs', label: 'Background jobs', layer: 'service' },
+    { id: 'db', label: 'Relational store', layer: 'data', detail: 'Transactions for membership changes.' },
+    { id: 'files', label: 'File storage', layer: 'data' },
+  ],
+  edges: [
+    { from: 'ui', to: 'api', label: 'REST' },
+    { from: 'ui', to: 'hub', label: 'events' },
+    { from: 'api', to: 'db', label: 'SQL' },
+    { from: 'hub', to: 'db' },
+    { from: 'jobs', to: 'files' },
+    { from: 'scene', to: 'files', label: 'assets' },
+    { from: 'api', to: 'jobs' },
+  ],
+};
+---
+
+<BaseLayout title="Styleguide" description="Internal design-system review sheet." noindex>
+  <section class="section container sg-hero">
+    <SectionHeader sheet="SG-00" kicker="Internal · noindex" as="h1" size="3xl" title="Styleguide" reveal />
+    <p class="t-lg measure t-muted">Every token, role and component of The Crimson Architect, rendered from source. Not linked from the site.</p>
+    <nav aria-label="Styleguide sections" class="sg-toc cluster">
+      {
+        ['tokens', 'type', 'brand', 'controls', 'evidence', 'blocks', 'diagram', 'projects', 'data', 'motion', 'three', 'paper'].map((id) => (
+          <a class="t-mono" href={`#sg-${id}`}>{id}</a>
+        ))
+      }
+    </nav>
+  </section>
+
+  <section class="section container" id="sg-tokens" aria-labelledby="sg-tokens-h">
+    <SectionHeader sheet="SG-01" kicker="Colour" title="Tokens" id="sg-tokens-h" />
+    <ul class="swatches" role="list">
+      {
+        colors.map(([token, hex, role]) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background:var(${token})`} />
+            <span class="t-mono">{token}</span>
+            <span class="t-label">
+              {hex} · {role}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="t-label sg-sub">Spacing (px)</h3>
+    <ul class="space" role="list">
+      {
+        space.map((s) => (
+          <li>
+            <span class="space__bar" style={`width:${s}px`} />
+            <span class="t-mono">{s}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container" id="sg-type" aria-labelledby="sg-type-h">
+    <SectionHeader sheet="SG-02" kicker="Typography" title="Type roles" id="sg-type-h" />
+    <div class="stack stack-lg">
+      {
+        scale.map(([cls, token, role]) => (
+          <div class="type-row">
+            <span class="t-label">
+              {role} · {token}
+            </span>
+            <p class={cls}>Crimson Architect</p>
+          </div>
+        ))
+      }
+      <div class="type-row">
+        <span class="t-label">Condensed numerals</span>
+        <p class="t-3xl t-condensed">2024 — 2026</p>
+      </div>
+      <div class="type-row">
+        <span class="t-label">Text · Archivo 100 · 1.6</span>
+        <p class="measure">
+          Each project starts with the outcome, then how. Short sentences. Verbs over adjectives. Numbers come with their provenance, and anything
+          simulated says so on the label.
+        </p>
+      </div>
+      <div class="type-row">
+        <span class="t-label">Editorial accent · Instrument Serif Italic</span>
+        <p class="t-2xl t-mixed">Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.</p>
+      </div>
+      <div class="type-row">
+        <span class="t-label">Technical · JetBrains Mono</span>
+        <p class="t-mono">A-01 / Selected work · SHEET 01 / 03 · 26.07°N 50.55°E</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="sg-brand" aria-labelledby="sg-brand-h">
+    <SectionHeader sheet="SG-03" kicker="Brand" title="Monogram" id="sg-brand-h" />
+    <div class="mono-row">
+      {
+        [16, 24, 32, 64, 128].map((s) => (
+          <figure class="mono-cell">
+            <Monogram size={s} />
+            <figcaption class="t-label">{s}px</figcaption>
+          </figure>
+        ))
+      }
+      <figure class="mono-cell">
+        <Monogram size={220} orbit title="HHT monogram with orbit" />
+        <figcaption class="t-label">220px · orbit</figcaption>
+      </figure>
+    </div>
+    <div class="crosshairs cluster">
+      <span class="t-label">Crosshair</span>
+      <Crosshair />
+      <Crosshair tone="muted" size={15} />
+      <Crosshair tone="accent" size={21} />
+      <span class="xh-demo"><Crosshair pos="tl" /><Crosshair pos="tr" /><Crosshair pos="bl" /><Crosshair pos="br" /><span class="t-label">corners</span></span>
+    </div>
+  </section>
+
+  <section class="section container" id="sg-controls" aria-labelledby="sg-controls-h">
+    <SectionHeader sheet="SG-04" kicker="Controls" title="Buttons & tags" id="sg-controls-h" />
+    <div class="stack stack-lg">
+      <div class="cluster">
+        <Button href="/work/">Primary</Button>
+        <Button href="/work/" variant="secondary">Secondary</Button>
+        <Button href="/work/" variant="link">Link</Button>
+        <Button variant="primary" size="sm" icon="none">Small</Button>
+        <Button href="https://github.com/hussainhht" variant="secondary" size="sm">External</Button>
+      </div>
+      <div class="cluster">
+        <Tag>Go</Tag><Tag>TypeScript</Tag><Tag tone="muted">Muted</Tag><Tag tone="accent">Accent</Tag><Tag href="/work/">Linked tag</Tag>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="sg-evidence" aria-labelledby="sg-evidence-h">
+    <SectionHeader sheet="SG-05" kicker="Honesty" title="Evidence chips" id="sg-evidence-h" />
+    <div class="cluster">
+      <EvidenceChip kind="personal" />
+      <EvidenceChip kind="team" size={4} />
+      <EvidenceChip kind="team-lead" />
+      <EvidenceChip kind="ai" />
+      <EvidenceChip kind="verified" />
+      <EvidenceChip kind="user-reported" />
+      <EvidenceChip kind="conflict" />
+      <EvidenceChip kind="unverified" />
+      <EvidenceChip kind="simulation" />
+      <EvidenceChip kind="port" />
+      <EvidenceChip kind="live" />
+    </div>
+  </section>
+
+  <section class="section container" id="sg-blocks" aria-labelledby="sg-blocks-h">
+    <SectionHeader sheet="SG-06" kicker="Blocks" title="Title block & metrics" id="sg-blocks-h" />
+    <div class="stack stack-lg">
+      <TitleBlock
+        title="Tetris Optimizer"
+        sheet={{ n: 3, of: 12 }}
+        cols={4}
+        rows={[
+          { label: 'Project', value: 'Tetris Optimizer' },
+          { label: 'Role', value: 'Developer' },
+          { label: 'Team', value: 'Solo' },
+          { label: 'Stack', value: 'Go' },
+          { label: 'Year', value: '2026' },
+          { label: 'Status', value: 'Complete' },
+          { label: 'Source', value: 'GitHub repository', href: 'https://github.com/hussainhht/tetris-optimizer' },
+          { label: 'Sheet', value: 'TO-00' },
+        ]}
+      />
+      <div class="grid">
+        <div class="span-4"><MetricStat value="4" label="Team members led (sample)" status="user-reported" /></div>
+        <div class="span-4"><MetricStat value="26" unit="max side" label="Board bound (sample)" status="verified" /></div>
+        <div class="span-4"><MetricStat value="1,200" unit="ms" label="Counter format sample" /></div>
+      </div>
+      <DemoFrame title="Sample demo" kind="simulation" id="sg-demo">
+        <div class="sg-demo" data-sg-demo>
+          <p class="t-label">Click count</p>
+          <button type="button" class="t-2xl sg-demo__btn" data-sg-count>0</button>
+        </div>
+        <p slot="fallback">Without JavaScript this explains what the demo would show.</p>
+        <Fragment slot="caption">DemoFrame · Reset dispatches <code>demo:reset</code></Fragment>
+      </DemoFrame>
+      <ScreenshotFrame src="/og/default.png" alt="Default social card for the portfolio" width={1200} height={630} caption="Default OG card" source="scripts/generate-og.mjs" index="FIG. 1" />
+    </div>
+  </section>
+
+  <section class="section container" id="sg-diagram" aria-labelledby="sg-diagram-h">
+    <SectionHeader sheet="SG-07" kicker="Architecture" title="Diagram" id="sg-diagram-h" />
+    <div class="stack stack-lg">
+      <ArchitectureDiagram id="dg-tetris" graph={tetrisGraph} title="Tetris Optimizer architecture" caption="From RESEARCH/projects/tetris-optimizer.md" />
+      <ArchitectureDiagram id="dg-sample" graph={sampleGraph} title="Sample layered system" caption="Illustrative sample (styleguide only) — wraps to 2 columns on narrow screens" />
+    </div>
+  </section>
+
+  <section class="section container" id="sg-projects" aria-labelledby="sg-projects-h">
+    <SectionHeader sheet="SG-08" kicker="Projects" title="Cards & rows" id="sg-projects-h" />
+    <div class="stack stack-lg">
+      {projects[0] && <ProjectCardFeature project={projects[0]} index={1} />}
+      {projects[1] && <ProjectCardSplit project={projects[1]} index={2} />}
+      {projects[2] && <ProjectCardSplit project={projects[2]} index={3} flip />}
+      <div>
+        <Filters dimensions={dims} target="sg-rows" total={projects.length} />
+        <ol id="sg-rows" role="list" class="sg-rows">
+          {projects.map((p, i) => <ProjectRow project={p} index={i + 1} />)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="sg-data" aria-labelledby="sg-data-h">
+    <SectionHeader sheet="SG-09" kicker="Data" title="Timeline & skill map" id="sg-data-h" />
+    <div class="stack stack-lg">
+      <Timeline
+        items={[
+          { date: '2024', title: 'Sample milestone', kind: 'Education', status: 'user-reported', summary: 'Short supporting line.' },
+          { date: '2026-05', title: 'Tetris Optimizer', kind: 'Project', status: 'verified', href: '/work/tetris-optimizer/' },
+        ]}
+      />
+      <SkillMap groups={skill.groups} projects={skill.projects} />
+    </div>
+  </section>
+
+  <section class="section container" id="sg-motion" aria-labelledby="sg-motion-h">
+    <SectionHeader sheet="SG-10" kicker="Motion" title="Reveals" id="sg-motion-h" />
+    <div class="grid">
+      <div class="span-4 motion-card" data-reveal="fade">
+        <span class="t-label">data-reveal="fade"</span>
+        <p>Fade + 16px rise, expo-out, once.</p>
+      </div>
+      <div class="span-4 motion-card">
+        <span class="t-label">data-reveal="lines"</span>
+        <p class="t-xl" data-reveal="lines">Masked lines draft in, never bounce.</p>
+      </div>
+      <div class="span-4 motion-card">
+        <span class="t-label">data-count</span>
+        <p class="t-3xl t-condensed" data-count="2026">2026</p>
+      </div>
+      <div class="span-12 motion-card">
+        <span class="t-label">data-reveal="draft"</span>
+        <svg viewBox="0 0 600 120" class="draft-sample" data-reveal="draft" aria-hidden="true">
+          <path d="M10 100H590M10 92V108M590 92V108" />
+          <rect x="40" y="20" width="140" height="60" />
+          <path d="M180 50H300V30H420" />
+          <circle cx="480" cy="50" r="30" />
+          <text x="40" y="14">PEN-DRAWN · STROKE-DASHOFFSET</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="sg-three" aria-labelledby="sg-three-h">
+    <SectionHeader sheet="SG-11" kicker="3D kit" title="Lazy scene" id="sg-three-h" />
+    <p class="t-muted measure">
+      Three.js loads only when this frame nears the viewport; DPR is clamped, the loop pauses offscreen and on hidden tabs, everything is disposed on
+      <code>pagehide</code>. No WebGL → the drawn poster stays. Reduced motion → one still frame.
+    </p>
+    <SceneFrame label="Demo scene: a drafted building inside a tilted orbit" id="sg-scene" aspect="16 / 8">
+      <svg slot="poster" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" class="scene-poster">
+        <ellipse cx="400" cy="230" rx="300" ry="64" />
+        <ellipse cx="400" cy="230" rx="230" ry="49" />
+        <ellipse cx="400" cy="230" rx="170" ry="36" />
+        <rect x="330" y="180" width="140" height="80" />
+        <rect x="345" y="120" width="110" height="60" />
+        <rect x="365" y="70" width="70" height="50" class="scene-poster__top" />
+        <circle cx="690" cy="215" r="6" class="scene-poster__node" />
+      </svg>
+    </SceneFrame>
+    <p class="t-label sg-scene-state">State: <span data-scene-readout>idle</span></p>
+  </section>
+
+  <section class="section sheet-paper" id="sg-paper" aria-labelledby="sg-paper-h">
+    <div class="container">
+      <SectionHeader sheet="SG-12" kicker="Rhythm" title="Paper sheet" id="sg-paper-h" />
+      <div class="grid">
+        <p class="span-7 t-2xl t-mixed">Inverted sheets for <span class="serif">rhythm</span>, never for decoration.</p>
+        <div class="span-4 start-9 stack">
+          <div class="cluster"><EvidenceChip kind="verified" /><EvidenceChip kind="team" size={4} /><Tag>Paper</Tag></div>
+          <Button href="/work/">Primary on paper</Button>
+          <Button href="/work/" variant="secondary">Secondary on paper</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { mountLazyScene } from '@/lib/three';
+
+  const el = document.getElementById('sg-scene');
+  const readout = document.querySelector('[data-scene-readout]');
+  if (el) {
+    const sync = () => {
+      if (readout) readout.textContent = el.dataset.sceneState ?? 'idle';
+    };
+    new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['data-scene-state'] });
+    const mount = () => mountLazyScene(el, () => import('@/lib/three/demo-scene'));
+    mount();
+    sync();
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) mount();
+    });
+  }
+
+  const counter = document.querySelector<HTMLButtonElement>('[data-sg-count]');
+  const frame = document.getElementById('sg-demo');
+  let n = 0;
+  counter?.addEventListener('click', () => {
+    n += 1;
+    counter.textContent = String(n);
+  });
+  frame?.addEventListener('demo:reset', () => {
+    n = 0;
+    if (counter) counter.textContent = '0';
+  });
+</script>
+
+<style>
+  .sg-hero {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .sg-toc {
+    margin-top: var(--s-6);
+    --cluster-gap: var(--s-2) var(--s-5);
+  }
+
+  .sg-toc a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: 6px;
+  }
+
+  .sg-toc a:hover {
+    color: var(--fg);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: var(--s-5);
+  }
+
+  .swatch {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .swatch__chip {
+    display: block;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line-strong);
+  }
+
+  .sg-sub {
+    margin-block: var(--s-8) var(--s-4);
+  }
+
+  .space {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .space li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .space__bar {
+    display: block;
+    height: 8px;
+    background: var(--c-crimson);
+  }
+
+  .type-row {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .type-row .t-display {
+    overflow-wrap: anywhere;
+  }
+
+  .mono-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-7);
+  }
+
+  .mono-cell {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .crosshairs {
+    margin-top: var(--s-8);
+    --cluster-gap: var(--s-6);
+  }
+
+  .xh-demo {
+    position: relative;
+    display: inline-block;
+    padding: var(--s-4) var(--s-5);
+  }
+
+  .sg-demo {
+    display: grid;
+    place-content: center;
+    gap: var(--s-3);
+    min-height: 240px;
+    text-align: center;
+  }
+
+  .sg-demo__btn {
+    min-width: 3ch;
+    padding: var(--s-2) var(--s-5);
+    border: 1px solid var(--line-strong);
+  }
+
+  .sg-rows {
+    margin-top: var(--s-5);
+  }
+
+  .motion-card {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+  }
+
+  .draft-sample {
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+  }
+
+  .draft-sample path,
+  .draft-sample rect,
+  .draft-sample circle {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.25;
+  }
+
+  .draft-sample circle {
+    stroke: var(--c-red);
+  }
+
+  .draft-sample text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    fill: var(--muted);
+  }
+
+  .scene-poster ellipse,
+  .scene-poster rect {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1;
+  }
+
+  .scene-poster rect {
+    stroke: var(--fg);
+  }
+
+  .scene-poster__top {
+    stroke: var(--c-red) !important;
+  }
+
+  .scene-poster__node {
+    fill: var(--c-red);
+  }
+
+  .sg-scene-state {
+    margin-top: var(--s-3);
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+/**
+ * Split card — 7/5 (default) or 5/7 offset (flip). For the 2nd/3rd selected projects.
+ */
+import { Picture } from 'astro:assets';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { isExternal, withBase } from '@/lib/url';
+import EvidenceChip from './EvidenceChip.astro';
+import ProjectPlate from './ProjectPlate.astro';
+import Tag from './Tag.astro';
+
+interface Props {
+  project: Project;
+  index?: number;
+  flip?: boolean;
+}
+const { project, index = 2, flip = false } = Astro.props;
+const d = project.data;
+const href = projectHref(project);
+const ext = isExternal(href);
+const n = String(index).padStart(2, '0');
+---
+
+<article class:list={['ps grid', { 'ps--flip': flip }]} aria-labelledby={`ps-${project.id}`}>
+  <div class="ps__media">
+    {
+      d.cover ? (
+        <Picture src={d.cover.src} alt={d.cover.alt} formats={['avif', 'webp']} widths={[640, 960]} sizes="(min-width: 1024px) 58vw, 92vw" />
+      ) : (
+        <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} aspect="4 / 3" />
+      )
+    }
+  </div>
+  <div class="ps__text">
+    <span class="t-label"><span class="t-accent">{d.world.prefix}-{n}</span> · {DOMAIN_LABEL[d.domain]} · {d.year}</span>
+    <h3 class="ps__name t-2xl" id={`ps-${project.id}`}>
+      <a href={withBase(href)} class="ps__link" target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>{d.name}</a>
+    </h3>
+    <p class="ps__tagline">{d.tagline}</p>
+    <div class="cluster">
+      {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
+      {d.world.demoKind && d.world.demoKind !== 'interactive' && <EvidenceChip kind={d.world.demoKind === 'live' ? 'live' : d.world.demoKind} />}
+      <span class="t-label">{STATUS_LABEL[d.status]}</span>
+    </div>
+    <ul class="cluster" role="list" aria-label="Stack">
+      {d.stack.slice(0, 5).map((s) => <li><Tag tone="muted">{s}</Tag></li>)}
+    </ul>
+    <span class="ps__cta t-mono" aria-hidden="true">Open sheet <span class="t-accent">→</span></span>
+  </div>
+</article>
+
+<style>
+  .ps {
+    position: relative;
+    align-items: center;
+  }
+
+  .ps__media {
+    position: relative;
+  }
+
+  .ps__media :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  .ps__text {
+    display: grid;
+    gap: var(--s-4);
+    align-content: center;
+  }
+
+  @media (min-width: 768px) {
+    .ps__media {
+      grid-column: 1 / span 7;
+    }
+
+    .ps__text {
+      grid-column: 9 / span 4;
+    }
+
+    .ps--flip .ps__media {
+      grid-column: 6 / span 7;
+      grid-row: 1;
+    }
+
+    .ps--flip .ps__text {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+    }
+  }
+
+  .ps__name {
+    /* Long single-word names (GRIDDOMINION) must fit a 4-column text block. */
+    font-size: clamp(1.75rem, 0.9rem + 3.4vw, 3.75rem);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .ps__name {
+      font-size: clamp(1.5rem, 0.4rem + 2.1vw, 2.6rem);
+    }
+  }
+
+  .ps__link {
+    text-decoration: none;
+  }
+
+  .ps__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .ps__link:focus-visible {
+    outline: none;
+  }
+
+  .ps:has(.ps__link:focus-visible) {
+    outline: 2px solid var(--c-red);
+    outline-offset: 8px;
+  }
+
+  .ps__tagline {
+    max-width: 38ch;
+    color: var(--muted);
+  }
+
+  .ps__cta {
+    transition: transform var(--t-sm) var(--ease-out);
+  }
+
+  .ps:hover .ps__cta {
+    transform: translateX(6px);
+  }
+</style>

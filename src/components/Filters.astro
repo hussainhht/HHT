@@ -1,0 +1,209 @@
+---
+/**
+ * Catalog filters — vanilla TS, chips with aria-pressed, URL query sync (?tech=go,rust).
+ * OR within a dimension, AND across. Hidden without JS (the full list stays visible).
+ *  dimensions  FilterDimension[] (src/lib/filters.ts → buildDimensions)
+ *  target      id of the element containing [data-filter-item] children with data-f-<key> attrs
+ *  noun        "project" → "3 of 12 projects"
+ */
+import type { FilterDimension } from '@/lib/filters';
+
+interface Props {
+  dimensions: FilterDimension[];
+  target: string;
+  noun?: string;
+  total: number;
+}
+const { dimensions, target, noun = 'project', total } = Astro.props;
+const dims = dimensions.filter((d) => d.values.length > 1);
+---
+
+<div class="filters" data-filters data-target={target} data-noun={noun} hidden>
+  <script type="application/json" data-filters-dims set:html={JSON.stringify(dims)} />
+  <div class="filters__head">
+    <p class="filters__count t-mono" aria-live="polite" data-filters-count>
+      {total} of {total} {noun}s
+    </p>
+    <button type="button" class="filters__clear t-mono" data-filters-clear disabled>Clear filters</button>
+  </div>
+  <div class="filters__groups">
+    {
+      dims.map((d) => (
+        <div class="filters__group" role="group" aria-labelledby={`fg-${d.key}`}>
+          <span class="t-label filters__label" id={`fg-${d.key}`}>
+            {d.label}
+          </span>
+          <ul class="filters__chips" role="list">
+            {d.values.map((v) => (
+              <li>
+                <button type="button" class="fchip" aria-pressed="false" data-key={d.key} data-value={v.value}>
+                  {v.label}
+                  {v.count !== undefined && <span class="fchip__count" aria-hidden="true">{v.count}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="filters__empty" data-filters-empty hidden>Nothing matches every filter. Clear one to widen the set.</p>
+</div>
+
+<script>
+  import { activeCount, clearAll, decodeFacet, matches, parseQuery, toggle, toQuery, type FilterDimension, type FilterState } from '@/lib/filters';
+
+  function init(root: HTMLElement) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const dims = JSON.parse(root.querySelector('[data-filters-dims]')?.textContent ?? '[]') as FilterDimension[];
+    const list = document.getElementById(root.dataset.target ?? '');
+    if (!list) return;
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.fchip'));
+    const count = root.querySelector<HTMLElement>('[data-filters-count]');
+    const clear = root.querySelector<HTMLButtonElement>('[data-filters-clear]');
+    const empty = root.querySelector<HTMLElement>('[data-filters-empty]');
+    const noun = root.dataset.noun ?? 'item';
+    let state: FilterState = parseQuery(location.search, dims);
+
+    const render = (push: boolean) => {
+      let shown = 0;
+      for (const item of items) {
+        const facets = Object.fromEntries(dims.map((d) => [d.key, decodeFacet(item.getAttribute(`data-f-${d.key}`))]));
+        const ok = matches(facets, state);
+        item.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const chip of chips) {
+        const on = (state[chip.dataset.key ?? ''] ?? []).includes(chip.dataset.value ?? '');
+        chip.setAttribute('aria-pressed', String(on));
+      }
+      if (count) count.textContent = `${shown} of ${items.length} ${noun}${items.length === 1 ? '' : 's'}`;
+      if (clear) clear.disabled = activeCount(state) === 0;
+      if (empty) empty.hidden = shown > 0;
+      if (push) {
+        const url = `${location.pathname}${toQuery(state, dims)}${location.hash}`;
+        history.replaceState(history.state, '', url);
+      }
+    };
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        state = toggle(state, chip.dataset.key ?? '', chip.dataset.value ?? '');
+        render(true);
+      });
+    }
+    clear?.addEventListener('click', () => {
+      state = clearAll(state);
+      render(true);
+    });
+    window.addEventListener('popstate', () => {
+      state = parseQuery(location.search, dims);
+      render(false);
+    });
+    root.hidden = false;
+    render(false);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-filters]').forEach(init);
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: var(--s-5);
+    border-block: 1px solid var(--line);
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .filters__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .filters__count {
+    color: var(--fg);
+  }
+
+  .filters__clear {
+    color: var(--accent-text);
+    min-height: 32px;
+  }
+
+  .filters__clear:disabled {
+    color: var(--muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .filters__groups {
+    display: grid;
+    gap: var(--s-4) var(--s-6);
+  }
+
+  @media (min-width: 1024px) {
+    .filters__groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .filters__group {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+
+  .filters__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .fchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
+    transition:
+      background-color var(--t-ui) var(--ease-out),
+      border-color var(--t-ui) var(--ease-out);
+  }
+
+  .fchip:hover {
+    border-color: var(--fg);
+  }
+
+  .fchip[aria-pressed='true'] {
+    background: var(--c-crimson);
+    border-color: var(--c-crimson);
+    color: var(--c-platinum);
+  }
+
+  .fchip__count {
+    color: var(--muted);
+  }
+
+  .fchip[aria-pressed='true'] .fchip__count {
+    color: rgb(245 245 245 / 0.75);
+  }
+
+  .filters__empty {
+    color: var(--muted);
+  }
+</style>

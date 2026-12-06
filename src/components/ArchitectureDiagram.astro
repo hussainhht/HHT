@@ -1,0 +1,380 @@
+---
+/**
+ * Architecture diagram — pure SVG computed at build (src/lib/diagram/layout.ts).
+ * Layers = horizontal bands; nodes = hairline boxes; edges = orthogonal with arrowheads.
+ * Two layouts are rendered: wide (≥ 640px container) and narrow (2-col, stacked) — only one is
+ * displayed, so keyboard focus never lands on hidden nodes. Nodes are focusable; their detail is
+ * shown in the readout below (and listed in full inside <details> for no-JS / screen readers).
+ *  graph   { nodes: [{ id, label, layer, detail? }], edges: [{ from, to, label? }], layers? }
+ *  id      unique on the page (scopes marker ids)
+ */
+import { labelBox, layoutDiagram, NARROW, WIDE, wrapLabel, type DiagramGraph, type DiagramLayout } from '@/lib/diagram/layout';
+
+interface Props {
+  graph: DiagramGraph;
+  id: string;
+  title?: string;
+  caption?: string;
+  class?: string;
+}
+const { graph, id, title = 'System architecture', caption, class: className } = Astro.props;
+
+const variants: { key: 'wide' | 'narrow'; layout: DiagramLayout; chars: number; font: number; labels: boolean }[] = [
+  { key: 'wide', layout: layoutDiagram(graph, WIDE), chars: 24, font: 14, labels: true },
+  { key: 'narrow', layout: layoutDiagram(graph, NARROW), chars: 17, font: 12.5, labels: false },
+];
+const labelOf = (nid: string) => graph.nodes.find((n) => n.id === nid)?.label ?? nid;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+const layerName = (s: string) => s.replace(/[-_]/g, ' ');
+---
+
+<figure class:list={['ad', className]} id={id} data-diagram>
+  {
+    variants.map(({ key, layout, chars, font, labels }) => (
+      <div class:list={['ad__scroll', `ad__scroll--${key}`]}>
+        <svg
+          class="ad__svg"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          width={layout.width}
+          height={layout.height}
+          style={`max-width:${Math.round(layout.width * (key === 'wide' ? 1.15 : 1.25))}px`}
+          role="group"
+          aria-label={`${title} — ${graph.nodes.length} components in ${layout.bands.length} layers`}
+          data-reveal="draft"
+        >
+          <defs>
+            <marker
+              id={`${id}-${key}-arrow`}
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+              markerUnits="userSpaceOnUse"
+            >
+              <path d="M0 0.5 L7.5 4 L0 7.5 Z" class="ad__arrowhead" />
+            </marker>
+            <marker
+              id={`${id}-${key}-arrow-hot`}
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+              markerUnits="userSpaceOnUse"
+            >
+              <path d="M0 0.5 L7.5 4 L0 7.5 Z" class="ad__arrowhead ad__arrowhead--hot" />
+            </marker>
+          </defs>
+
+          <g class="ad__bands">
+            {layout.bands.map((b) => (
+              <g>
+                <rect class="ad__band" x={b.x} y={b.y} width={b.w} height={b.h} />
+                <text class="ad__band-label" x={b.x + 12} y={b.y + 20}>
+                  {`L${b.index + 1} · ${layerName(b.id).toUpperCase()}`}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          <g class="ad__edges">
+            {layout.edges.map((e) => (
+              <path
+                class="ad__edge"
+                d={e.d}
+                data-from={e.from}
+                data-to={e.to}
+                marker-end={`url(#${id}-${key}-arrow)`}
+                data-marker={`url(#${id}-${key}-arrow)`}
+                data-marker-hot={`url(#${id}-${key}-arrow-hot)`}
+              />
+            ))}
+          </g>
+
+          {labels && (
+            <g class="ad__edge-labels" aria-hidden="true">
+              {layout.edges
+                .filter((e) => e.label && e.labelAt)
+                .map((e) => {
+                  const box = labelBox(e.label ?? '', e.labelAt!);
+                  return (
+                    <g data-draft-fade data-from={e.from} data-to={e.to} class="ad__elabel">
+                      <rect class="ad__elabel-bg" x={box.x} y={box.y} width={box.w} height={box.h} data-draft-skip />
+                      <text x={box.x + 6} y={box.y + 12.5}>
+                        {e.label}
+                      </text>
+                    </g>
+                  );
+                })}
+            </g>
+          )}
+
+          <g class="ad__nodes">
+            {layout.nodes.map((n) => {
+              const lines = wrapLabel(n.label, chars, 2);
+              const desc = `${n.label}. Layer: ${layerName(n.layer)}.${n.detail ? ` ${n.detail}` : ''}`;
+              return (
+                <g
+                  class="ad__node"
+                  tabindex="0"
+                  role="group"
+                  aria-label={desc}
+                  data-node={n.id}
+                  data-label={n.label}
+                  data-detail={n.detail ?? ''}
+                  data-layer={layerName(n.layer)}
+                >
+                  <rect class="ad__node-box" x={n.x} y={n.y} width={n.w} height={n.h} />
+                  <text class="ad__node-idx" x={n.x + 10} y={n.y + 16}>
+                    {pad(n.index)}
+                  </text>
+                  <text class="ad__node-label" x={n.x + 10} y={n.y + (lines.length > 1 ? 36 : 44)} style={`font-size:${font}px`}>
+                    {lines.map((l, i) => (
+                      <tspan x={n.x + 10} dy={i === 0 ? 0 : font * 1.25}>
+                        {l}
+                      </tspan>
+                    ))}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
+    ))
+  }
+
+  <figcaption class="ad__caption">
+    <p class="ad__readout" aria-live="polite" data-diagram-readout>
+      <span class="t-label">Inspect</span>
+      <span data-readout-text>Hover or focus a component to read its role.</span>
+    </p>
+    {caption && <p class="t-label">{caption}</p>}
+    <details class="ad__list">
+      <summary class="t-mono">Component list</summary>
+      <dl>
+        {
+          graph.nodes.map((n, i) => (
+            <div>
+              <dt>
+                <span class="t-mono">{pad(i)}</span> {n.label} <span class="t-label">· {layerName(n.layer)}</span>
+              </dt>
+              {n.detail && <dd>{n.detail}</dd>}
+            </div>
+          ))
+        }
+      </dl>
+      {
+        graph.edges.length > 0 && (
+          <ul role="list" class="ad__flows">
+            {graph.edges.map((e) => (
+              <li>
+                {labelOf(e.from)} <span aria-hidden="true">→</span>
+                <span class="visually-hidden">to</span> {labelOf(e.to)}
+                {e.label && <span class="t-muted"> — {e.label}</span>}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </details>
+  </figcaption>
+</figure>
+
+<script>
+  function bind(fig: HTMLElement) {
+    if (fig.dataset.bound) return;
+    fig.dataset.bound = '1';
+    const readout = fig.querySelector<HTMLElement>('[data-readout-text]');
+    const idle = readout?.textContent ?? '';
+    const setHot = (svg: SVGSVGElement, id: string | null) => {
+      for (const el of svg.querySelectorAll<SVGElement>('[data-from]')) {
+        const hot = !!id && (el.dataset.from === id || el.dataset.to === id);
+        el.classList.toggle('is-hot', hot);
+        if (el.tagName.toLowerCase() === 'path' && el.dataset.marker) {
+          el.setAttribute('marker-end', (hot ? el.dataset.markerHot : el.dataset.marker) ?? '');
+        }
+      }
+      for (const n of svg.querySelectorAll<SVGGElement>('[data-node]')) n.classList.toggle('is-hot', n.dataset.node === id);
+    };
+    for (const node of fig.querySelectorAll<SVGGElement>('[data-node]')) {
+      const svg = node.ownerSVGElement;
+      if (!svg) continue;
+      const on = () => {
+        setHot(svg, node.dataset.node ?? null);
+        if (readout) {
+          const d = node.dataset.detail;
+          readout.textContent = `${node.dataset.label} · ${node.dataset.layer}${d ? ` — ${d}` : ''}`;
+        }
+      };
+      const off = () => {
+        setHot(svg, null);
+        if (readout) readout.textContent = idle;
+      };
+      node.addEventListener('focus', on);
+      node.addEventListener('mouseenter', on);
+      node.addEventListener('blur', off);
+      node.addEventListener('mouseleave', () => {
+        if (document.activeElement !== node) off();
+      });
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-diagram]').forEach(bind);
+</script>
+
+<style>
+  .ad {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--s-4);
+    margin: 0;
+  }
+
+  .ad__scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .ad__scroll--wide {
+    display: none;
+  }
+
+  @container (min-width: 640px) {
+    .ad__scroll--wide {
+      display: block;
+    }
+
+    .ad__scroll--narrow {
+      display: none;
+    }
+  }
+
+  .ad__svg {
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .ad__band {
+    fill: color-mix(in srgb, var(--fg) 2%, transparent);
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  .ad__band-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    fill: var(--muted);
+  }
+
+  .ad__edge {
+    fill: none;
+    stroke: color-mix(in srgb, var(--muted) 75%, transparent);
+    stroke-width: 1;
+    transition: stroke var(--t-ui) var(--ease-out);
+  }
+
+  .ad__edge.is-hot {
+    stroke: var(--c-red);
+    stroke-width: 1.5;
+  }
+
+  .ad__arrowhead {
+    fill: color-mix(in srgb, var(--muted) 75%, transparent);
+  }
+
+  .ad__arrowhead--hot {
+    fill: var(--c-red);
+  }
+
+  .ad__elabel text {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--muted);
+  }
+
+  .ad__elabel-bg {
+    fill: var(--bg);
+  }
+
+  .ad__elabel.is-hot text {
+    fill: var(--fg);
+  }
+
+  .ad__node {
+    cursor: default;
+    outline: none;
+  }
+
+  .ad__node-box {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    transition: stroke var(--t-ui) var(--ease-out), fill var(--t-ui) var(--ease-out);
+  }
+
+  .ad__node:hover .ad__node-box,
+  .ad__node.is-hot .ad__node-box {
+    stroke: var(--c-red);
+    fill: var(--surface-2);
+  }
+
+  .ad__node:focus-visible .ad__node-box {
+    stroke: var(--c-red);
+    stroke-width: 2;
+  }
+
+  .ad__node-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    fill: var(--accent-text);
+  }
+
+  .ad__node-label {
+    font-family: var(--font-text);
+    font-weight: 600;
+    font-stretch: 108%;
+    fill: var(--fg);
+  }
+
+  .ad__caption {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .ad__readout {
+    display: flex;
+    gap: var(--s-4);
+    align-items: baseline;
+    min-height: 3em;
+    font-size: var(--fs-sm);
+  }
+
+  .ad__list summary {
+    cursor: pointer;
+    color: var(--muted);
+    width: fit-content;
+  }
+
+  .ad__list dl,
+  .ad__flows {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    font-size: var(--fs-sm);
+  }
+
+  .ad__list dd {
+    margin: 2px 0 var(--s-2) 2.6em;
+    color: var(--muted);
+  }
+</style>

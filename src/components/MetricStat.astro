@@ -1,0 +1,65 @@
+---
+/**
+ * Big condensed numeral + mono label (+ unit, + evidence chip).
+ *  value  display value ("4", "1,200", "26×") — counts up once when `count` is set
+ */
+import type { Evidence } from '@/content.config';
+import EvidenceChip from './EvidenceChip.astro';
+
+interface Props {
+  value: string;
+  label: string;
+  unit?: string | undefined;
+  status?: Evidence | undefined;
+  count?: boolean;
+  class?: string;
+}
+const { value, label, unit, status, count = true, class: className } = Astro.props;
+---
+
+<figure class:list={['metric', className]}>
+  <span class="metric__value">
+    <span class="metric__num" data-count={count ? value : undefined}>{value}</span>
+    {unit && <span class="metric__unit t-mono">{unit}</span>}
+  </span>
+  <figcaption class="metric__label">
+    <span class="t-label">{label}</span>
+    {status && <EvidenceChip kind={status} />}
+  </figcaption>
+</figure>
+
+<style>
+  .metric {
+    display: grid;
+    gap: var(--s-3);
+    padding-block-start: var(--s-4);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .metric__value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .metric__num {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 2rem + 5vw, 7.5rem);
+    font-weight: 700;
+    font-stretch: var(--stretch-condensed);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric__unit {
+    color: var(--muted);
+  }
+
+  .metric__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+</style>

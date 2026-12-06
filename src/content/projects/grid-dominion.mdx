@@ -1,0 +1,47 @@
+---
+# SEED (F0): minimal, factual. The content agent replaces this file with the full case study.
+name: GridDominion
+tier: 1
+order: 2
+tagline: A Rust robot for the Filler game that claims territory one placement at a time.
+summary: >-
+  An automated Filler player written in Rust. Each turn it parses the board and the incoming piece,
+  generates legal placements, scores the candidates by territory and commits to one move.
+status: complete # TODO(content): confirm against the repo
+year: 2026
+role: Developer
+team:
+  kind: solo # TODO(content): confirm solo vs pair from repo history
+  status: unverified
+contribution:
+  personal:
+    - text: Board parsing, legal move generation and territory-based candidate evaluation in Rust.
+      status: user-reported
+      source: master-prompt §16
+  team: []
+  ai: []
+domain: algorithms
+stack: [Rust, Docker]
+languages: [Rust, Python]
+categories: [Algorithms, Games]
+repo:
+  url: https://github.com/hussainhht/GridDominion
+  visibility: public
+  status: verified
+recognition: []
+metrics: []
+world:
+  prefix: GD
+  hasDemo: true
+  demoLabel: Grid visualiser
+  demoKind: port
+sources:
+  - .project-memory/MASTER_PROMPT.md §16
+  - gh api repos/hussainhht/GridDominion (public, Rust, created 2026-10-10)
+draft: false
+---
+
+GridDominion plays Filler against another robot: read the board, find every legal placement, score
+each one, place a piece, repeat until no move remains.
+
+{/* CONTENT: full case study + browser port of the move evaluator (labelled as a TypeScript port) */}

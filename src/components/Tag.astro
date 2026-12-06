@@ -1,0 +1,61 @@
+---
+/** Mono hairline tag. `href` makes it a link (internal paths go through withBase). */
+import { withBase } from '@/lib/url';
+interface Props {
+  href?: string;
+  tone?: 'default' | 'accent' | 'muted';
+  class?: string;
+}
+const { href, tone = 'default', class: className } = Astro.props;
+---
+
+{
+  href ? (
+    <a class:list={['tag', `tag--${tone}`, 'tag--link', className]} href={withBase(href)}>
+      <slot />
+    </a>
+  ) : (
+    <span class:list={['tag', `tag--${tone}`, className]}>
+      <slot />
+    </span>
+  )
+}
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: var(--fg);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .tag--muted {
+    color: var(--muted);
+    border-color: var(--line);
+  }
+
+  .tag--accent {
+    color: var(--accent-text);
+    border-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  }
+
+  .tag--link {
+    transition: border-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+  }
+
+  .tag--link:hover {
+    border-color: var(--accent-text);
+    color: var(--fg);
+  }
+</style>

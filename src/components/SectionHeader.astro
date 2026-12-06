@@ -1,0 +1,103 @@
+---
+/**
+ * Sheet header: `A-01 / Kicker` + hairline rule with dimension ticks, then the title.
+ *  sheet  sheet number ("A-01", "SN-02")
+ *  title  heading text (use the `title` slot for rich markup, e.g. a serif accent word)
+ *  as     h1 | h2 (default h2)
+ *  size   2xl | 3xl | xl
+ *  reveal masked line reveal on the title (≤ 3 per page)
+ *  Slot "aside": right-aligned meta / actions.
+ */
+interface Props {
+  sheet: string;
+  title?: string;
+  kicker?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'xl' | '2xl' | '3xl';
+  id?: string;
+  reveal?: boolean;
+  mixed?: boolean;
+  class?: string;
+}
+
+const { sheet, title, kicker, as: Tag = 'h2', size = '2xl', id, reveal = false, mixed = false, class: className } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<header class:list={['sh', className]}>
+  <div class="sh__meta">
+    <span class="sh__sheet t-mono">{sheet}</span>
+    {kicker && <span class="sh__kicker t-label">/ {kicker}</span>}
+    <span class="sh__rule" aria-hidden="true">
+      <span class="sh__tick"></span><span class="sh__tick"></span><span class="sh__tick"></span>
+    </span>
+    {hasAside && <div class="sh__aside"><slot name="aside" /></div>}
+  </div>
+  <Tag id={id} class:list={['sh__title', `t-${size}`, { 't-mixed': mixed }]} data-reveal={reveal ? 'lines' : undefined}>
+    <slot name="title">{title}</slot>
+  </Tag>
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: clamp(var(--s-5), 3vw, var(--s-7));
+    margin-block-end: clamp(var(--s-7), 6vw, var(--s-9));
+  }
+
+  .sh__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .sh__sheet {
+    color: var(--accent-text);
+  }
+
+  .sh__kicker {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sh__rule {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: var(--s-6);
+    height: 9px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .sh__tick {
+    width: 1px;
+    height: 9px;
+    background: var(--line-strong);
+  }
+
+  .sh__tick:nth-child(2) {
+    height: 5px;
+  }
+
+  .sh__aside {
+    flex: none;
+  }
+
+  .sh__title {
+    max-width: 18ch;
+  }
+
+  .sh__title.t-mixed {
+    max-width: 24ch;
+  }
+
+  .sh__title :global(.serif) {
+    text-transform: none;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+  }
+</style>

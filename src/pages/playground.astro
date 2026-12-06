@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import Crosshair from '@/components/Crosshair.astro';
+
+// CONTENT: curated lab — each entry reuses a world demo (no duplicated code).
+const experiments = [
+  { n: 'L-01', title: 'Orrery of work', note: 'The hero orbit as a standalone instrument.', kind: 'interactive' as const },
+  { n: 'L-02', title: 'Territory grid', note: 'GridDominion move evaluation, step by step.', kind: 'port' as const },
+  { n: 'L-03', title: 'Tetromino packer', note: 'Backtracking search, visualised.', kind: 'port' as const },
+];
+---
+
+<BaseLayout title="Playground" description="An engineering playground: interactive demos lifted from Hussain Ali Hassan's project worlds, all running in the browser.">
+  <section class="section container lab" aria-labelledby="lab-title">
+    <SectionHeader sheet="A-04" kicker="Playground" as="h1" size="3xl" title="The lab" id="lab-title" reveal />
+    <p class="t-lg measure lab__lede">Working instruments lifted from the project worlds. Everything runs in your browser — no servers, no accounts.</p>
+    <ol class="lab__grid grid" role="list">
+      {
+        experiments.map((e) => (
+          <li class="lab__item span-4">
+            <Crosshair pos="tl" />
+            <span class="t-mono t-accent">{e.n}</span>
+            <h2 class="t-xl">{e.title}</h2>
+            <p class="t-muted">{e.note}</p>
+            <div class="cluster">
+              <EvidenceChip kind={e.kind === 'interactive' ? 'personal' : 'port'} label={e.kind === 'interactive' ? 'Interactive' : undefined} />
+              <span class="t-label">In production</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .lab {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .lab__lede {
+    color: var(--muted);
+    margin-bottom: var(--s-8);
+  }
+
+  .lab__item {
+    position: relative;
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    min-height: 280px;
+    padding: var(--s-6);
+    border: 1px solid var(--line-strong);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--surface);
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+# SEED (F0): minimal, factual (RESEARCH/projects/tetris-optimizer.md). Content agent replaces.
+name: Tetris Optimizer
+tier: 2
+order: 3
+tagline: Packs fixed tetrominoes into the smallest square a backtracking search can find.
+summary: >-
+  A Go command-line tool that validates tetromino input, normalises each piece to fixed offsets and
+  backtracks through square boards from the area lower bound upward until every piece fits.
+status: complete
+year: 2026
+dates:
+  start: 2026-05
+role: Developer
+team:
+  kind: solo
+  status: verified
+contribution:
+  personal:
+    - text: Parser that validates block syntax and four-cell connectivity, then normalises offsets.
+      status: verified
+      source: repo:fcb4564 tetris/parser.go
+    - text: Backtracking solver that grows the square from the area lower bound.
+      status: verified
+      source: repo:1ba7cd7 tetris/solver.go
+  team: []
+  ai: []
+domain: algorithms
+stack: [Go]
+languages: [Go]
+categories: [Algorithms, CLI]
+repo:
+  url: https://github.com/hussainhht/tetris-optimizer
+  visibility: public
+  status: verified
+recognition: []
+metrics: []
+world:
+  prefix: TO
+  hasDemo: true
+  demoLabel: Backtracking visualiser
+  demoKind: port
+sources:
+  - .project-memory/RESEARCH/projects/tetris-optimizer.md
+draft: false
+---
+
+The solver starts at the smallest square that could hold every piece, scans row by row in input order,
+and undoes a placement the moment a branch fails.
+
+{/* CONTENT: T2 page — demo (TypeScript port of the Go solver), contribution, 1–2 challenges */}

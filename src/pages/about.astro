@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import SkillMap from '@/components/SkillMap.astro';
+import Timeline from '@/components/Timeline.astro';
+import Button from '@/components/Button.astro';
+import { getProjects } from '@/lib/projects';
+import { deriveSkillMap } from '@/lib/skills';
+import { SITE } from '@/lib/site';
+
+const projects = await getProjects();
+const skillMap = deriveSkillMap(projects);
+---
+
+<BaseLayout title="About" description="About Hussain Ali Hassan — Full-Stack Developer in Bahrain: story, engineering mindset, skills mapped to projects, education.">
+  <section class="section container about-hero" aria-labelledby="about-title">
+    <SectionHeader sheet="A-02" kicker="About" as="h1" size="3xl" id="about-title" reveal>
+      <Fragment slot="title">The Crimson <span class="serif">Architect</span></Fragment>
+    </SectionHeader>
+    <div class="grid">
+      <!-- CONTENT: story (first person, outcome-first) — content agent -->
+      <p class="t-xl t-mixed span-8 about-hero__lede">
+        I'm {SITE.name}, a full-stack developer in {SITE.location}. I design the system, build both ends of it, and lead the team that ships it.
+      </p>
+    </div>
+  </section>
+
+  <section class="section sheet-paper" aria-labelledby="mindset-title">
+    <div class="container">
+      <SectionHeader sheet="A-02.1" kicker="Engineering mindset" title="Three load-bearing values" id="mindset-title" mixed />
+      <ol class="values grid" role="list">
+        {
+          SITE.values.map((v, i) => (
+            <li class="span-4 values__item">
+              <span class="t-mono">0{i + 1}</span>
+              <h3 class="t-2xl">{v}</h3>
+              {/* CONTENT: one line of evidence per value */}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="skillmap-title">
+    <SectionHeader sheet="A-02.2" kicker="Skill → project" title="Evidence, not percentages" id="skillmap-title" mixed />
+    <SkillMap groups={skillMap.groups} projects={skillMap.projects} />
+  </section>
+
+  <section class="section container" aria-labelledby="edu-title">
+    <SectionHeader sheet="A-02.3" kicker="Education" title="Training" id="edu-title" />
+    <!-- CONTENT: profile/education.json + languages -->
+    <Timeline
+      items={[
+        { date: '2024', title: 'University of Bahrain — BSc Computer Science (in progress)', kind: 'Degree', status: 'user-reported' },
+        { date: '2025', title: 'Reboot Coding Institute — Reboot01 (in progress)', kind: 'Programme', status: 'user-reported' },
+      ]}
+    />
+    <div class="cluster about-cta">
+      <Button href={SITE.cvPath} download>Download résumé</Button>
+      <Button href="/contact/" variant="secondary">Get in touch</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .about-hero__lede {
+    max-width: 30ch;
+    line-height: 1.15;
+  }
+
+  .values {
+    row-gap: var(--s-7);
+  }
+
+  .values__item {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .values__item .t-mono {
+    color: var(--accent-text);
+  }
+
+  .about-cta {
+    margin-top: var(--s-8);
+  }
+</style>

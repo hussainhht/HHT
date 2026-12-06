@@ -1,0 +1,79 @@
+---
+/**
+ * Registration crosshair "+". Decorative.
+ *  pos   tl | tr | bl | br → absolutely placed on the parent's corner (parent needs position:relative)
+ *        inline → flows inline
+ *  size  arm length in px (default 11)
+ */
+interface Props {
+  pos?: 'tl' | 'tr' | 'bl' | 'br' | 'inline';
+  size?: number;
+  tone?: 'line' | 'muted' | 'accent';
+  class?: string;
+}
+const { pos = 'inline', size = 11, tone = 'line', class: className } = Astro.props;
+const half = size / 2;
+---
+
+<svg
+  class:list={['xh', `xh--${pos}`, `xh--${tone}`, className]}
+  width={size}
+  height={size}
+  viewBox={`0 0 ${size} ${size}`}
+  aria-hidden="true"
+  focusable="false"
+  style={`--xh:${size}px`}
+>
+  <path d={`M${half} 0V${size}M0 ${half}H${size}`} />
+</svg>
+
+<style>
+  .xh {
+    display: block;
+    flex: none;
+    pointer-events: none;
+    stroke-width: 1;
+    fill: none;
+    shape-rendering: crispEdges;
+  }
+
+  .xh--line {
+    stroke: var(--line-strong);
+  }
+
+  .xh--muted {
+    stroke: var(--muted);
+  }
+
+  .xh--accent {
+    stroke: var(--accent-text);
+  }
+
+  .xh--tl,
+  .xh--tr,
+  .xh--bl,
+  .xh--br {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .xh--tl {
+    top: calc(var(--xh) / -2);
+    left: calc(var(--xh) / -2);
+  }
+
+  .xh--tr {
+    top: calc(var(--xh) / -2);
+    right: calc(var(--xh) / -2);
+  }
+
+  .xh--bl {
+    bottom: calc(var(--xh) / -2);
+    left: calc(var(--xh) / -2);
+  }
+
+  .xh--br {
+    bottom: calc(var(--xh) / -2);
+    right: calc(var(--xh) / -2);
+  }
+</style>

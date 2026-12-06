@@ -1,0 +1,95 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import type { Evidence } from '@/content.config';
+
+// SEED (F0) — from MASTER_PROMPT §19 ("confirmed information"), marked self-reported until
+// evidence lands (R4: LinkedIn inaccessible). CONTENT: replace with profile/achievements.json.
+const items: { title: string; kind: string; detail: string; status: Evidence; team?: number }[] = [
+  { title: 'Spatial Network — shortlisted', kind: 'Recognition', detail: 'Reboot01 Project of the Month shortlist.', status: 'user-reported' },
+  { title: 'Capture the Flag — 4th place', kind: 'Competition', detail: 'Placed fourth as part of a team.', status: 'user-reported' },
+  { title: 'Reboot01 BHASH', kind: 'Competition', detail: 'AI-assisted bug-fixing competition — participant.', status: 'user-reported' },
+  { title: 'Reboot CHECKPOINT Game Jam 2026', kind: 'Game jam', detail: 'Participant.', status: 'user-reported' },
+  { title: 'Toastmasters', kind: 'Speaking', detail: 'Member; public speaking practice.', status: 'user-reported' },
+];
+---
+
+<BaseLayout title="Achievements" description="Recognition, competitions, leadership and community work by Hussain Ali Hassan — each item marked with its evidence status.">
+  <section class="section container ach-page" aria-labelledby="ach-title">
+    <SectionHeader sheet="A-03" kicker="Achievements" as="h1" size="3xl" title="On the record" id="ach-title" reveal />
+    <p class="t-lg measure ach-page__lede">
+      Every item carries its provenance. <EvidenceChip kind="verified" /> means checked against a public source;
+      <EvidenceChip kind="user-reported" /> means stated by me and awaiting a linkable source.
+    </p>
+    <ol class="ach-list" role="list">
+      {
+        items.map((it, i) => (
+          <li class="ach-list__item">
+            <span class="t-mono ach-list__n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="t-label">{it.kind}</span>
+            <h2 class="ach-list__title">{it.title}</h2>
+            <p class="ach-list__detail">{it.detail}</p>
+            <EvidenceChip kind={it.status} />
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .ach-page {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .ach-page__lede {
+    color: var(--muted);
+    margin-bottom: var(--s-8);
+    line-height: 2;
+  }
+
+  .ach-list__item {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--s-2) var(--s-4);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .ach-list__item > :not(.ach-list__n) {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .ach-list__n {
+    grid-row: 1 / span 4;
+    color: var(--accent-text);
+    padding-top: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .ach-list__item {
+      grid-template-columns: 3rem 10rem minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    .ach-list__item > :not(.ach-list__n) {
+      grid-column: auto;
+    }
+
+    .ach-list__n {
+      grid-row: auto;
+    }
+  }
+
+  .ach-list__title {
+    font-size: var(--fs-lg);
+    font-stretch: 112%;
+  }
+
+  .ach-list__detail {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+</style>

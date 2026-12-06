@@ -1,0 +1,167 @@
+---
+/**
+ * BaseLayout — head/SEO/OG, skip link, header/footer, blueprint grid, motion bootstrap.
+ *  title        page title ("%s — Hussain Ali Hassan"); omit on home for the full identity title
+ *  description  meta description
+ *  image        OG image path (base-less, default /og/default.png)
+ *  noindex      robots noindex (styleguide, 404)
+ *  world        passes the world indicator to the header
+ *  Slots: default (inside <main>), "head" (extra head tags), "before-main" (e.g. world atmosphere)
+ */
+import '@/styles/fonts.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import '@/styles/utilities.css';
+import archivoWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import monoWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import SkipLink from '@/components/SkipLink.astro';
+import { SITE } from '@/lib/site';
+import { absoluteUrl, withBase } from '@/lib/url';
+
+interface Props {
+  title?: string | undefined;
+  description?: string | undefined;
+  image?: string | undefined;
+  imageAlt?: string | undefined;
+  noindex?: boolean;
+  world?: { name: string; color?: string | undefined } | undefined;
+  dataWorld?: string | undefined;
+  bodyClass?: string | undefined;
+  type?: 'website' | 'article' | 'profile';
+}
+
+const {
+  title,
+  description = SITE.defaultDescription,
+  image = SITE.defaultOg,
+  imageAlt = 'HHT monogram — Hussain Ali Hassan, Full-Stack Developer',
+  noindex = false,
+  world,
+  dataWorld,
+  bodyClass,
+  type = 'website',
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://hussainhht.github.io');
+const fullTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.jobTitle}`;
+const canonical = new URL(Astro.url.pathname, site).toString();
+const ogImage = absoluteUrl(image, site);
+const home = absoluteUrl('/', site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  alternateName: SITE.shortName,
+  jobTitle: SITE.jobTitle,
+  url: home,
+  email: `mailto:${SITE.email}`,
+  sameAs: [SITE.github, SITE.linkedin],
+  address: { '@type': 'PostalAddress', addressCountry: 'BH', addressLocality: SITE.location },
+};
+---
+
+<!doctype html>
+<html lang="en" id="top" data-world={dataWorld}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="author" content={SITE.name} />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoWoff2} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={`${SITE.shortName} — ${SITE.name}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <script is:inline>
+      // Motion-ready flag before first paint. Reveals start hidden only when JS runs and motion
+      // is allowed; a failsafe shows everything if the motion module never initialises.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('js-motion');
+          setTimeout(function () {
+            if (!d.dataset.motion) d.classList.remove('js-motion');
+          }, 3500);
+        }
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <SkipLink />
+    <div class="blueprint" aria-hidden="true"></div>
+    <SiteHeader world={world} />
+    <slot name="before-main" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script>
+      // Load the motion runtime only on pages that declare reveals or counters.
+      if (document.querySelector('[data-reveal],[data-count]')) {
+        void import('@/lib/motion').then((m) => m.initMotion());
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* Blueprint grid — 1px lines every 8rem at ~3% alpha, fading out downward and at the edges. */
+  .blueprint {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: min(180vh, 1800px);
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(245 245 245 / 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(245 245 245 / 0.032) 1px, transparent 1px);
+    background-size: 8rem 8rem;
+    background-position: calc(50% + 4rem) -1px;
+    -webkit-mask-image: radial-gradient(120% 75% at 50% 0%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(120% 75% at 50% 0%, #000 30%, transparent 78%);
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+  }
+
+  main {
+    display: block;
+    outline: none;
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+/**
+ * Journey timeline — dated milestones on a drafted rail.
+ *  items  [{ date: 'YYYY' | 'YYYY-MM', title, kind?, summary?, status?, href? }]
+ */
+import type { Evidence } from '@/content.config';
+import { withBase } from '@/lib/url';
+import EvidenceChip from './EvidenceChip.astro';
+
+interface Item {
+  date: string;
+  title: string;
+  kind?: string | undefined;
+  summary?: string | undefined;
+  status?: Evidence | undefined;
+  href?: string | undefined;
+}
+interface Props {
+  items: Item[];
+  class?: string;
+}
+const { items, class: className } = Astro.props;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = (d: string) => {
+  const [y, m] = d.split('-');
+  return { year: y ?? d, month: m ? MONTHS[Number(m) - 1] : undefined };
+};
+---
+
+<ol class:list={['tl', className]} role="list">
+  {
+    items.map((it) => {
+      const d = fmt(it.date);
+      return (
+        <li class="tl__item" data-reveal="fade">
+          <span class="tl__node" aria-hidden="true" />
+          <time class="tl__date" datetime={it.date}>
+            <span class="tl__year">{d.year}</span>
+            {d.month && <span class="t-label">{d.month}</span>}
+          </time>
+          <div class="tl__body">
+            {it.kind && <span class="t-label">{it.kind}</span>}
+            <h3 class="tl__title">{it.href ? <a href={withBase(it.href)}>{it.title}</a> : it.title}</h3>
+            {it.summary && <p class="tl__summary">{it.summary}</p>}
+          </div>
+          {it.status && (
+            <div class="tl__chip">
+              <EvidenceChip kind={it.status} />
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .tl {
+    position: relative;
+    display: grid;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tl::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  .tl__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2) var(--s-6);
+    padding: var(--s-6) 0 var(--s-6) var(--s-7);
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .tl::before {
+      left: calc(8rem + 5px);
+    }
+
+    .tl__item {
+      grid-template-columns: 8rem minmax(0, 1fr) auto;
+      padding-left: 0;
+      align-items: baseline;
+    }
+
+    .tl__body {
+      padding-left: var(--s-7);
+    }
+  }
+
+  .tl__node {
+    position: absolute;
+    top: calc(var(--s-6) + 0.55em);
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--fg);
+    background: var(--bg);
+  }
+
+  @media (min-width: 768px) {
+    .tl__node {
+      left: 8rem;
+    }
+  }
+
+  .tl__item:last-child .tl__node {
+    background: var(--c-crimson);
+    border-color: var(--c-crimson);
+  }
+
+  .tl__date {
+    display: flex;
+    gap: var(--s-3);
+    align-items: baseline;
+  }
+
+  .tl__year {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: var(--stretch-condensed);
+    font-size: var(--fs-xl);
+    line-height: 1;
+  }
+
+  .tl__body {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .tl__title {
+    font-size: var(--fs-lg);
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+  }
+
+  .tl__summary {
+    color: var(--muted);
+    max-width: 56ch;
+    font-size: var(--fs-sm);
+  }
+</style>
