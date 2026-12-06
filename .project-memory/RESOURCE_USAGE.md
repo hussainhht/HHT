@@ -29,8 +29,8 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | R4 | Claude Sonnet 5.5 (medium) | done — LinkedIn blocked (HTTP 999) |
 | R5 | Claude Sonnet 5.5 (medium) | done — verified |
 | F0 | Claude Opus 5.5 (high), worktree | running |
-| OC1 | OpenCode DeepSeek V4.1 Flash Free | running (probe) |
+| OC1 | OpenCode DeepSeek V4.1 Flash Free (high) | **probe passed** — 46/46 tests (leader re-ran), goldens generated from the real Go binary; slow case gated behind SLOW=1 by leader → eligible |
 | OC2 | OpenCode Big Pickle | **probe passed** — 21/21 tests (leader re-ran), strict tsc clean, parity comments with original file:line; good code quality → eligible for routine + moderate logic tasks |
 | AG1 | Antigravity Claude Opus 5.5 (high) | **quota exhausted** (Antigravity third-party quota; resets ~4h50m from 02:22) after writing full module — 87/89 tests, 2 timeouts → AG1b |
-| AG1b | Codex GPT-6.2 Sol (high) | running (perf fix + finish) |
+| AG1b | Codex GPT-6.2 Sol (high) | done — 94/94 (leader re-ran); 2,000-case before/after parity; 20×15 match 271→95 ms; no API errors on code-only work |
 | AG2 | Antigravity Gemini 4 Neon (high) | done — 13/13 tests (leader re-ran), recall@4 0.95, 20-doc original corpus |

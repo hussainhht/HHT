@@ -1,0 +1,73 @@
+# Asset Registry
+
+Every external or generated asset that ships in `src/` or `public/` is recorded here
+with its source, licence and optimisation trail.
+
+## Project images (A1)
+
+Curated from the research cache (`.t3/hht-research-cache/assets`) with sharp 0.35. Longest side
+capped at 2400 px (no upscales), EXIF/ICC metadata stripped, and each file encoded as **both**
+mozipped JPEG q86 and lossless PNG (compressionLevel 9) with the smaller of the two kept — so UI
+screens with sharp edges stay PNG where that is genuinely smaller. SVG art is copied verbatim and
+contains no scripts, external refs or embedded images. Source of record: `src/assets/projects/manifest.json`.
+
+| File (`src/assets/projects/…`) | Tier | Source | Licence | Optimisation (orig → final) |
+|---|---|---|---|---|
+| `spatial-network/demo-home-desktop.jpg` | T1 | https://hussainhht.github.io/Spacial-Network/ (Playwright 1440x900 capture) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 847.7 kB → 101.3 kB |
+| `spatial-network/demo-home-mobile.jpg` | T1 | https://hussainhht.github.io/Spacial-Network/ (Playwright 390x844 capture) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 220.8 kB → 44.6 kB |
+| `spatial-network/home-feed-desktop.jpg` | T1 | https://github.com/hussainhht/Spacial-Network/blob/1a73ab6/docs/assets/readme/home-feed.png | Project screenshot (own UI); shows CC-BY planet models and fictional/seed data. No repo licence. | 951.0 kB → 115.1 kB |
+| `spatial-network/group-page-desktop.jpg` | T1 | https://github.com/hussainhht/Spacial-Network/blob/1a73ab6/docs/assets/readme/group-page.png | Project screenshot (own UI); shows CC-BY planet models and fictional/seed data. No repo licence. | 850.0 kB → 99.1 kB |
+| `spatial-network/appearance-settings-desktop.jpg` | T1 | https://github.com/hussainhht/Spacial-Network/blob/1a73ab6/docs/assets/readme/appearance-settings.png | Project screenshot (own UI); shows CC-BY planet models and fictional/seed data. No repo licence. | 930.5 kB → 94.4 kB |
+| `spatial-network/theme-mars.jpg` | T1 | https://hussainhht.github.io/Spacial-Network/settings/ (planet=mars, 1280x800) | Own UI capture of public demo (fictional data); planet CC-BY / unresolved for venus+uranus models. | 51.4 kB → 55.8 kB |
+| `spatial-network/theme-jupiter.jpg` | T1 | https://hussainhht.github.io/Spacial-Network/settings/ (planet=jupiter, 1280x800) | Own UI capture of public demo (fictional data); planet CC-BY / unresolved for venus+uranus models. | 58.1 kB → 64.0 kB |
+| `spatial-network/hero-artwork.svg` | T1 | https://github.com/hussainhht/Spacial-Network/blob/1a73ab6/docs/assets/readme/hero.svg | No project-wide licence found. Repository evidence only; confirm permission before publication. | 15.9 kB → 15.9 kB |
+| `devil-patrick/title-screen-desktop.jpg` | T1 | https://hussainhht.github.io/Devil-Patrick/ (Playwright 1440x900 capture) | Research capture; README limits MIT to original code/documentation and rights the holder can license. Confirm screenshot reuse. | 940.8 kB → 161.6 kB |
+| `devil-patrick/title-screen-mobile.jpg` | T1 | https://hussainhht.github.io/Devil-Patrick/ (Playwright 390x844 capture) | Research capture; README limits MIT to original code/documentation and rights the holder can license. Confirm screenshot reuse. | 251.3 kB → 49.9 kB |
+| `devil-patrick/coral-row-gameplay.jpg` | T1 | https://github.com/hussainhht/Devil-Patrick/blob/b5394a4/research/audit/evidence/AC-FINAL/play-street.png | Research capture; README limits MIT to original code/documentation and rights the holder can license. Confirm screenshot reuse. | 572.0 kB → 110.9 kB |
+| `devil-patrick/devil-mode-gameplay.jpg` | T1 | https://github.com/hussainhht/Devil-Patrick/blob/b5394a4/research/audit/evidence/AC-FINAL/gameplay_devil.png | Research capture; README limits MIT to original code/documentation and rights the holder can license. Confirm screenshot reuse. | 788.6 kB → 103.7 kB |
+| `devil-patrick/settings-screen.jpg` | T1 | https://github.com/hussainhht/Devil-Patrick/blob/b5394a4/research/audit/evidence/AC-FINAL/ui_settings.png | Research capture; README limits MIT to original code/documentation and rights the holder can license. Confirm screenshot reuse. | 454.5 kB → 75.3 kB |
+| `grid-dominion/replay-visualiser.png` | T1 | https://github.com/hussainhht/GridDominion/blob/b2323b8/docs/images/visualizer-replay.png | No project-wide licence found. Repository evidence only; confirm permission before publication. | 13.7 kB → 13.7 kB |
+| `the-other-me/past-overview.jpg` | T2 | https://github.com/hussainhht/Past-Future/blob/6de1eb1/docs/assets/screenshots/past_overview.jpg | No project-wide licence found. Repository evidence only. Screenshot depicts mixed third-party assets; see README credits. | 219.1 kB → 127.6 kB |
+| `the-other-me/future-overview.jpg` | T2 | https://github.com/hussainhht/Past-Future/blob/6de1eb1/docs/assets/screenshots/future_overview.jpg | No project-wide licence found. Repository evidence only. Screenshot depicts mixed third-party assets; see README credits. | 151.0 kB → 84.8 kB |
+| `the-other-me/frequency-dial.jpg` | T2 | https://github.com/hussainhht/Past-Future/blob/6de1eb1/docs/assets/screenshots/interactions/frequency_dial.png | No project-wide licence found. Repository evidence only. Screenshot depicts mixed third-party assets; see README credits. | 238.4 kB → 131.9 kB |
+| `the-other-me/main-menu.jpg` | T2 | https://github.com/hussainhht/Past-Future/blob/6de1eb1/docs/assets/screenshots/system_unification/main_menu_solo_only.png | No project-wide licence found. Repository evidence only. Screenshot depicts mixed third-party assets; see README credits. | 382.0 kB → 99.6 kB |
+| `linearlab/rref-tool-light.png` | T2 | https://hussainhht.github.io/LinearLab_/tools/rref/ (Playwright 1440x900 capture) | Research reference only; repository has no detected license. | 125.5 kB → 88.1 kB |
+| `linearlab/rref-tool-dark.jpg` | T2 | https://hussainhht.github.io/LinearLab_/tools/rref/ (capture at 1440x900 viewport) | Research reference only; repository has no detected license. | 165.5 kB → 116.4 kB |
+| `linearlab/rref-tool-mobile.png` | T2 | https://hussainhht.github.io/LinearLab_/tools/rref/ (Playwright 390x844 capture) | Research reference only; repository has no detected license. | 58.5 kB → 38.2 kB |
+| `lem-in-3d/colony-playground-desktop.jpg` | T2 | https://hussainhht.github.io/3d-lim-in-solver/ (Playwright 1440x900 capture, livedemo branch) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 320.8 kB → 84.3 kB |
+| `lem-in-3d/colony-playground-mobile.jpg` | T2 | https://hussainhht.github.io/3d-lim-in-solver/ (Playwright 390x844 capture) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 105.0 kB → 30.3 kB |
+| `lem-in-3d/raylib-visualiser-mid-run.png` | T2 | https://github.com/hussainhht/3d-lim-in-solver/blob/main/docs/images/3d-mid.png | No project-wide licence found. Repository evidence only; confirm permission before publication. | 93.8 kB → 41.0 kB |
+| `lem-in-3d/raylib-1000-ants.png` | T2 | https://github.com/hussainhht/3d-lim-in-solver/blob/main/docs/images/3d-1000-ants.png | No project-wide licence found. Repository evidence only; confirm permission before publication. | 141.1 kB → 69.4 kB |
+| `null-pointer-forum/forum-home-desktop.png` | T2 | https://hussainhht.github.io/Forum---A-Programming-Community-Platform/ (Playwright 1440x900 capture) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 67.8 kB → 47.4 kB |
+| `null-pointer-forum/forum-home-mobile.png` | T2 | https://hussainhht.github.io/Forum---A-Programming-Community-Platform/ (Playwright 390x844 capture) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 32.6 kB → 21.2 kB |
+| `null-pointer-forum/go-category-board.jpg` | T2 | https://github.com/hussainhht/Forum---A-Programming-Community-Platform/blob/live-demo/demo/verification/category-go.png | No project-wide licence found. Repository evidence only; confirm permission before publication. | 295.6 kB → 87.7 kB |
+| `null-pointer-forum/code-playground.png` | T2 | https://github.com/hussainhht/Forum---A-Programming-Community-Platform/blob/live-demo/demo/verification/playground.png | No project-wide licence found. Repository evidence only; confirm permission before publication. | 40.3 kB → 29.8 kB |
+| `hht-js/docs-portal-dark.jpg` | T2 | https://github.com/hussainhht/HHT.js@fa2bcf3 /docs.html (local Vite serve, 1440x900) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 313.1 kB → 93.1 kB |
+| `hht-js/docs-portal-light.jpg` | T2 | https://github.com/hussainhht/HHT.js@fa2bcf3 /docs.html (local Vite serve, 1440x900) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 317.0 kB → 95.7 kB |
+| `hht-js/todomvc-demo.png` | T2 | https://github.com/hussainhht/HHT.js@fa2bcf3 /index.html (local Vite serve, 1440x900) | No project-wide licence found. Repository evidence only; confirm permission before publication. | 35.4 kB → 26.0 kB |
+| `reboot-guild-hall/guild-hall-login-desktop.jpg` | T2 | https://github.com/hussainhht/Reboot-Guild-Hall@d5ee4a1 (local Vite production render, 1440x900) | Research reference only; repository has no detected license. | 1378.4 kB → 80.4 kB |
+| `real-time-forum/sign-in-desktop.jpg` | T2 | https://github.com/hussainhht/real-time-forum@1a5bb27 (static SPA, 1440x900 viewport capture) | Research reference only; repository has no detected license. | 666.1 kB → 34.5 kB |
+| `real-time-forum/error-404.jpg` | T2 | https://github.com/hussainhht/real-time-forum@1a5bb27:docs/screenshots/error-404.png | Research reference only; repository has no detected license. | 34.7 kB → 14.0 kB |
+| `learn-gsap/landing-page-desktop.jpg` | T3 | https://github.com/hussainhht/learn-GSAP-@c90c5bb (local Vite production render, 1440x900) | Research reference only; repository has no detected license. | 2205.1 kB → 380.8 kB |
+
+### Per-project totals
+
+| Project | Tier | Files | Final bytes | Source bytes |
+|---|---|---|---|---|
+| spatial-network | T1 | 8 | 590.2 kB | 3925.2 kB |
+| devil-patrick | T1 | 5 | 501.4 kB | 3007.1 kB |
+| grid-dominion | T1 | 1 | 13.7 kB | 13.7 kB |
+| the-other-me | T2 | 4 | 443.9 kB | 990.6 kB |
+| linearlab | T2 | 3 | 242.7 kB | 349.5 kB |
+| lem-in-3d | T2 | 4 | 225.0 kB | 660.8 kB |
+| null-pointer-forum | T2 | 4 | 186.2 kB | 436.3 kB |
+| hht-js | T2 | 3 | 214.8 kB | 665.6 kB |
+| reboot-guild-hall | T2 | 1 | 80.4 kB | 1378.4 kB |
+| real-time-forum | T2 | 2 | 48.5 kB | 700.9 kB |
+| learn-gsap | T3 | 1 | 380.8 kB | 2205.1 kB |
+| **All** | | **36** | **2927.8 kB** | **14333.3 kB** |
+
+Budget: target < 12 MB for `src/assets/projects` — actual 2.86 MB.
+
+Projects with **no shipped image**: `tetris-optimizer` (cache has an empty manifest and no captures),
+`ascii-art-web` (the only capture is an unstyled/truncated render — dropped, see `.project-memory/HANDOFFS/A1.md`).
