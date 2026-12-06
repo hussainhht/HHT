@@ -15,10 +15,9 @@
 | T2 | reboot-guild-hall | Reboot Guild Hall | SVG chart dashboard on synthetic data (gold/Cinzel world) | Solo · live app requires Reboot01 login → label "Live app (Reboot01 sign-in required)" |
 | T2 | real-time-forum | Real-Time Forum | Two-pane chat simulation (presence, unread, cursor paging) | Team of 2 with @NawraaSayed · he led chat history/messaging UI + initial WS path; hub by teammate; typing indicators NOT shipped |
 | T2 | tetris-optimizer | Tetris Optimizer | Backtracking visualiser on `src/lib/algorithms/tetris` | Solo · Go |
-| T2 | reboot-fighter | REBOOT (make-your-game) | Screenshot world + live link (redirect URL `/docs/`) | per R2b reboot-fighter.md; NOT Bomberman |
 | T3 | ascii-art-web, net-cat, atm-management-system, shot_share, database-management-systems-05, itcs214-projet, finding-exoplanets, famle-tree, learn-gsap, local-beat, fils-pay, ai-muraqaba, wain-garagna, ai-founder, ai-gaming | Archive rows (catalog only; link repo/demo) | honest chips: Team/Solo, Academic (UoB course), Reboot01, Hackathon, AI-assisted/AI-generated where evidenced |
 | EXCLUDE | LinearLab (empty), leetcode, SolveProblem(+m), java-hht-, hussainhht, HHT, gsap-cc-starter (fork; GSAP credited inside learn-gsap row), real-time-forum-old, Coding-Forum, my.md, maths, itcs333-lap, itcs333-study, live-support-hub (near-empty), UniPlan (private + deprioritised) |
-| OWNER DECISION (excluded by default) | widing-app "Zomoroda" (private, live client app), GameRevive (private repo, LEGO IP risk) | listed in FINAL_REPORT for owner |
+| OWNER DECISION (excluded by default) | widing-app "Zomoroda" (private, live client app), GameRevive (private repo, LEGO IP risk), **make-your-game "REBOOT"** (story stage 1 villain "HITLER BOT" with Nazi-styled portrait + audio — reputational risk; do not link or feature) | listed in FINAL_REPORT for owner |
 
 "Bombing Bad": **no repository found** (searched own account, l3acler mirrors, teammates, PR/commit search). Not presented. Owner to supply.
 
@@ -35,3 +34,12 @@
 - No certifications, employment or volunteering evidenced → sections render only when data exists (no empty "Certifications" heading). LinkedIn inaccessible (HTTP 999) → gaps listed for owner.
 - Languages: Arabic (native), English.
 - Public contact: h.anwdry@gmail.com · github.com/hussainhht · linkedin.com/in/hussainhht. No phone.
+
+## Spatial Network — exact wording (from spatial-network.md, R2b)
+- Team of 4 (Hussain, Bader Alafoo, ahmedhasan1, sayedssharaf; `l3acler` = deployment account). ~4 weeks (24 Aug – 20 Sep 2026). 545 commits total; **291 under his three identities**.
+- **Integrator:** "merged 53 of the team's 58 pull requests" (Gitea era) — never "authored 50+". Weekly merges W35 5 · W36 11 · W37 13 · W38 28 · W39 1 (`pr-timeline.json`) → chart.
+- **Built end-to-end:** groups, invitations, join requests, events (backend `internal/groups` 117/125 touches; `transactions.go` 188/188 lines; frontend `features/groups` 333/357).
+- **3D:** "Built the Three.js space layer and the eight-planet theming system (React Three Fiber), with contributions from Bader Alafoo" (`modelsRegistry.ts` 351/354, `PlanetPreferenceProvider` 278/278, `PlanetBackground` 270/356).
+- **AI-assisted (disclose):** a four-agent AI prompt package produced a cinematic route-intercepting 3D prototype that was abandoned (broke deep links + mobile) and replaced with the lighter ambient planet layer → lesson "3D must support navigation, not own it". AI-generated audit/handoff docs in repo.
+- Planet themes: Earth (default), Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Sun — 9 CSS tokens each (`assets/spatial-network/planet-themes.json`). **Portfolio renders original procedural planets** (no GLB reuse: CC-BY attribution burden, Venus/Uranus licences unknown, 3–4 MB each).
+- Demos: primary GitHub Pages demo-mode preview; secondary production (sign-in required, teammate-hosted domain).
