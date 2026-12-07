@@ -16,11 +16,11 @@ describe('parseRevealKind', () => {
 
 describe('parseCountTarget', () => {
   it('parses integers, decimals, separators and affixes', () => {
-    expect(parseCountTarget('42')).toEqual({ value: 42, decimals: 0, prefix: '', suffix: '' });
-    expect(parseCountTarget('3.50')).toEqual({ value: 3.5, decimals: 2, prefix: '', suffix: '' });
-    expect(parseCountTarget('1,200')).toEqual({ value: 1200, decimals: 0, prefix: '', suffix: '' });
-    expect(parseCountTarget('+120%')).toEqual({ value: 120, decimals: 0, prefix: '+', suffix: '%' });
-    expect(parseCountTarget('26×')).toEqual({ value: 26, decimals: 0, prefix: '', suffix: '×' });
+    expect(parseCountTarget('42')).toEqual({ value: 42, decimals: 0, prefix: '', suffix: '', grouping: false });
+    expect(parseCountTarget('3.50')).toEqual({ value: 3.5, decimals: 2, prefix: '', suffix: '', grouping: false });
+    expect(parseCountTarget('1,200')).toEqual({ value: 1200, decimals: 0, prefix: '', suffix: '', grouping: true });
+    expect(parseCountTarget('+120%')).toEqual({ value: 120, decimals: 0, prefix: '+', suffix: '%', grouping: false });
+    expect(parseCountTarget('26×')).toEqual({ value: 26, decimals: 0, prefix: '', suffix: '×', grouping: false });
   });
   it('honours explicit decimals', () => {
     expect(parseCountTarget('7', '1')?.decimals).toBe(1);
@@ -38,6 +38,7 @@ describe('formatCount', () => {
     expect(formatCount(1200, t)).toBe('+1,200 ms');
     expect(formatCount(600.4, t)).toBe('+600 ms');
     expect(formatCount(1.234, parseCountTarget('3.50')!)).toBe('1.23');
+    expect(formatCount(2026, parseCountTarget('2026')!)).toBe('2026');
   });
 });
 

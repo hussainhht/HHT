@@ -28,10 +28,10 @@ const skillMap = deriveSkillMap(projects);
   <section class="section sheet-paper" aria-labelledby="mindset-title">
     <div class="container">
       <SectionHeader sheet="A-02.1" kicker="Engineering mindset" title="Three load-bearing values" id="mindset-title" mixed />
-      <ol class="values grid" role="list">
+      <ol class="values" role="list">
         {
           SITE.values.map((v, i) => (
-            <li class="span-4 values__item">
+            <li class="values__item">
               <span class="t-mono">0{i + 1}</span>
               <h3 class="t-2xl">{v}</h3>
               {/* CONTENT: one line of evidence per value */}
@@ -74,7 +74,18 @@ const skillMap = deriveSkillMap(projects);
   }
 
   .values {
-    row-gap: var(--s-7);
+    display: grid;
+    gap: var(--s-7) var(--col-gap);
+  }
+
+  @media (min-width: 1100px) {
+    .values {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .values__item h3 {
+    font-size: clamp(1.75rem, 0.5rem + 2.6vw, 3.25rem);
   }
 
   .values__item {
