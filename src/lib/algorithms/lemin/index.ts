@@ -1,5 +1,5 @@
 import { parseMap, type Graph } from './parse';
-import { selectPaths } from './paths';
+import { selectPaths, type SearchBudget } from './paths';
 import { schedule, type Schedule } from './schedule';
 
 export {
@@ -20,6 +20,7 @@ export {
   selectPaths,
   type LeminSolveErrorCode,
   type Path,
+  type SearchBudget,
 } from './paths';
 
 export {
@@ -42,10 +43,10 @@ export interface LeminSolution extends Schedule {
  * Parses a map, selects its paths and plays every turn.
  *
  * @throws {LeminParseError} for invalid input, {LeminSolveError} when no route
- * exists or the scheduler cannot place every ant.
+ * exists, the scheduler cannot place every ant, or a `budget` runs out.
  */
-export function solve(text: string): LeminSolution {
+export function solve(text: string, budget?: SearchBudget): LeminSolution {
   const graph = parseMap(text);
-  const paths = selectPaths(graph);
+  const paths = budget === undefined ? selectPaths(graph) : selectPaths(graph, budget);
   return { graph, ...schedule(graph, paths) };
 }

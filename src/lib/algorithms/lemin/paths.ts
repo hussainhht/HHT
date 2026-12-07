@@ -20,8 +20,25 @@ export interface Path {
   readonly rooms: readonly string[];
 }
 
-/** Failure code for a map no ant can cross. */
-export type LeminSolveErrorCode = 'no-path' | 'stalled' | 'blocked';
+/** Failure code for a map no ant can cross, or a search that hit its cap. */
+export type LeminSolveErrorCode =
+  | 'no-path'
+  | 'stalled'
+  | 'blocked'
+  | 'budget-exceeded';
+
+/**
+ * Optional caps for the two exponential parts of path selection, mirroring the
+ * browser build of the original (`origin/livedemo:handles/browser.go`, queued
+ * paths and backtracking candidates). Without a budget both searches run
+ * unbounded, which is the Go behaviour and what the golden fixtures rely on.
+ */
+export interface SearchBudget {
+  /** Maximum number of simple paths the BFS may discover, finished or not. */
+  readonly maxPaths?: number;
+  /** Maximum number of disjoint subsets the backtracking search may score. */
+  readonly maxExpansions?: number;
+}
 
 /** Raised when the graph or the simulation cannot produce a legal schedule. */
 export class LeminSolveError extends Error {
@@ -44,12 +61,28 @@ const INFINITE_ROUNDS = Number.MAX_SAFE_INTEGER;
  * only with rooms it does not contain yet, which keeps routes simple. The
  * start room itself is never part of a path.
  */
-export function enumeratePaths(graph: Graph): Path[] {
+export function enumeratePaths(
+  graph: Graph,
+  budget: SearchBudget = {},
+): Path[] {
   const results: Path[] = [];
   const queue: string[][] = [];
+  const maxPaths = budget.maxPaths;
+
+  let discovered = 0;
+  const enqueue = (path: string[]): void => {
+    discovered += 1;
+    if (maxPaths !== undefined && discovered > maxPaths) {
+      throw new LeminSolveError(
+        `Path search exceeded ${maxPaths} candidate paths`,
+        'budget-exceeded',
+      );
+    }
+    queue.push(path);
+  };
 
   for (const first of neighbors(graph, graph.start)) {
-    queue.push([first]);
+    enqueue([first]);
   }
 
   let head = 0;
@@ -68,7 +101,7 @@ export function enumeratePaths(graph: Graph): Path[] {
     for (const next of neighbors(graph, lastRoom)) {
       // Skip rooms already in the path and the start room (algorithm.go:78-84).
       if (next === graph.start || path.includes(next)) continue;
-      queue.push([...path, next]);
+      enqueue([...path, next]);
     }
   }
 
@@ -82,8 +115,8 @@ export function enumeratePaths(graph: Graph): Path[] {
  * @throws {LeminSolveError} when the end room is unreachable, the case the Go
  * CLI answers with `log.Fatal("No paths found from start to end")`.
  */
-export function selectPaths(graph: Graph): Path[] {
-  const all = enumeratePaths(graph);
+export function selectPaths(graph: Graph, budget: SearchBudget = {}): Path[] {
+  const all = enumeratePaths(graph, budget);
   if (all.length === 0) {
     throw new LeminSolveError(
       `No paths found from ${graph.start} to ${graph.end}`,
@@ -91,7 +124,7 @@ export function selectPaths(graph: Graph): Path[] {
     );
   }
 
-  const selected = findBestPaths(all, graph.antCount);
+  const selected = findBestPaths(all, graph.antCount, budget.maxExpansions);
   // Descending length, as `sort.Slice` in findallpath.go:24-26. `Array#sort`
   // is stable, so equal lengths keep BFS order; Go's pdqsort uses insertion
   // sort below 12 elements, which is stable too.
@@ -114,12 +147,17 @@ export function estimateRounds(
  * best one only when it is strictly better, so ties resolve to the earliest
  * subset found — the behaviour the golden fixtures depend on.
  */
-function findBestPaths(paths: readonly Path[], antCount: number): Path[] {
+function findBestPaths(
+  paths: readonly Path[],
+  antCount: number,
+  maxExpansions?: number,
+): Path[] {
   const count = paths.length;
   const overlaps = buildOverlapMatrix(paths);
 
   const current = new Array<boolean>(count).fill(false);
   let best = new Array<boolean>(count).fill(false);
+  let expansions = 0;
 
   // Iterative version of `tryPath`, so hundreds of paths cannot exhaust the
   // call stack. The visit order is identical to the recursive Go original.
@@ -134,6 +172,13 @@ function findBestPaths(paths: readonly Path[], antCount: number): Path[] {
     if (frame === undefined) break;
 
     if (frame.index === count) {
+      expansions += 1;
+      if (maxExpansions !== undefined && expansions > maxExpansions) {
+        throw new LeminSolveError(
+          `Subset search exceeded ${maxExpansions} scored subsets`,
+          'budget-exceeded',
+        );
+      }
       // Compare with the best subset (findallpath.go:176-186).
       if (compareRounds(paths, antCount, best, current) < 0) {
         best = current.slice();

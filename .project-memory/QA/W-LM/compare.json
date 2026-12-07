@@ -1,0 +1,509 @@
+[
+  {
+    "file": "example04.txt",
+    "ants": 1,
+    "selPaths": 1,
+    "selTurns": 2,
+    "selMoves": 2,
+    "selRooms": [
+      1
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 2,
+    "forcedMoves": 2,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 2,
+    "selPaths": 2,
+    "selTurns": 3,
+    "selMoves": 6,
+    "selRooms": [
+      2,
+      2
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 3,
+    "forcedMoves": 4,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 3,
+    "selPaths": 2,
+    "selTurns": 3,
+    "selMoves": 7,
+    "selRooms": [
+      2,
+      1
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 3,
+    "forcedMoves": 7,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 4,
+    "selPaths": 2,
+    "selTurns": 4,
+    "selMoves": 12,
+    "selRooms": [
+      2,
+      2
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 4,
+    "forcedMoves": 9,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 5,
+    "selPaths": 2,
+    "selTurns": 4,
+    "selMoves": 12,
+    "selRooms": [
+      2,
+      1
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 4,
+    "forcedMoves": 12,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 6,
+    "selPaths": 2,
+    "selTurns": 5,
+    "selMoves": 18,
+    "selRooms": [
+      2,
+      2
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 5,
+    "forcedMoves": 14,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 9,
+    "selPaths": 2,
+    "selTurns": 6,
+    "selMoves": 22,
+    "selRooms": [
+      2,
+      1
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 6,
+    "forcedMoves": 22,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 12,
+    "selPaths": 2,
+    "selTurns": 8,
+    "selMoves": 36,
+    "selRooms": [
+      2,
+      2
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 8,
+    "forcedMoves": 29,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example04.txt",
+    "ants": 20,
+    "selPaths": 2,
+    "selTurns": 12,
+    "selMoves": 60,
+    "selRooms": [
+      2,
+      2
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 12,
+    "forcedMoves": 49,
+    "forcedRooms": [
+      1,
+      2
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 1,
+    "selPaths": 1,
+    "selTurns": 4,
+    "selMoves": 4,
+    "selRooms": [
+      3
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 4,
+    "forcedMoves": 4,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 2,
+    "selPaths": 2,
+    "selTurns": 5,
+    "selMoves": 10,
+    "selRooms": [
+      4,
+      4
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 5,
+    "forcedMoves": 8,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 3,
+    "selPaths": 3,
+    "selTurns": 6,
+    "selMoves": 18,
+    "selRooms": [
+      5,
+      5,
+      5
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 6,
+    "forcedMoves": 12,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 4,
+    "selPaths": 2,
+    "selTurns": 6,
+    "selMoves": 20,
+    "selRooms": [
+      4,
+      4
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 7,
+    "forcedMoves": 16,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 5,
+    "selPaths": 3,
+    "selTurns": 7,
+    "selMoves": 31,
+    "selRooms": [
+      6,
+      5,
+      5
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 7,
+    "forcedMoves": 23,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 6,
+    "selPaths": 3,
+    "selTurns": 7,
+    "selMoves": 36,
+    "selRooms": [
+      5,
+      5,
+      5
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 7,
+    "forcedMoves": 30,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 9,
+    "selPaths": 3,
+    "selTurns": 8,
+    "selMoves": 54,
+    "selRooms": [
+      5,
+      5,
+      5
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 8,
+    "forcedMoves": 48,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 12,
+    "selPaths": 4,
+    "selTurns": 9,
+    "selMoves": 84,
+    "selRooms": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 9,
+    "forcedMoves": 66,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      8
+    ]
+  },
+  {
+    "file": "example05.txt",
+    "ants": 20,
+    "selPaths": 4,
+    "selTurns": 11,
+    "selMoves": 140,
+    "selRooms": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "forcedPathCount": 4,
+    "forcedTurns": 11,
+    "forcedMoves": 116,
+    "forcedRooms": [
+      3,
+      6,
+      6,
+      6
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 1,
+    "selPaths": 1,
+    "selTurns": 1,
+    "selMoves": 1,
+    "selRooms": [
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 1,
+    "forcedMoves": 1,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 2,
+    "selPaths": 1,
+    "selTurns": 2,
+    "selMoves": 2,
+    "selRooms": [
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 2,
+    "forcedMoves": 2,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 3,
+    "selPaths": 1,
+    "selTurns": 3,
+    "selMoves": 3,
+    "selRooms": [
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 3,
+    "forcedMoves": 3,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 4,
+    "selPaths": 2,
+    "selTurns": 3,
+    "selMoves": 6,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 3,
+    "forcedMoves": 6,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 5,
+    "selPaths": 2,
+    "selTurns": 4,
+    "selMoves": 9,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 4,
+    "forcedMoves": 7,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 6,
+    "selPaths": 2,
+    "selTurns": 4,
+    "selMoves": 10,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 4,
+    "forcedMoves": 10,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 9,
+    "selPaths": 2,
+    "selTurns": 6,
+    "selMoves": 17,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 6,
+    "forcedMoves": 15,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 12,
+    "selPaths": 2,
+    "selTurns": 7,
+    "selMoves": 22,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 7,
+    "forcedMoves": 22,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  },
+  {
+    "file": "example02.txt",
+    "ants": 20,
+    "selPaths": 2,
+    "selTurns": 11,
+    "selMoves": 38,
+    "selRooms": [
+      2,
+      0
+    ],
+    "forcedPathCount": 2,
+    "forcedTurns": 11,
+    "forcedMoves": 38,
+    "forcedRooms": [
+      0,
+      2
+    ]
+  }
+]
