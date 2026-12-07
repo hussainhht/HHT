@@ -1,0 +1,557 @@
+@import '@fontsource/instrument-serif/latin-400.css';
+
+/* ==========================================================================
+   GU · Guidely — light paper world
+   paper #F3F1EC · surface #FFFFFF · ink #15171C · muted #5B6270 · line #D9D5CC
+   citation blue #2F5BEA · highlight #F2C14E (marker, 45% for spans)
+   ========================================================================== */
+/*
+ * The layout's `[data-world]` token block ties with `:root` in tokens.css on specificity and
+ * loses on order, so the world tokens are restated here with a stronger selector.
+ */
+html[data-world='guidely'] {
+  --w-bg: #f3f1ec;
+  --w-surface: #ffffff;
+  --w-fg: #15171c;
+  --w-muted: #5b6270;
+  --w-accent: #2f5bea;
+  --w-accent-2: #2f5bea;
+  --w-line: #d9d5cc;
+}
+
+html[data-world='guidely'] main {
+  --gu-paper: #f3f1ec;
+  --gu-surface: #ffffff;
+  --gu-ink: #15171c;
+  --gu-muted: #5b6270;
+  --gu-line: #d9d5cc;
+  --gu-blue: #2f5bea;
+  --gu-mark: #f2c14e;
+  --gu-mark-soft: rgb(242 193 78 / 0.45);
+  --gu-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+
+  --line-strong: rgb(21 23 28 / 0.26);
+  --surface-2: #ebe8e1;
+  color-scheme: light;
+}
+
+html[data-world='guidely'] main ::selection {
+  background: var(--gu-mark);
+  color: var(--gu-ink);
+}
+
+html[data-world='guidely'] main :focus-visible {
+  outline-color: var(--gu-blue);
+}
+
+html[data-world='guidely'] main .gu-btn {
+  background: var(--gu-blue);
+  color: #fff;
+}
+
+html[data-world='guidely'] main .gu-btn::before {
+  background: var(--gu-ink);
+}
+
+html[data-world='guidely'] main .t-label {
+  color: var(--gu-muted);
+}
+
+html[data-world='guidely'] main .serif,
+html[data-world='guidely'] main em.serif {
+  color: var(--gu-blue);
+}
+
+html[data-world='guidely'] main .prose code,
+html[data-world='guidely'] main .gu-ledger code {
+  padding: 0.05em 0.3em;
+  background: rgb(21 23 28 / 0.06);
+  font-size: 0.88em;
+}
+
+/* — Hero — */
+.gu-hero {
+  display: grid;
+  gap: clamp(var(--s-6), 4vw, var(--s-8));
+  padding-block: clamp(var(--s-6), 4vw, var(--s-8)) var(--s-8);
+}
+
+.gu-hero__grid {
+  align-items: center;
+  row-gap: var(--s-8);
+}
+
+.gu-hero__copy {
+  display: grid;
+  gap: var(--s-5);
+  align-content: center;
+  min-width: 0;
+}
+
+.gu-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+}
+
+.gu-status {
+  padding: 1px 8px;
+  background: var(--gu-mark);
+  color: var(--gu-ink);
+  letter-spacing: 0.08em;
+}
+
+.gu-title {
+  display: inline-block;
+  justify-self: start;
+  margin: 0;
+  padding-inline-end: 0.06em;
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: clamp(5.25rem, 2rem + 12vw, 12rem);
+  letter-spacing: -0.035em;
+  line-height: 0.84;
+  text-transform: none;
+  color: var(--gu-ink);
+  background-image: linear-gradient(
+    transparent 66%,
+    var(--gu-mark-soft) 66%,
+    var(--gu-mark-soft) 90%,
+    transparent 90%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: gu-sweep 1100ms var(--ease-out, ease) 250ms both;
+}
+
+@keyframes gu-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.gu-hero__tag {
+  font-family: var(--gu-serif);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.gu-hero__tag .serif {
+  font-style: italic;
+}
+
+.gu-hero__lede {
+  max-width: 46ch;
+  color: var(--gu-muted);
+}
+
+.gu-hero__cta {
+  gap: var(--s-5);
+}
+
+/* — Sample sheet — */
+.gu-sheet {
+  position: relative;
+  margin: 0;
+  padding: clamp(8px, 2vw, 24px);
+}
+
+.gu-sheet__back {
+  position: absolute;
+  inset: 4% 4% 4% 4%;
+  background: #fbfaf7;
+  border: 1px solid var(--gu-line);
+  transform: rotate(2.4deg);
+  box-shadow: 0 24px 40px -30px rgb(21 23 28 / 0.4);
+}
+
+.gu-sheet__front {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(18px, 2.4vw, 32px);
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+  transform: rotate(-1deg);
+  box-shadow: 0 28px 48px -30px rgb(21 23 28 / 0.45);
+}
+
+.gu-sheet__q {
+  font-family: var(--gu-serif);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+  line-height: 1.18;
+  color: var(--gu-ink);
+}
+
+.gu-sheet__a {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.gu-cite {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--gu-blue);
+}
+
+.gu-sheet__src {
+  display: grid;
+  gap: 4px;
+  padding: var(--s-4);
+  background: var(--gu-paper);
+  border-left: 3px solid var(--gu-blue);
+}
+
+.gu-sheet__doc {
+  font-family: var(--gu-serif);
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.gu-sheet__heading {
+  color: var(--gu-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.gu-sheet__excerpt {
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--gu-muted);
+}
+
+.gu-sheet__excerpt mark {
+  padding: 1px 0;
+  background: var(--gu-mark-soft);
+  color: var(--gu-ink);
+  background-image: linear-gradient(var(--gu-mark), var(--gu-mark));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 100%;
+  animation: gu-mark 900ms var(--ease-out, ease) 900ms both;
+}
+
+@keyframes gu-mark {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.gu-sheet__cap {
+  margin-top: var(--s-4);
+  text-align: center;
+}
+
+/* — Overview ledger — */
+.gu-ledger {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+  border-top: 3px solid var(--gu-blue);
+}
+
+.gu-ledger__title {
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gu-ledger ul {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.gu-ledger li {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  font-size: var(--fs-sm);
+}
+
+.gu-ledger__note {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--gu-line);
+}
+
+/* — Explorer section — */
+.gu-explorer .gu-demo {
+  background: var(--gu-surface);
+  border-color: var(--line-strong);
+}
+
+.gu-explorer .gu-demo .demo__stage {
+  min-height: 0;
+}
+
+.gu-explorer .gu-demo .demo__bar {
+  background: var(--gu-surface);
+}
+
+/* — Designed behaviour — */
+.gu-design__lede {
+  margin-bottom: var(--s-7);
+}
+
+.gu-status-grid {
+  display: grid;
+  gap: var(--s-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .gu-status-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gu-status-col {
+  display: grid;
+  align-content: start;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+  border-top: 4px solid var(--gu-ink);
+}
+
+.gu-status-col[data-kind='done'] {
+  border-top-color: var(--gu-blue);
+}
+
+.gu-status-col[data-kind='open'] {
+  border-top-color: var(--gu-mark);
+}
+
+.gu-status-col__title {
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gu-status-col ul {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.gu-status-col li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+}
+
+.gu-status-col li > div {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.gu-tick {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--gu-muted);
+}
+
+.gu-status-col[data-kind='done'] .gu-tick {
+  color: var(--gu-blue);
+}
+
+.gu-model {
+  margin-top: clamp(var(--s-8), 8vw, var(--s-9));
+  padding-top: var(--s-7);
+  border-top: 1px solid var(--line);
+}
+
+.gu-model__title {
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: var(--s-2);
+}
+
+/* — Dataset — */
+.gu-dataset {
+  align-items: start;
+}
+
+.gu-table-wrap {
+  overflow-x: auto;
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+}
+
+.gu-table {
+  width: 100%;
+  min-width: 560px;
+  font-size: var(--fs-sm);
+}
+
+.gu-table th,
+.gu-table td {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gu-line);
+}
+
+.gu-table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gu-muted);
+  background: var(--gu-paper);
+}
+
+.gu-table tbody th {
+  font-weight: 500;
+}
+
+.gu-table tbody tr:last-child th,
+.gu-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.gu-table__num {
+  text-align: right !important;
+}
+
+.gu-table td.gu-table__num {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gu-ink);
+}
+
+.gu-contrast {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+  border-left: 4px solid var(--gu-mark);
+}
+
+.gu-contrast__title {
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gu-contrast dl {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+.gu-contrast dd {
+  margin: 0;
+}
+
+.gu-contrast__n {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.gu-contrast p {
+  font-size: var(--fs-sm);
+  color: var(--gu-muted);
+}
+
+/* — Stack — */
+.gu-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  background: var(--gu-surface);
+  border: 1px solid var(--gu-line);
+}
+
+@media (min-width: 820px) {
+  .gu-stack {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.gu-stack li {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-6);
+  min-height: clamp(150px, 18vw, 230px);
+  padding: var(--s-5);
+  border-right: 1px solid var(--gu-line);
+  border-bottom: 1px solid var(--gu-line);
+  margin: 0 -1px -1px 0;
+}
+
+.gu-stack__n {
+  color: var(--gu-blue);
+}
+
+.gu-stack__name {
+  font-family: var(--gu-serif);
+  font-size: clamp(2.4rem, 1.6rem + 3vw, 4.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.gu-stack__note {
+  margin-top: var(--s-5);
+  max-width: 70ch;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* — Outcome + lessons — */
+.gu-prose-h {
+  margin-bottom: var(--s-3);
+  font-family: var(--gu-serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gu-lesson {
+  padding-left: var(--s-4);
+  border-left: 3px solid var(--gu-mark);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+
+.gu-next__cta {
+  margin-top: var(--s-8);
+}
+
+.gu-next__back {
+  margin-top: var(--s-6);
+}
+
+.gu-next__back a {
+  text-decoration: none;
+}

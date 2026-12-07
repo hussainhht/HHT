@@ -1,0 +1,242 @@
+---
+/**
+ * LL · LinearLab — graph paper and exact arithmetic.
+ * Signature: the RREF lab on the TypeScript port of the exact engine. Facts and copy come from
+ * linearlab.mdx.
+ */
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import Button from '@/components/Button.astro';
+import { Fraction } from '@/lib/algorithms/linear';
+import { inlineParts, sectionByTitle, splitSections } from '@/lib/data/guidely-ui/sections';
+import { ARCHITECTURE } from '@/lib/data/linearlab/page';
+import { PRESETS } from '@/lib/data/linearlab/presets';
+import { compute, matrixHtml, mathHtml, plotHtml } from '@/lib/data/linearlab/render';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import Lab from './Lab.astro';
+import './world.css';
+import './lab.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const s = (n: number) => `${d.world.prefix}-${String(n).padStart(2, '0')}`;
+
+const sections = splitSections(project.body ?? '');
+const paragraphs = (title: string) => sectionByTitle(sections, title)?.paragraphs ?? [];
+const overview = paragraphs('Overview');
+const built = paragraphs('What I built');
+const challenges = paragraphs('Engineering challenges');
+const outcome = paragraphs('Outcome');
+const lessons = paragraphs('Lessons');
+
+const theme = {
+  bg: '#f3f6f5',
+  surface: '#ffffff',
+  fg: '#16253a',
+  muted: '#4a5a70',
+  accent: '#1f4fb2',
+  accent2: '#1f4fb2',
+  line: '#dde6e3',
+};
+
+const repo = d.repo?.visibility === 'public' ? d.repo.url : undefined;
+const live = d.liveDemo?.url;
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Stack', value: d.stack.slice(0, 5).join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(repo ? [{ label: 'Source', value: 'GitHub repository', href: repo }] : []),
+  ...(live ? [{ label: 'Live', value: 'Original site', href: live }] : []),
+];
+
+/* Hero figure: a worked two-line system, computed by the same engine at build time. */
+const sample = PRESETS.find((p) => p.id === 'lines')!;
+const worked = compute(sample.cells, true);
+if (!worked.ok) throw new Error('The LinearLab hero preset must parse.');
+const w = worked.value;
+const before = matrixHtml(w.matrix, { augmented: true, caption: 'Sample system as entered' });
+const after = matrixHtml(w.result.result, { augmented: true, caption: 'Sample system in reduced row echelon form' });
+
+/* The same row arithmetic twice, evaluated here at build time. */
+const floating = 1 - (1 / 49) * 49;
+const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={theme} description={d.summary} title={d.name}>
+  <section class="llw-hero container" aria-labelledby="world-title">
+    <div class="grid llw-hero__grid">
+      <div class="llw-hero__copy span-6">
+        <div class="llw-hero__meta t-label">
+          <span class="t-accent">{s(0)}</span>
+          <span>{DOMAIN_LABEL[d.domain]}</span>
+          <span>Tier {d.tier}</span>
+        </div>
+        <h1 class="llw-title" id="world-title">Linear<em>Lab</em></h1>
+        <p class="llw-tag">{d.tagline}</p>
+        <div class="cluster">
+          <EvidenceChip kind="personal" />
+          <EvidenceChip kind="ai" label="AI-assisted rebuild" />
+          <EvidenceChip kind="port" label="Demo: browser port" />
+        </div>
+        <div class="cluster llw-hero__cta">
+          <Button href="#linearlab-lab" icon="none" class="llw-btn">Open the lab</Button>
+          {live && <Button href={live} variant="link">Live site</Button>}
+        </div>
+      </div>
+
+      <figure class="llw-sheet span-6" aria-label="A worked system with two unknowns">
+        <div class="llw-sheet__plot" set:html={plotHtml(w, 0)} />
+        <div class="llw-sheet__work">
+          <div set:html={before} />
+          <span class="llw-sheet__arrow" aria-hidden="true">→</span>
+          <div set:html={after} />
+        </div>
+        <figcaption class="t-label">
+          Computed at build by the ported engine · <span set:html={mathHtml(`${w.result.steps.length} row operations`)} />
+        </figcaption>
+      </figure>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <section class="section container" aria-labelledby="ll-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" id="ll-overview" mixed>
+      <Fragment slot="title">Exact answers, with <em>every step</em> shown</Fragment>
+    </SectionHeader>
+    <div class="grid">
+      <div class="span-6 prose" data-reveal="fade">
+        {overview.map((p) => <p class="t-lg">{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
+      </div>
+      <div class="span-5 start-8 prose" data-reveal="fade">
+        <h3 class="llw-h3">What I built</h3>
+        {built.map((p) => <p>{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section container llw-labsection" id="linearlab-lab" aria-labelledby="ll-lab-h">
+    <SectionHeader sheet={s(2)} kicker="Signature interactive" id="ll-lab-h" mixed>
+      <Fragment slot="title">Reduce a system, <em>one operation</em> at a time</Fragment>
+    </SectionHeader>
+    <DemoFrame title="Exact RREF lab" kind="port" class="llw-demo">
+      <Lab />
+      <Fragment slot="fallback">
+        <p>
+          The lab needs JavaScript to edit cells and step through the reduction. What you see is the first preset, its
+          classification and the list of operations, computed when this page was built.
+        </p>
+      </Fragment>
+      <Fragment slot="caption">
+        Port of the solver only · the original site also covers determinants, inverses, Cramer's rule and spaces
+      </Fragment>
+    </DemoFrame>
+  </section>
+
+  <section class="section container" aria-labelledby="ll-notes">
+    <SectionHeader sheet={s(3)} kicker="Engineering notes" id="ll-notes" mixed>
+      <Fragment slot="title">Why the maths stays <em>exact</em></Fragment>
+    </SectionHeader>
+    <div class="llw-compare">
+      <figure class="llw-compare__card" data-kind="float">
+        <figcaption class="t-label">Floating point</figcaption>
+        <p class="llw-compare__op"><span set:html={mathHtml('1 − (1/49) × 49')} /></p>
+        <p class="llw-compare__out">{String(floating)}</p>
+        <p class="llw-compare__note">Should be zero. A pivot search would treat this leftover as a usable number.</p>
+      </figure>
+      <figure class="llw-compare__card" data-kind="exact">
+        <figcaption class="t-label">BigInt rationals</figcaption>
+        <p class="llw-compare__op"><span set:html={mathHtml('1 − (1/49) × 49')} /></p>
+        <p class="llw-compare__out">{exact.toString()}</p>
+        <p class="llw-compare__note">Zero is canonical, so a cleared entry is recognised as cleared.</p>
+      </figure>
+    </div>
+    <div class="grid llw-notes">
+      <div class="span-5 prose" data-reveal="fade">
+        {challenges.map((p) => <p>{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
+      </div>
+      <div class="span-6 start-7">
+        <ArchitectureDiagram
+          graph={ARCHITECTURE}
+          id="ll-architecture"
+          title="LinearLab solver"
+          caption="The original app, from the repository"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="ll-contrib">
+    <SectionHeader sheet={s(4)} kicker="Contribution" id="ll-contrib" mixed>
+      <Fragment slot="title">Who built <em>what</em></Fragment>
+    </SectionHeader>
+    <div class="llw-contrib">
+      <div class="llw-contrib__col">
+        <h3 class="llw-h3">Personal</h3>
+        <ul role="list">
+          {
+            d.contribution.personal.map((c) => (
+              <li>
+                <p>{c.text}</p>
+                <EvidenceChip kind={c.status} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="llw-contrib__col" data-kind="ai">
+        <h3 class="llw-h3">AI-assisted</h3>
+        <ul role="list">
+          {
+            d.contribution.ai.map((c) => (
+              <li>
+                <p>{c.text}</p>
+                <div class="cluster">
+                  <EvidenceChip kind="ai" label="AI-assisted" />
+                  <EvidenceChip kind={c.status} />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="ll-links">
+    <SectionHeader sheet={s(5)} kicker="Outcome and links" id="ll-links" mixed>
+      <Fragment slot="title">Live, and <em>open</em> to read</Fragment>
+    </SectionHeader>
+    <div class="grid">
+      <div class="span-5 prose">
+        <h3 class="llw-h3">Outcome</h3>
+        {outcome.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="span-6 start-7 prose">
+        <h3 class="llw-h3">Lessons</h3>
+        {lessons.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+    <div class="cluster llw-links">
+      {live && <Button href={live} class="llw-btn">Open the live site</Button>}
+      {repo && <Button href={repo} variant="secondary">Source on GitHub</Button>}
+    </div>
+    <div class="cluster llw-next">
+      {next && <Button href={projectHref(next)} variant="link">Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="link">All projects</Button>
+    </div>
+    <p class="t-label llw-back"><a href={withBase('/work/')}>← Exit to index</a></p>
+  </section>
+</WorldLayout>
