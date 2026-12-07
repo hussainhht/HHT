@@ -57,7 +57,7 @@ test.describe('Real-Time Forum world', () => {
     const tomas = page.locator('[data-rt-client="tomas"]');
     await expect(tomas).toHaveAttribute('data-open', 'true');
 
-    await page.getByRole('button', { name: "Close Tomas Reed's conversation pane" }).click();
+    await page.getByRole('button', { name: 'Close pane for Tomas Reed' }).click();
     await expect(tomas).toHaveAttribute('data-open', 'false');
 
     const input = page.getByLabel('Message to Tomas as Mira');

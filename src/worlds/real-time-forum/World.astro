@@ -115,7 +115,7 @@ const facts = [
         <h1 class="t-display rt-title" id="world-title">{d.name}</h1>
         <p class="t-lg rt-tagline">{d.tagline}</p>
         <div class="cluster rt-chips">
-          <EvidenceChip kind="personal" />
+          <EvidenceChip kind="team" size={d.team.size} />
           <EvidenceChip kind={d.team.status} />
           <EvidenceChip kind="simulation" label="Demo · synthetic users" />
         </div>
@@ -135,7 +135,7 @@ const facts = [
         <ul class="rt-team-card__figures t-mono" role="list">
           <li><span>my commits</span><span>51 / 87</span></li>
           <li><span>message queries</span><span>114 / 114</span></li>
-          <li><span>current handler</span><span>57 / 85</span></li>
+          <li><span>handler lines mine</span><span>57 / 142</span></li>
         </ul>
       </aside>
     </div>
@@ -239,13 +239,13 @@ const facts = [
                       type="button"
                       data-rt-presence
                       aria-pressed={client.online ? 'true' : 'false'}
-                      aria-label={`Set ${client.name} ${client.online ? 'offline' : 'online'}`}
                     >
                       <span class="rt-presence__ring" aria-hidden="true"></span>
+                      <span class="visually-hidden">{client.name} presence: </span>
                       <span data-rt-presence-label>{client.online ? 'Online' : 'Offline'}</span>
                     </button>
-                    <button class="rt-pane-toggle" type="button" data-rt-toggle aria-label={`Close ${client.name}'s conversation pane`}>
-                      Close pane
+                    <button class="rt-pane-toggle" type="button" data-rt-toggle>
+                      <span data-rt-toggle-verb>Close</span> pane<span class="visually-hidden"> for {client.name}</span>
                     </button>
                     <span class="rt-unread" data-rt-unread hidden={client.unread === 0} aria-live="polite">
                       {client.unread} unread

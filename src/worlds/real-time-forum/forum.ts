@@ -28,6 +28,7 @@ type Pane = {
   presence: HTMLButtonElement;
   presenceLabel: HTMLElement;
   toggle: HTMLButtonElement;
+  toggleVerb: HTMLElement;
   unread: HTMLElement;
   inboxCount: HTMLElement;
   inboxNote: HTMLElement;
@@ -55,6 +56,7 @@ export function initForum(): void {
     const presence = q<HTMLButtonElement>('[data-rt-presence]');
     const presenceLabel = q<HTMLElement>('[data-rt-presence-label]');
     const toggle = q<HTMLButtonElement>('[data-rt-toggle]');
+    const toggleVerb = q<HTMLElement>('[data-rt-toggle-verb]');
     const unread = q<HTMLElement>('[data-rt-unread]');
     const inboxCount = q<HTMLElement>('[data-rt-inbox-count]');
     const inboxNote = q<HTMLElement>('[data-rt-inbox-note]');
@@ -68,13 +70,13 @@ export function initForum(): void {
     const input = q<HTMLInputElement>('[data-rt-input]');
     const note = q<HTMLElement>('[data-rt-note]');
     if (
-      !presence || !presenceLabel || !toggle || !unread || !inboxCount || !inboxNote || !openButton ||
+      !presence || !presenceLabel || !toggle || !toggleVerb || !unread || !inboxCount || !inboxNote || !openButton ||
       !messages || !older || !olderLabel || !windowEl || !throttle || !form || !input || !note
     ) {
       return;
     }
     panes.set(id, {
-      article, presence, presenceLabel, toggle, unread, inboxCount, inboxNote, openButton,
+      article, presence, presenceLabel, toggle, toggleVerb, unread, inboxCount, inboxNote, openButton,
       messages, older, olderLabel, window: windowEl, throttle, form, input, note,
     });
   }
@@ -104,11 +106,9 @@ export function initForum(): void {
     pane.article.dataset.online = client.online ? 'true' : 'false';
 
     pane.presence.setAttribute('aria-pressed', client.online ? 'true' : 'false');
-    pane.presence.setAttribute('aria-label', `Set ${client.name} ${client.online ? 'offline' : 'online'}`);
     pane.presenceLabel.textContent = client.online ? 'Online' : 'Offline';
 
-    pane.toggle.textContent = client.open ? 'Close pane' : 'Open pane';
-    pane.toggle.setAttribute('aria-label', `${client.open ? 'Close' : 'Open'} ${client.name}'s conversation pane`);
+    pane.toggleVerb.textContent = client.open ? 'Close' : 'Open';
 
     pane.unread.textContent = `${client.unread} unread`;
     pane.unread.hidden = client.unread === 0;

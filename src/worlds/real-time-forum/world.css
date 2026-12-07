@@ -673,7 +673,11 @@ html[data-world='real-time-forum'] :focus-visible {
   gap: 2px 10px;
   font-size: 9px;
   letter-spacing: 0.06em;
-  opacity: 0.78;
+}
+
+/* .t-label sets the muted ink; on the slate bubble the meta line needs the bubble's own light ink. */
+.rt-msg--own .rt-msg__meta {
+  color: #fdf9ef;
 }
 
 .rt-msg__body {
@@ -808,7 +812,7 @@ html[data-world='real-time-forum'] :focus-visible {
 }
 
 .rt-frame__seq {
-  color: rgb(251 244 228 / 0.45);
+  color: rgb(251 244 228 / 0.68);
 }
 
 .rt-frame__type {
@@ -845,7 +849,7 @@ html[data-world='real-time-forum'] :focus-visible {
 
 .rt-frame--empty {
   display: block;
-  color: rgb(251 244 228 / 0.55);
+  color: rgb(251 244 228 / 0.7);
 }
 
 .rt-demo__hint {
