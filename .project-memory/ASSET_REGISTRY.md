@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Asset Registry
 
 Every external or generated asset that ships in `src/` or `public/` is recorded here
@@ -71,3 +72,45 @@ Budget: target < 12 MB for `src/assets/projects` — actual 2.86 MB.
 
 Projects with **no shipped image**: `tetris-optimizer` (cache has an empty manifest and no captures),
 `ascii-art-web` (the only capture is an unstyled/truncated render — dropped, see `.project-memory/HANDOFFS/A1.md`).
+=======
+# ASSET_REGISTRY — every shipped asset: source, licence, optimisation
+
+Add a row whenever an asset ships. Nothing here may come from `private/` or `.project-memory/`.
+
+## Fonts (self-hosted via Fontsource, imported in `src/styles/fonts.css`)
+
+| Asset | Package | Licence | Shipped subset / weight | Notes |
+| --- | --- | --- | --- | --- |
+| Archivo (variable, `wdth` 62–125 + `wght` 100–900) | `@fontsource-variable/archivo` → `wdth.css` | SIL OFL 1.1 | latin woff2 ≈ 90 KB (latin-ext 86 KB, vietnamese 34 KB load only on demand via `unicode-range`) | Display + UI. `wdth.css` entry is required for `font-stretch` (condensed/expanded display). **Preloaded.** |
+| Instrument Serif Italic 400 | `@fontsource/instrument-serif` (`latin-400-italic.css` only) | SIL OFL 1.1 | latin woff2 ≈ 22 KB | Accent words only (`.t-mixed em`, slogan). Not preloaded. |
+| JetBrains Mono (variable `wght`) | `@fontsource-variable/jetbrains-mono` | SIL OFL 1.1 | latin woff2 ≈ 40 KB | Labels, metadata, code. **Preloaded.** |
+
+## Brand / icons (`public/`)
+
+| Asset | Source | Licence | Size | Regenerate |
+| --- | --- | --- | --- | --- |
+| `favicon.svg` | Hand-authored 16-grid pixel monogram (HHT facade) | Original — © Hussain Ali Hassan | 483 B | Edit by hand; keep in sync with `Monogram.astro` (≤ 24 px variant) |
+| `favicon.ico` | 32×32 PNG-in-ICO rendered from `favicon.svg` | Original | 222 B | `npm run og` |
+| `apple-touch-icon.png` | 180×180, monogram on obsidian | Original | 0.6 KB | `npm run og` |
+| `og/default.png` | 1200×630 social card (name, role, slogan, title block, orbit monogram) | Original; fonts OFL | 153 KB PNG | `npm run og` (`scripts/generate-og.mjs`, Playwright/Chromium, deterministic) |
+
+## Generated at build time
+
+| Asset | Source |
+| --- | --- |
+| `robots.txt` | `src/pages/robots.txt.ts` (base-aware, disallows `/styleguide/`) |
+| `sitemap-index.xml`, `sitemap-0.xml` | `@astrojs/sitemap` (excludes `/styleguide`, `/404`) |
+| Responsive images (avif/webp) | Astro `<Picture>` via sharp in `ScreenshotFrame.astro` (none shipped yet) |
+
+## Pending / owned elsewhere
+
+| Asset | Owner | Status |
+| --- | --- | --- |
+| `public/cv/Hussain-Ali-Hassan-CV.pdf` | CV task (not F0) | Linked from header/menu/footer; absent in F0 builds → link checker reports it as *pending*, not broken |
+| Project screenshots / posters | Project-world tasks | Not yet shipped; `ProjectPlate` draws a typographic plate in the meantime |
+
+## Third-party code (bundled, not assets)
+
+GSAP 3.15 (Standard "no charge" licence, incl. ScrollTrigger + SplitText) · three.js 0.187 (MIT) ·
+Astro 6.4 (MIT). No CDN, no remote fonts, no trackers.
+>>>>>>> 3d33030 (docs(F0): asset registry, handoff and QA screenshots)
