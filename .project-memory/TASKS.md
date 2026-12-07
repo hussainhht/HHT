@@ -13,7 +13,7 @@
 | W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | **done**, merged 1e50300 |
 | W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | running |
 | W-T2b1 | The Other Me (time seam) + HHT.js (Framework Lab running his real source) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-T2b1` | running |
-| W-NP | Null Pointer world (request lifecycle stepper, category themes) | Codex GPT-6.2 Sol (high) | `agent/W-NP` | running |
+| W-NP | Null Pointer world (request lifecycle stepper, category themes) | Codex (API 400 ×2) → **Antigravity Gemini 4 Carbon** | `agent/W-NP2` | running |
 | OC3 | Lem-in TS port | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | **done**, merged 2380da6 (exact Go output parity, 8 maps) |
 | W-LM | Lem-in 3D world (colony simulator) + path-search budget | OpenCode DeepSeek V4.1 Flash Free | `agent/W-LM` | running |
 | P1 | Playground assembly (compact islands) | TBD | worktree | after worlds |

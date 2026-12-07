@@ -16,6 +16,7 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 - Antigravity **third-party (Claude) quota exhausted** at ~02:22 (reset ≈ 07:10). Gemini models on Antigravity still available.
 - Codex GPT-6.2 Sol: two research runs ended with API 400 near the end (cause unknown; possibly large image input) — retrying on code-only work.
 
+- **Codex intermittently returns API 400 Bad Request at task start** (2026-12-07 ~11:20); retry once, then switch provider.
 - **Antigravity Claude models unavailable for ~159 h** (from 2026-12-07 ~10:50). Use Antigravity only for Gemini models from now on.
 
 ## Ledger
@@ -46,5 +47,6 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | done — excellent: goldens from real Go 1.24.2 binary, exact output parity on 8 maps, 48 tests (first launch rejected: OpenCode accepts only option `variant`) |
 | W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |
-| W-NP | Codex GPT-6.2 Sol (high), worktree | run 1 failed at start (API 400, no work lost); resumed same thread (run 2) |
+| W-NP | Codex GPT-6.2 Sol (high), worktree | **failed twice at start (API 400 Bad Request)**, no work produced → reassigned to W-NP2. Codex 400s now 4 total (R2, R3, W-NP×2); W-SN/W-DP/AG1b succeeded. Treat Codex as intermittent. |
+| W-NP2 | Antigravity Gemini 4 Carbon (high), worktree | running — Null Pointer world (first task for this model) |
 | W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in 3D world (first UI task for this model) |
