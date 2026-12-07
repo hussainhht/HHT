@@ -1,0 +1,338 @@
+@import '@fontsource-variable/stix-two-text/wght.css';
+@import '@fontsource-variable/stix-two-text/wght-italic.css';
+@import '@fontsource/atkinson-hyperlegible/latin-400.css';
+@import '@fontsource/atkinson-hyperlegible/latin-700.css';
+
+/* ==========================================================================
+   LL · LinearLab — graph paper
+   paper #f3f6f5 · grid #dde6e3 · ink #16253a · blue #1f4fb2
+   pivot #ffe066 · target #0a6f78 · source #6a46c0
+   ========================================================================== */
+
+/* Restated with a stronger selector: `:root` in tokens.css otherwise wins on source order. */
+html[data-world='linearlab'] {
+  --w-bg: #f3f6f5;
+  --w-surface: #ffffff;
+  --w-fg: #16253a;
+  --w-muted: #4a5a70;
+  --w-accent: #1f4fb2;
+  --w-accent-2: #1f4fb2;
+  --w-line: #dde6e3;
+  --w-font-display: 'STIX Two Text Variable', 'STIX Two Text', 'Cambria', Georgia, serif;
+}
+
+html[data-world='linearlab'] main {
+  --ll-paper: #f3f6f5;
+  --ll-grid: #dde6e3;
+  --ll-ink: #16253a;
+  --ll-muted: #4a5a70;
+  --ll-blue: #1f4fb2;
+  --ll-pivot: #ffe066;
+  --ll-target: #0a6f78;
+  --ll-source: #6a46c0;
+  --ll-rule: #b9c8c4;
+  --ll-math: 'STIX Two Text Variable', 'STIX Two Text', 'Cambria', Georgia, serif;
+  --ll-text: 'Atkinson Hyperlegible', system-ui, 'Segoe UI', sans-serif;
+  --line-strong: rgb(22 37 58 / 0.24);
+  --surface-2: #e8efed;
+
+  color-scheme: light;
+  font-family: var(--ll-text);
+  background-image:
+    linear-gradient(var(--ll-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ll-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+}
+
+html[data-world='linearlab'] main :focus-visible {
+  outline-color: var(--ll-blue);
+}
+
+html[data-world='linearlab'] main ::selection {
+  background: var(--ll-pivot);
+  color: var(--ll-ink);
+}
+
+html[data-world='linearlab'] main .t-label {
+  color: var(--ll-muted);
+}
+
+html[data-world='linearlab'] main :is(h2, h3) {
+  font-family: var(--ll-math);
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+html[data-world='linearlab'] main h2 {
+  font-weight: 600;
+}
+
+html[data-world='linearlab'] main h2 em {
+  color: var(--ll-blue);
+  font-style: italic;
+  font-weight: 500;
+}
+
+html[data-world='linearlab'] main .tb {
+  background: #fff;
+}
+
+html[data-world='linearlab'] main .llw-btn {
+  background: var(--ll-blue);
+  color: #fff;
+}
+
+html[data-world='linearlab'] main .llw-btn::before {
+  background: var(--ll-ink);
+}
+
+html[data-world='linearlab'] main .btn--secondary::before {
+  background: var(--ll-ink);
+}
+
+html[data-world='linearlab'] main .btn--secondary:hover {
+  box-shadow: inset 0 0 0 1px var(--ll-ink);
+}
+
+html[data-world='linearlab'] main code {
+  padding: 0.05em 0.35em;
+  background: #e4ecea;
+  font-size: 0.88em;
+}
+
+/* — Hero — */
+.llw-hero {
+  display: grid;
+  gap: clamp(var(--s-6), 4vw, var(--s-8));
+  padding-block: clamp(var(--s-6), 4vw, var(--s-8)) var(--s-8);
+}
+
+.llw-hero__grid {
+  align-items: center;
+  row-gap: var(--s-7);
+}
+
+.llw-hero__copy {
+  display: grid;
+  align-content: center;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.llw-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+}
+
+html[data-world='linearlab'] main .llw-title {
+  margin: 0;
+  font-family: var(--ll-math);
+  font-size: clamp(3.75rem, 1.4rem + 8.4vw, 8.5rem);
+  font-weight: 500;
+  font-stretch: 100%;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+.llw-title em {
+  color: var(--ll-blue);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.llw-tag {
+  max-width: 34ch;
+  font-family: var(--ll-math);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  line-height: 1.35;
+}
+
+.llw-hero__cta {
+  gap: var(--s-5);
+}
+
+.llw-sheet {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: clamp(14px, 2.4vw, 28px);
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  box-shadow: 14px 14px 0 rgb(31 79 178 / 0.09);
+}
+
+.llw-sheet__plot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.llw-sheet__plot .ll-plot__svg {
+  width: min(100%, 310px);
+}
+
+.llw-sheet__plot .ll-plot__legend {
+  display: none;
+}
+
+.llw-sheet__work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3) var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--ll-grid);
+}
+
+.llw-sheet__work > div {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.llw-sheet__arrow {
+  font-family: var(--ll-math);
+  font-size: 1.75rem;
+  color: var(--ll-muted);
+}
+
+.llw-sheet figcaption {
+  text-align: center;
+}
+
+/* — Shared section type — */
+.llw-h3 {
+  margin-bottom: var(--s-3);
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+  font-weight: 600;
+}
+
+/* — Lab frame — */
+html[data-world='linearlab'] main .llw-demo {
+  background: #fff;
+  border-color: var(--line-strong);
+}
+
+html[data-world='linearlab'] main .llw-demo .demo__reset {
+  min-height: 40px;
+}
+
+/* — Exact versus floating — */
+.llw-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
+}
+
+@media (min-width: 760px) {
+  .llw-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.llw-compare__card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 3vw, 36px);
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  border-top: 4px solid var(--ll-source);
+}
+
+.llw-compare__card[data-kind='exact'] {
+  border-top-color: var(--ll-target);
+}
+
+.llw-compare__op {
+  font-family: var(--ll-math);
+  font-size: 1.5rem;
+}
+
+.llw-compare__out {
+  font-family: var(--ll-math);
+  font-size: clamp(1.6rem, 0.8rem + 3vw, 3.25rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.llw-compare__card[data-kind='exact'] .llw-compare__out {
+  color: var(--ll-target);
+}
+
+.llw-compare__card[data-kind='float'] .llw-compare__out {
+  color: var(--ll-source);
+}
+
+.llw-compare__note {
+  color: var(--ll-muted);
+}
+
+.llw-notes {
+  align-items: start;
+  row-gap: var(--s-7);
+}
+
+/* — Contribution — */
+.llw-contrib {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+}
+
+@media (min-width: 860px) {
+  .llw-contrib {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.llw-contrib__col {
+  padding: clamp(18px, 3vw, 32px);
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  border-top: 4px solid var(--ll-blue);
+}
+
+.llw-contrib__col[data-kind='ai'] {
+  border-style: dashed;
+  border-top: 4px solid var(--ll-source);
+}
+
+.llw-contrib__col ul {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.llw-contrib__col li {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+/* — Links — */
+.llw-links {
+  margin-top: var(--s-7);
+  gap: var(--s-4);
+}
+
+.llw-next {
+  margin-top: var(--s-7);
+  gap: var(--s-6);
+}
+
+.llw-back {
+  margin-top: var(--s-6);
+}
+
+.llw-back a {
+  text-decoration: none;
+}

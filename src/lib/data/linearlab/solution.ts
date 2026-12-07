@@ -91,14 +91,18 @@ export function solutionLines(result: RrefResult, variables: number): string[] {
     const row = result.pivotColumns.indexOf(col);
     const rhs = result.result[row]?.[variables];
     if (row === -1 || rhs === undefined) continue;
-    let text = `${variableName(col + 1)} = ${formatFraction(rhs)}`;
+    const terms: string[] = [];
     for (const f of free) {
       const coefficient = result.result[row]?.[f];
       if (!coefficient || coefficient.isZero()) continue;
       // x_p + a·x_f = b  →  x_p = b − a·x_f
-      text += ` ${termText(coefficient.neg(), variableName(f + 1))}`;
+      terms.push(termText(coefficient.neg(), variableName(f + 1)));
     }
-    lines.push(text);
+    /* A zero constant is left out when a free term follows: `x₁ = x₂`, not `x₁ = 0 + x₂`. */
+    const constant = rhs.isZero() && terms.length > 0 ? '' : formatFraction(rhs);
+    const tail = terms.join(' ');
+    const right = constant ? `${constant}${tail ? ` ${tail}` : ''}` : tail.replace(/^\+ /, '').replace(/^− /, '−');
+    lines.push(`${variableName(col + 1)} = ${right}`);
   }
   return lines;
 }

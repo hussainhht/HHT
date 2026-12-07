@@ -63,16 +63,17 @@ export function labReducer(state: LabState, action: LabAction): LabState {
       return edited(state, state.cells.slice(0, -1));
     case 'addCol':
       if (cols >= LIMITS.maxCols) return state;
+      /* In an augmented matrix the new column is a variable, so it goes before b. */
       return edited(
         state,
-        state.cells.map((r) => [...r, '0']),
+        state.cells.map((r) => (state.augmented ? [...r.slice(0, -1), '0', ...r.slice(-1)] : [...r, '0'])),
       );
     case 'removeCol': {
       const minimum = state.augmented ? Math.max(LIMITS.minCols, 2) : LIMITS.minCols;
       if (cols <= minimum) return state;
       return edited(
         state,
-        state.cells.map((r) => r.slice(0, -1)),
+        state.cells.map((r) => (state.augmented ? [...r.slice(0, -2), ...r.slice(-1)] : r.slice(0, -1))),
       );
     }
     case 'augmented': {
@@ -116,6 +117,15 @@ export function parseCells(cells: readonly (readonly string[])[]): ParseOutcome 
     }),
   );
   return errors.length ? { ok: false, errors } : { ok: true, matrix };
+}
+
+/**
+ * Text that is only unfinished, such as a lone sign or `3/`. The lab waits for the field to lose
+ * focus before complaining about it.
+ */
+export function isIncomplete(value: string): boolean {
+  const text = value.replace(/\s+/g, '');
+  return text === '' || /^[+\-−]?\.?$/.test(text) || text.endsWith('/') || /\/[+\-−]?\.?$/.test(text);
 }
 
 /** One-line description for the error summary. */

@@ -4,14 +4,14 @@
  * solution from the engine.
  */
 import type { Fraction } from '@/lib/algorithms/linear';
-import { approx, formatFraction } from './format';
+import { approx, formatFraction, variableName } from './format';
 
 export interface Line2D {
   readonly row: number;
   readonly a: number;
   readonly b: number;
   readonly c: number;
-  /** `1/2x + y = 2` with exact coefficients. */
+  /** `(1/2)x₁ + x₂ = 2` with exact coefficients. */
   readonly label: string;
 }
 
@@ -41,7 +41,7 @@ function term(coefficient: Fraction, variable: string, first: boolean): string {
 }
 
 export function equationLabel(a: Fraction, b: Fraction, c: Fraction): string {
-  const left = `${term(a, 'x', true)}${term(b, 'y', a.isZero())}`;
+  const left = `${term(a, variableName(1), true)}${term(b, variableName(2), a.isZero())}`;
   return `${left === '' ? '0' : left} = ${formatFraction(c)}`;
 }
 
@@ -105,10 +105,13 @@ export function toSvg(point: Pt, bounds: Bounds, size: PlotSize): Pt {
   };
 }
 
-/** Whole-number tick positions inside the bounds, at most ~10 per axis. */
+/** Round tick positions (1, 2 or 5 × a power of ten) inside the bounds, at most ~13 per axis. */
 export function ticks(min: number, max: number): number[] {
   const span = max - min;
-  const step = span <= 12 ? 1 : span <= 24 ? 2 : span <= 60 ? 5 : 10;
+  if (!Number.isFinite(span) || span <= 0) return [];
+  const raw = span / 12;
+  const unit = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
+  const step = [1, 2, 5, 10].map((m) => m * unit).find((s) => s >= raw) ?? 10 * unit;
   const out: number[] = [];
   for (let v = Math.ceil(min / step) * step; v <= max; v += step) out.push(v);
   return out;
