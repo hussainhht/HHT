@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "HHT — The Crimson Architect. Static portfolio of Hussain Ali Hassan, Full-Stack Developer.",
+  "description": "HHT \u2014 The Crimson Architect. Static portfolio of Hussain Ali Hassan, Full-Stack Developer.",
   "engines": {
     "node": ">=22.12"
   },
@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "check:links": "node scripts/check-links.mjs",
     "og": "node scripts/generate-og.mjs",
-    "test:all": "npm run check && npm run test && npm run build && npm run check:links && npm run build:subpath && npm run test:e2e"
+    "test:all": "npm run check && npm run test && npm run build:subpath && npm run check:links:subpath && npm run test:e2e:subpath -- base-path smoke && npm run build && npm run check:links && npm run test:e2e",
+    "check:links:subpath": "node scripts/check-links.mjs --subpath",
+    "test:e2e:subpath": "node scripts/e2e-subpath.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "6.0.3",

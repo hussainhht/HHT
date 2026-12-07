@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# DO NOT RUN THIS WORKFLOW UNTIL THE OWNER AUTHORISES PUBLISHING.
+#
+# Deploys the static build to GitHub Pages under https://hussainhht.github.io/HHT/.
+# It is manual-only (workflow_dispatch) on purpose: no push, schedule or PR trigger.
+# Before the first run the owner must enable Pages → Source: "GitHub Actions" in the
+# repository settings. See docs/DEPLOYMENT.md.
+# ─────────────────────────────────────────────────────────────────────────────
+name: Deploy to GitHub Pages (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type PUBLISH to confirm the owner has authorised publishing'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm == 'PUBLISH' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://hussainhht.github.io
+      BASE_PATH: /HHT
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test
+      - run: npm run build:subpath
+      - run: npm run check:links:subpath
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

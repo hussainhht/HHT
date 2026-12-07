@@ -1,0 +1,22 @@
+# Netlify — static build at the domain root. Not connected; see docs/DEPLOYMENT.md.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Set SITE_URL in the Netlify UI to the production origin (e.g. https://example.com).
+
+# dist/404.html is served automatically for unknown paths.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/_assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
