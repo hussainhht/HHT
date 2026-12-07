@@ -11,7 +11,7 @@ import {
   type Highlight,
 } from './docview';
 import { makeScaler } from './map';
-import { DATASET_ROWS, PRESET_QUESTIONS, departmentColors, SIMULATION_BANNER } from './presets';
+import { CHUNK_SLIDER, DATASET_ROWS, PRESET_QUESTIONS, departmentColors, SIMULATION_BANNER } from './presets';
 import { inlineParts, sectionByTitle, splitSections } from './sections';
 import { chunkPreview, formatMs, formatScore, stageSummaries, topTerms } from './stages';
 
@@ -50,7 +50,7 @@ describe('docview — locating answer sentences', () => {
     const body = '## Head\n- **Bold** item with `code` here.\nPlain line.';
     const range = locateSentence(body, { start: 0, end: body.length }, 'Bold item with code here.');
     expect(range).not.toBeNull();
-    expect(body.slice(range!.start, range!.end)).toBe('Bold** item with `code` here.'.replace('Bold**', 'Bold**'));
+    expect(body.slice(range!.start, range!.end)).toBe('Bold** item with `code` here.');
     expect(markerIndexes(body).size).toBe(2 + 4 + 2);
   });
 });
@@ -116,12 +116,8 @@ describe('map — PCA to SVG scaling', () => {
       expect(s.y).toBeGreaterThanOrEqual(frame.padding - 1e-6);
       expect(s.y).toBeLessThanOrEqual(frame.height - frame.padding + 1e-6);
     }
-    const low = scale({ x: 0, y: 0 });
-    const high = scale({ x: 0, y: 1 });
     const probe = makeScaler([{ x: 0, y: 0 }, { x: 1, y: 1 }], frame);
     expect(probe({ x: 0, y: 1 }).y).toBeLessThan(probe({ x: 0, y: 0 }).y);
-    expect(low).toBeDefined();
-    expect(high).toBeDefined();
   });
 
   it('uses a uniform scale and survives degenerate input', () => {
@@ -195,5 +191,24 @@ describe('presets, stages and sections', () => {
       { text: 'b', code: true },
       { text: ' c', code: false },
     ]);
+  });
+});
+
+describe('worker hand-off', () => {
+  it('survives structured clone, so a worker-built index answers like a local one', () => {
+    const cloned = structuredClone(index);
+    for (const preset of PRESET_QUESTIONS) {
+      const here = ask(index, preset.question, { mode: 'hybrid', k: 4 });
+      const there = ask(cloned, preset.question, { mode: 'hybrid', k: 4 });
+      expect(there.answer.text).toBe(here.answer.text);
+      expect(there.retrieved.map((r) => r.chunk.id)).toEqual(here.retrieved.map((r) => r.chunk.id));
+      expect(there.queryVector.point2D).toEqual(here.queryVector.point2D);
+    }
+  });
+
+  it('changes the chunk count with the chunk size', () => {
+    const small = buildIndex(MERIDIAN_CORPUS, { chunk: { targetChars: CHUNK_SLIDER.min } });
+    const large = buildIndex(MERIDIAN_CORPUS, { chunk: { targetChars: CHUNK_SLIDER.max } });
+    expect(small.stats.chunkCount).toBeGreaterThan(large.stats.chunkCount);
   });
 });

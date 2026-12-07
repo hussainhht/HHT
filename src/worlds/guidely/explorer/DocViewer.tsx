@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { CorpusDocument, RagIndex } from '@/lib/algorithms/rag';
 import { overlaps, parseDocBlocks, splitRun, type Highlight, type Range } from '@/lib/data/guidely-ui/docview';
 import { TYPE_COLOR, TYPE_LABEL } from '@/lib/data/guidely-ui/presets';
@@ -15,7 +15,6 @@ interface DocViewerProps {
   readonly highlights: readonly Highlight[];
   readonly retrieved: readonly ViewerChunk[];
   readonly selectedChunkId: string | null;
-  readonly activeCite: number | null;
   readonly reducedMotion: boolean;
   readonly onSelectDoc: (docId: string) => void;
 }
@@ -26,7 +25,6 @@ export function DocViewer({
   highlights,
   retrieved,
   selectedChunkId,
-  activeCite,
   reducedMotion,
   onSelectDoc,
 }: DocViewerProps) {
@@ -37,18 +35,16 @@ export function DocViewer({
     [retrieved, selectedChunkId, index.chunkMap],
   );
 
+  /* Bring what matters into view inside the viewer only: the page itself never scrolls. */
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
+    const find = (selector: string): HTMLElement | null => box.querySelector<HTMLElement>(selector);
     const target =
-      box.querySelector<HTMLElement>('mark[data-active="true"]') ?? box.querySelector<HTMLElement>('[data-selected="true"]');
-    if (!target) {
-      box.scrollTo({ top: 0 });
-      return;
-    }
-    const top = target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 56;
+      find('mark[data-active="true"]') ?? find('[data-selected="true"]') ?? find('mark') ?? find('[data-rank="1"]');
+    const top = target ? target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 72 : 0;
     box.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [doc.id, activeCite, selectedChunkId, reducedMotion]);
+  }, [doc.id, highlights, selectedChunkId, reducedMotion]);
 
   const bestRank = (block: { start: number; end: number }): number | null => {
     const ranks = retrieved.filter((r) => overlaps(block, r.range)).map((r) => r.rank);
@@ -94,7 +90,7 @@ export function DocViewer({
             const content = block.runs.map((run) => (
               <Fragment key={run.start}>
                 {splitRun(run, highlights).map((piece, i) => {
-                  let node: React.ReactNode = piece.text;
+                  let node: ReactNode = piece.text;
                   if (piece.code) node = <code>{piece.text}</code>;
                   if (piece.strong) node = <strong>{node}</strong>;
                   return piece.highlight ? (

@@ -71,8 +71,16 @@
   color: var(--gx-muted);
 }
 
-/* — Banner — */
+/* Focused controls must not hide under the site header or the pinned banner. */
+.gx :is(button, input, select, [tabindex]) {
+  scroll-margin-top: calc(var(--header-h, 72px) + 96px);
+}
+
+/* — Banner: stays pinned so the simulation label is always in view — */
 .gx-banner {
+  position: sticky;
+  top: var(--header-h, 72px);
+  z-index: 6;
   display: flex;
   gap: 12px;
   align-items: flex-start;
@@ -82,6 +90,23 @@
   border-left: 4px solid var(--gx-mark);
   font-size: 0.8125rem;
   line-height: 1.45;
+  box-shadow: 0 10px 20px -18px rgb(21 23 28 / 0.5);
+}
+
+@media (max-width: 560px) {
+  .gx-banner {
+    display: block;
+    padding: 8px 10px;
+    font-size: 0.71875rem;
+    line-height: 1.4;
+  }
+
+  .gx-banner .gx-banner__chip {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 6px;
+    font-size: 0.625rem;
+  }
 }
 
 .gx-banner__chip {
@@ -234,29 +259,35 @@
 }
 
 .gx-presets {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 560px) {
-  .gx-presets {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .gx-preset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 10px;
-  min-height: 44px;
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
   text-align: left;
   background: transparent;
   border: 1px solid var(--gx-line);
   transition: border-color 160ms var(--ease-out, ease), background-color 160ms var(--ease-out, ease);
+}
+
+/* Phones: three rows that scroll sideways inside their own strip. */
+@media (max-width: 560px) {
+  .gx-presets {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    padding: 3px 3px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gx-line-strong) transparent;
+  }
 }
 
 .gx-preset:hover {
@@ -271,20 +302,24 @@
 }
 
 .gx-preset__label {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.25;
 }
 
 .gx-preset__cat {
+  padding: 0 5px;
   font-size: 0.625rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--gx-muted);
+  border: 1px solid var(--gx-line);
 }
 
 .gx-preset__cat[data-cat='unanswerable'] {
-  color: #8a5a00;
+  color: #7a4f00;
+  border-color: var(--gx-mark);
+  background: rgb(242 193 78 / 0.18);
 }
 
 /* — Settings — */
@@ -497,7 +532,7 @@
 }
 
 .gx-rail__item[data-state='done'] .gx-rail__btn {
-  border-color: var(--gx-ink);
+  border-color: var(--gx-line-strong);
   box-shadow: inset 0 3px 0 var(--gx-blue);
 }
 
@@ -517,6 +552,11 @@
 /* — Answer — */
 .gx-answer {
   gap: 16px;
+}
+
+.gx-answer__body {
+  display: grid;
+  gap: 18px;
 }
 
 .gx-answer__q {
@@ -560,7 +600,7 @@
 }
 
 .gx-cite:hover,
-.gx-cite[aria-pressed='true'] {
+.gx-cite[aria-current='true'] {
   background: var(--gx-blue);
   color: #fff !important;
   text-decoration: none;
@@ -645,6 +685,7 @@
 
 .gx-viewer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 10px;
   min-height: 0;
@@ -660,13 +701,16 @@
 
 .gx-viewer__pick {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 220px;
   gap: 4px;
   min-width: 0;
   max-width: 100%;
 }
 
 .gx-viewer__pick select {
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
   min-height: 38px;
   padding: 0 10px;
   background: var(--gx-paper);
@@ -886,6 +930,14 @@
   stroke-width: 4px;
 }
 
+/* The map is scaled down on phones, so its type is scaled up to stay legible. */
+@media (max-width: 560px) {
+  .gx-map__rank,
+  .gx-map__label {
+    font-size: 20px;
+  }
+}
+
 .gx-map__caption {
   min-height: 2.9em;
   font-size: 0.8125rem;
@@ -930,8 +982,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 34px;
-  padding: 4px 8px;
+  min-height: 29px;
+  padding: 2px 8px;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
@@ -1171,10 +1223,32 @@
   color: var(--gx-muted);
 }
 
-/* — Loading skeleton (reserves space; no layout jump when the index lands) — */
+/*
+ * Loading skeleton. It reserves the measured height of the panels that arrive with the index, so
+ * nothing below the explorer moves and in-page anchors land where they aim.
+ */
 .gx-skeleton {
   display: grid;
-  place-items: center;
-  min-height: clamp(520px, 70vw, 880px);
+  place-items: start center;
+  min-height: 4800px;
+  padding-top: 48px;
   border: 1px dashed var(--gx-line-strong);
+}
+
+@media (min-width: 560px) {
+  .gx-skeleton {
+    min-height: 4000px;
+  }
+}
+
+@media (min-width: 980px) {
+  .gx-skeleton {
+    min-height: 2950px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .gx-skeleton {
+    min-height: 2550px;
+  }
 }

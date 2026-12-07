@@ -5,6 +5,20 @@
    paper #F3F1EC · surface #FFFFFF · ink #15171C · muted #5B6270 · line #D9D5CC
    citation blue #2F5BEA · highlight #F2C14E (marker, 45% for spans)
    ========================================================================== */
+/*
+ * The layout's `[data-world]` token block ties with `:root` in tokens.css on specificity and
+ * loses on order, so the world tokens are restated here with a stronger selector.
+ */
+html[data-world='guidely'] {
+  --w-bg: #f3f1ec;
+  --w-surface: #ffffff;
+  --w-fg: #15171c;
+  --w-muted: #5b6270;
+  --w-accent: #2f5bea;
+  --w-accent-2: #2f5bea;
+  --w-line: #d9d5cc;
+}
+
 html[data-world='guidely'] main {
   --gu-paper: #f3f1ec;
   --gu-surface: #ffffff;
@@ -30,6 +44,15 @@ html[data-world='guidely'] main :focus-visible {
   outline-color: var(--gu-blue);
 }
 
+html[data-world='guidely'] main .gu-btn {
+  background: var(--gu-blue);
+  color: #fff;
+}
+
+html[data-world='guidely'] main .gu-btn::before {
+  background: var(--gu-ink);
+}
+
 html[data-world='guidely'] main .t-label {
   color: var(--gu-muted);
 }
@@ -50,7 +73,7 @@ html[data-world='guidely'] main .gu-ledger code {
 .gu-hero {
   display: grid;
   gap: clamp(var(--s-6), 4vw, var(--s-8));
-  padding-block: clamp(var(--s-8), 9vw, var(--s-10)) var(--s-8);
+  padding-block: clamp(var(--s-6), 4vw, var(--s-8)) var(--s-8);
 }
 
 .gu-hero__grid {
@@ -86,7 +109,7 @@ html[data-world='guidely'] main .gu-ledger code {
   font-family: var(--gu-serif);
   font-weight: 400;
   font-stretch: 100%;
-  font-size: clamp(5.25rem, 2.2rem + 15vw, 13rem);
+  font-size: clamp(5.25rem, 2rem + 12vw, 12rem);
   letter-spacing: -0.035em;
   line-height: 0.84;
   text-transform: none;
@@ -219,10 +242,6 @@ html[data-world='guidely'] main .gu-ledger code {
   to {
     background-size: 100% 100%;
   }
-}
-
-.gu-sheet__fade {
-  opacity: 0.65;
 }
 
 .gu-sheet__cap {
@@ -415,7 +434,10 @@ html[data-world='guidely'] main .gu-ledger code {
 
 .gu-table__num {
   text-align: right !important;
-  font-size: 1rem !important;
+}
+
+.gu-table td.gu-table__num {
+  font-size: 1rem;
   font-weight: 600;
   color: var(--gu-ink);
 }

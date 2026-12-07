@@ -32,20 +32,12 @@ export function StageRail({ index, result, lit, onJump }: StageRailProps) {
               type="button"
               className="gx-rail__btn"
               onClick={() => onJump(stage.panel)}
-              aria-label={`Stage ${i + 1}, ${stage.label}: ${summary.headline}, ${summary.detail}. Jump to panel.`}
             >
-              <span className="gx-rail__num gx-mono" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="gx-rail__label" aria-hidden="true">
-                {stage.label}
-              </span>
-              <span className="gx-rail__headline" aria-hidden="true">
-                {summary.headline}
-              </span>
-              <span className="gx-rail__detail" aria-hidden="true">
-                {summary.detail}
-              </span>
+              <span className="gx-rail__num gx-mono">{String(i + 1).padStart(2, '0')}</span>{' '}
+              <span className="gx-rail__label">{stage.label}</span>{' '}
+              <span className="gx-rail__headline">{summary.headline}</span>{' '}
+              <span className="gx-rail__detail">{summary.detail}</span>
+              <span className="visually-hidden">. Jump to panel.</span>
             </button>
           </li>
         );
@@ -81,11 +73,11 @@ export function CorpusStrip({ index, result, showHits, showCited, viewDocId, onO
               className="gx-corpus__row"
               data-open={doc.id === viewDocId}
               onClick={() => onOpenDoc(doc.id)}
-              aria-label={`${doc.title}, ${chunks.length} chunks${showHits && best ? `, best hit rank ${best}` : ''}. Open in viewer.`}
             >
               <span className="gx-corpus__dot" style={{ background: TYPE_COLOR[doc.type] }} aria-hidden="true" />
-              <span className="gx-corpus__title" aria-hidden="true">
-                {doc.title}
+              <span className="gx-corpus__title">{doc.title}</span>
+              <span className="visually-hidden">
+                , {chunks.length} chunks{showHits && best ? `, best hit rank ${best}` : ''}. Open in viewer.
               </span>
               <span className="gx-corpus__strip" aria-hidden="true">
                 {chunks.map((c) => {
@@ -144,7 +136,11 @@ export function RankedTable({ result, show, selectedChunkId, onSelectChunk }: Ra
           {rows.length === 0 ? (
             <tr>
               <td colSpan={5} className="gx-table__empty">
-                {result ? 'Ranking…' : 'Ask a question to rank the chunks.'}
+                {!result
+                  ? 'Ask a question to rank the chunks.'
+                  : show
+                    ? 'No chunk shares a term with this question.'
+                    : 'Ranking…'}
               </td>
             </tr>
           ) : (
@@ -167,11 +163,11 @@ export function RankedTable({ result, show, selectedChunkId, onSelectChunk }: Ra
                       type="button"
                       className="gx-table__src"
                       onClick={() => onSelectChunk(item.chunk.id)}
-                      aria-label={`${item.chunk.docTitle}, ${item.chunk.heading}. Open in viewer.`}
                       data-testid={`ranked-row-${i}`}
                     >
-                      <span className="gx-serif">{item.chunk.docTitle}</span>
+                      <span className="gx-serif">{item.chunk.docTitle}</span>{' '}
                       <span className="gx-mono">{item.chunk.heading}</span>
+                      <span className="visually-hidden">. Open in viewer.</span>
                     </button>
                   </td>
                   <td className="gx-table__preview">{chunkPreview(item.chunk.text)}</td>
@@ -234,10 +230,14 @@ interface AnswerPanelProps {
   readonly result: AskResult | null;
   readonly ready: boolean;
   readonly activeCite: number | null;
+  readonly viewerId: string;
+  /** Show a citation's sentence (hover, focus or click). */
   readonly onCite: (n: number) => void;
+  /** A deliberate click, after `onCite`. */
+  readonly onPick: () => void;
 }
 
-export function AnswerBody({ result, ready, activeCite, onCite }: AnswerPanelProps) {
+export function AnswerBody({ result, ready, activeCite, viewerId, onCite, onPick }: AnswerPanelProps) {
   if (!result) return <p className="gx-empty">Ask a question to run the pipeline.</p>;
   if (!ready) return <p className="gx-empty gx-empty--pending">Composing from the retrieved passages…</p>;
 
@@ -266,10 +266,13 @@ export function AnswerBody({ result, ready, activeCite, onCite }: AnswerPanelPro
               type="button"
               className="gx-cite"
               aria-label={`Citation ${seg.cite}: ${answer.citations.find((c) => c.index === seg.cite)?.docTitle ?? 'source'}. Highlight the source sentence.`}
-              aria-pressed={activeCite === seg.cite}
-              onMouseEnter={() => onCite(seg.cite)}
+              aria-current={activeCite === seg.cite ? 'true' : undefined}
+              aria-controls={viewerId}
               onFocus={() => onCite(seg.cite)}
-              onClick={() => onCite(seg.cite)}
+              onClick={() => {
+                onCite(seg.cite);
+                onPick();
+              }}
             >
               [{seg.cite}]
             </button>{' '}
@@ -283,18 +286,20 @@ export function AnswerBody({ result, ready, activeCite, onCite }: AnswerPanelPro
               type="button"
               className="gx-source"
               data-active={activeCite === c.index}
-              onClick={() => onCite(c.index)}
-              aria-label={`Source ${c.index}: ${c.docTitle}, ${c.heading}. Show in viewer.`}
+              aria-controls={viewerId}
+              onClick={() => {
+                onCite(c.index);
+                onPick();
+              }}
             >
-              <span className="gx-source__n gx-mono" aria-hidden="true">
-                {c.index}
-              </span>
-              <span className="gx-source__main" aria-hidden="true">
-                <span className="gx-serif">{c.docTitle}</span>
+              <span className="gx-source__n gx-mono">{c.index}</span>{' '}
+              <span className="gx-source__main">
+                <span className="gx-serif">{c.docTitle}</span>{' '}
                 <span className="gx-mono">
                   {c.heading} · {formatScore(c.score)}
                 </span>
               </span>
+              <span className="visually-hidden">. Show in viewer.</span>
             </button>
           </li>
         ))}

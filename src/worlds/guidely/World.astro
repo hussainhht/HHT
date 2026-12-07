@@ -86,6 +86,10 @@ const excerpt =
     : null;
 
 const demo = MERIDIAN_CORPUS_METADATA.demoCounts;
+/* The hero sheet quotes only the first source's sentences, so the card stays short. */
+const heroSegments = sampleSegments.filter((seg) => seg.cite === sampleSegments[0]?.cite);
+const separateNote = challenges.at(-1) ?? '';
+const modelNotes = challenges.slice(0, -1);
 const kbDocs = DATASET_ROWS.find((r) => r.item === 'Knowledge-base documents')?.count ?? 0;
 const evalQs = DATASET_ROWS.find((r) => r.item === 'Evaluation questions')?.count ?? 0;
 const contributions = d.contribution.personal;
@@ -106,11 +110,11 @@ const contributions = d.contribution.personal;
         <p class="gu-hero__lede t-lg">{d.tagline}</p>
         <div class="cluster">
           <EvidenceChip kind="personal" />
-          <EvidenceChip kind={d.team.status} />
+          <EvidenceChip kind={d.team.status} label={`Team size: ${d.team.status}`} />
           <EvidenceChip kind="simulation" label="Demo: simplified model" />
         </div>
         <div class="cluster gu-hero__cta">
-          <Button href="#guidely-explorer" variant="primary" icon="none">Open the explorer</Button>
+          <Button href="#guidely-explorer" variant="primary" icon="none" class="gu-btn">Open the explorer</Button>
           <Button href="#gu-dataset" variant="link" icon="none">Dataset spec</Button>
         </div>
       </div>
@@ -123,7 +127,7 @@ const contributions = d.contribution.personal;
           {
             sample.answer.status === 'answered' && (
               <p class="gu-sheet__a">
-                {sampleSegments.map((seg) => (
+                {heroSegments.map((seg) => (
                   <>
                     {seg.text} <sup class="gu-cite">[{seg.cite}]</sup>{' '}
                   </>
@@ -139,7 +143,6 @@ const contributions = d.contribution.personal;
                 <p class="gu-sheet__excerpt">
                   {excerpt.before}
                   <mark>{excerpt.marked}</mark>
-                  {excerpt.after && <span class="gu-sheet__fade"> {excerpt.after}</span>}
                 </p>
               </div>
             )
@@ -155,7 +158,7 @@ const contributions = d.contribution.personal;
 
   <section class="section container" aria-labelledby="gu-overview">
     <SectionHeader sheet={s(1)} kicker="Overview" id="gu-overview" mixed>
-      <Fragment slot="title">Built to <em class="serif">cite</em>, and honest about being unfinished</Fragment>
+      <Fragment slot="title">Answers from internal documents, with <em class="serif">sources</em></Fragment>
     </SectionHeader>
     <div class="grid">
       <div class="span-7 prose" data-reveal="fade">
@@ -183,8 +186,9 @@ const contributions = d.contribution.personal;
     <SectionHeader sheet={s(2)} kicker="Signature interactive" id="gu-explorer-h" mixed>
       <Fragment slot="title">Watch a question become a <em class="serif">cited</em> answer</Fragment>
     </SectionHeader>
-    <DemoFrame title={d.world.demoLabel ?? 'Pipeline explorer'} kind="simulation" resettable={false} class="gu-demo">
-      <PipelineExplorer client:visible />
+    <DemoFrame title="Pipeline Explorer" kind="simulation" resettable={false} class="gu-demo">
+      <noscript><style is:inline>.gx{display:none}</style></noscript>
+      <PipelineExplorer client:visible={{ rootMargin: '900px' }} />
       <Fragment slot="fallback">
         <p class="t-label">{SIMULATION_BANNER}</p>
         <p>
@@ -200,8 +204,8 @@ const contributions = d.contribution.personal;
   </section>
 
   <section class="section container" aria-labelledby="gu-design">
-    <SectionHeader sheet={s(3)} kicker="Designed behaviour" id="gu-design" mixed>
-      <Fragment slot="title">How Guidely is meant to work, and <em class="serif">where</em> it stands</Fragment>
+    <SectionHeader sheet={s(3)} kicker="Planned and completed" id="gu-design" mixed>
+      <Fragment slot="title">How Guidely is <em class="serif">designed</em> to work</Fragment>
     </SectionHeader>
     <p class="gu-design__lede t-lg measure">
       A person asks a question; the assistant answers from internal documents and names the sources it used. That is the reported
@@ -261,7 +265,7 @@ const contributions = d.contribution.personal;
         <p class="t-label">Engineering notes</p>
       </div>
       <div class="span-7 start-6 prose" data-reveal="fade">
-        {challenges.map((p) => <p>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
+        {modelNotes.map((p) => <p>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
       </div>
     </div>
   </section>
@@ -311,7 +315,7 @@ const contributions = d.contribution.personal;
             <dd><span class="gu-contrast__n t-mono">{demo.documents}</span> documents · <span class="gu-contrast__n t-mono">{demo.evalQuestions}</span> questions</dd>
           </div>
         </dl>
-        <p>{built[1] ?? ''}</p>
+        <p>{separateNote}</p>
       </aside>
     </div>
   </section>

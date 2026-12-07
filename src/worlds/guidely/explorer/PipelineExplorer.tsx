@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ask, buildIndex, type AskResult, type RagIndex, type RetrievalMode } from '@/lib/algorithms/rag';
-import { MERIDIAN_CORPUS } from '@/lib/data/guidely/corpus';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ask, type AskResult, type RetrievalMode } from '@/lib/algorithms/rag';
 import {
   locateSentence,
   parseAnswerSegments,
@@ -18,11 +17,15 @@ import { DocViewer, type ViewerChunk } from './DocViewer';
 import { PcaMap } from './PcaMap';
 import { AnswerBody, ContextList, CorpusStrip, RankedTable, StageRail } from './Panels';
 import { Segmented } from './Segmented';
+import { useRagIndex } from './useRagIndex';
 import './explorer.css';
 
 const TOP_K = 4;
 const STAGE_MS = 150;
 const FIRST = PRESET_QUESTIONS[0];
+const NO_HIGHLIGHTS: readonly Highlight[] = [];
+/** Short chip tags; single-document questions are the norm and need none. */
+const PRESET_TAG = { 'single-doc': null, 'multi-doc': '2 docs', unanswerable: 'no answer' } as const;
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
@@ -36,27 +39,6 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** Run `task` when the main thread is idle (falls back to a short timeout). Returns a canceller. */
-function scheduleIdle(task: () => void, delay: number): () => void {
-  let cancelled = false;
-  let idleId: number | undefined;
-  const timer = window.setTimeout(() => {
-    const run = (): void => {
-      if (!cancelled) task();
-    };
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(run, { timeout: 500 });
-    } else {
-      run();
-    }
-  }, delay);
-  return () => {
-    cancelled = true;
-    window.clearTimeout(timer);
-    if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId);
-  };
-}
-
 interface Located {
   readonly cite: number;
   readonly docId: string;
@@ -68,8 +50,7 @@ export default function PipelineExplorer() {
   const reducedMotion = usePrefersReducedMotion();
 
   const [chunkSize, setChunkSize] = useState<number>(CHUNK_SLIDER.initial);
-  const [index, setIndex] = useState<RagIndex | null>(null);
-  const [building, setBuilding] = useState(true);
+  const { index, building, builtIn } = useRagIndex(chunkSize);
   const [mode, setMode] = useState<RetrievalMode>('hybrid');
   const [draft, setDraft] = useState(FIRST?.question ?? '');
   const [question, setQuestion] = useState(FIRST?.question ?? '');
@@ -78,21 +59,15 @@ export default function PipelineExplorer() {
   const [activeCite, setActiveCite] = useState<number | null>(null);
   const [viewDocId, setViewDocId] = useState<string | null>(null);
   const [selectedChunkId, setSelectedChunkId] = useState<string | null>(null);
-  const runCount = useRef(0);
 
-  /* Index build: idle callback, debounced while the slider moves. */
-  useEffect(() => {
-    setBuilding(true);
-    const first = runCount.current === 0;
-    runCount.current += 1;
-    return scheduleIdle(
-      () => {
-        setIndex(buildIndex(MERIDIAN_CORPUS, { chunk: { targetChars: chunkSize } }));
-        setBuilding(false);
-      },
-      first ? 0 : 140,
-    );
-  }, [chunkSize]);
+  const clearSelection = useCallback((): void => {
+    setActiveCite(null);
+    setViewDocId(null);
+    setSelectedChunkId(null);
+  }, []);
+
+  /* A rebuilt index has new chunk ids, so old selections no longer point at the same text. */
+  useEffect(clearSelection, [index, clearSelection]);
 
   const result: AskResult | null = useMemo(
     () => (index && question.trim() ? ask(index, question, { mode, k: TOP_K }) : null),
@@ -118,35 +93,30 @@ export default function PipelineExplorer() {
   const stopAnimation = useRef<(() => void) | null>(null);
   useEffect(() => () => stopAnimation.current?.(), []);
 
-  const ask$ = (text: string, id: string | null): void => {
+  const runQuestion = (text: string, id: string | null): void => {
     const trimmed = text.trim();
     if (!trimmed) return;
     setDraft(text);
     setPresetId(id);
     setQuestion(trimmed);
-    setActiveCite(null);
-    setViewDocId(null);
-    setSelectedChunkId(null);
+    clearSelection();
     stopAnimation.current?.();
     stopAnimation.current = animateRun();
   };
 
-  const onSubmit = (event: FormEvent): void => {
-    event.preventDefault();
+  const submitDraft = (): void => {
     const match = PRESET_QUESTIONS.find((p) => p.question === draft.trim());
-    ask$(draft, match?.id ?? null);
+    runQuestion(draft, match?.id ?? null);
   };
 
   const onPreset = (id: string): void => {
     const preset = PRESET_QUESTIONS.find((p) => p.id === id);
-    if (preset) ask$(preset.question, preset.id);
+    if (preset) runQuestion(preset.question, preset.id);
   };
 
   const onMode = (next: RetrievalMode): void => {
     setMode(next);
-    setActiveCite(null);
-    setViewDocId(null);
-    setSelectedChunkId(null);
+    clearSelection();
     stopAnimation.current?.();
     stopAnimation.current = animateRun();
   };
@@ -185,6 +155,14 @@ export default function PipelineExplorer() {
     },
     [index, result],
   );
+
+  /* On narrow screens the viewer sits under the answer: a deliberate click brings it into view. */
+  const revealViewer = (): void => {
+    if (!window.matchMedia('(max-width: 979px)').matches) return;
+    document
+      .getElementById(`${uid}-viewer`)
+      ?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
 
   const onSelectChunk = (chunkId: string): void => {
     const chunk = index?.chunkMap.get(chunkId);
@@ -237,7 +215,13 @@ export default function PipelineExplorer() {
   const panelId = (name: string): string => `${uid}-${name}`;
 
   return (
-    <div className="gx" data-ready={index ? 'true' : 'false'} data-testid="pipeline-explorer">
+    <div
+      className="gx"
+      data-ready={index ? 'true' : 'false'}
+      data-building={building}
+      data-builder={builtIn}
+      data-testid="pipeline-explorer"
+    >
       <p className="gx-banner" role="note">
         <span className="gx-banner__chip gx-mono">Simulation</span>
         <span>{SIMULATION_BANNER}</span>
@@ -248,7 +232,13 @@ export default function PipelineExplorer() {
           <h3 className="gx-panel__title" id={`${uid}-ask-h`}>
             Ask the Meridian Works knowledge base
           </h3>
-          <form className="gx-form" onSubmit={onSubmit}>
+          <form
+            className="gx-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submitDraft();
+            }}
+          >
             <label className="gx-label" htmlFor={`${uid}-q`}>
               Question
             </label>
@@ -270,7 +260,7 @@ export default function PipelineExplorer() {
             </div>
           </form>
           <p className="gx-label gx-ask__presets-label" id={`${uid}-presets`}>
-            Or try one of the 12 evaluation questions
+            Or try one of {PRESET_QUESTIONS.length} evaluation questions
           </p>
           <Segmented<string>
             label="Preset evaluation questions"
@@ -285,9 +275,11 @@ export default function PipelineExplorer() {
               label: (
                 <>
                   <span className="gx-preset__label">{p.label}</span>
-                  <span className="gx-preset__cat gx-mono" data-cat={p.category}>
-                    {CATEGORY_LABEL[p.category]}
-                  </span>
+                  {PRESET_TAG[p.category] ? (
+                    <span className="gx-preset__cat gx-mono" data-cat={p.category}>
+                      {PRESET_TAG[p.category]}
+                    </span>
+                  ) : null}
                 </>
               ),
             }))}
@@ -329,11 +321,11 @@ export default function PipelineExplorer() {
             />
             <p className="gx-hint">Moving the slider rebuilds the whole index in your browser.</p>
           </div>
-          <dl className="gx-build" aria-live="polite" data-building={building}>
+          <dl className="gx-build" data-building={building}>
             <div>
               <dt className="gx-label">Build</dt>
               <dd className="gx-mono" data-testid="build-ms">
-                {building && !index ? '…' : index ? formatMs(index.timings.totalMs) : '…'}
+                {index ? formatMs(index.timings.totalMs) : '…'}
               </dd>
             </div>
             <div>
@@ -351,8 +343,10 @@ export default function PipelineExplorer() {
               <dd className="gx-mono">{index ? index.stats.embeddingDims : '…'}</dd>
             </div>
           </dl>
-          <p className="gx-hint gx-build__status" aria-live="polite">
-            {building ? 'Rebuilding the index…' : index ? `Index ready: ${pluralise(index.stats.chunkCount, 'chunk')} from ${pluralise(index.stats.documentCount, 'document')}.` : 'Preparing the index…'}
+          <p className="gx-hint gx-build__status" role="status">
+            {building || !index
+              ? 'Building the index…'
+              : `Index ready: ${pluralise(index.stats.chunkCount, 'chunk')} from ${pluralise(index.stats.documentCount, 'document')}.`}
           </p>
         </section>
       </div>
@@ -382,13 +376,20 @@ export default function PipelineExplorer() {
                 <span className="gx-label">Question</span>
                 {question}
               </p>
-              <AnswerBody result={result} ready={answerReady} activeCite={activeCite} onCite={onCite} />
+              <AnswerBody
+                result={result}
+                ready={answerReady}
+                activeCite={activeCite}
+                viewerId={`${uid}-viewer`}
+                onCite={onCite}
+                onPick={revealViewer}
+              />
               <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
                 {liveText}
               </p>
             </section>
 
-            <section className="gx-panel gx-viewpanel" aria-labelledby={`${uid}-doc-h`}>
+            <section className="gx-panel gx-viewpanel" id={`${uid}-viewer`} aria-labelledby={`${uid}-doc-h`}>
               <header className="gx-panel__head">
                 <h3 className="gx-panel__title" id={`${uid}-doc-h`}>
                   Source viewer
@@ -399,10 +400,9 @@ export default function PipelineExplorer() {
                 <DocViewer
                   index={index}
                   doc={doc}
-                  highlights={answerReady ? viewerHighlights : []}
+                  highlights={answerReady ? viewerHighlights : NO_HIGHLIGHTS}
                   retrieved={viewerChunks}
                   selectedChunkId={selectedChunkId}
-                  activeCite={activeCite}
                   reducedMotion={reducedMotion}
                   onSelectDoc={onOpenDoc}
                 />
@@ -505,7 +505,7 @@ export default function PipelineExplorer() {
         </>
       ) : (
         <div className="gx-skeleton" aria-busy="true">
-          <p className="gx-label">Building the index in an idle callback…</p>
+          <p className="gx-label">Building the index in a background worker…</p>
         </div>
       )}
     </div>

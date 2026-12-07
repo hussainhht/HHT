@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import type { AskResult, RagIndex } from '@/lib/algorithms/rag';
 import { makeScaler } from '@/lib/data/guidely-ui/map';
 import { departmentColors, TYPE_COLOR, TYPE_LABEL } from '@/lib/data/guidely-ui/presets';
@@ -22,6 +22,7 @@ interface PcaMapProps {
 export function PcaMap({ index, result, showQuery, showLinks, selectedChunkId, onSelectChunk }: PcaMapProps) {
   const [colorBy, setColorBy] = useState<ColorBy>('type');
   const [hover, setHover] = useState<string | null>(null);
+  const gridId = useId();
 
   const departments = useMemo(() => departmentColors(index.documents.map((d) => d.department)), [index.documents]);
   const query = result?.queryVector.point2D ?? null;
@@ -77,12 +78,12 @@ export function PcaMap({ index, result, showQuery, showLinks, selectedChunkId, o
         aria-label={`Two-dimensional PCA map of ${index.chunks.length} chunk vectors${query ? ', with the question placed among them' : ''}. The ranked table lists the same hits.`}
       >
         <defs>
-          <pattern id="gx-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <pattern id={gridId} width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#D9D5CC" strokeWidth="1" />
           </pattern>
         </defs>
         <rect x="0" y="0" width={W} height={H} fill="#FFFFFF" />
-        <rect x="0" y="0" width={W} height={H} fill="url(#gx-grid)" opacity="0.6" />
+        <rect x="0" y="0" width={W} height={H} fill={`url(#${gridId})`} opacity="0.6" />
 
         {showLinks && queryPos
           ? (result?.retrieved ?? []).map((item) => {
@@ -131,7 +132,7 @@ export function PcaMap({ index, result, showQuery, showLinks, selectedChunkId, o
                       onFocus: () => setHover(point.id),
                       onBlur: () => setHover(null),
                       onClick: () => onSelectChunk(point.id),
-                      onKeyDown: (e: React.KeyboardEvent) => {
+                      onKeyDown: (e: KeyboardEvent) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           onSelectChunk(point.id);
@@ -153,7 +154,12 @@ export function PcaMap({ index, result, showQuery, showLinks, selectedChunkId, o
         {showQuery && queryPos ? (
           <g transform={`translate(${queryPos.x} ${queryPos.y})`} aria-hidden="true" className="gx-map__query">
             <path d="M0 -11 L11 0 L0 11 L-11 0 Z" fill="#15171C" stroke="#F3F1EC" strokeWidth="2" />
-            <text y="26" textAnchor="middle" className="gx-map__label">
+            <text
+              x={queryPos.x > W - 130 ? -17 : 17}
+              y="22"
+              textAnchor={queryPos.x > W - 130 ? 'end' : 'start'}
+              className="gx-map__label"
+            >
               question
             </text>
           </g>

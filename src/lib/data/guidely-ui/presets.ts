@@ -120,7 +120,6 @@ export interface StatusItem {
 export const COMPLETED: readonly StatusItem[] = [
   { text: 'Evaluation dataset prepared: documents, profiles, records and 200 test questions.', evidence: 'user-reported' },
   { text: 'A public explorer of the retrieval idea, running in your browser (this page).' },
-  { text: 'Stack named: Python, FastAPI, React and Vite.', evidence: 'user-reported' },
 ];
 
 /** What the content entry says is still in progress or open. */
