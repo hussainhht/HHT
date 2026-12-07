@@ -20,7 +20,7 @@ Route: `/playground` (sheet A-06). Each experience lives inside a project world;
 
 1. **Planet theme switcher** · Spatial Network · SIMULATION. Pick a planet and watch nine theme tokens recolour the whole page, as they do in the app.
 2. **Membership state machine** · Spatial Network · SIMULATION. Send, accept and decline requests, then race two responses and see the pending-status guard decide.
-3. **Merge timeline** · Spatial Network · INTERACTIVE. Weekly merges from the repository's own history, with the caveat about pull request numbers.
+3. **Merge timeline** · Spatial Network · INTERACTIVE. Weekly merges from the repository's own history, counted as integration.
 4. **Filler visualiser** · GridDominion · PORT. Step through a turn: legal origins, territory flood fill, then the scored recommendation.
 5. **Experiment timeline** · Devil Patrick · INTERACTIVE. Scrub from the first playable build at 55 minutes to the accepted build at 4 h 05 min and see which model found each bug.
 6. **RAG explorer** · Guidely · SIMULATION. Ask a question over a fictional corpus and watch retrieval, ranking and cited answers. No LLM.

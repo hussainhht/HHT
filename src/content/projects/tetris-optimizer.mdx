@@ -68,13 +68,13 @@ The solver starts at the square whose area could hold every piece, scans positio
 
 Offsets make the search simple, because whitespace and position in the input stop mattering. The area bound removes board sizes that cannot work. Because each placement checks all four cells before writing any, undoing a failed branch is a matter of clearing four cells.
 
-The solver prunes only by bounds and occupancy. It does not reorder pieces, rotate them or memoise, and I do not claim it does. On large inputs the branching grows quickly.
+The solver prunes only by bounds and occupancy. It does not reorder pieces, rotate them or memoise, so on large inputs the branching grows quickly.
 
 The demo shows this directly. The command-line tool prints only the final board, so the place and undo events in the visualiser come from the browser port. A step-through makes each failed branch visible, and a cap on piece count keeps it responsive.
 
 ## Outcome
 
-The repository ships fixtures: good and bad examples, a harder input and invalid cases for each parser rule. It has no Go tests. The example runner prints outputs and asserts nothing.
+The repository ships fixtures: good and bad examples, a harder input and invalid cases for each parser rule. It has no Go tests yet; the example runner prints outputs without asserting them.
 
 ## Lessons
 
