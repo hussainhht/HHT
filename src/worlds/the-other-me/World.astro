@@ -1,0 +1,461 @@
+---
+/**
+ * The Other Me — Tier 2 Dual-Timeline World.
+ * Sections: TitleBlock → overview → time seam → causality → what I built / team credit → AI disclosure → gallery → links.
+ */
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import Button from '@/components/Button.astro';
+import CausalityDiagram from './CausalityDiagram.astro';
+import pastOverviewImg from '@/assets/projects/the-other-me/past-overview.jpg';
+import futureOverviewImg from '@/assets/projects/the-other-me/future-overview.jpg';
+import frequencyDialImg from '@/assets/projects/the-other-me/frequency-dial.jpg';
+import mainMenuImg from '@/assets/projects/the-other-me/main-menu.jpg';
+import {
+  OM_DEFAULT_SEAM_PERCENT,
+  OM_FUTURE_PALETTE,
+  OM_PAST_PALETTE,
+  OM_TIMELINE_GAP_YEARS,
+  computeSeamBlend,
+} from '@/lib/data/the-other-me/seam';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const initialBlend = computeSeamBlend(OM_DEFAULT_SEAM_PERCENT);
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: 'Co-developed · 2 humans (Bader Alafoo & Hussain) + AI-assisted' },
+  { label: 'Event', value: 'Reboot CHECKPOINT Game Jam 2026 (theme: TWO)' },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+
+const pastSwatches = [
+  { label: 'BG', hex: OM_PAST_PALETTE.bg },
+  { label: 'SCREEN', hex: OM_PAST_PALETTE.screen },
+  { label: 'FRAME', hex: OM_PAST_PALETTE.frame },
+  { label: 'BODY', hex: OM_PAST_PALETTE.body },
+  { label: 'TOP', hex: OM_PAST_PALETTE.top },
+  { label: 'PAPER', hex: OM_PAST_PALETTE.paper },
+  { label: 'SIGNAL', hex: OM_PAST_PALETTE.signal },
+  { label: 'ACCENT', hex: OM_PAST_PALETTE.accent },
+];
+
+const futureSwatches = [
+  { label: 'BG', hex: OM_FUTURE_PALETTE.bg },
+  { label: 'SCREEN', hex: OM_FUTURE_PALETTE.screen },
+  { label: 'FRAME', hex: OM_FUTURE_PALETTE.frame },
+  { label: 'BODY', hex: OM_FUTURE_PALETTE.body },
+  { label: 'TOP', hex: OM_FUTURE_PALETTE.top },
+  { label: 'PAPER', hex: OM_FUTURE_PALETTE.paper },
+  { label: 'SIGNAL', hex: OM_FUTURE_PALETTE.signal },
+  { label: 'ACCENT', hex: OM_FUTURE_PALETTE.accent },
+];
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <!-- OM-00 · Hero & Title Block -->
+  <section class="om-hero container" aria-labelledby="world-title">
+    <div class="om-hero__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier} · Reboot CHECKPOINT Game Jam 2026</span>
+    </div>
+    <h1 class="om-hero__title" id="world-title" data-reveal="lines">
+      <span class="om-hero__split-word">The Other</span>{' '}
+      <span class="om-hero__split-word--future">Me</span>
+    </h1>
+    <div class="om-hero__grid grid">
+      <p class="t-lg span-6">{d.tagline}</p>
+      <div class="span-5 start-8 om-hero__chips cluster">
+        <EvidenceChip kind="team" size={d.team.size} />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="ai" label="AI-assisted" />
+      </div>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <!-- OM-01 · Overview & Dual Timeline Palettes -->
+  <section class="section container" aria-labelledby="om-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="Two timelines, one canonical truth" id="om-overview" mixed />
+    <div class="grid om-overview">
+      <div class="span-7 stack" style="gap: var(--s-6);" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <div class="om-timelines">
+          <div class="om-palette-card om-palette-card--past">
+            <div class="om-palette-card__head">
+              <span style={`color:${OM_PAST_PALETTE.accent}`}>I / Past · The Student</span>
+              <span class="t-mono" style={`color:${OM_PAST_PALETTE.signal}`}>INTACT FACILITY</span>
+            </div>
+            <div class="om-palette-swatches">
+              {
+                pastSwatches.map((sw) => (
+                  <span class="om-swatch">
+                    <span class="om-swatch__chip" style={`background:${sw.hex}`} aria-hidden="true" />
+                    <span>
+                      {sw.label} {sw.hex}
+                    </span>
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="om-palette-card om-palette-card--future">
+            <div class="om-palette-card__head">
+              <span style={`color:${OM_FUTURE_PALETTE.accent}`}>II / Future · The Professor</span>
+              <span class="t-mono" style={`color:${OM_FUTURE_PALETTE.signal}`}>+31 YEARS LATER</span>
+            </div>
+            <div class="om-palette-swatches">
+              {
+                futureSwatches.map((sw) => (
+                  <span class="om-swatch">
+                    <span class="om-swatch__chip" style={`background:${sw.hex}`} aria-hidden="true" />
+                    <span>
+                      {sw.label} {sw.hex}
+                    </span>
+                  </span>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="span-4 start-9 om-metrics-stack">
+        <div class="om-span-card">
+          <span class="om-dseg om-span-card__num">{OM_TIMELINE_GAP_YEARS}</span>
+          <div class="om-span-card__meta">
+            <span class="t-label">Years apart</span>
+            <span class="t-mono t-muted">Student → Professor</span>
+          </div>
+        </div>
+        <MetricStat value="3" unit="levels" label="Signal Lab · Corridor · Reactor" status="verified" />
+        <MetricStat value="150" unit="seconds" label="Reactor finale countdown" status="verified" />
+      </div>
+    </div>
+  </section>
+
+  <!-- OM-02 · Signature Interactive: Time Seam -->
+  <section class="section container" aria-labelledby="om-seam-sec">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature interactive"
+      title="Signal Laboratory time seam"
+      id="om-seam-sec"
+      mixed
+    >
+      <span slot="aside" class="t-label">Drag or use arrow keys</span>
+    </SectionHeader>
+
+    <DemoFrame title="Signal Laboratory · Past vs. Future split" kind="simulation" id="om-time-seam-frame">
+      <div class="om-seam-lab" data-om-seam>
+        <div class="om-seam__hud">
+          <div class="om-seam__role">
+            <span class="om-seam__tag om-seam__tag--past">I / Past · Student</span>
+            <span class="om-seam__pct" data-om-past-pct>{initialBlend.pastPercent}%</span>
+          </div>
+
+          <div class="om-seam__clock" aria-label="31 years temporal separation">
+            <span class="om-dseg om-seam__clock-num">{OM_TIMELINE_GAP_YEARS}</span>
+            <span class="om-seam__clock-label">years apart</span>
+          </div>
+
+          <div class="om-seam__role om-seam__role--future">
+            <span class="om-seam__pct" data-om-future-pct>{initialBlend.futurePercent}%</span>
+            <span class="om-seam__tag om-seam__tag--future">II / Future · Professor</span>
+          </div>
+        </div>
+
+        <div class="om-seam__stage" data-om-stage>
+          <div class="om-seam__layer om-seam__layer--future">
+            <Picture
+              src={futureOverviewImg}
+              alt="Damaged Signal Laboratory in The Other Me, rendered in the cool Future palette"
+              formats={['avif', 'webp']}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1440px) 1200px, 94vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+
+          <div class="om-seam__layer om-seam__layer--past">
+            <Picture
+              src={pastOverviewImg}
+              alt="Intact Signal Laboratory in The Other Me, lit with the warm Past palette"
+              formats={['avif', 'webp']}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1440px) 1200px, 94vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+
+          <div class="om-seam__divider" aria-hidden="true"></div>
+          <div
+            class="om-seam__handle"
+            role="slider"
+            tabindex="0"
+            aria-label="Time seam position between Past and Future Signal Laboratory"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={initialBlend.pastPercent}
+            aria-valuetext={initialBlend.ariaValueText}
+            data-om-handle
+          >
+            <span aria-hidden="true">◂▸</span>
+          </div>
+        </div>
+
+        <div class="om-seam__footer">
+          <div class="om-seam__controls">
+            <div class="om-seam__presets" role="group" aria-label="Time seam presets">
+              <button type="button" class="om-seam__btn" data-om-preset="0" aria-pressed="false">Future 100%</button>
+              <button type="button" class="om-seam__btn" data-om-preset="50" aria-pressed="false">Split 50 / 50</button>
+              <button type="button" class="om-seam__btn" data-om-preset="60" aria-pressed="true">60 / 40</button>
+              <button type="button" class="om-seam__btn" data-om-preset="100" aria-pressed="false">Past 100%</button>
+            </div>
+            <span class="t-mono t-muted">Keys: ← / → (±5%) · Shift+Arrow (±1%) · Home / End</span>
+          </div>
+
+          <div class="om-seam__blend-bar" aria-label="Blended palette readouts">
+            <div class="om-blend-chip">
+              <span class="om-blend-chip__dot" data-om-dot="accent" style={`background:${initialBlend.colors.accent}`}></span>
+              <span class="om-blend-chip__text">
+                <span class="om-blend-chip__k">Page accent</span>
+                <span class="om-blend-chip__v" data-om-blend="accent">{initialBlend.colors.accent}</span>
+              </span>
+            </div>
+            <div class="om-blend-chip">
+              <span class="om-blend-chip__dot" data-om-dot="signal" style={`background:${initialBlend.colors.signal}`}></span>
+              <span class="om-blend-chip__text">
+                <span class="om-blend-chip__k">CRT signal</span>
+                <span class="om-blend-chip__v" data-om-blend="signal">{initialBlend.colors.signal}</span>
+              </span>
+            </div>
+            <div class="om-blend-chip">
+              <span class="om-blend-chip__dot" data-om-dot="surface" style={`background:${initialBlend.colors.surface}`}></span>
+              <span class="om-blend-chip__text">
+                <span class="om-blend-chip__k">Screen surface</span>
+                <span class="om-blend-chip__v" data-om-blend="surface">{initialBlend.colors.surface}</span>
+              </span>
+            </div>
+            <div class="om-blend-chip">
+              <span class="om-blend-chip__dot" data-om-dot="bg" style={`background:${initialBlend.colors.bg}`}></span>
+              <span class="om-blend-chip__text">
+                <span class="om-blend-chip__k">Backdrop</span>
+                <span class="om-blend-chip__v" data-om-blend="bg">{initialBlend.colors.bg}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-om-live></p>
+      </div>
+
+      <div slot="fallback">
+        <p>
+          The Signal Laboratory splits one fixed-angle facility across two timelines 31 years apart: the Student's warm
+          intact Past (<code>#E4BF7F</code>) and the Professor's damaged Future (<code>#86C9D1</code>). Enable
+          JavaScript to drag or arrow-key the seam.
+        </p>
+      </div>
+      <span slot="caption">
+        Matched Godot 4 Signal Laboratory captures from <code>hussainhht/Past-Future@6de1eb1</code> · Seam blends world
+        accent and instrument colors live.
+      </span>
+    </DemoFrame>
+  </section>
+
+  <!-- OM-03 · Causality Diagram (SVG) -->
+  <section class="section container" aria-labelledby="om-causality-sec">
+    <SectionHeader
+      sheet={s(3)}
+      kicker="Causality"
+      title="How Past actions unlock Future access"
+      id="om-causality-sec"
+      mixed
+    />
+    <CausalityDiagram />
+  </section>
+
+  <!-- OM-04 · What I built / Team credit & Case Study Prose -->
+  <section class="section container" aria-labelledby="om-contrib-sec">
+    <SectionHeader sheet={s(4)} kicker="Contribution & engineering" title="What I built & team credit" id="om-contrib-sec" mixed />
+    <div class="om-contrib-grid">
+      <div class="stack" style="gap: var(--s-6);">
+        <div>
+          <h3 class="t-label" style="margin-bottom: var(--s-3);">Personal contribution · Hussain Ali Hassan</h3>
+          <ul role="list" class="om-contrib-list">
+            {
+              d.contribution.personal.map((c) => (
+                <li class="om-contrib-item">
+                  <p>{c.text}</p>
+                  <EvidenceChip kind="personal" />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="t-label" style="margin-bottom: var(--s-3);">Co-development credit · Bader Alafoo</h3>
+          <ul role="list" class="om-contrib-list">
+            {
+              d.contribution.team.map((c) => (
+                <li class="om-contrib-item">
+                  <p>{c.text}</p>
+                  <EvidenceChip kind="team" size={d.team.size} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="prose" data-reveal="fade">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <!-- OM-05 · AI Disclosure -->
+  <section class="section container" aria-labelledby="om-ai-sec">
+    <SectionHeader sheet={s(5)} kicker="AI disclosure" title="Verified commit & branch provenance" id="om-ai-sec" mixed />
+    <div class="om-ai-card">
+      <div class="cluster" style="justify-content: space-between; align-items: center;">
+        <EvidenceChip kind="ai" label="AI-assisted" />
+        <span class="t-mono t-muted">git shortlog · hussainhht/Past-Future@6de1eb1</span>
+      </div>
+      {
+        d.contribution.ai.map((item) => (
+          <p class="t-lg">{item.text}</p>
+        ))
+      }
+      <div class="om-commit-split" aria-label="Commit distribution across 92 tracked commits">
+        <div class="om-commit-bar" aria-hidden="true">
+          <span class="om-commit-bar__hht" style="width: 47.8%"></span>
+          <span class="om-commit-bar__bader" style="width: 27.2%"></span>
+          <span class="om-commit-bar__ai" style="width: 25%"></span>
+        </div>
+        <div class="om-commit-legend">
+          <span>44 commits · Hussain Ali Hassan identities</span>
+          <span>25 commits · Bader Alafoo</span>
+          <span>23 commits · Claude branches &amp; commits</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OM-06 · Gallery -->
+  <section class="section container" aria-labelledby="om-gallery-sec">
+    <SectionHeader sheet={s(6)} kicker="Repository captures" title="Prototype screenshots" id="om-gallery-sec" mixed />
+    <div class="om-gallery">
+      <ScreenshotFrame
+        src={frequencyDialImg}
+        alt="Close-up of the tuning interface in The Other Me used to solve the frequency puzzle"
+        caption="Frequency tuning interaction (067 MHz target)"
+        source="github.com/hussainhht/Past-Future (6de1eb1)"
+        index="FIG 01"
+      />
+      <ScreenshotFrame
+        src={mainMenuImg}
+        alt="The Other Me title menu captured in the development build with solo mode only"
+        caption="Title menu, development capture"
+        source="github.com/hussainhht/Past-Future (6de1eb1)"
+        index="FIG 02"
+      />
+      <ScreenshotFrame
+        src={pastOverviewImg}
+        alt="Intact Signal Laboratory in The Other Me, lit with the warm Past palette"
+        caption="Past timeline: intact Signal Laboratory"
+        source="github.com/hussainhht/Past-Future (6de1eb1)"
+        index="FIG 03"
+      />
+      <ScreenshotFrame
+        src={futureOverviewImg}
+        alt="Damaged Signal Laboratory in The Other Me, rendered in the cool Future palette"
+        caption="Future timeline: damaged Signal Laboratory"
+        source="github.com/hussainhht/Past-Future (6de1eb1)"
+        index="FIG 04"
+      />
+    </div>
+  </section>
+
+  <!-- OM-09 · Links & Next Orbit -->
+  <section class="section container" aria-labelledby="om-next">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="om-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label om-next-back">
+      <a href={withBase('/work/')}>← Exit to index</a>
+    </p>
+  </section>
+</WorldLayout>
+
+<script>
+  import { mountTimeSeam } from './time-seam';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-om-seam]')) {
+    if (el.dataset.bound) continue;
+    el.dataset.bound = '1';
+
+    let cleanup: (() => void) | null = null;
+    const start = () => {
+      if (cleanup) return;
+      cleanup = mountTimeSeam(el);
+    };
+
+    // Mount immediately if in viewport or on interaction/intersection
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          start();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' },
+    );
+    io.observe(el);
+    el.addEventListener('focusin', start, { once: true });
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        io.disconnect();
+        cleanup?.();
+        cleanup = null;
+      },
+      { once: true },
+    );
+  }
+</script>
