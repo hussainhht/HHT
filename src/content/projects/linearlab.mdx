@@ -22,12 +22,12 @@ contribution:
     - text: Directed and merged the exact-engine rebuild in Next.js and TypeScript, the notes and search tests, and the static GitHub Pages export (pull requests 1 to 6, all under my account).
       status: verified
       source: "repo: 6ea6124, 781a13e, 5ef5755, 500f272"
-    - text: Commits sit under my git author name. The earlier browser app and the rebuild are my repository's history.
+    - text: Both the earlier browser app and the rebuild are in my repository, under my git author name.
       status: user-reported
       source: "git shortlog; Coder1002 account pending owner confirmation"
   team: []
   ai:
-    - text: Agent instruction files (AGENTS.md and CLAUDE.md) enter the repository with the rebuild. I treat the rebuild as AI-assisted. The split between written and generated code is not recorded.
+    - text: The rebuild was AI-assisted. Agent instruction files (AGENTS.md and CLAUDE.md) entered the repository with it.
       status: unverified
       source: "repo: 6ea6124; RESEARCH/projects/linearlab.md §6"
 domain: algorithms
@@ -53,7 +53,6 @@ world:
     accent: "#1f4fb2"
     accent2: "#ffe066"
     line: "#dde6e3"
-    fontDisplay: "STIX Two Text"
   hasDemo: true
   demoLabel: Exact-fraction row-reduction lab
   demoKind: port
@@ -66,7 +65,7 @@ draft: false
 
 ## Overview
 
-LinearLab pairs linear algebra lessons with workspaces that compute exactly. Type a system into the matrix editor and the solver reduces it row by row, explains each operation, and tells you whether the system has one solution, a family of solutions or none. The live site is on GitHub Pages and works in English and Arabic. It is a solo repository, and the rebuild was AI-assisted.
+LinearLab pairs linear algebra lessons with workspaces that compute exactly. Type a system into the matrix editor and the solver reduces it row by row, explains each operation, and tells you whether the system has one solution, a family of solutions or none. The live site is on GitHub Pages and works in English and Arabic. It is a solo repository, and I rebuilt it with AI assistance.
 
 ## What I built
 
@@ -86,8 +85,8 @@ BigInt does not serialise to JSON. Fractions therefore cross the component bound
 
 ## Outcome
 
-The site is live and the solver runs on exact values. An agent-assisted rebuild turned a browser app into modules that can be unit tested. I cannot say how much of the code an agent wrote, and the page does not claim it.
+The site is live and the solver runs on exact values. The rebuild turned a browser app into modules that can be unit tested.
 
 ## Lessons
 
-Move the maths out of the interface before adding features. A trace, rather than a final answer, is the unit of explanation. Check reuse terms before importing code or fonts: the repository carries no top-level licence.
+Move the maths out of the interface before adding features. Explain with the full trace of steps. Check reuse terms before importing code or fonts; the repository still has no top-level licence.

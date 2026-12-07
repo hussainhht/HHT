@@ -1,0 +1,146 @@
+---
+/**
+ * The RREF lab, server-rendered in its first state with the same renderers the browser uses.
+ * `lab.ts` upgrades it; without JavaScript it stays a readable worked example.
+ */
+import { initialState } from '@/lib/data/linearlab/matrix';
+import { PRESETS } from '@/lib/data/linearlab/presets';
+import { compute, gridHtml, plotHtml, sizeLabel, stepListHtml, stepView, summaryHtml } from '@/lib/data/linearlab/render';
+
+const uid = 'll';
+const state = initialState();
+const outcome = compute(state.cells, state.augmented);
+if (!outcome.ok) throw new Error('The first LinearLab preset must parse.');
+const c = outcome.value;
+const view = stepView(c, 0);
+const size = sizeLabel(state.cells);
+const max = c.result.steps.length;
+const blurb = PRESETS.find((p) => p.id === state.presetId)?.blurb ?? '';
+---
+
+<noscript><style is:inline>.ll-lab [data-controls]{display:none}</style></noscript>
+
+<ll-lab class="ll-lab" data-uid={uid}>
+  <p class="ll-port">
+    <span class="ll-port__chip">Port</span>
+    <span>TypeScript port of LinearLab's exact engine: BigInt fractions, no rounding.</span>
+  </p>
+
+  <div class="ll-toolbar" data-controls>
+    <fieldset class="ll-presets">
+      <legend class="ll-label">Preset systems</legend>
+      {
+        PRESETS.map((p) => (
+          <label class="ll-preset">
+            <input type="radio" name={`${uid}-preset`} value={p.id} checked={p.id === state.presetId} data-preset />
+            <span>{p.label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p class="ll-blurb" data-part="blurb">{blurb}</p>
+  </div>
+
+  <div class="ll-work">
+    <section class="ll-card ll-input" aria-labelledby={`${uid}-in-h`}>
+      <h3 class="ll-card__title" id={`${uid}-in-h`}>Your matrix</h3>
+      <div class="ll-scroll" data-part="grid" set:html={gridHtml(state.cells, state.augmented, uid)} />
+      <div class="ll-errors" id={`${uid}-errors`} data-part="errors" aria-live="polite"></div>
+      <div class="ll-size" data-controls>
+        <div class="ll-stepper" role="group" aria-label="Rows">
+          <span class="ll-label">Rows</span>
+          <button type="button" data-action="removeRow" aria-label="Remove a row">−</button>
+          <output data-part="rows">{size.rows}</output>
+          <button type="button" data-action="addRow" aria-label="Add a row">+</button>
+        </div>
+        <div class="ll-stepper" role="group" aria-label="Columns">
+          <span class="ll-label">Columns</span>
+          <button type="button" data-action="removeCol" aria-label="Remove a column">−</button>
+          <output data-part="cols">{size.cols}</output>
+          <button type="button" data-action="addCol" aria-label="Add a column">+</button>
+        </div>
+        <label class="ll-toggle">
+          <input type="checkbox" checked={state.augmented} data-augmented />
+          <span>Augmented [A | b]</span>
+        </label>
+      </div>
+      <p class="ll-help">
+        Cells take integers, fractions such as <code>3/4</code> and decimals such as <code>0.5</code>. All stay exact.
+      </p>
+    </section>
+
+    <section class="ll-card ll-player" aria-labelledby={`${uid}-play-h`} data-player>
+      <header class="ll-player__head">
+        <h3 class="ll-card__title" id={`${uid}-play-h`}>Row reduction</h3>
+        <p class="ll-position" data-part="position">Step 0 of {max}</p>
+      </header>
+
+      <div class="ll-transport" data-controls>
+        <button type="button" data-action="first" aria-label="First step" aria-disabled="true">«</button>
+        <button type="button" data-action="back" aria-disabled="true"><span aria-hidden="true">‹</span> Back</button>
+        <button type="button" data-action="play" class="ll-transport__play" aria-pressed="false">
+          <span data-icon aria-hidden="true">▶</span> <span data-label>Play</span>
+        </button>
+        <button type="button" data-action="next">Next <span aria-hidden="true">›</span></button>
+        <button type="button" data-action="last" aria-label="Last step">»</button>
+        <input
+          type="range"
+          class="ll-scrub"
+          min="0"
+          max={max}
+          step="1"
+          value="0"
+          aria-label="Step through the reduction"
+          aria-valuetext={`Step 0 of ${max}`}
+          data-scrub
+        />
+      </div>
+      <p class="ll-motion" data-part="motion" hidden>
+        Play is off because your system asks for reduced motion. Step with the buttons or arrow keys.
+      </p>
+      <p class="ll-stale" data-part="stale" hidden>Paused. Fix the highlighted cell to recompute.</p>
+
+      <div class="ll-stage" tabindex="0" role="group" aria-label="Current step. Left and right arrow keys move between steps.">
+        <p class="ll-label" data-part="title">{view.title}</p>
+        <p class="ll-notation" data-part="notation" set:html={view.notation} />
+        <div
+          class="ll-scroll ll-stage__matrix"
+          data-part="matrix"
+          tabindex="0"
+          role="group"
+          aria-label="Current matrix"
+          set:html={view.matrix}
+        />
+        <ul class="ll-key" aria-label="Highlight key">
+          <li><span class="ll-key__swatch" data-key="pivot" aria-hidden="true"></span>Pivot</li>
+          <li><span class="ll-key__swatch" data-key="target" aria-hidden="true"></span>Target row</li>
+          <li><span class="ll-key__swatch" data-key="source" aria-hidden="true"></span>Source row</li>
+        </ul>
+        <p class="ll-explanation" data-part="explanation">{view.explanation}</p>
+      </div>
+      <p class="visually-hidden" role="status" data-part="announce"></p>
+    </section>
+  </div>
+
+  <div class="ll-out">
+    <section class="ll-card ll-conclusion" aria-labelledby={`${uid}-sum-h`}>
+      <h3 class="ll-card__title" id={`${uid}-sum-h`}>Conclusion</h3>
+      <div data-part="summary" set:html={summaryHtml(c)} />
+    </section>
+
+    <section class="ll-card ll-trace" aria-labelledby={`${uid}-trace-h`}>
+      <h3 class="ll-card__title" id={`${uid}-trace-h`}>Every operation</h3>
+      <ol class="ll-trace__list" data-part="trace" set:html={stepListHtml(c, 0)} />
+    </section>
+
+    <section class="ll-card ll-plot" aria-labelledby={`${uid}-plot-h`}>
+      <h3 class="ll-card__title" id={`${uid}-plot-h`}>Two unknowns, drawn</h3>
+      <p class="ll-help">Step through a two-line system: the lines turn, the meeting point stays put.</p>
+      <div data-part="plot" set:html={plotHtml(c, 0)} />
+    </section>
+  </div>
+</ll-lab>
+
+<script>
+  import './lab';
+</script>

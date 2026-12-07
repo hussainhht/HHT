@@ -1,0 +1,20 @@
+---
+import { planets } from '@/lib/data/spatial-network/themes';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<fieldset class:list={['sn-picker', { 'sn-picker--compact': compact }]} data-sn-picker disabled>
+  <legend class="t-label">{compact ? 'Hero planet' : 'Planet theme'}</legend>
+  <div class="sn-picker__options">
+    {planets.map(({ id, label, theme }) => (
+      <label class="sn-picker__option" style={`--sn-swatch:${theme.accent};--sn-swatch-dark:${theme.accentActive}`}>
+        <input type="radio" name={compact ? 'sn-hero-planet' : 'sn-planet'} value={id} checked={id === 'earth'} />
+        <span><i aria-hidden="true"></i>{label}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>

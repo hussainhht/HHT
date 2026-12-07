@@ -1,0 +1,20 @@
+{
+  "source": "hussainhht/3d-lim-in-solver@630309b test/example02.txt",
+  "file": "example02.txt",
+  "antCount": 20,
+  "turns": 11,
+  "map": "20\n##start\n0 2 0\n1 4 1\n2 6 0\n##end\n3 5 3\n0-1\n0-3\n1-2\n3-2",
+  "output": [
+    "L1-1 L2-3",
+    "L1-2 L3-1 L4-3",
+    "L1-3 L3-2 L5-1 L6-3",
+    "L3-3 L5-2 L7-1 L8-3",
+    "L5-3 L7-2 L9-1 L10-3",
+    "L7-3 L9-2 L11-1 L12-3",
+    "L9-3 L11-2 L13-1 L14-3",
+    "L11-3 L13-2 L15-1 L16-3",
+    "L13-3 L15-2 L17-1 L18-3",
+    "L15-3 L17-2 L19-3",
+    "L17-3 L20-3"
+  ]
+}

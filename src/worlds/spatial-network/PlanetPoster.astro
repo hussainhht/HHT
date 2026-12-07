@@ -1,0 +1,91 @@
+---
+import { memberCount, memberLinks, randomFrom, starSeed } from './orbit';
+
+const random = randomFrom(starSeed);
+const stars = Array.from({ length: 238 }, () => {
+  const light = random() ** 3;
+  return { x: (random() * 680).toFixed(2), y: (random() * 590).toFixed(2), r: (.35 + light * 1.05).toFixed(2), opacity: (.17 + .66 * light).toFixed(2) };
+});
+const orbit = (angle: number, lift = 0) => {
+  const x = (259 + lift) * Math.cos(angle);
+  const y = (100 + lift * .4) * Math.sin(angle);
+  return [340 + x * .939 + y * .344, 295 - x * .344 + y * .939] as const;
+};
+const nodes = Array.from({ length: memberCount }, (_, i) => orbit(i / memberCount * 2 * Math.PI));
+const arcs = memberLinks.map(([a, b]) => {
+  const [x, y] = orbit((a + b) * Math.PI / memberCount, 53);
+  return `M ${nodes[a]!.join(' ')} Q ${x} ${y} ${nodes[b]!.join(' ')}`;
+}).filter((_, i) => i <= 1 || i >= 4);
+const visibleNodes = nodes.flatMap(([x, y], i) => Math.hypot(x - 340, y - 295) > 167 || i >= memberCount / 2
+  ? [{ x, y, r: i % 5 === 0 ? 2.9 : 1.7, opacity: i % 5 === 0 ? .95 : .56 }]
+  : []);
+---
+
+<svg viewBox="0 0 680 590" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <radialGradient id="sn-poster-halo">
+      <stop offset=".58" style="stop-color:var(--planet-glow)" />
+      <stop offset="1" stop-color="#050816" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="sn-poster-body" cx=".31" cy=".25" r=".8">
+      <stop offset="0" style="stop-color:var(--planet-accent-hover)" />
+      <stop offset=".4" style="stop-color:var(--planet-accent-active)" />
+      <stop offset=".88" stop-color="#080e24" />
+      <stop offset="1" stop-color="#050816" />
+    </radialGradient>
+    <radialGradient id="sn-poster-solar" cx=".4" cy=".4" r=".68">
+      <stop offset="0" stop-color="#ffdd92" />
+      <stop offset=".65" style="stop-color:var(--planet-accent)" />
+      <stop offset="1" style="stop-color:var(--planet-accent-active)" />
+    </radialGradient>
+    <linearGradient id="sn-poster-light" x1=".08" y1=".1" x2=".81" y2=".89">
+      <stop offset="0" stop-color="#050816" stop-opacity="0" />
+      <stop offset=".44" stop-color="#050816" stop-opacity=".04" />
+      <stop offset="1" stop-color="#050816" stop-opacity=".91" />
+    </linearGradient>
+    <linearGradient id="sn-poster-rim" x2=".8" y2=".9">
+      <stop style="stop-color:var(--planet-accent-hover)" />
+      <stop offset=".64" style="stop-color:var(--planet-accent-active)" />
+      <stop offset="1" stop-color="#192238" />
+    </linearGradient>
+    <radialGradient id="sn-poster-moon" cx=".3" cy=".2" r=".75">
+      <stop stop-color="#d0d9eb" />
+      <stop offset=".54" stop-color="#71829b" />
+      <stop offset="1" stop-color="#19243b" />
+    </radialGradient>
+    <clipPath id="sn-poster-disc"><circle cx="340" cy="295" r="156" /></clipPath>
+    <filter id="sn-poster-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="3" seed="17" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+  <g fill="#d3e2f8">
+    {stars.map(({ x, y, r, opacity }) => <circle cx={x} cy={y} r={r} opacity={opacity} />)}
+  </g>
+  <circle cx="340" cy="295" r="249" fill="url(#sn-poster-halo)" />
+  <ellipse cx="340" cy="295" rx="259" ry="100" transform="rotate(-20 340 295)" fill="none" stroke="var(--planet-border-strong)" />
+  <path d="M 111 295 A 229 59 0 0 1 569 295" class="sn-poster-ring" transform="rotate(-20 340 295)" fill="none" stroke="var(--planet-accent)" stroke-width="28" opacity=".54" />
+  <g clip-path="url(#sn-poster-disc)">
+    <circle cx="340" cy="295" r="156" fill="url(#sn-poster-body)" />
+    <circle class="sn-poster-solar" cx="340" cy="295" r="156" fill="url(#sn-poster-solar)" />
+    <g class="sn-poster-bands" transform="rotate(-9 340 295)" fill="none" stroke="var(--planet-accent-hover)">
+      <path d="M 152 200 Q 239 248 353 207 T 519 198 M 152 280 Q 260 312 357 261 T 523 277 M 154 372 Q 265 390 353 345 T 526 347" stroke-width="24" opacity=".28" />
+      <path d="M 152 219 Q 239 260 353 221 T 519 213 M 156 303 Q 267 329 360 281 T 523 295 M 154 392 Q 258 409 361 362 T 526 367" stroke-width="5" opacity=".3" />
+    </g>
+    <g class="sn-poster-earth">
+      <path d="M 208 245 Q 214 218 240 211 L 259 189 300 175 314 189 342 190 328 208 298 212 293 237 265 244 258 265 278 270 290 291 313 302 305 325 282 340 274 371 253 397 243 370 237 333 246 314 229 282 Z M 404 188 L 449 199 472 236 479 260 461 263 446 253 425 269 435 293 411 313 420 341 403 357 383 326 382 297 359 286 350 266 375 246 403 248 414 222 387 211 Z" fill="#78916c" opacity=".78" />
+      <path d="M 189 228 Q 224 236 259 200 T 353 191 M 192 295 Q 261 318 319 275 T 472 252 M 221 362 Q 261 370 320 338 T 468 320 M 287 415 Q 349 395 393 404" fill="none" stroke="#e4f5ff" stroke-width="13" stroke-linecap="round" opacity=".48" />
+    </g>
+    <rect x="171" y="134" width="338" height="323" filter="url(#sn-poster-grain)" opacity=".29" style="mix-blend-mode:overlay" />
+    <circle class="sn-poster-shadow" cx="340" cy="295" r="156" fill="url(#sn-poster-light)" />
+  </g>
+  <circle cx="340" cy="295" r="156" fill="none" stroke="url(#sn-poster-rim)" stroke-width="1.7" />
+  <path d="M 111 295 A 229 59 0 0 0 569 295" class="sn-poster-ring" transform="rotate(-20 340 295)" fill="none" stroke="var(--planet-accent)" stroke-width="28" opacity=".62" />
+  <circle class="sn-poster-earth" cx="534" cy="211" r="16" fill="url(#sn-poster-moon)" />
+  <g fill="none" stroke="var(--planet-border-strong)">
+    {arcs.map((arc) => <path d={arc} />)}
+  </g>
+  <g fill="var(--planet-accent-hover)">
+    {visibleNodes.map(({ x, y, r, opacity }) => <circle cx={x} cy={y} r={r} opacity={opacity} />)}
+  </g>
+</svg>

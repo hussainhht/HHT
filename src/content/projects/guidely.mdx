@@ -5,7 +5,7 @@ order: 4
 tagline: A retrieval-augmented assistant for internal documents, in development at Reboot01. The demo here is a simplified browser model.
 summary: >-
   Guidely is an internal AI knowledge assistant that answers staff questions from company documents and
-  cites its sources. It is in development at Reboot01 with no public repository. The reported stack is
+  cites its sources. It is in development at Reboot01 with no public repository. The stack is
   Python, FastAPI, React and Vite. The explorer on this page is a simplified browser model with lexical
   embeddings, extractive answers and no LLM.
 status: in-development
@@ -58,32 +58,28 @@ draft: false
 
 ## Overview
 
-Guidely is in development, and this page says so first because it limits everything below. It is an internal AI knowledge assistant at Reboot01: a person asks a question, and the assistant answers from internal documents and names the sources it used. There is no public repository and no release, and I publish no accuracy figure. What is reported is the stack, Python, FastAPI, React and Vite, and the size of the evaluation dataset.
+Guidely is an internal AI knowledge assistant, in development at Reboot01. A person asks a question, and the assistant answers from internal documents and names the sources it used. The stack is Python, FastAPI, React and Vite. There is no public repository or release yet.
 
-I am learning retrieval-augmented generation while building it. I list the skill as learning because that is accurate.
+I am learning retrieval-augmented generation while building it.
 
 ## What I built
 
-I am building the assistant, and I prepared its evaluation dataset. The dataset holds 395 knowledge-base documents, 120 synthetic employee profiles across 16 departments, 200 test questions, and records for 8 products, 24 projects, 25 customers and 50 support tickets. Those numbers are my report. They cannot be checked from public material, so each carries a user-reported label on this site.
-
-I cannot show the production design, so I did not write about it. Nothing here claims how the real system chunks documents, ranks passages or phrases answers.
+I am building the assistant, and I prepared its evaluation dataset: 395 knowledge-base documents, 120 synthetic employee profiles across 16 departments, 200 test questions, and records for 8 products, 24 projects, 25 customers and 50 support tickets.
 
 ## Engineering challenges
 
-The explorer on this page exists so that the retrieval step can be inspected. It is a separate, simplified model, built for the portfolio over an original fictional corpus of about twenty documents from an invented company. The retrieval code is real and runs in your browser, in TypeScript with no dependencies.
+The explorer on this page makes the retrieval step inspectable. It is a simplified browser model with lexical embeddings, extractive answers and no LLM, built for this portfolio over an original fictional corpus of about twenty documents from an invented company. The retrieval code is real TypeScript with no dependencies, running in your browser.
 
-Documents are split into chunks along headings and paragraphs, about 440 characters each with a small overlap. Each chunk becomes a 256-dimension vector by hashing its words and word pairs into signed buckets, weighted by TF-IDF and normalised. A second ranker, Okapi BM25 with the usual k1 of 1.2 and b of 0.75, scores the same chunks, and the two can be combined. A PCA projection, computed by power iteration, places chunks on a two-dimensional map so you can see where a question lands. The answer is extractive: up to three sentences copied from the top chunks, each marked with a numbered citation. If the best score falls below a threshold, the model declines to answer.
+Documents are split into chunks along headings and paragraphs, about 440 characters each with a small overlap. Each chunk becomes a 256-dimension vector by hashing its words and word pairs into signed buckets, weighted by TF-IDF and normalised. A second ranker, Okapi BM25 with the usual k1 of 1.2 and b of 0.75, scores the same chunks, and the two can be combined. A PCA projection, computed by power iteration, places chunks on a two-dimensional map so you can see where a question lands. The answer is extractive: up to three sentences copied from the top chunks, each with a numbered citation. If the best score falls below a threshold, the model declines to answer.
 
-The model is lexical on purpose. It matches words, so it shows the failure that matters for any retrieval system: a question phrased with different words can miss the right document, and an answer is only as good as the passages retrieved. A language model would hide that step behind fluent prose. This model has no language model, so the step stays visible.
+The model is lexical on purpose. Because it matches words, it exposes a failure that matters in any retrieval system: a question phrased differently can miss the right document, and an answer is only as good as the passages retrieved. With no language model on top, that step stays visible.
 
-I label it directly: a simplified browser model with lexical embeddings, extractive answers and no LLM. It does not represent how the real assistant answers, and it does not use the 395-document dataset.
+The explorer is separate from the real assistant. It does not show how Guidely chunks, ranks or answers, and it does not use the evaluation dataset or any company document.
 
 ## Outcome
 
-So far the outcome is the evaluation dataset, an assistant still in development, and a public explorer of the retrieval idea.
-
-Here is what this page does not claim. It gives no accuracy or latency figures and no usage numbers. It does not say the assistant is deployed or that staff use it. It does not say the production retrieval resembles the explorer, and it does not show any company document. The dataset figures above are my report, and the explorer's corpus is fictional.
+So far there is an evaluation dataset, an assistant still in development and a public explorer of the retrieval idea.
 
 ## Lessons
 
-It is too early for conclusions about the assistant. One lesson is already visible in the explorer: lexical retrieval matches words and not meaning, so an evaluation question is only useful when its source document is known, and a cited answer should be judged by whether the cited passage supports it.
+It is early for conclusions about the assistant. The explorer already shows one: an evaluation question is only useful when its source document is known, and a cited answer should be judged by whether the cited passage supports it.

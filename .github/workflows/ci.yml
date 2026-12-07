@@ -1,0 +1,69 @@
+name: CI
+
+# Runs on pull requests and on demand only (not on every push), so frequent pushes to the
+# private repository do not consume the account's Actions minutes.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Check · test · build · links · e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      SITE_URL: https://hussainhht.github.io
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc # Node 22 (Astro 6 needs >= 22.12)
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type & content check
+        run: npm run check
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build (root base)
+        run: npm run build
+
+      - name: Link check (root base)
+        run: npm run check:links
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E (root base — desktop 1440 + mobile 390)
+        run: npm run test:e2e
+
+      - name: Build (GitHub Pages subpath /HHT)
+        run: npm run build:subpath
+
+      - name: Link check (subpath)
+        run: npm run check:links:subpath
+
+      - name: E2E (subpath — base-path + smoke)
+        run: npm run test:e2e:subpath -- base-path smoke
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

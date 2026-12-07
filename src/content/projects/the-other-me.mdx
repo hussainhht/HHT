@@ -26,7 +26,7 @@ contribution:
     - text: Added audio event tracking and a recording harness.
       status: verified
       source: "repo: 386530f, d54d883"
-    - text: Merged all nine pull requests under my account, including asset pipeline, level flow, journal, tutorial, objectives and cleanup. Pull request ownership alone does not show who wrote the code.
+    - text: Merged all nine pull requests under my account, including asset pipeline, level flow, journal, tutorial, objectives and cleanup. Counted as merges, not authorship.
       status: verified
       source: "repo: PRs #1 to #9"
   team:
@@ -34,7 +34,7 @@ contribution:
       status: verified
       source: "repo: 4f96961, 1154675, 9234df1, 44644b6; README credits"
   ai:
-    - text: Claude authored commits and branches for dialogue, scene transitions, the journal and objectives, and a handover document and a Codex finale prompt sit in the repository. Commits split 44 under my identities, 25 under Bader Alafoo's and 23 under Claude.
+    - text: Claude authored commits and branches for dialogue, scene transitions, the journal and objectives, and the repository includes a handover document and a Codex finale prompt. Commits split 44 under my identities, 25 under Bader Alafoo's and 23 under Claude.
       status: verified
       source: "repo: 52ad93d, a1586cd, a21e161, 34e3b37; git shortlog; docs/internal/project_context/13_AI_HANDOVER.md"
 domain: games-3d
@@ -66,8 +66,6 @@ world:
     accent: "#E4BF7F"
     accent2: "#86C9D1"
     line: "#4B5B55"
-    fontDisplay: "Oxanium"
-    fontMono: "DSEG14, monospace"
   hasDemo: true
   demoLabel: Past and Future split-screen vignette (original geometry)
   demoKind: simulation
@@ -80,17 +78,17 @@ draft: false
 
 ## Overview
 
-The Other Me is a playable three-level prototype that Bader Alafoo and I co-developed for the Reboot CHECKPOINT Game Jam 2026, theme TWO. The repository's history runs from 19 to 22 October 2026. We did not release it, and no placement is claimed. Claude wrote a share of the code, and I say so on the project's chip.
+The Other Me is a playable three-level prototype that Bader Alafoo and I co-developed for the Reboot CHECKPOINT Game Jam 2026, theme TWO. The repository's history runs from 19 to 22 October 2026. We did not release it. The build was AI-assisted: Claude authored dialogue, transitions, the journal and objectives on branches.
 
 A Student explores a facility in the Past. A Professor, his older self, explores the same facility 31 years later. Each sees different clues and carries different equipment, and what the Student does can change what the Professor can reach.
 
 ## What I built
 
-My commits cover the end of the game and the checks around it. I integrated the reactor finale, where each player runs role-specific stations against a 150-second timer and four possible outcomes. I wrote gameplay integration tests, audio event tracking and a harness for recording runs. I also merged the nine pull requests, which brought in the asset pipeline, level flow, journal, tutorial, objectives and cleanup.
+My work covers the end of the game and the checks around it. I integrated the reactor finale, where each player runs role-specific stations against a 150-second timer and four possible outcomes. I wrote gameplay integration tests, audio event tracking and a harness for recording runs. I also merged the nine pull requests, which brought in the asset pipeline, level flow, journal, tutorial, objectives and cleanup.
 
-Bader Alafoo's commits cover device inspection, the Maintenance Corridor, storage and the ghost and tuning work. Claude authored dialogue, transitions, the journal and objectives on branches.
+Bader Alafoo covered device inspection, the Maintenance Corridor, storage and the ghost and tuning work.
 
-The demo here is a split-screen vignette with a draggable divider between Past and Future. It uses original simplified geometry and the game's real palettes. It is a simulation of the puzzle idea. It is not footage of the game.
+The demo here is a split-screen vignette with a draggable divider between Past and Future. It is a simulation of the puzzle idea in original simplified geometry and the game's real palettes, not game footage.
 
 ## Engineering challenges
 
@@ -102,7 +100,7 @@ Testing a two-player puzzle needs two players. Solo mode adds temporal ghosts an
 
 ## Outcome
 
-The prototype has three levels: the Signal Laboratory, the Maintenance Corridor and the reactor finale. LAN play is implemented over ENet. Physical two-machine testing and remote play remain unverified, and the normal path from corridor to finale is a documented gap. I treat it as a game-jam prototype.
+The prototype has three levels: the Signal Laboratory, the Maintenance Corridor and the reactor finale. LAN play is implemented over ENet. Two-machine testing and remote play are still unverified, and the normal path from corridor to finale is a documented gap.
 
 ## Lessons
 

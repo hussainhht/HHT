@@ -4,7 +4,7 @@
  * OR within a dimension, AND across. Hidden without JS (the full list stays visible).
  *  dimensions  FilterDimension[] (src/lib/filters.ts → buildDimensions)
  *  target      id of the element containing [data-filter-item] children with data-f-<key> attrs
- *  noun        "project" → "3 of 12 projects"
+ *  noun        "project" → "3 of 27 projects"
  */
 import type { FilterDimension } from '@/lib/filters';
 
@@ -13,8 +13,10 @@ interface Props {
   target: string;
   noun?: string;
   total: number;
+  /** Number of chips visible per group before "+ N more" toggle (default 12). */
+  initialVisible?: number;
 }
-const { dimensions, target, noun = 'project', total } = Astro.props;
+const { dimensions, target, noun = 'project', total, initialVisible = 12 } = Astro.props;
 const dims = dimensions.filter((d) => d.values.length > 1);
 ---
 
@@ -28,26 +30,42 @@ const dims = dimensions.filter((d) => d.values.length > 1);
   </div>
   <div class="filters__groups">
     {
-      dims.map((d) => (
-        <div class="filters__group" role="group" aria-labelledby={`fg-${d.key}`}>
-          <span class="t-label filters__label" id={`fg-${d.key}`}>
-            {d.label}
-          </span>
-          <ul class="filters__chips" role="list">
-            {d.values.map((v) => (
-              <li>
-                <button type="button" class="fchip" aria-pressed="false" data-key={d.key} data-value={v.value}>
-                  {v.label}
-                  {v.count !== undefined && <span class="fchip__count" aria-hidden="true">{v.count}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
+      dims.map((d) => {
+        const overflowCount = Math.max(0, d.values.length - initialVisible);
+        return (
+          <div class="filters__group" role="group" aria-labelledby={`fg-${d.key}`} data-filter-group={d.key}>
+            <span class="t-label filters__label" id={`fg-${d.key}`}>
+              {d.label}
+            </span>
+            <ul class="filters__chips" role="list">
+              {d.values.map((v, idx) => (
+                <li data-overflow={idx >= initialVisible ? '1' : undefined} hidden={idx >= initialVisible}>
+                  <button type="button" class="fchip" aria-pressed="false" data-key={d.key} data-value={v.value}>
+                    {v.label}
+                    {v.count !== undefined && <span class="fchip__count" aria-hidden="true">{v.count}</span>}
+                  </button>
+                </li>
+              ))}
+              {overflowCount > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    class="fchip fchip--more"
+                    aria-expanded="false"
+                    data-group-more={d.key}
+                    data-more-count={String(overflowCount)}
+                  >
+                    +{overflowCount} more
+                  </button>
+                </li>
+              )}
+            </ul>
+          </div>
+        );
+      })
     }
   </div>
-  <p class="filters__empty" data-filters-empty hidden>Nothing matches every filter. Clear one to widen the set.</p>
+  <p class="filters__empty" data-filters-empty hidden>Nothing matches that filter. Clear it to see every project.</p>
 </div>
 
 <script>
@@ -60,14 +78,40 @@ const dims = dimensions.filter((d) => d.values.length > 1);
     const list = document.getElementById(root.dataset.target ?? '');
     if (!list) return;
     const items = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-item]'));
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.fchip'));
+    const sections = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-section]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.fchip[data-key]'));
+    const moreBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-group-more]'));
     const count = root.querySelector<HTMLElement>('[data-filters-count]');
     const clear = root.querySelector<HTMLButtonElement>('[data-filters-clear]');
     const empty = root.querySelector<HTMLElement>('[data-filters-empty]');
     const noun = root.dataset.noun ?? 'item';
     let state: FilterState = parseQuery(location.search, dims);
 
+    const setGroupExpanded = (key: string, expanded: boolean) => {
+      const group = root.querySelector<HTMLElement>(`[data-filter-group="${key}"]`);
+      if (!group) return;
+      group.querySelectorAll<HTMLElement>('li[data-overflow="1"]').forEach((li) => {
+        li.hidden = !expanded;
+      });
+      const btn = group.querySelector<HTMLButtonElement>('[data-group-more]');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(expanded));
+        btn.textContent = expanded ? 'Show less' : `+${btn.dataset.moreCount ?? ''} more`;
+      }
+    };
+
+    const ensureActiveChipsVisible = () => {
+      for (const chip of chips) {
+        const key = chip.dataset.key ?? '';
+        const val = chip.dataset.value ?? '';
+        if ((state[key] ?? []).includes(val) && chip.closest('li[data-overflow="1"]')) {
+          setGroupExpanded(key, true);
+        }
+      }
+    };
+
     const render = (push: boolean) => {
+      ensureActiveChipsVisible();
       let shown = 0;
       for (const item of items) {
         const facets = Object.fromEntries(dims.map((d) => [d.key, decodeFacet(item.getAttribute(`data-f-${d.key}`))]));
@@ -75,12 +119,20 @@ const dims = dimensions.filter((d) => d.values.length > 1);
         item.hidden = !ok;
         if (ok) shown++;
       }
+      for (const sec of sections) {
+        const hasVisible = Array.from(sec.querySelectorAll<HTMLElement>('[data-filter-item]')).some((el) => !el.hidden);
+        sec.hidden = !hasVisible;
+      }
       for (const chip of chips) {
         const on = (state[chip.dataset.key ?? ''] ?? []).includes(chip.dataset.value ?? '');
         chip.setAttribute('aria-pressed', String(on));
       }
+      const active = activeCount(state);
       if (count) count.textContent = `${shown} of ${items.length} ${noun}${items.length === 1 ? '' : 's'}`;
-      if (clear) clear.disabled = activeCount(state) === 0;
+      if (clear) {
+        clear.disabled = active === 0;
+        clear.textContent = active > 0 ? `Clear filters (${active})` : 'Clear filters';
+      }
       if (empty) empty.hidden = shown > 0;
       if (push) {
         const url = `${location.pathname}${toQuery(state, dims)}${location.hash}`;
@@ -92,6 +144,13 @@ const dims = dimensions.filter((d) => d.values.length > 1);
       chip.addEventListener('click', () => {
         state = toggle(state, chip.dataset.key ?? '', chip.dataset.value ?? '');
         render(true);
+      });
+    }
+    for (const btn of moreBtns) {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.groupMore ?? '';
+        const next = btn.getAttribute('aria-expanded') !== 'true';
+        setGroupExpanded(key, next);
       });
     }
     clear?.addEventListener('click', () => {
@@ -135,6 +194,7 @@ const dims = dimensions.filter((d) => d.values.length > 1);
   .filters__clear {
     color: var(--accent-text);
     min-height: 32px;
+    padding-inline: 4px;
   }
 
   .filters__clear:disabled {
@@ -145,7 +205,7 @@ const dims = dimensions.filter((d) => d.values.length > 1);
 
   .filters__groups {
     display: grid;
-    gap: var(--s-4) var(--s-6);
+    gap: var(--s-5) var(--s-6);
   }
 
   @media (min-width: 1024px) {
@@ -195,12 +255,21 @@ const dims = dimensions.filter((d) => d.values.length > 1);
     color: var(--c-platinum);
   }
 
+  .fchip--more {
+    border-style: dashed;
+    color: var(--muted);
+  }
+
+  .fchip--more:hover {
+    color: var(--fg);
+  }
+
   .fchip__count {
     color: var(--muted);
   }
 
   .fchip[aria-pressed='true'] .fchip__count {
-    color: rgb(245 245 245 / 0.75);
+    color: rgb(245 245 245 / 0.78);
   }
 
   .filters__empty {

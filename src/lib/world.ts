@@ -38,5 +38,6 @@ export function themeDeclarations(theme: WorldTheme = {}): string {
 export function worldCss(slug: string, theme: WorldTheme = {}): string {
   const safeSlug = slug.replace(/[^a-z0-9-]/gi, '');
   const decl = themeDeclarations(theme);
-  return decl ? `[data-world="${safeSlug}"]{${decl}}` : '';
+  // :root[...] (0,2,0) beats the :root defaults in tokens.css regardless of stylesheet order.
+  return decl ? `:root[data-world="${safeSlug}"]{${decl}}` : '';
 }

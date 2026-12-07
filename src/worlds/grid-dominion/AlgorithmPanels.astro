@@ -1,0 +1,234 @@
+---
+/**
+ * 4-panel Algorithm illustration generated at build time from a real 8×6 board
+ * via findValidMoves, manhattanDistances, Territory, and chooseMove.
+ */
+import { OWNER_ENEMY, OWNER_ME, OWNER_TIED } from '@/lib/algorithms/filler';
+import { GD_PALETTE } from '@/lib/data/grid-dominion/fixtures';
+import { buildAlgorithmPanels, formatDistance } from '@/lib/data/grid-dominion/lab-helpers';
+
+const data = buildAlgorithmPanels();
+const cell = 30;
+const pad = 12;
+const svgW = data.width * cell + pad * 2;
+const svgH = data.height * cell + pad * 2;
+
+const freshSet = new Set(data.bestFreshIndices);
+const overlapSet = new Set(data.bestOverlapIndices);
+const originSet = new Set(data.legalOrigins.map((o) => `${o.column},${o.row}`));
+const rankedByOrigin = new Map(data.rankedCandidates.map((c) => [`${c.x},${c.y}`, c]));
+
+function baseFill(ch: string): string {
+  if (ch === '@' || ch === 'a') return GD_PALETTE.p1;
+  if (ch === '$' || ch === 's') return GD_PALETTE.p2;
+  return GD_PALETTE.empty;
+}
+---
+
+<div class="gd-algo-grid">
+  <!-- Panel 1: Legal origins -->
+  <article class="gd-algo-card">
+    <header class="gd-algo-card__head">
+      <h3 class="t-xl t-mixed">Legal origins</h3>
+      <span class="gd-algo-card__step">01 / GAME.RS</span>
+    </header>
+    <svg
+      class="gd-algo-card__svg"
+      viewBox={`0 0 ${svgW} ${svgH}`}
+      width={svgW}
+      height={svgH}
+      role="img"
+      aria-label={`Legal origins diagram on an 8 by 6 board showing ${data.legalOrigins.length} valid origins for piece OO/.O`}
+    >
+      {
+        data.boardCells.map((ch, idx) => {
+          const r = Math.floor(idx / data.width);
+          const c = idx % data.width;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          const isOverlap = overlapSet.has(idx);
+          const isFresh = freshSet.has(idx);
+          const isOrigin = originSet.has(`${c},${r}`);
+          const cand = rankedByOrigin.get(`${c},${r}`);
+          const isBestOrigin = c === data.bestCandidate.x && r === data.bestCandidate.y;
+
+          return (
+            <g>
+              <rect
+                x={x}
+                y={y}
+                width={cell}
+                height={cell}
+                fill={isOverlap ? GD_PALETTE.overlap : isFresh ? GD_PALETTE.fresh : baseFill(ch)}
+                fill-opacity={isOverlap || isFresh ? '0.85' : '1'}
+                stroke={GD_PALETTE.grid}
+                stroke-width="1"
+              />
+              {isOrigin && (
+                <rect
+                  x={x + 2}
+                  y={y + 2}
+                  width={8}
+                  height={8}
+                  fill={cand?.rank === 1 ? GD_PALETTE.selected : GD_PALETTE.valid}
+                />
+              )}
+              {isBestOrigin && (
+                <rect
+                  x={x + 1}
+                  y={y + 1}
+                  width={cell - 2}
+                  height={cell - 2}
+                  fill="none"
+                  stroke={GD_PALETTE.selected}
+                  stroke-width="2"
+                />
+              )}
+            </g>
+          );
+        })
+      }
+    </svg>
+    <p class="gd-algo-card__desc">
+      Scans row-major origins: all occupied cells must fit inside the board, touch <strong style={`color:${GD_PALETTE.p2}`}>0</strong> opponent cells, and overlap exactly <strong style={`color:${GD_PALETTE.overlap}`}>1</strong> own cell. Found {data.legalOrigins.length} legal origins.
+    </p>
+  </article>
+
+  <!-- Panel 2: Manhattan distance field -->
+  <article class="gd-algo-card">
+    <header class="gd-algo-card__head">
+      <h3 class="t-xl t-mixed">Manhattan distance field</h3>
+      <span class="gd-algo-card__step">02 / STRATEGY.RS</span>
+    </header>
+    <svg
+      class="gd-algo-card__svg"
+      viewBox={`0 0 ${svgW} ${svgH}`}
+      width={svgW}
+      height={svgH}
+      role="img"
+      aria-label="Two-pass Manhattan distance field computed outward from opponent cells"
+    >
+      {
+        data.boardCells.map((ch, idx) => {
+          const r = Math.floor(idx / data.width);
+          const c = idx % data.width;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          const d = data.distances[idx] ?? 0;
+          const isEnemy = ch === '$' || ch === 's';
+          const isMine = ch === '@' || ch === 'a';
+          const shade = isEnemy ? GD_PALETTE.p2 : isMine ? GD_PALETTE.p1 : GD_PALETTE.empty;
+          return (
+            <g>
+              <rect x={x} y={y} width={cell} height={cell} fill={shade} fill-opacity={isEnemy || isMine ? '0.45' : '1'} stroke={GD_PALETTE.grid} stroke-width="1" />
+              <text
+                x={x + cell / 2}
+                y={y + cell / 2 + 4}
+                text-anchor="middle"
+                fill={d === 0 ? GD_PALETTE.text : d <= 2 ? GD_PALETTE.fresh : GD_PALETTE.muted}
+                font-family="JetBrains Mono Variable, monospace"
+                font-size="11"
+                font-weight={d === 0 ? '700' : '500'}
+              >
+                {d < 0 ? '∞' : String(d)}
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+    <p class="gd-algo-card__desc">
+      Two linear sweeps compute exact Manhattan distance from every enemy cell (<code>0</code> at <span style={`color:${GD_PALETTE.p2}`}>$/s</span>). Candidates sort closest-first so tight 5 s deadlines inspect high-pressure moves first.
+    </p>
+  </article>
+
+  <!-- Panel 3: Multi-source BFS territory -->
+  <article class="gd-algo-card">
+    <header class="gd-algo-card__head">
+      <h3 class="t-xl t-mixed">Multi-source BFS territory</h3>
+      <span class="gd-algo-card__step">03 / TERRITORY</span>
+    </header>
+    <svg
+      class="gd-algo-card__svg"
+      viewBox={`0 0 ${svgW} ${svgH}`}
+      width={svgW}
+      height={svgH}
+      role="img"
+      aria-label={`Multi-source BFS territory map for rank 1 candidate (${data.bestCandidate.x}, ${data.bestCandidate.y}) with lead ${data.bestCandidate.lead}`}
+    >
+      {
+        data.boardCells.map((ch, idx) => {
+          const r = Math.floor(idx / data.width);
+          const c = idx % data.width;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          const owner = data.bestOwners[idx] ?? 0;
+          const isFresh = freshSet.has(idx);
+          const isMineCell = ch === '@' || ch === 'a';
+          const isEnemyCell = ch === '$' || ch === 's';
+
+          let fill: string = GD_PALETTE.empty;
+          if (isMineCell) fill = GD_PALETTE.p1;
+          else if (isEnemyCell) fill = GD_PALETTE.p2;
+          else if (isFresh) fill = GD_PALETTE.fresh;
+          else if (owner === OWNER_ME) fill = '#1E3A59';
+          else if (owner === OWNER_ENEMY) fill = '#4A2133';
+          else if (owner === OWNER_TIED) fill = '#433A2D';
+
+          return (
+            <g>
+              <rect x={x} y={y} width={cell} height={cell} fill={fill} stroke={GD_PALETTE.grid} stroke-width="1" />
+              {!isMineCell && !isEnemyCell && !isFresh && owner === OWNER_TIED && (
+                <circle cx={x + cell / 2} cy={y + cell / 2} r="3" fill={GD_PALETTE.overlap} />
+              )}
+              {!isMineCell && !isEnemyCell && !isFresh && owner === OWNER_ME && (
+                <circle cx={x + cell / 2} cy={y + cell / 2} r="2.2" fill={GD_PALETTE.p1} />
+              )}
+              {!isMineCell && !isEnemyCell && !isFresh && owner === OWNER_ENEMY && (
+                <circle cx={x + cell / 2} cy={y + cell / 2} r="2.2" fill={GD_PALETTE.p2} />
+              )}
+            </g>
+          );
+        })
+      }
+    </svg>
+    <p class="gd-algo-card__desc">
+      One shared FIFO seeds <span style={`color:${GD_PALETTE.fresh}`}>fresh cells</span> + own boundary vs enemy boundary. Simultaneous arrivals become <span style={`color:${GD_PALETTE.overlap}`}>Tied</span> and count for neither. Rank #1 yields lead <strong>{data.bestCandidate.lead > 0 ? `+${data.bestCandidate.lead}` : data.bestCandidate.lead}</strong>.
+    </p>
+  </article>
+
+  <!-- Panel 4: Rank by lead then -distance -->
+  <article class="gd-algo-card">
+    <header class="gd-algo-card__head">
+      <h3 class="t-xl t-mixed">Rank by lead, then −distance</h3>
+      <span class="gd-algo-card__step">04 / CHOOSE_MOVE</span>
+    </header>
+    <table class="gd-test-table" aria-label="Ranked candidates from the fixed algorithm fixture">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Origin</th>
+          <th class="is-num">Lead</th>
+          <th class="is-num">Dist</th>
+          <th class="is-num">Fresh</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          data.rankedCandidates.slice(0, 6).map((c) => (
+            <tr style={c.rank === 1 ? `color:${GD_PALETTE.selected}; font-weight:700;` : undefined}>
+              <td>#{c.rank}</td>
+              <td>({c.x}, {c.y})</td>
+              <td class="is-num">{c.lead > 0 ? `+${c.lead}` : c.lead}</td>
+              <td class="is-num">{formatDistance(c.distance)}</td>
+              <td class="is-num">+{c.fresh}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="gd-algo-card__desc">
+      Maximises territory <code>lead = Mine − Enemy</code>. Ties break by smallest enemy Manhattan <code>distance</code>, then earliest row-major origin. Chosen origin: <strong style={`color:${GD_PALETTE.selected}`}>({data.bestCandidate.x}, {data.bestCandidate.y})</strong>.
+    </p>
+  </article>
+</div>

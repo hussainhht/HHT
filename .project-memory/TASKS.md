@@ -4,16 +4,18 @@
 |---|---|---|---|---|
 | R0–R6, OC1, OC2, AG1/AG1b, AG2, A1, S1 | Research, catalog, algorithm engines, assets, synthesis | see RESOURCE_USAGE ledger | — | **done** |
 | C1 | Content: 27 project MDX + profile JSON + copy decks | Claude Sonnet 5.5 | worktree | **done** (validated by leader: check 0 errors, build OK) |
-| F0 | Foundation (scaffold, tokens, components, layouts, schemas, scripts) | Claude Opus 5.5 | `agent/F0` | merged; **finishing** e2e/CI/deploy/README |
-| H1 | Home (production orrery) + /work catalog + about/achievements/contact/404/playground shell | Antigravity Gemini 4 Neon (high) | `agent/H1` | running |
-| W-SN | Spatial Network world (procedural Three.js planets, switcher, membership machine, PR chart) | Codex GPT-6.2 Sol (high) | `agent/W-SN` | running |
-| W-GD | GridDominion (Match Lab) + Tetris Optimizer (backtracking visualiser) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-GD` | running |
-| W-GU | Guidely (RAG Pipeline Explorer) + LinearLab (RREF Lab) worlds | Antigravity Claude Sonnet 5.5 (high) | `agent/W-GU` | running |
-| C1b | Editorial voice polish of all content (remove audit-speak, keep facts) | Claude Sonnet 5.5 (medium) | `agent/C1b` | running |
-| W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | queued (wave 2) |
-| W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | queued (wave 2) |
-| OC3 | Lem-in TS port (`src/lib/algorithms/lemin`) + tests | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | queued (wave 2) |
-| W-T2b | The Other Me, Lem-in 3D, Null Pointer, HHT.js worlds | TBD (free/Gemini) | worktrees | after OC3 / wave-1 capacity |
+| F0 | Foundation (scaffold, tokens, components, layouts, schemas, scripts, e2e, CI, deploy) | Claude Opus 5.5 | `agent/F0` | **done**, merged 2c8faed (CI limited to PR/manual by leader) |
+| H1 | Home (production orrery) + /work catalog + about/achievements/contact/404/playground shell | Antigravity Gemini 4 Neon (high) | `agent/H1` | **done**, merged 881b459 (leader resolved 3 conflicts with F0, fixed copy) |
+| W-SN | Spatial Network world (procedural Three.js planets, switcher, membership machine, PR chart) | Codex GPT-6.2 Sol (high) | `agent/W-SN` | **done**, merged ab6b85b |
+| W-GD | GridDominion (Match Lab) + Tetris Optimizer (backtracking visualiser) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-GD` | **done**, merged b4c3fc5 (leader: folds reviewed; check 0/0, 249 tests, 20 pages) |
+| W-GU | Guidely (RAG Pipeline Explorer) + LinearLab (RREF Lab) worlds | Antigravity Claude Sonnet 5.5 → **W-GU2 Claude Sonnet 5.5** (quota) | `agent/W-GU2` | **done**, merged ffbe2bf |
+| C1b | Editorial voice polish of all content (remove audit-speak, keep facts) | Claude Sonnet 5.5 (medium) | `agent/C1b` | **done**, merged d67b6f7 |
+| W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | **done**, merged 1e50300 |
+| W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | running |
+| W-T2b1 | The Other Me (time seam) + HHT.js (Framework Lab running his real source) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-T2b1` | done, merging |
+| W-NP | Null Pointer world (request lifecycle stepper, category themes) | Codex (API 400 ×2) → **Antigravity Gemini 4 Carbon** | `agent/W-NP2` | running |
+| OC3 | Lem-in TS port | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | **done**, merged 2380da6 (exact Go output parity, 8 maps) |
+| W-LM | Lem-in 3D world (colony simulator) + path-search budget | OpenCode DeepSeek (stopped early, partial WIP ecfd338) → **W-LM2 Antigravity Gemini 4 Neon** | `agent/W-LM2` | running |
 | P1 | Playground assembly (compact islands) | TBD | worktree | after worlds |
 | Q1 | QA: e2e matrix 360–1920, axe, overflow, Lighthouse | TBD | worktree | after merges |
 | V1 | Independent visual + technical review | different provider, fresh context | read-only | after Q1 |

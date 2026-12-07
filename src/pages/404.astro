@@ -2,40 +2,163 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/Button.astro';
 import Crosshair from '@/components/Crosshair.astro';
+import { NAV } from '@/lib/site';
+import { withBase } from '@/lib/url';
 ---
 
-<BaseLayout title="Sheet not found" description="This sheet is not part of the drawing set." noindex>
+<BaseLayout
+  title="Structure not found"
+  description="This page is not in the drawing set. Return to the index or browse selected work."
+  noindex
+  canonical={false}
+>
   <section class="nf container" aria-labelledby="nf-title">
     <div class="nf__frame">
       <Crosshair pos="tl" />
       <Crosshair pos="tr" />
       <Crosshair pos="bl" />
       <Crosshair pos="br" />
-      <span class="t-mono t-accent">Sheet 404 / ∅</span>
-      <h1 class="t-display nf__title" id="nf-title">Not<br />drawn</h1>
-      <p class="t-lg t-muted">This sheet isn't part of the set. It may have moved, or it was never drafted.</p>
-      <div class="cluster">
-        <Button href="/">Back to the index</Button>
-        <Button href="/work/" variant="secondary">See the projects</Button>
+
+      <div class="nf__grid grid">
+        <div class="span-7 stack nf__copy">
+          <span class="t-mono t-accent">Sheet A-404 / ∅</span>
+          <h1 class="t-display nf__title" id="nf-title">Structure<br />not found.</h1>
+          <p class="t-xl t-mixed nf__line">The foundation is intact. This room is not on the plan.</p>
+          <p class="t-muted measure">
+            The address may have changed, or it was never drawn. Return to the index or pick a sheet from the drawing set
+            below.
+          </p>
+          <div class="cluster nf__cta">
+            <Button href="/">Back to the index</Button>
+            <Button href="/work/" variant="secondary">See selected work</Button>
+          </div>
+        </div>
+
+        <div class="span-5 nf__plan" aria-hidden="true">
+          <svg viewBox="0 0 360 280" class="nf__svg">
+            <defs>
+              <pattern id="nf-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M24 0H0V24" fill="none" stroke="rgba(245,245,245,0.06)" stroke-width="1" />
+              </pattern>
+            </defs>
+            <rect width="360" height="280" fill="url(#nf-grid)" />
+            <!-- Outer architectural wall -->
+            <rect x="36" y="34" width="288" height="202" fill="none" stroke="rgba(245,245,245,0.22)" stroke-width="1.25" />
+            <!-- Missing interior room dashed -->
+            <rect x="92" y="76" width="176" height="118" fill="rgba(185,28,28,0.06)" stroke="#EF4444" stroke-width="1.25" stroke-dasharray="6 5" />
+            <line x1="92" y1="76" x2="268" y2="194" stroke="rgba(239,68,68,0.35)" stroke-width="1" stroke-dasharray="3 4" />
+            <line x1="268" y1="76" x2="92" y2="194" stroke="rgba(239,68,68,0.35)" stroke-width="1" stroke-dasharray="3 4" />
+            <!-- Dimension line -->
+            <path d="M36 254H324M36 248V260M324 248V260" fill="none" stroke="rgba(161,161,170,0.5)" stroke-width="1" />
+            <text x="180" y="141" text-anchor="middle" fill="#F5F5F5" font-family="var(--font-mono)" font-size="22" letter-spacing="0.12em">404</text>
+            <text x="180" y="160" text-anchor="middle" fill="#A1A1AA" font-family="var(--font-mono)" font-size="9" letter-spacing="0.14em">ROOM UNDEFINED</text>
+            <text x="180" y="269" text-anchor="middle" fill="#A1A1AA" font-family="var(--font-mono)" font-size="9" letter-spacing="0.12em">DATUM ∅ · SCALE 1:100</text>
+          </svg>
+        </div>
       </div>
+
+      <nav class="nf__sheets" aria-labelledby="nf-sheets-heading">
+        <h2 id="nf-sheets-heading" class="t-label">Sheets in this set</h2>
+        <ul class="nf__list" role="list">
+          {
+            NAV.filter((n) => n.href !== '/').map((item) => (
+              <li>
+                <a href={withBase(item.href)} class="nf__sheet-link">
+                  <span class="t-mono t-accent">{item.sheet}</span>
+                  <span>{item.label}</span>
+                  <span class="nf__sheet-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .nf {
-    padding-block: clamp(var(--s-8), 10vw, var(--s-10));
+    padding-block: clamp(var(--s-7), 8vw, var(--s-10));
   }
 
   .nf__frame {
     position: relative;
     display: grid;
-    gap: var(--s-6);
-    padding: clamp(var(--s-6), 6vw, var(--s-9));
+    gap: clamp(var(--s-7), 6vw, var(--s-9));
+    padding: clamp(var(--s-5), 5vw, var(--s-8));
     border: 1px dashed var(--line-strong);
+    background: var(--surface);
+  }
+
+  .nf__grid {
+    align-items: center;
+    row-gap: var(--s-7);
+  }
+
+  .nf__copy {
+    --stack-gap: var(--s-4);
   }
 
   .nf__title {
-    font-stretch: 125%;
+    font-size: clamp(2.5rem, 1.3rem + 4.8vw, 5.5rem);
+    font-stretch: 122%;
+    line-height: 0.9;
+  }
+
+  .nf__line {
+    color: var(--fg);
+  }
+
+  .nf__cta {
+    margin-top: var(--s-3);
+  }
+
+  .nf__plan {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: var(--s-3);
+  }
+
+  .nf__svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .nf__sheets {
+    display: grid;
+    gap: var(--s-4);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .nf__list {
+    display: grid;
+    gap: var(--s-3);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .nf__sheet-link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    text-transform: uppercase;
+    letter-spacing: var(--track-mono);
+    transition: border-color var(--t-ui) var(--ease-out);
+  }
+
+  .nf__sheet-link:hover {
+    border-color: var(--c-red);
+  }
+
+  .nf__sheet-arrow {
+    margin-inline-start: auto;
+    color: var(--muted);
   }
 </style>

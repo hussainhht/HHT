@@ -55,7 +55,6 @@ world:
     fg: "#e8eff6"
     accent: "#2cc4b3"
     accent2: "#d9575e"
-    fontDisplay: "Inter"
   hasDemo: true
   demoLabel: Framework Lab - keyed reconciliation and listener pooling
   demoKind: interactive
@@ -68,7 +67,7 @@ draft: false
 
 ## Overview
 
-HHT.js is a UI framework in five ES modules and 598 lines, with no runtime dependencies. It renders a virtual DOM, reconciles keyed lists, holds state in a small pub-sub store, attaches events through a pooled listener layer and routes by URL hash. I built it for Reboot01's mini-framework assignment between 20 September and 28 October 2026, and proved it with a complete TodoMVC app and a documentation portal. All 37 commits are mine.
+HHT.js is a UI framework in five ES modules and 598 lines, with no runtime dependencies. It renders a virtual DOM, reconciles keyed lists, holds state in a small pub-sub store, attaches events through a pooled listener layer and routes by URL hash. I built it for Reboot01's mini-framework assignment between 20 September and 28 October 2026, and proved it with a complete TodoMVC app and a documentation portal. It is solo work.
 
 ## What I built
 
@@ -86,8 +85,8 @@ State changes inside a subscriber must be safe. The store replaces its subscript
 
 ## Outcome
 
-The framework runs both example apps. The documentation audit in the repository claims 153 of 153 tests passing. A run of the Node test runner at the last commit gave 157 of 159 passing. One failure is a mock that lacks `passive` support, and the other imports a file that no longer exists. I report the measured figure.
+The framework runs both example apps. At the last commit the Node test runner passes 157 of 159 tests. One failure is a mock that lacks `passive` support; the other imports a file that no longer exists.
 
 ## Lessons
 
-An explicit `subscribe(renderApp)` keeps the core small and removes hidden magic. Documentation drifts faster than code: the README still mentions the removed demo file. I found no other repository of mine that imports it, so I describe it as an assignment, not as a dependency of anything.
+An explicit `subscribe(renderApp)` keeps the core small and keeps every update visible. Documentation drifts faster than code: the README still mentions the removed demo file.

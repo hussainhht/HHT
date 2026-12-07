@@ -1,0 +1,382 @@
+---
+/**
+ * Tetris Optimizer — Tier 2 Blueprint Terminal World.
+ * Sequence: TitleBlock → overview → visualiser → how backtracking works → contribution → links.
+ */
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import Button from '@/components/Button.astro';
+import type { DiagramGraph } from '@/lib/diagram/layout';
+import {
+  TO_FIXTURES,
+  TO_MAX_STEPS_OPTIONS,
+  TO_PIECE_HUES,
+  TO_THEME,
+} from '@/lib/data/tetris-optimizer/fixtures';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: 'Solo' },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+
+const graph: DiagramGraph = {
+  nodes: [
+    { id: 'cli', label: 'CLI / input file', layer: 'interface', detail: 'Reads LF-separated 4×4 blocks and prints the solved board.' },
+    { id: 'parse', label: 'Validation & normalisation', layer: 'domain', detail: 'Checks 5k−1 lines, 4-cell count, neighbour sum 6 or 8, shifts to (0,0).' },
+    { id: 'search', label: 'Backtracking search', layer: 'domain', detail: 'Starts at ceil(sqrt(4n)), scans row-major, places and undoes 4 cells.' },
+    { id: 'board', label: 'Square board / stdout', layer: 'output', detail: 'Prints A..Z labels and periods, or ERROR detail on invalid input.' },
+  ],
+  edges: [
+    { from: 'cli', to: 'parse', label: 'LF-separated 4×4 blocks' },
+    { from: 'parse', to: 'search', label: 'fixed offsets and labels' },
+    { from: 'search', to: 'board', label: 'first feasible square' },
+  ],
+};
+
+const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_FIXTURES[0]!;
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={TO_THEME} description={d.summary} title={d.name}>
+  <!-- TO-00 · Hero & Title Block -->
+  <section class="to-hero container" aria-labelledby="world-title">
+    <div class="to-hero__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier} · Blueprint Terminal</span>
+    </div>
+    <h1 class="to-hero__title t-display" id="world-title" data-reveal="lines">
+      {d.name}
+    </h1>
+    <div class="to-hero__grid grid">
+      <p class="t-lg span-6">{d.tagline}</p>
+      <div class="span-5 start-8 to-hero__chips cluster">
+        <EvidenceChip kind="personal" />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="port" label="TypeScript port · capped" />
+      </div>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <!-- TO-01 · Overview -->
+  <section class="section container" aria-labelledby="to-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="Smallest square by backtracking" id="to-overview" mixed />
+    <div class="grid to-overview">
+      <div class="span-7 prose" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <Content />
+      </div>
+      <div class="span-4 start-9 stack" style="align-content: start; gap: var(--s-6);">
+        <MetricStat value="26" unit="× 26 max" label="Largest board side the solver tries" status="verified" />
+        <div class="to-hues-strip" aria-label="Blueprint terminal piece palette">
+          <span class="t-label" style="width:100%;">7 muted piece hues + crimson probe cursor</span>
+          {
+            TO_PIECE_HUES.map((hex, i) => (
+              <span class="to-hue-chip">
+                <span class="to-hue-chip__box" style={`background:${hex}`} aria-hidden="true"></span>
+                <span>{String.fromCharCode(65 + i)}</span>
+              </span>
+            ))
+          }
+          <span class="to-hue-chip">
+            <span class="to-hue-chip__box" style="background:var(--to-cursor)" aria-hidden="true"></span>
+            <span>CURSOR</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TO-02 · Signature Interactive: Backtracking Visualiser -->
+  <section class="section container" aria-labelledby="to-demo">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature interactive"
+      title="Backtracking visualiser"
+      id="to-demo"
+      mixed
+    >
+      <span slot="aside" class="t-label to-aside">Time-sliced · Capped search</span>
+    </SectionHeader>
+
+    <DemoFrame title="TypeScript port of the original Go solver" kind="port" id="to-visualiser">
+      <div class="to-vis" data-to-vis>
+        <div class="to-vis__bar">
+          <div class="to-vis__title-group">
+            <span class="to-vis__prompt">$ tetris-optimizer --trace</span>
+            <span class="t-label">Fixed orientation · Row-major</span>
+          </div>
+          <span class="to-vis__badge" data-to-badge data-state="ready">READY</span>
+        </div>
+
+        <div class="to-vis__controls" role="group" aria-label="Solver controls">
+          <label class="to-field">
+            <span class="to-field__label">Fixture preset</span>
+            <select class="to-select" data-to-fixture aria-label="Fixture preset">
+              {
+                TO_FIXTURES.map((f) => (
+                  <option value={f.id} selected={f.id === defaultFixture.id}>
+                    {f.label}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+
+          <label class="to-field">
+            <span class="to-field__label">Step cap (maxSteps)</span>
+            <select class="to-select" data-to-cap aria-label="Maximum step cap">
+              {
+                TO_MAX_STEPS_OPTIONS.map((cap) => (
+                  <option value={String(cap)} selected={cap === 1000}>
+                    {cap.toLocaleString('en-US')} steps
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+
+          <label class="to-field">
+            <span class="to-field__label">Speed</span>
+            <select class="to-select" data-to-speed aria-label="Playback speed">
+              <option value="1">1 step / tick</option>
+              <option value="5" selected>5 steps / tick</option>
+              <option value="20">20 steps / tick</option>
+              <option value="100">100 steps / tick</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="to-vis__body">
+          <div class="to-vis__stage-col">
+            <div class="to-counters">
+              <div class="to-counter">
+                <span class="to-counter__k">Tries</span>
+                <span class="to-counter__v to-counter__v--cursor" data-to-stat="tries">0</span>
+              </div>
+              <div class="to-counter">
+                <span class="to-counter__k">Placements</span>
+                <span class="to-counter__v" data-to-stat="placements">0</span>
+              </div>
+              <div class="to-counter">
+                <span class="to-counter__k">Backtracks</span>
+                <span class="to-counter__v to-counter__v--warn" data-to-stat="backtracks">0</span>
+              </div>
+              <div class="to-counter">
+                <span class="to-counter__k">Current size</span>
+                <span class="to-counter__v" data-to-stat="size">4×4</span>
+              </div>
+            </div>
+
+            <div class="to-board-wrap" data-to-stage aria-label="Backtracking square board stage">
+              <div class="to-board" data-to-board role="img" aria-label="Tetris Optimizer square board"></div>
+              <div class="to-stop-banner" data-to-stop-banner hidden role="status">
+                <span data-to-stop-text>Stopped at step cap.</span>
+              </div>
+            </div>
+
+            <div class="to-depth">
+              <div class="to-depth__head">
+                <span>Recursion depth gauge</span>
+                <span data-to-depth-text>0 / 0 PLACED</span>
+              </div>
+              <div class="to-depth__bar" data-to-depth-bar aria-hidden="true"></div>
+              <div class="to-queue" data-to-queue role="group" aria-label="Parsed tetrominoes in input order"></div>
+            </div>
+          </div>
+
+          <div class="to-vis__input-col">
+            <div class="to-editor-head">
+              <label class="to-field__label" for="to-editor">Tetromino input (4×4 LF blocks)</label>
+              <button type="button" class="to-btn" data-to-apply>Reload</button>
+            </div>
+            <textarea
+              id="to-editor"
+              class="to-textarea"
+              spellcheck="false"
+              data-to-input
+              aria-describedby="to-input-help"
+            >{defaultFixture.input}</textarea>
+            <p id="to-input-help" class="t-label">
+              Four rows of 4 chars (<code>.</code> or <code>#</code>), one blank line between pieces. Max 26 pieces (A–Z).
+            </p>
+
+            <div class="to-error-box" data-to-error hidden role="alert">
+              <strong data-to-error-code>ERROR</strong>
+              <span data-to-error-msg>Invalid input</span>
+            </div>
+
+            <div class="to-transport" role="group" aria-label="Playback transport">
+              <button type="button" class="to-btn" data-to-back aria-label="Back one step">◀ Back</button>
+              <button type="button" class="to-btn" data-to-step aria-label="Next step">Step ▶</button>
+              <button type="button" class="to-btn to-btn--run" data-to-run aria-pressed="false" aria-label="Run or pause solver">
+                ▶ Run
+              </button>
+            </div>
+
+            <div class="to-keys-hint">
+              <span><kbd>←</kbd> <kbd>→</kbd> Step</span>
+              <span><kbd>Space</kbd> Run / Pause</span>
+              <span><kbd>R</kbd> Reset</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-to-live></p>
+      </div>
+
+      <div slot="fallback">
+        <p>
+          Tetris Optimizer validates 4×4 LF tetromino blocks, normalises each piece to (0, 0), and searches square
+          boards upward from <code>ceil(sqrt(4n))</code>. Enable JavaScript to step through placements and backtracks.
+        </p>
+      </div>
+      <span slot="caption">
+        TypeScript port of the original Go solver · Large inputs (such as <code>example/hardexample.txt</code>) are bounded by <code>maxSteps</code> and time-sliced so the UI stays responsive.
+      </span>
+    </DemoFrame>
+  </section>
+
+  <!-- TO-03 · How backtracking works here -->
+  <section class="section container" aria-labelledby="to-how">
+    <SectionHeader sheet={s(3)} kicker="Mechanism" title="How backtracking works here" id="to-how" mixed />
+    <div class="to-mech-grid">
+      <article class="to-mech-card">
+        <span class="to-mech-card__num">01 / LOWER BOUND &amp; GROWTH</span>
+        <h3 class="t-xl t-mixed">Smallest possible square</h3>
+        <div class="to-mech-card__formula">side = ceil(sqrt(4 × n)) .. 26</div>
+        <p class="t-muted">
+          Because every tetromino occupies 4 cells, <em>n</em> pieces require at least 4<em>n</em> cells. The solver starts at that square side and increments by 1 whenever a size exhausts all placements.
+        </p>
+      </article>
+
+      <article class="to-mech-card">
+        <span class="to-mech-card__num">02 / NORMALISATION &amp; SCAN</span>
+        <h3 class="t-xl t-mixed">Row-major first-fit</h3>
+        <div class="to-mech-card__formula">for y in 0..side, x in 0..side</div>
+        <p class="t-muted">
+          Each piece is shifted to origin (0, 0) during parsing and keeps its input orientation. Pieces are tried strictly in input order A, B, C without rotation or reordering.
+        </p>
+      </article>
+
+      <article class="to-mech-card">
+        <span class="to-mech-card__num">03 / CHECK &amp; UNDO</span>
+        <h3 class="t-xl t-mixed">Exact 4-cell rollback</h3>
+        <div class="to-mech-card__formula">fits(4 cells) → paint → recurse → clear</div>
+        <p class="t-muted">
+          All four target cells are verified free before writing any cell. On backtrack, clearing those exact four offsets restores the board in constant time without copying grids.
+        </p>
+      </article>
+    </div>
+
+    <div style="margin-top: var(--s-7);">
+      <ArchitectureDiagram
+        graph={graph}
+        id="to-arch-diagram"
+        title="Tetris Optimizer pipeline"
+        caption="Standard-library Go CLI pipeline mirrored in src/lib/algorithms/tetris."
+      />
+    </div>
+  </section>
+
+  <!-- TO-04 · Contribution -->
+  <section class="section container" aria-labelledby="to-contrib">
+    <SectionHeader sheet={s(4)} kicker="My contribution" title="Verified solo build" id="to-contrib" mixed />
+    <div class="to-case-grid">
+      <ul role="list" class="to-contrib-list span-7">
+        {
+          d.contribution.personal.map((c) => (
+            <li class="to-contrib-item">
+              <p>{c.text}</p>
+              <EvidenceChip kind={c.status} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="span-5 to-mech-card">
+        <span class="to-mech-card__num">REPOSITORY NOTES</span>
+        <h3 class="t-xl t-mixed">Honest scope</h3>
+        <p class="t-muted">
+          The Go repository includes valid, invalid, and hard fixtures plus a Bash example runner, with no Go unit tests. The 46 Vitest assertions covering Go parity live in this portfolio’s TypeScript port.
+        </p>
+        <EvidenceChip kind="verified" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TO-09 · Next Orbit & Links -->
+  <section class="section container" aria-labelledby="to-next">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="to-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label to-next-back">
+      <a href={withBase('/work/')}>← Exit to index</a>
+    </p>
+  </section>
+</WorldLayout>
+
+<script>
+  import { mountTetrisVisualiser } from './visualiser';
+
+  for (const vis of document.querySelectorAll<HTMLElement>('[data-to-vis]')) {
+    if (vis.dataset.bound) continue;
+    vis.dataset.bound = '1';
+
+    let cleanup: (() => void) | null = null;
+    const start = () => {
+      if (cleanup) return;
+      cleanup = mountTetrisVisualiser(vis);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          start();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' },
+    );
+    io.observe(vis);
+    vis.addEventListener('focusin', start, { once: true });
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        io.disconnect();
+        cleanup?.();
+        cleanup = null;
+      },
+      { once: true },
+    );
+  }
+</script>

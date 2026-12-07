@@ -1,0 +1,468 @@
+---
+/**
+ * GridDominion — Tier 1 Flagship World ("Territory by breadth-first search").
+ */
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import Button from '@/components/Button.astro';
+import ProtocolSection from './ProtocolSection.astro';
+import AlgorithmPanels from './AlgorithmPanels.astro';
+import replayVisualiserImg from '@/assets/projects/grid-dominion/replay-visualiser.png';
+import {
+  GD_ARCHITECTURE_GRAPH,
+  GD_BOARD_PRESETS,
+  GD_OPPONENTS,
+  GD_PALETTE,
+  GD_SEED_PRESETS,
+  GD_TEST_BREAKDOWN,
+} from '@/lib/data/grid-dominion/fixtures';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: 'Solo (14 commits)' },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+
+const swatches = [
+  { label: 'BG', hex: GD_PALETTE.bg },
+  { label: 'PANEL', hex: GD_PALETTE.panel },
+  { label: 'P1', hex: GD_PALETTE.p1 },
+  { label: 'P2', hex: GD_PALETTE.p2 },
+  { label: 'PIECE', hex: GD_PALETTE.piece },
+  { label: 'SELECTED', hex: GD_PALETTE.selected },
+  { label: 'OVERLAP', hex: GD_PALETTE.overlap },
+  { label: 'FRESH', hex: GD_PALETTE.fresh },
+];
+
+const coreTests = GD_TEST_BREAKDOWN.filter((t) => t.group === 'core').reduce((a, b) => a + b.count, 0);
+const visTests = GD_TEST_BREAKDOWN.filter((t) => t.group === 'visualiser').reduce((a, b) => a + b.count, 0);
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <!-- GD-00 · Hero & Title Block -->
+  <section class="gd-hero container" aria-labelledby="world-title">
+    <div class="gd-hero__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier} · Flagship</span>
+    </div>
+    <h1 class="gd-hero__title t-display" id="world-title" data-reveal="lines">
+      {d.name}
+    </h1>
+    <div class="gd-hero__grid grid">
+      <p class="t-lg span-6">{d.tagline}</p>
+      <div class="span-5 start-8 gd-hero__chips cluster">
+        <EvidenceChip kind="personal" />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="port" label="TypeScript port · interactive" />
+      </div>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <!-- GD-01 · Overview & SDL2 Palette -->
+  <section class="section container" aria-labelledby="gd-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="Territory by breadth-first search" id="gd-overview" mixed />
+    <div class="grid">
+      <div class="span-7 gd-overview__lead" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <div class="gd-palette-bar">
+          <span class="t-label">SDL2 visualiser palette (src/visualizer/colors.rs)</span>
+          <div class="gd-palette-swatches">
+            {
+              swatches.map((sw) => (
+                <span class="gd-swatch">
+                  <span class="gd-swatch__chip" style={`background:${sw.hex}`} aria-hidden="true" />
+                  <span>{sw.label}</span>
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+      <div class="span-4 start-9 gd-metrics">
+        <MetricStat value="71" unit="core (+21 SDL2)" label="Rust unit tests" status="verified" />
+        <MetricStat value="5" unit="seconds" label="Per-turn time budget" status="verified" />
+      </div>
+    </div>
+  </section>
+
+  <!-- GD-02 · Signature Interactive: Match Lab -->
+  <section class="section container" aria-labelledby="gd-demo">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature interactive"
+      title="Filler Match Lab"
+      id="gd-demo"
+      mixed
+    >
+      <span slot="aside" class="t-label gd-aside">Canvas 2D · Chunked BFS</span>
+    </SectionHeader>
+
+    <DemoFrame title="Browser TypeScript port of the original Rust bot" kind="port" id="gd-match-lab">
+      <div class="gd-lab" data-gd-lab>
+        <div class="gd-lab__header">
+          <div class="gd-lab__brand">
+            <span class="gd-lab__wordmark">FILLER</span>
+            <span class="gd-lab__sub" data-gd-config>20×15 · SEED 42 · BOT VS RANDOM</span>
+          </div>
+          <div class="gd-lab__status">
+            <div class="gd-lab__progress" aria-hidden="true">
+              <div class="gd-lab__progress-fill" data-gd-progress-fill></div>
+            </div>
+            <span class="gd-lab__badge" data-gd-badge data-state="computing">INITIALISING</span>
+          </div>
+        </div>
+
+        <div class="gd-lab__controls" role="group" aria-label="Match configuration">
+          <label class="gd-field">
+            <span class="gd-field__label">Board size</span>
+            <select class="gd-select" data-gd-size aria-label="Board size">
+              {GD_BOARD_PRESETS.map((b) => <option value={b.id}>{b.label}</option>)}
+            </select>
+          </label>
+
+          <label class="gd-field">
+            <span class="gd-field__label">Opponent</span>
+            <select class="gd-select" data-gd-opponent aria-label="Opponent policy">
+              {GD_OPPONENTS.map((o) => <option value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+
+          <div class="gd-field">
+            <label class="gd-field__label" for="gd-seed-input">Seed</label>
+            <div class="cluster" style="gap: 6px; flex-wrap: nowrap;">
+              <input
+                id="gd-seed-input"
+                class="gd-input"
+                type="number"
+                min="1"
+                max="999999"
+                value="42"
+                list="gd-seed-presets"
+                data-gd-seed
+              />
+              <datalist id="gd-seed-presets">
+                {GD_SEED_PRESETS.map((seed) => <option value={String(seed)} />)}
+              </datalist>
+              <button type="button" class="gd-btn" data-gd-reroll aria-label="Generate random seed">↻ Seed</button>
+            </div>
+          </div>
+
+          <label class="gd-field">
+            <span class="gd-field__label">Speed</span>
+            <select class="gd-select" data-gd-speed aria-label="Playback speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="gd-lab__body">
+          <div class="gd-lab__board-col">
+            <div class="gd-lab__canvas-wrap">
+              <canvas
+                class="gd-lab__canvas"
+                data-gd-canvas
+                tabindex="0"
+                role="img"
+                aria-label="Filler Match Lab board"
+              ></canvas>
+            </div>
+
+            <div class="gd-lab__transport" role="group" aria-label="Turn transport">
+              <div class="gd-lab__transport-btns">
+                <button type="button" class="gd-btn" data-gd-prev aria-label="Prev turn">◀ Prev</button>
+                <button type="button" class="gd-btn gd-btn--primary" data-gd-play aria-pressed="false" aria-label="Play or pause match">
+                  ▶ Play
+                </button>
+                <button type="button" class="gd-btn" data-gd-next aria-label="Next turn">Next ▶</button>
+              </div>
+              <div class="gd-lab__scrub-wrap">
+                <input
+                  type="range"
+                  class="gd-scrub"
+                  min="0"
+                  max="1"
+                  value="0"
+                  data-gd-scrub
+                  aria-label="Turn scrubber"
+                />
+                <span class="gd-lab__turn-counter" data-gd-turn-counter>000 / 000</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="gd-lab__side" aria-label="Match telemetry and ranked candidates">
+            <div class="gd-telemetry">
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Turn</span>
+                <span class="gd-telemetry__v" data-gd-tel="turn">0 / 0</span>
+              </div>
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Active player</span>
+                <span class="gd-telemetry__v" data-gd-tel="player">P1 · BOT</span>
+              </div>
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Board size</span>
+                <span class="gd-telemetry__v" data-gd-tel="board">20 × 15</span>
+              </div>
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Piece size</span>
+                <span class="gd-telemetry__v" data-gd-tel="piece">—</span>
+              </div>
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Chosen move (col row)</span>
+                <span class="gd-telemetry__v gd-telemetry__v--gold" data-gd-tel="move">—</span>
+              </div>
+              <div class="gd-telemetry__row">
+                <span class="gd-telemetry__k">Legal origins</span>
+                <span class="gd-telemetry__v" data-gd-tel="legal">0</span>
+              </div>
+            </div>
+
+            <div class="gd-scores">
+              <div class="gd-scores__labels">
+                <span class="gd-scores__p1" data-gd-p1-score>P1: 1</span>
+                <span class="gd-scores__p2" data-gd-p2-score>P2: 1</span>
+              </div>
+              <div class="gd-scores__bar" aria-hidden="true">
+                <div class="gd-scores__fill-p1" data-gd-p1-fill style="width:50%"></div>
+                <div class="gd-scores__fill-p2" data-gd-p2-fill style="width:50%"></div>
+              </div>
+            </div>
+
+            <div class="gd-piece-inspect">
+              <div class="gd-piece-grid" data-gd-piece-grid role="img" aria-label="Current piece with padding"></div>
+              <div class="gd-inspect-readout">
+                <span class="gd-inspect-readout__title">Candidate territory overlay</span>
+                <div class="gd-inspect-readout__stats">
+                  <span>Origin <strong data-gd-inspect="origin">—</strong></span>
+                  <span>Rank <strong data-gd-inspect="rank">—</strong></span>
+                  <span>Lead <strong style={`color:${GD_PALETTE.fresh}`} data-gd-inspect="lead">—</strong></span>
+                  <span>Dist <strong data-gd-inspect="dist">—</strong></span>
+                  <span>Fresh <strong data-gd-inspect="fresh">—</strong></span>
+                </div>
+                <div class="gd-legend" aria-hidden="true">
+                  <span class="gd-legend__item"><span class="gd-legend__dot" style={`background:${GD_PALETTE.p1}`}></span>Mine</span>
+                  <span class="gd-legend__item"><span class="gd-legend__dot" style={`background:${GD_PALETTE.p2}`}></span>Enemy</span>
+                  <span class="gd-legend__item"><span class="gd-legend__dot" style={`background:${GD_PALETTE.overlap}`}></span>Tied / Overlap</span>
+                  <span class="gd-legend__item"><span class="gd-legend__dot" style={`background:${GD_PALETTE.selected}`}></span>Chosen</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gd-candidates">
+              <div class="gd-candidates__head">
+                <span>Top-10 candidates</span>
+                <span data-gd-candidates-meta>0 LEGAL</span>
+              </div>
+              <div class="gd-candidates__list" data-gd-candidates role="group" aria-label="Top 10 ranked legal candidates"></div>
+            </div>
+
+            <div class="gd-keys-hint">
+              <span><kbd>←</kbd> <kbd>→</kbd> Step</span>
+              <span><kbd>Space</kbd> Play / Pause</span>
+              <span><kbd>Tab</kbd> Inspect top-10</span>
+              <span><kbd>R</kbd> Restart</span>
+            </div>
+          </aside>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-gd-live></p>
+      </div>
+
+      <div slot="fallback">
+        <p>
+          GridDominion Match Lab simulates a seeded Filler match in your browser using the TypeScript port of
+          <code>src/strategy.rs</code>. Enable JavaScript to step through turns, inspect legal origins, and preview
+          multi-source BFS territory overlays.
+        </p>
+      </div>
+      <span slot="caption">
+        Browser TypeScript port of the original Rust bot · Seeded client-side match simulation (`simulate.ts`), not the native Filler binary.
+      </span>
+    </DemoFrame>
+  </section>
+
+  <!-- GD-03 · Protocol Section -->
+  <section class="section container" aria-labelledby="gd-protocol">
+    <SectionHeader sheet={s(3)} kicker="Stdin protocol" title="Stateless turn parsing" id="gd-protocol" mixed />
+    <ProtocolSection />
+  </section>
+
+  <!-- GD-04 · Algorithm in 4 Panels -->
+  <section class="section container" aria-labelledby="gd-algorithm">
+    <SectionHeader
+      sheet={s(4)}
+      kicker="Evaluation pipeline"
+      title="How one turn is scored"
+      id="gd-algorithm"
+      mixed
+    >
+      <span slot="aside" class="t-label gd-aside">Filler engine port</span>
+    </SectionHeader>
+    <AlgorithmPanels />
+  </section>
+
+  <!-- GD-05 · Architecture -->
+  <section class="section container" aria-labelledby="gd-arch">
+    <SectionHeader sheet={s(5)} kicker="System architecture" title="Bot, proxy & SDL2 viewer" id="gd-arch" mixed />
+    <ArchitectureDiagram
+      graph={GD_ARCHITECTURE_GRAPH}
+      id="gd-arch-diagram"
+      title="GridDominion architecture"
+      caption="The standard-library bot reads stdin and writes stdout; the Python proxy captures raw turns separately from recomputed analysis."
+    />
+  </section>
+
+  <!-- GD-06 · Tests & SDL2 Replay Evidence -->
+  <section class="section container" aria-labelledby="gd-evidence">
+    <SectionHeader sheet={s(6)} kicker="Verification & SDL2 viewer" title="92 Rust tests & authentic replay" id="gd-evidence" mixed />
+    <div class="gd-evidence-grid">
+      <div class="stack">
+        <p class="t-muted">
+          The repository ships {coreTests} core unit tests in the standard-library bot and {visTests} tests in the
+          optional SDL2 replay visualiser ({coreTests + visTests} tracked <code>#[test]</code> annotations at commit <code>b2323b8</code>).
+        </p>
+        <table class="gd-test-table" aria-label="Rust unit test suite breakdown">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Scope</th>
+              <th class="is-num">Tests</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              GD_TEST_BREAKDOWN.map((row) => (
+                <tr>
+                  <td><code>{row.module}</code></td>
+                  <td class="t-muted">{row.scope}</td>
+                  <td class="is-num">{row.count}</td>
+                </tr>
+              ))
+            }
+            <tr class="is-total">
+              <td>Total</td>
+              <td>{coreTests} core + {visTests} visualiser</td>
+              <td class="is-num">{coreTests + visTests}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ScreenshotFrame
+        src={replayVisualiserImg}
+        alt="GridDominion SDL2 replay viewer showing the territory grid from a recorded match"
+        caption="SDL2 replay viewer (Rust original)"
+        source="github.com/hussainhht/GridDominion (b2323b8)"
+        index="FIG 01"
+      />
+    </div>
+  </section>
+
+  <!-- GD-07 · Case Study & Contribution -->
+  <section class="section container" aria-labelledby="gd-case">
+    <SectionHeader sheet={s(7)} kicker="Case study & contribution" title="Engineering notes" id="gd-case" mixed />
+    <div class="gd-case-grid">
+      <div class="prose" data-reveal="fade">
+        <Content />
+      </div>
+      <div class="stack">
+        <h3 class="t-label">Verified personal contribution</h3>
+        <ul role="list" class="gd-contrib-list">
+          {
+            d.contribution.personal.map((c) => (
+              <li class="gd-contrib-item">
+                <p>{c.text}</p>
+                <EvidenceChip kind={c.status} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- GD-09 · Next Orbit & Links -->
+  <section class="section container" aria-labelledby="gd-next">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="gd-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label gd-next-back">
+      <a href={withBase('/work/')}>← Exit to index</a>
+    </p>
+  </section>
+</WorldLayout>
+
+<script>
+  import { mountMatchLab } from './match-lab';
+
+  for (const lab of document.querySelectorAll<HTMLElement>('[data-gd-lab]')) {
+    if (lab.dataset.bound) continue;
+    lab.dataset.bound = '1';
+
+    let cleanup: (() => void) | null = null;
+    const start = () => {
+      if (cleanup) return;
+      cleanup = mountMatchLab(lab);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          start();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' },
+    );
+    io.observe(lab);
+
+    // Also allow immediate mount if user focuses inside before scroll intersection fires
+    lab.addEventListener('focusin', start, { once: true });
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        io.disconnect();
+        cleanup?.();
+        cleanup = null;
+      },
+      { once: true },
+    );
+  }
+</script>

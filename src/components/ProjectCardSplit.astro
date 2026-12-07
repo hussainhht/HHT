@@ -1,10 +1,21 @@
 ---
 /**
- * Split card — 7/5 (default) or 5/7 offset (flip). For the 2nd/3rd selected projects.
+ * Split card — 7/5 (default), 5/7 offset (flip), or architectural blueprint plate when no screenshot exists.
+ * Used for flagship T1 projects (slots 2–4) on Selected Work.
  */
 import { Picture } from 'astro:assets';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import {
+  DOMAIN_LABEL,
+  getAiProvenance,
+  getPrimaryOutcome,
+  getProjectCover,
+  isTeamLead,
+  projectHref,
+  STATUS_LABEL,
+  type Project,
+} from '@/lib/projects';
 import { isExternal, withBase } from '@/lib/url';
+import Crosshair from './Crosshair.astro';
 import EvidenceChip from './EvidenceChip.astro';
 import ProjectPlate from './ProjectPlate.astro';
 import Tag from './Tag.astro';
@@ -13,39 +24,109 @@ interface Props {
   project: Project;
   index?: number;
   flip?: boolean;
+  /** Optional editorial note or schematic stages rendered on no-screenshot blueprint cards (e.g. Guidely). */
+  stages?: readonly string[];
 }
-const { project, index = 2, flip = false } = Astro.props;
+const { project, index = 2, flip = false, stages } = Astro.props;
 const d = project.data;
 const href = projectHref(project);
 const ext = isExternal(href);
 const n = String(index).padStart(2, '0');
+const cover = getProjectCover(project);
+const outcome = getPrimaryOutcome(project);
+const aiKind = getAiProvenance(project);
+const lead = isTeamLead(project);
 ---
 
-<article class:list={['ps grid', { 'ps--flip': flip }]} aria-labelledby={`ps-${project.id}`}>
+<article class:list={['ps grid', { 'ps--flip': flip, 'ps--spec': !cover && stages }]} aria-labelledby={`ps-${project.id}`}>
   <div class="ps__media">
-    {
-      d.cover ? (
-        <Picture src={d.cover.src} alt={d.cover.alt} formats={['avif', 'webp']} widths={[640, 960]} sizes="(min-width: 1024px) 58vw, 92vw" />
-      ) : (
-        <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} aspect="4 / 3" />
-      )
-    }
+    <Crosshair pos="tl" size={9} />
+    <Crosshair pos="br" size={9} />
+    <div class="ps__frame">
+      {
+        cover ? (
+          <Picture
+            src={cover.src}
+            alt={cover.alt}
+            formats={['avif', 'webp']}
+            widths={[640, 960]}
+            sizes="(min-width: 1024px) 56vw, 92vw"
+            loading="lazy"
+          />
+        ) : stages && stages.length > 0 ? (
+          <div class="ps__schematic" aria-hidden="true">
+            <div class="ps__schematic-head t-label">
+              <span>{d.world.prefix} · ARCHITECTURE SPEC</span>
+              <span class="t-accent">{STATUS_LABEL[d.status]}</span>
+            </div>
+            <ol class="ps__stages" role="list">
+              {stages.map((st, idx) => (
+                <li class="ps__stage">
+                  <span class="t-mono ps__stage-n">0{idx + 1}</span>
+                  <span class="ps__stage-name">{st}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="ps__schematic-foot t-label">
+              <span>{d.world.demoLabel ?? 'Interactive browser model'}</span>
+              <span>{d.year}</span>
+            </div>
+          </div>
+        ) : (
+          <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} aspect="16 / 10" />
+        )
+      }
+    </div>
+    {cover?.caption && <p class="ps__caption t-label">{cover.caption}</p>}
   </div>
+
   <div class="ps__text">
-    <span class="t-label"><span class="t-accent">{d.world.prefix}-{n}</span> · {DOMAIN_LABEL[d.domain]} · {d.year}</span>
+    <span class="t-label">
+      <span class="t-accent">{d.world.prefix}-{n}</span> · {DOMAIN_LABEL[d.domain]} · {d.year}
+    </span>
     <h3 class="ps__name t-2xl" id={`ps-${project.id}`}>
-      <a href={withBase(href)} class="ps__link" target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>{d.name}</a>
+      <a href={withBase(href)} class="ps__link" target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
+        {d.name}
+      </a>
     </h3>
     <p class="ps__tagline">{d.tagline}</p>
+
+    <div class="ps__role t-mono">Role · {d.role}</div>
+
+    {
+      outcome && (
+        <div class="ps__outcome">
+          <span class="ps__outcome-val">{outcome.value}{outcome.unit ? ` ${outcome.unit}` : ''}</span>
+          <span class="t-label">{outcome.label}</span>
+        </div>
+      )
+    }
+
     <div class="cluster">
+      {lead && <EvidenceChip kind="team-lead" />}
       {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
-      {d.world.demoKind && d.world.demoKind !== 'interactive' && <EvidenceChip kind={d.world.demoKind === 'live' ? 'live' : d.world.demoKind} />}
-      <span class="t-label">{STATUS_LABEL[d.status]}</span>
+      {aiKind && <EvidenceChip kind={aiKind} />}
+      {d.world.demoKind && d.world.demoKind !== 'interactive' && (
+        <EvidenceChip kind={d.world.demoKind === 'live' ? 'live' : d.world.demoKind} />
+      )}
+      {outcome && <EvidenceChip kind={outcome.status} />}
     </div>
+
     <ul class="cluster" role="list" aria-label="Stack">
       {d.stack.slice(0, 5).map((s) => <li><Tag tone="muted">{s}</Tag></li>)}
     </ul>
-    <span class="ps__cta t-mono" aria-hidden="true">Open sheet <span class="t-accent">→</span></span>
+
+    <div class="ps__actions cluster">
+      <span class="ps__cta t-mono" aria-hidden="true">Read the case study <span class="t-accent">→</span></span>
+      {
+        d.liveDemo && (
+          <a class="ps__demo t-mono" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+            Open live demo <span aria-hidden="true">↗</span>
+            <span class="visually-hidden">({d.name}, opens in a new tab)</span>
+          </a>
+        )
+      }
+    </div>
   </div>
 </article>
 
@@ -53,16 +134,93 @@ const n = String(index).padStart(2, '0');
   .ps {
     position: relative;
     align-items: center;
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--line);
   }
 
   .ps__media {
     position: relative;
   }
 
-  .ps__media :global(img) {
+  .ps__frame {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .ps__frame :global(img) {
     width: 100%;
     height: auto;
-    border: 1px solid var(--line-strong);
+    transition: transform var(--t-lg) var(--ease-out);
+  }
+
+  .ps:hover .ps__frame :global(img) {
+    transform: scale(1.02);
+  }
+
+  .ps__caption {
+    margin-top: var(--s-2);
+    font-size: 0.6875rem;
+  }
+
+  /* Architectural blueprint schematic for in-development projects without screenshots */
+  .ps__schematic {
+    display: grid;
+    gap: var(--s-6);
+    padding: clamp(var(--s-5), 4vw, var(--s-7));
+    background:
+      linear-gradient(rgb(11 11 13 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, rgb(11 11 13 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--c-paper);
+    color: var(--c-paper-ink);
+    min-height: 300px;
+    align-content: space-between;
+  }
+
+  .ps__schematic-head,
+  .ps__schematic-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    color: var(--c-paper-muted);
+  }
+
+  .ps__schematic-head .t-accent {
+    color: var(--c-paper-red);
+  }
+
+  .ps__stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  @media (min-width: 640px) {
+    .ps__stages {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ps__stage {
+    display: grid;
+    gap: 4px;
+    padding: var(--s-3);
+    border: 1px solid rgb(11 11 13 / 0.2);
+    background: rgb(255 255 255 / 0.72);
+  }
+
+  .ps__stage-n {
+    font-size: 0.625rem;
+    color: var(--c-paper-red);
+  }
+
+  .ps__stage-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--c-paper-ink);
   }
 
   .ps__text {
@@ -77,7 +235,7 @@ const n = String(index).padStart(2, '0');
     }
 
     .ps__text {
-      grid-column: 9 / span 4;
+      grid-column: 8 / span 5;
     }
 
     .ps--flip .ps__media {
@@ -86,20 +244,19 @@ const n = String(index).padStart(2, '0');
     }
 
     .ps--flip .ps__text {
-      grid-column: 1 / span 4;
+      grid-column: 1 / span 5;
       grid-row: 1;
     }
   }
 
   .ps__name {
-    /* Long single-word names (GRIDDOMINION) must fit a 4-column text block. */
-    font-size: clamp(1.75rem, 0.9rem + 3.4vw, 3.75rem);
+    font-size: clamp(1.75rem, 0.9rem + 3vw, 3.25rem);
     min-width: 0;
   }
 
   @media (min-width: 768px) {
     .ps__name {
-      font-size: clamp(1.5rem, 0.4rem + 2.1vw, 2.6rem);
+      font-size: clamp(1.6rem, 0.5rem + 2.1vw, 2.75rem);
     }
   }
 
@@ -124,8 +281,36 @@ const n = String(index).padStart(2, '0');
   }
 
   .ps__tagline {
-    max-width: 38ch;
+    max-width: 42ch;
+    color: var(--fg);
+  }
+
+  .ps__role {
     color: var(--muted);
+    font-size: 0.6875rem;
+  }
+
+  .ps__outcome {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-3) var(--s-4);
+    border-left: 2px solid var(--c-crimson);
+    background: var(--surface);
+  }
+
+  .ps__outcome-val {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: var(--stretch-condensed);
+    font-size: var(--fs-xl);
+    line-height: 1.05;
+    color: var(--fg);
+  }
+
+  .ps__actions {
+    justify-content: space-between;
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
   }
 
   .ps__cta {
@@ -134,5 +319,21 @@ const n = String(index).padStart(2, '0');
 
   .ps:hover .ps__cta {
     transform: translateX(6px);
+  }
+
+  .ps__demo {
+    position: relative;
+    z-index: 3;
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: 4px;
+    border-bottom: 1px solid var(--line-strong);
+    transition: color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out);
+  }
+
+  .ps__demo:hover,
+  .ps__demo:focus-visible {
+    color: var(--fg);
+    border-bottom-color: var(--c-red);
   }
 </style>

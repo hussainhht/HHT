@@ -3,13 +3,14 @@
  * Skill → project map. Data-driven; every skill links to the projects that evidence it.
  * No percentages, no bars — evidence only. Hovering/focusing a project link lights every
  * skill it evidences.
- *  groups    [{ name, skills: [{ name, projects: [slug] }] }]
+ *  groups    [{ name, skills: [{ name, projects: [slug], status? }] }]
  *  projects  [{ slug, name, href }]
  */
-import { withBase } from '@/lib/url';
+import type { Evidence } from '@/content.config';
+import { isExternal, withBase } from '@/lib/url';
 
 interface Props {
-  groups: { name: string; skills: { name: string; projects: string[] }[] }[];
+  groups: { name: string; skills: { name: string; projects: string[]; status?: Evidence | undefined }[] }[];
   projects: { slug: string; name: string; href: string }[];
   class?: string;
 }
@@ -30,15 +31,24 @@ const bySlug = new Map(projects.map((p) => [p.slug, p]));
               <dt class="sm__skill">{s.name}</dt>
               <dd class="sm__projects">
                 {s.projects.length === 0 ? (
-                  <span class="t-label">Evidence pending</span>
+                  <span class="t-label sm__practice">Practice · user-reported</span>
                 ) : (
                   s.projects.map((slug) => {
                     const p = bySlug.get(slug);
-                    return p ? (
-                      <a class="sm__proj" href={withBase(p.href)} data-project={slug}>
+                    if (!p) return null;
+                    const ext = isExternal(p.href);
+                    return (
+                      <a
+                        class="sm__proj"
+                        href={withBase(p.href)}
+                        data-project={slug}
+                        target={ext ? '_blank' : undefined}
+                        rel={ext ? 'noopener noreferrer' : undefined}
+                      >
                         {p.name}
+                        {ext && <span aria-hidden="true"> ↗</span>}
                       </a>
-                    ) : null;
+                    );
                   })
                 )}
               </dd>
@@ -107,7 +117,7 @@ const bySlug = new Map(projects.map((p) => [p.slug, p]));
   }
 
   .sm[data-focus] .sm__row:not(.is-lit) {
-    opacity: 0.35;
+    opacity: 0.32;
   }
 
   .sm__row.is-lit .sm__skill {
@@ -140,6 +150,11 @@ const bySlug = new Map(projects.map((p) => [p.slug, p]));
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 4px 12px;
+  }
+
+  .sm__practice {
+    font-size: 0.65rem;
+    opacity: 0.8;
   }
 
   .sm__proj {

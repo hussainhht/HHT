@@ -1,40 +1,147 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
 import SkillMap from '@/components/SkillMap.astro';
 import Timeline from '@/components/Timeline.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
 import Button from '@/components/Button.astro';
-import { getProjects } from '@/lib/projects';
-import { deriveSkillMap } from '@/lib/skills';
+import { getProfileSection, getProjects, projectHref } from '@/lib/projects';
+import { getSkillMap } from '@/lib/skills';
 import { SITE } from '@/lib/site';
 
 const projects = await getProjects();
-const skillMap = deriveSkillMap(projects);
+const projectBySlug = new Map(projects.map((p) => [p.id, p]));
+const skillMap = await getSkillMap(projects);
+const identity = await getProfileSection('identity');
+const education = await getProfileSection('education');
+const journey = await getProfileSection('journey');
+
+const VALUES = [
+  {
+    name: 'Engineering',
+    copy: 'Exact where it matters. Fractions in LinearLab, transactions in Spatial Network, 71 core tests in GridDominion.',
+  },
+  {
+    name: 'Leadership',
+    copy: 'Four people, domain-owned slices and the integration work of merging them.',
+  },
+  {
+    name: 'Innovation',
+    copy: 'Experiments with timestamps. Devil Patrick records when each milestone happened and which model found each bug.',
+  },
+] as const;
+
+const KIND_LABELS: Record<string, string> = {
+  education: 'Education',
+  project: 'Project',
+  competition: 'Competition',
+  leadership: 'Leadership',
+  community: 'Community',
+  work: 'Work',
+};
+
+const timelineItems = (journey?.milestones ?? []).map((m) => {
+  const linked = m.project ? projectBySlug.get(m.project) : undefined;
+  return {
+    date: m.date,
+    title: m.title,
+    kind: KIND_LABELS[m.kind] ?? m.kind,
+    summary: m.summary,
+    status: m.status,
+    href: linked ? projectHref(linked) : undefined,
+  };
+});
+
+const uob = education?.items[0];
+const reboot = education?.items[1];
+const langList = identity?.languages ?? [];
+const langSummary = langList.map((l) => (l.level === 'Native' ? `${l.name} (native)` : l.name)).join(', ') || 'Arabic (native), English';
 ---
 
-<BaseLayout title="About" description="About Hussain Ali Hassan — Full-Stack Developer in Bahrain: story, engineering mindset, skills mapped to projects, education.">
+<BaseLayout
+  title="About"
+  description="Full-stack developer in Bahrain: Go backends, React frontends, a four-person team led, AI experiments designed. University of Bahrain and Reboot01."
+  type="profile"
+>
+  <!-- ─── A-02 · Hero & Narrative ──────────────────────────────────── -->
   <section class="section container about-hero" aria-labelledby="about-title">
-    <SectionHeader sheet="A-02" kicker="About" as="h1" size="3xl" id="about-title" reveal>
+    <SectionHeader sheet="A-02" kicker="Who is building" as="h1" size="3xl" id="about-title" reveal>
       <Fragment slot="title">The Crimson <span class="serif">Architect</span></Fragment>
     </SectionHeader>
-    <div class="grid">
-      <!-- CONTENT: story (first person, outcome-first) — content agent -->
-      <p class="t-xl t-mixed span-8 about-hero__lede">
-        I'm {SITE.name}, a full-stack developer in {SITE.location}. I design the system, build both ends of it, and lead the team that ships it.
-      </p>
+
+    <div class="grid about-hero__grid">
+      <div class="span-7 prose about-narrative" data-reveal="fade">
+        <p class="t-lg">
+          I build software in Bahrain, and most of it starts at the backend: Go services, SQL schemas, WebSocket hubs
+          and the authorization rules that decide who may do what. I write the TypeScript and React frontends that sit
+          on top. When a problem is really about an algorithm, I move to Rust, as I did for GridDominion, a Filler bot
+          that scores every legal move by the territory it leaves open.
+        </p>
+        <p>
+          I study Computer Science at the University of Bahrain, expecting to graduate in June 2029, and I train in
+          project-based software development at Reboot01, which I joined in 2025. Reboot01 gives you a brief, you build
+          to it, and peers audit the result. Most of my repositories began as those briefs: a TCP chat server, a forum,
+          a lem-in solver, a UI framework with no dependencies.
+        </p>
+        <p>
+          The largest was Spatial Network. In August 2026 I led a team of four through a four-week build of a social
+          network with groups, events, chat and a live solar system behind the interface. I built the groups and events
+          domain and the planet theming myself, and I merged 53 of the team's 58 pull requests. It was shortlisted for
+          Reboot01's Project of the Month. The plan rested on domain-owned slices, written dependency gates and weekly
+          checkpoints, with merges peaking at 28 in the final full week.
+        </p>
+        <p>
+          I also work with AI agents on purpose. Devil Patrick was an experiment I designed: one specification, and a
+          lead agent coordinating five other models, with the agents writing the code. The game was playable after 55
+          minutes, and a model other than the author reported 26 of the 35 bugs. On Spatial Network, a four-agent 3D
+          prototype we generated broke deep links and mobile, so we deleted it. I am now building Guidely, a
+          retrieval-augmented assistant for internal documents, and I am still learning that field.
+        </p>
+        <p>
+          I am a member of Toastmasters, where I practise presenting. My longer ambition is to build a software
+          company. The next steps toward it are the ones on this site: shipping with a team and reviewing other
+          people's work.
+        </p>
+      </div>
+
+      <aside class="span-5 about-facts">
+        <TitleBlock
+          cols={2}
+          title="Facts rail"
+          rows={[
+            { label: 'Location', value: SITE.location },
+            { label: 'Headline', value: SITE.jobTitle },
+            { label: 'Studying', value: uob ? `${uob.program}, ${uob.institution} (expected June 2029)` : 'B.Sc. Computer Science, University of Bahrain' },
+            { label: 'Training', value: reboot ? `${reboot.institution}, since ${reboot.start}` : 'Reboot01, since 2025' },
+            { label: 'Languages', value: langSummary },
+            { label: 'Contact', value: SITE.email, href: `mailto:${SITE.email}` },
+          ]}
+        />
+        <div class="cluster about-facts__cta">
+          <Button href="/work/">See the work</Button>
+          <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <section class="section sheet-paper" aria-labelledby="mindset-title">
+  <!-- ─── A-02.1 · Pull Quote & Load-Bearing Values (paper sheet) ──── -->
+  <section class="section sheet-paper" aria-labelledby="values-title">
     <div class="container">
-      <SectionHeader sheet="A-02.1" kicker="Engineering mindset" title="Three load-bearing values" id="mindset-title" mixed />
+      <SectionHeader sheet="A-02.1" kicker="Engineering mindset" title="Three load-bearing values" id="values-title" mixed />
+      <blockquote class="about-quote" data-reveal="fade">
+        <p class="t-2xl t-mixed">
+          “My work, the team's work and the agents' work, each <span class="serif">named</span>.”
+        </p>
+      </blockquote>
       <ol class="values grid" role="list">
         {
-          SITE.values.map((v, i) => (
+          VALUES.map((v, i) => (
             <li class="span-4 values__item">
-              <span class="t-mono">0{i + 1}</span>
-              <h3 class="t-2xl">{v}</h3>
-              {/* CONTENT: one line of evidence per value */}
+              <span class="t-mono values__n">0{i + 1}</span>
+              <h3 class="t-xl values__title">{v.name}</h3>
+              <p class="values__copy">{v.copy}</p>
             </li>
           ))
         }
@@ -42,35 +149,106 @@ const skillMap = deriveSkillMap(projects);
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="skillmap-title">
-    <SectionHeader sheet="A-02.2" kicker="Skill → project" title="Evidence, not percentages" id="skillmap-title" mixed />
-    <SkillMap groups={skillMap.groups} projects={skillMap.projects} />
+  <!-- ─── A-02.2 · Education & Languages ───────────────────────────── -->
+  <section class="section container" aria-labelledby="edu-title">
+    <SectionHeader sheet="A-02.2" kicker="Training" title="Education & languages" id="edu-title" mixed />
+    <div class="grid edu__grid">
+      <div class="span-8">
+        <ol class="edu__list" role="list">
+          {
+            (education?.items ?? []).map((ed) => (
+              <li class="edu__item" data-reveal="fade">
+                <span class="t-mono edu__dates">
+                  {ed.start ?? ''} — {ed.end === 'present' ? 'Present' : ed.end ?? ''}
+                </span>
+                <div class="edu__body">
+                  <h3 class="t-xl t-mixed">{ed.institution}</h3>
+                  <p class="edu__prog">{ed.program}</p>
+                  {ed.notes && <p class="edu__notes">{ed.notes}</p>}
+                </div>
+                <EvidenceChip kind={ed.status} />
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="span-4">
+        <div class="lang-box">
+          <h3 class="t-label lang-box__head">Languages</h3>
+          <dl class="lang-box__list">
+            {
+              langList.map((lang) => (
+                <div class="lang-box__row">
+                  <dt>{lang.name}</dt>
+                  <dd>
+                    <span class="t-muted">{lang.level}</span>
+                    <EvidenceChip kind={lang.status} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="section container" aria-labelledby="edu-title">
-    <SectionHeader sheet="A-02.3" kicker="Education" title="Training" id="edu-title" />
-    <!-- CONTENT: profile/education.json + languages -->
-    <Timeline
-      items={[
-        { date: '2024', title: 'University of Bahrain — BSc Computer Science (in progress)', kind: 'Degree', status: 'user-reported' },
-        { date: '2025', title: 'Reboot Coding Institute — Reboot01 (in progress)', kind: 'Programme', status: 'user-reported' },
-      ]}
-    />
-    <div class="cluster about-cta">
-      <Button href={SITE.cvPath} download>Download résumé</Button>
-      <Button href="/contact/" variant="secondary">Get in touch</Button>
+  <!-- ─── A-02.3 · Full Journey Timeline ───────────────────────────── -->
+  <section class="section container" id="journey" aria-labelledby="journey-title">
+    <SectionHeader sheet="A-02.3" kicker="The orbit, in order" title="Journey" id="journey-title" mixed>
+      <span slot="aside" class="t-label">{timelineItems.length} dated milestones · 2024–2026</span>
+    </SectionHeader>
+    <p class="t-lg measure journey__intro" data-reveal="fade">
+      The same timeline that drives the homepage orrery, laid out in sequence: from a degree in 2024 and a first
+      repository in 2025 through Go systems, a four-person team lead in 2026, and a multi-agent AI experiment in
+      December.
+    </p>
+    <Timeline items={timelineItems} />
+    <p class="t-label journey__closing">The line is still being drawn.</p>
+  </section>
+
+  <!-- ─── A-02.4 · Skill → Project Map ─────────────────────────────── -->
+  <section class="section container" aria-labelledby="skillmap-title">
+    <SectionHeader sheet="A-02.4" kicker="Skill → project" title="Capabilities mapped to work" id="skillmap-title" mixed />
+    <p class="t-lg measure skills__intro">
+      Hover or focus any project link to illuminate every capability it evidences.
+    </p>
+    <SkillMap groups={skillMap.groups} projects={skillMap.projects} />
+    <div class="about-end">
+      <p class="about-end__slogan">Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.</p>
+      <div class="cluster">
+        <Button href="/work/">See the work</Button>
+        <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+        <Button href="/contact/" variant="link">Write to me</Button>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .about-hero {
-    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+    padding-top: clamp(var(--s-7), 7vw, var(--s-9));
   }
 
-  .about-hero__lede {
-    max-width: 30ch;
-    line-height: 1.15;
+  .about-hero__grid {
+    align-items: start;
+    row-gap: var(--s-8);
+  }
+
+  .about-narrative {
+    max-width: 66ch;
+  }
+
+  .about-facts {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .about-quote {
+    margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
+    padding-left: clamp(var(--s-4), 3vw, var(--s-6));
+    border-left: 3px solid var(--c-crimson);
+    max-width: 28ch;
   }
 
   .values {
@@ -80,15 +258,142 @@ const skillMap = deriveSkillMap(projects);
   .values__item {
     display: grid;
     gap: var(--s-3);
-    padding-top: var(--s-4);
+    align-content: start;
+    padding-top: var(--s-5);
     border-top: 1px solid var(--line-strong);
   }
 
-  .values__item .t-mono {
+  .values__n {
     color: var(--accent-text);
   }
 
-  .about-cta {
-    margin-top: var(--s-8);
+  .values__title {
+    text-transform: uppercase;
+  }
+
+  .values__copy {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .edu__grid {
+    align-items: start;
+    row-gap: var(--s-7);
+  }
+
+  .edu__list {
+    display: grid;
+  }
+
+  .edu__item {
+    display: grid;
+    gap: var(--s-3) var(--s-5);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line);
+    justify-items: start;
+  }
+
+  .edu__item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .edu__item {
+      grid-template-columns: 9rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+
+  .edu__dates {
+    color: var(--accent-text);
+  }
+
+  .edu__body {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .edu__prog {
+    font-weight: 500;
+  }
+
+  .edu__notes {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    max-width: 54ch;
+  }
+
+  .lang-box {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    padding: var(--s-5);
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .lang-box__head {
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lang-box__list {
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .lang-box__row {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .lang-box__row dt {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 112%;
+    text-transform: uppercase;
+  }
+
+  .lang-box__row dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .journey__intro,
+  .skills__intro {
+    color: var(--muted);
+    margin-bottom: var(--s-7);
+  }
+
+  .journey__closing {
+    margin-top: var(--s-6);
+    color: var(--accent-text);
+  }
+
+  .about-end {
+    margin-top: clamp(var(--s-8), 8vw, var(--s-10));
+    padding-top: var(--s-7);
+    border-top: 1px solid var(--line-strong);
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .about-end__slogan {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 116%;
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
+  }
+
+  .about-end__slogan .serif {
+    text-transform: none;
+    font-size: 1.12em;
   }
 </style>

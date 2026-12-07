@@ -1,0 +1,784 @@
+/* ==========================================================================
+   LinearLab · exact RREF lab. Most of the markup is drawn by render.ts, so these rules are global
+   and namespaced `ll-`.
+   ========================================================================== */
+.ll-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 1.8vw, 20px);
+  padding: clamp(12px, 2vw, 24px);
+  min-width: 0;
+  background: var(--ll-paper);
+  color: var(--ll-ink);
+  font-family: var(--ll-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.ll-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+
+.ll-help {
+  font-size: 0.8125rem;
+  color: var(--ll-muted);
+}
+
+.ll-port {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 9px 14px;
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  border-left: 4px solid var(--ll-blue);
+  font-size: 0.875rem;
+}
+
+.ll-port__chip {
+  padding: 1px 9px;
+  background: var(--ll-ink);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* — Presets — */
+.ll-toolbar {
+  display: grid;
+  gap: 8px;
+}
+
+.ll-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ll-presets legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.ll-preset {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.ll-preset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ll-preset span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  font-size: 0.875rem;
+}
+
+.ll-preset input:checked + span {
+  background: var(--ll-blue);
+  border-color: var(--ll-blue);
+  color: #fff;
+}
+
+.ll-preset input:focus-visible + span {
+  outline: 2px solid var(--ll-blue);
+  outline-offset: 2px;
+}
+
+.ll-blurb {
+  min-height: 1.5em;
+  font-family: var(--ll-math);
+  font-size: 1.0625rem;
+  font-style: italic;
+  color: var(--ll-muted);
+}
+
+/* — Cards and layout — */
+.ll-work,
+.ll-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 1.8vw, 20px);
+}
+
+@media (min-width: 1040px) {
+  .ll-work {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .ll-out {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ll-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(14px, 1.8vw, 24px);
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+}
+
+html[data-world='linearlab'] main .ll-card__title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Wide matrices scroll inside their own frame, never the page. */
+.ll-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+/* — Brackets shared by the grid and the read-only matrices — */
+.ll-grid,
+.ll-matrix {
+  margin-inline: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ll-grid thead th,
+.ll-matrix thead th {
+  padding: 0 6px 4px;
+  font-family: var(--ll-math);
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ll-muted);
+}
+
+.ll-grid tbody th,
+.ll-matrix tbody th {
+  padding-right: 10px;
+  text-align: right;
+  font-family: var(--ll-math);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ll-muted);
+  white-space: nowrap;
+}
+
+.ll-grid tbody th + td,
+.ll-matrix tbody th + td {
+  border-left: 2px solid var(--ll-ink);
+}
+
+.ll-grid tbody td:last-child,
+.ll-matrix tbody td:last-child {
+  border-right: 2px solid var(--ll-ink);
+}
+
+.ll-grid tbody tr:first-child td,
+.ll-matrix tbody tr:first-child td {
+  padding-top: 6px;
+}
+
+.ll-grid tbody tr:last-child td,
+.ll-matrix tbody tr:last-child td {
+  padding-bottom: 6px;
+}
+
+/* Bracket serifs. */
+.ll-grid tbody tr:first-child th + td,
+.ll-matrix tbody tr:first-child th + td,
+.ll-grid tbody tr:first-child td:last-child,
+.ll-matrix tbody tr:first-child td:last-child {
+  background-image: linear-gradient(var(--ll-ink), var(--ll-ink));
+  background-repeat: no-repeat;
+  background-size: 7px 2px;
+}
+
+.ll-grid tbody tr:last-child th + td,
+.ll-matrix tbody tr:last-child th + td,
+.ll-grid tbody tr:last-child td:last-child,
+.ll-matrix tbody tr:last-child td:last-child {
+  background-image: linear-gradient(var(--ll-ink), var(--ll-ink));
+  background-repeat: no-repeat;
+  background-size: 7px 2px;
+}
+
+.ll-grid tbody tr:first-child th + td,
+.ll-matrix tbody tr:first-child th + td {
+  background-position: 0 0;
+}
+
+.ll-grid tbody tr:first-child td:last-child,
+.ll-matrix tbody tr:first-child td:last-child {
+  background-position: 100% 0;
+}
+
+.ll-grid tbody tr:last-child th + td,
+.ll-matrix tbody tr:last-child th + td {
+  background-position: 0 100%;
+}
+
+.ll-grid tbody tr:last-child td:last-child,
+.ll-matrix tbody tr:last-child td:last-child {
+  background-position: 100% 100%;
+}
+
+.ll-grid td {
+  padding: 3px;
+}
+
+.ll-grid td.ll-aug,
+.ll-matrix td.ll-aug {
+  box-shadow: inset 1px 0 0 var(--ll-ink);
+}
+
+.ll-grid td.ll-aug {
+  padding-left: 8px;
+}
+
+.ll-cell {
+  width: 3.5rem;
+  min-height: 42px;
+  padding: 0 4px;
+  background: var(--ll-paper);
+  border: 1px solid var(--ll-rule);
+  border-radius: 0;
+  font-family: var(--ll-math);
+  font-size: 1.0625rem;
+  text-align: center;
+  color: var(--ll-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ll-cell:focus-visible {
+  background: #fff;
+  border-color: var(--ll-blue);
+}
+
+.ll-cell[aria-invalid='true'] {
+  background: #fdecec;
+  border: 2px solid #b3261e;
+}
+
+.ll-errors {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: #9a1c16;
+}
+
+.ll-errors:empty {
+  display: none;
+}
+
+/* — Size controls — */
+.ll-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.ll-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ll-stepper .ll-label {
+  margin-right: 2px;
+}
+
+.ll-stepper output {
+  min-width: 3.6em;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-stepper button,
+.ll-transport button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+  color: var(--ll-ink);
+  font-size: 0.9375rem;
+  transition: border-color var(--t-ui) var(--ease-out), background-color var(--t-ui) var(--ease-out);
+}
+
+.ll-stepper button:hover,
+.ll-transport button:hover {
+  border-color: var(--ll-ink);
+}
+
+.ll-stepper button[aria-disabled='true'],
+.ll-transport button[aria-disabled='true'] {
+  color: #6f7d8f;
+  background: var(--ll-paper);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.ll-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.ll-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ll-blue);
+}
+
+/* — Player — */
+.ll-player__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.ll-position {
+  font-family: var(--ll-math);
+  font-size: 1rem;
+  color: var(--ll-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ll-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ll-transport .ll-transport__play {
+  min-width: 6.5rem;
+  background: var(--ll-ink);
+  border-color: var(--ll-ink);
+  color: #fff;
+}
+
+.ll-transport .ll-transport__play[aria-disabled='true'] {
+  background: var(--ll-paper);
+  border-color: var(--ll-rule);
+  color: #6f7d8f;
+}
+
+@media (max-width: 480px) {
+  .ll-transport {
+    gap: 4px;
+  }
+
+  .ll-transport button {
+    min-width: 34px;
+    padding: 0 6px;
+  }
+
+  .ll-transport .ll-transport__play {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ll-transport .ll-scrub {
+    flex-basis: 100%;
+  }
+}
+
+.ll-scrub {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 32px;
+  accent-color: var(--ll-blue);
+}
+
+.ll-motion,
+.ll-stale {
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  background: #fff7cc;
+  border-left: 3px solid #8a6d00;
+}
+
+.ll-lab[data-stale] .ll-stage,
+.ll-lab[data-stale] .ll-out {
+  opacity: 0.55;
+}
+
+.ll-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ll-notation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.28em;
+  min-height: 2.6em;
+  font-family: var(--ll-math);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  line-height: 1.2;
+  white-space: pre-wrap;
+}
+
+.ll-notation .visually-hidden {
+  white-space: nowrap;
+}
+
+.ll-stage__matrix {
+  display: grid;
+  align-items: center;
+  min-height: 190px;
+}
+
+.ll-matrix td {
+  min-width: 3.4rem;
+  height: 3.1rem;
+  padding: 3px 10px;
+  text-align: center;
+  vertical-align: middle;
+  font-family: var(--ll-math);
+  font-size: 1.1875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ll-matrix tbody tr[data-role='target'] td {
+  background-color: rgb(10 111 120 / 0.13);
+}
+
+.ll-matrix tbody tr[data-role='source'] td {
+  background-color: rgb(106 70 192 / 0.13);
+}
+
+.ll-matrix tbody tr td.ll-pivot {
+  background-color: var(--ll-pivot);
+  font-weight: 700;
+}
+
+.ll-matrix tbody tr[data-role='target'] th {
+  color: var(--ll-target);
+  font-weight: 700;
+}
+
+.ll-matrix tbody tr[data-role='source'] th {
+  color: var(--ll-source);
+  font-weight: 700;
+}
+
+.ll-role {
+  display: block;
+  font-family: var(--ll-text);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ll-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--ll-muted);
+}
+
+.ll-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ll-key__swatch {
+  width: 12px;
+  height: 12px;
+}
+
+.ll-key__swatch[data-key='pivot'] {
+  background: var(--ll-pivot);
+  border: 1px solid #a88f1d;
+}
+
+.ll-key__swatch[data-key='target'] {
+  background: var(--ll-target);
+}
+
+.ll-key__swatch[data-key='source'] {
+  background: var(--ll-source);
+}
+
+.ll-explanation {
+  min-height: 6em;
+  max-width: 68ch;
+  padding-top: 12px;
+  border-top: 1px solid var(--ll-grid);
+}
+
+/* — Stacked fractions — */
+.ll-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.ll-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: 0.08em;
+  font-size: 0.78em;
+  line-height: 1.12;
+  vertical-align: middle;
+}
+
+.ll-frac__n {
+  padding: 0 0.22em;
+  border-bottom: 1.5px solid currentcolor;
+}
+
+.ll-frac__d {
+  padding: 0 0.22em;
+}
+
+/* — Conclusion — */
+.ll-verdict {
+  font-family: var(--ll-math);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  padding-left: 12px;
+  border-left: 4px solid var(--ll-blue);
+}
+
+.ll-verdict[data-kind='unique'] {
+  border-left-color: var(--ll-target);
+}
+
+.ll-verdict[data-kind='infinite'] {
+  border-left-color: var(--ll-source);
+}
+
+.ll-verdict[data-kind='none'] {
+  border-left-color: #b3261e;
+}
+
+.ll-conclusion [data-part='summary'] {
+  display: grid;
+  gap: 14px;
+}
+
+.ll-values {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 1.25rem;
+}
+
+.ll-math {
+  font-family: var(--ll-math);
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+
+.ll-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--ll-grid);
+  border: 1px solid var(--ll-grid);
+}
+
+.ll-facts > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.ll-facts > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 10px;
+  background: #fff;
+}
+
+.ll-facts dt {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ll-muted);
+}
+
+.ll-facts dd {
+  margin: 0;
+  font-family: var(--ll-math);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.ll-det-note {
+  font-size: 0.8125rem;
+  color: var(--ll-muted);
+}
+
+/* — Trace — */
+.ll-trace__list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 3px;
+  list-style: none;
+}
+
+.ll-trace__btn {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 8px;
+  text-align: left;
+  color: var(--ll-ink);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.ll-trace__btn:hover {
+  background: var(--ll-paper);
+}
+
+.ll-trace__btn[aria-current='step'] {
+  background: rgb(31 79 178 / 0.1);
+  border-color: var(--ll-blue);
+}
+
+.ll-trace__n {
+  font-size: 0.75rem;
+  color: var(--ll-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-trace__op {
+  font-family: var(--ll-math);
+  font-size: 1.0625rem;
+}
+
+/* — Plot — */
+.ll-plot [data-part='plot'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.ll-plot__svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin-inline: auto;
+  background: #fff;
+  border: 1px solid var(--ll-rule);
+}
+
+.ll-plot__grid {
+  stroke: #dde6e3;
+  stroke-width: 1;
+}
+
+.ll-plot__axis {
+  stroke: #16253a;
+  stroke-width: 1.2;
+}
+
+.ll-plot__ticks text {
+  font-family: var(--ll-math);
+  font-size: 11px;
+  fill: #4a5a70;
+}
+
+.ll-plot__name {
+  font-family: var(--ll-math);
+  font-size: 15px;
+  font-style: italic;
+  fill: #16253a;
+}
+
+.ll-plot__point {
+  fill: #ffe066;
+  stroke: #16253a;
+  stroke-width: 2;
+}
+
+.ll-plot__verdict {
+  text-align: center;
+  font-family: var(--ll-math);
+  font-size: 1.0625rem;
+}
+
+.ll-plot__empty {
+  display: grid;
+  place-content: center;
+  min-height: 160px;
+  padding: 20px;
+  text-align: center;
+  color: var(--ll-muted);
+  border: 1px dashed var(--ll-rule);
+}
+
+.ll-plot__legend {
+  display: grid;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.ll-plot__legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ll-plot__row {
+  font-size: 0.8125rem;
+  color: var(--ll-muted);
+}

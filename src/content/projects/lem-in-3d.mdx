@@ -66,8 +66,6 @@ world:
     accent: "#6bdfc3"
     accent2: "#e9b666"
     line: "#21303e"
-    fontDisplay: "Manrope"
-    fontMono: "IBM Plex Mono"
   hasDemo: true
   demoLabel: Live WebAssembly playground (link) and SVG path and turn visual
   demoKind: live
@@ -81,7 +79,7 @@ draft: false
 
 ## Overview
 
-The live playground at the link above runs the real Go solver in your browser as WebAssembly. Edit a map, solve it, and watch the ants move in 3D. It grew out of a Reboot01 group project, a team of three, and the browser version is the part I built on my own.
+The live playground at the link above runs the real Go solver in your browser as WebAssembly. Edit a map, solve it, and watch the ants move in 3D. It grew out of a Reboot01 project by a team of three; I built the browser version on my own.
 
 Lem-in is a routing puzzle. A colony of ants starts in one room and must reach another through a graph of rooms and tunnels. A middle room holds one ant, a tunnel carries one ant per turn, and the goal is the fewest turns.
 
@@ -99,7 +97,7 @@ Path search can explode. Enumerating simple paths and then choosing disjoint sub
 
 Go's `wasm_exec.js` expects `importScripts`, which module workers do not have. The worker fetches the script and imports it through a temporary Blob URL.
 
-The solver is not Edmonds-Karp or Suurballe. It finds simple paths with a breadth-first search, picks the room-disjoint subset that minimises the number of rounds using a binary search on the turn count, and distributes ants greedily. The visual on this page draws that choice. The turn counts come from one result structure that the CLI, the verifier, the 3D replay and the WebAssembly build share, so the visualiser cannot drift from the solver.
+Instead of Edmonds-Karp or Suurballe, the solver finds simple paths with a breadth-first search, picks the room-disjoint subset that minimises the number of rounds using a binary search on the turn count, and distributes ants greedily. The visual on this page draws that choice. The turn counts come from one result structure that the CLI, the verifier, the 3D replay and the WebAssembly build share, so the visualiser cannot drift from the solver.
 
 ## Outcome
 

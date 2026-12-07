@@ -1,0 +1,364 @@
+---
+/**
+ * GU · Guidely — "Answers that cite their sources" (in development).
+ * Light paper world. Signature: the Pipeline Explorer (React island, client:visible) running the
+ * real in-browser RAG engine over a fictional corpus. Facts/copy come from guidely.mdx.
+ */
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import Button from '@/components/Button.astro';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import { ask, buildIndex } from '@/lib/algorithms/rag';
+import { MERIDIAN_CORPUS, MERIDIAN_CORPUS_METADATA } from '@/lib/data/guidely/corpus';
+import { locateSentence, parseAnswerSegments } from '@/lib/data/guidely-ui/docview';
+import {
+  COMPLETED,
+  DATASET_ROWS,
+  IN_PROGRESS,
+  NOT_CLAIMED,
+  PRESET_QUESTIONS,
+  REPORTED_STACK,
+  SIMULATION_BANNER,
+} from '@/lib/data/guidely-ui/presets';
+import { inlineParts, sectionByTitle, splitSections } from '@/lib/data/guidely-ui/sections';
+import PipelineExplorer from './explorer/PipelineExplorer';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const sections = splitSections(project.body ?? '');
+const overview = sectionByTitle(sections, 'Overview')?.paragraphs ?? [];
+const built = sectionByTitle(sections, 'What I built')?.paragraphs ?? [];
+const challenges = sectionByTitle(sections, 'Engineering challenges')?.paragraphs ?? [];
+const outcome = sectionByTitle(sections, 'Outcome')?.paragraphs ?? [];
+const lessons = sectionByTitle(sections, 'Lessons')?.paragraphs ?? [];
+
+const theme = {
+  bg: '#F3F1EC',
+  surface: '#FFFFFF',
+  fg: '#15171C',
+  muted: '#5B6270',
+  accent: '#2F5BEA',
+  accent2: '#2F5BEA',
+  line: '#D9D5CC',
+};
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Stack', value: d.stack.slice(0, 4).join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  { label: 'Repository', value: 'None public' },
+  { label: 'Dataset', value: 'Self-reported counts' },
+];
+
+/* Build-time sample from the real engine: also the no-JS fallback. */
+const index = buildIndex(MERIDIAN_CORPUS);
+const sampleQuestion = PRESET_QUESTIONS[0]!;
+const sample = ask(index, sampleQuestion.question, { mode: 'hybrid', k: 4 });
+const sampleSegments = parseAnswerSegments(sample.answer.text);
+const firstCite = sample.answer.citations[0];
+const firstChunk = firstCite ? index.chunkMap.get(firstCite.chunkId) : undefined;
+const firstDoc = firstChunk ? index.docMap.get(firstChunk.docId) : undefined;
+const firstRange = firstChunk && firstDoc && sampleSegments[0] ? locateSentence(firstDoc.body, firstChunk.span, sampleSegments[0].text) : null;
+const excerpt =
+  firstChunk && firstDoc && firstRange
+    ? {
+        heading: firstChunk.heading,
+        before: firstDoc.body.slice(firstChunk.span.start, firstRange.start).replace(/^##\s+.*\n?/, ''),
+        marked: firstDoc.body.slice(firstRange.start, firstRange.end),
+        after: firstDoc.body.slice(firstRange.end, firstChunk.span.end).split('\n')[0] ?? '',
+      }
+    : null;
+
+const demo = MERIDIAN_CORPUS_METADATA.demoCounts;
+/* The hero sheet quotes only the first source's sentences, so the card stays short. */
+const heroSegments = sampleSegments.filter((seg) => seg.cite === sampleSegments[0]?.cite);
+const separateNote = challenges.at(-1) ?? '';
+const modelNotes = challenges.slice(0, -1);
+const kbDocs = DATASET_ROWS.find((r) => r.item === 'Knowledge-base documents')?.count ?? 0;
+const evalQs = DATASET_ROWS.find((r) => r.item === 'Evaluation questions')?.count ?? 0;
+const contributions = d.contribution.personal;
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={theme} description={d.summary} title={d.name}>
+  <section class="gu-hero container" aria-labelledby="world-title">
+    <div class="gu-hero__grid grid">
+      <div class="gu-hero__copy span-7">
+        <div class="gu-hero__meta t-label">
+          <span class="t-accent">{s(0)}</span>
+          <span>{DOMAIN_LABEL[d.domain]}</span>
+          <span>Tier {d.tier}</span>
+          <span class="gu-status">In development</span>
+        </div>
+        <h1 class="gu-title" id="world-title">{d.name}</h1>
+        <p class="gu-hero__tag"><em class="serif">Answers</em> that cite their sources.</p>
+        <p class="gu-hero__lede t-lg">{d.tagline}</p>
+        <div class="cluster">
+          <EvidenceChip kind="personal" />
+          <EvidenceChip kind={d.team.status} label={`Team size: ${d.team.status}`} />
+          <EvidenceChip kind="simulation" label="Demo: simplified model" />
+        </div>
+        <div class="cluster gu-hero__cta">
+          <Button href="#guidely-explorer" variant="primary" icon="none" class="gu-btn">Open the explorer</Button>
+          <Button href="#gu-dataset" variant="link" icon="none">Dataset spec</Button>
+        </div>
+      </div>
+
+      <figure class="gu-sheet span-5" aria-label="Sample output of the browser model">
+        <div class="gu-sheet__back" aria-hidden="true"></div>
+        <div class="gu-sheet__front">
+          <p class="gu-sheet__kicker t-label">Sample · browser model</p>
+          <p class="gu-sheet__q">{sampleQuestion.question}</p>
+          {
+            sample.answer.status === 'answered' && (
+              <p class="gu-sheet__a">
+                {heroSegments.map((seg) => (
+                  <>
+                    {seg.text} <sup class="gu-cite">[{seg.cite}]</sup>{' '}
+                  </>
+                ))}
+              </p>
+            )
+          }
+          {
+            firstCite && excerpt && (
+              <div class="gu-sheet__src">
+                <p class="gu-sheet__doc">{firstCite.docTitle}</p>
+                <p class="gu-sheet__heading t-mono">{excerpt.heading}</p>
+                <p class="gu-sheet__excerpt">
+                  {excerpt.before}
+                  <mark>{excerpt.marked}</mark>
+                </p>
+              </div>
+            )
+          }
+        </div>
+        <figcaption class="gu-sheet__cap t-label">
+          Real output of the retrieval code on this page · fictional document
+        </figcaption>
+      </figure>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <section class="section container" aria-labelledby="gu-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" id="gu-overview" mixed>
+      <Fragment slot="title">Answers from internal documents, with <em class="serif">sources</em></Fragment>
+    </SectionHeader>
+    <div class="grid">
+      <div class="span-7 prose" data-reveal="fade">
+        {overview.map((p, i) => <p class={i === 0 ? 't-lg' : ''}>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
+        {built.map((p) => <p>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
+      </div>
+      <aside class="span-4 start-9 gu-ledger" aria-label="What is reported">
+        <h3 class="gu-ledger__title">What I am building</h3>
+        <ul role="list">
+          {
+            contributions.map((c) => (
+              <li>
+                <p>{c.text}</p>
+                <EvidenceChip kind={c.status} />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="gu-ledger__note t-label">No public repository, no release, no published accuracy figure.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container gu-explorer" id="guidely-explorer" aria-labelledby="gu-explorer-h">
+    <SectionHeader sheet={s(2)} kicker="Signature interactive" id="gu-explorer-h" mixed>
+      <Fragment slot="title">Watch a question become a <em class="serif">cited</em> answer</Fragment>
+    </SectionHeader>
+    <DemoFrame title="Pipeline Explorer" kind="simulation" resettable={false} class="gu-demo">
+      <noscript><style is:inline>.gx{display:none}</style></noscript>
+      <PipelineExplorer client:visible={{ rootMargin: '900px' }} />
+      <Fragment slot="fallback">
+        <p class="t-label">{SIMULATION_BANNER}</p>
+        <p>
+          The interactive explorer needs JavaScript. It runs a small retrieval pipeline (chunking, hashed TF-IDF vectors, BM25 and
+          an extractive answer) over {demo.documents} fictional documents, entirely in your browser. Sample question: “{sampleQuestion.question}”
+        </p>
+        {sample.answer.status === 'answered' && <p>{sample.answer.text}</p>}
+      </Fragment>
+      <Fragment slot="caption">
+        Fictional Meridian Works corpus · {demo.documents} documents · {demo.evalQuestions} questions ({demo.unanswerableQuestions} unanswerable) · not Guidely's dataset
+      </Fragment>
+    </DemoFrame>
+  </section>
+
+  <section class="section container" aria-labelledby="gu-design">
+    <SectionHeader sheet={s(3)} kicker="Planned and completed" id="gu-design" mixed>
+      <Fragment slot="title">How Guidely is <em class="serif">designed</em> to work</Fragment>
+    </SectionHeader>
+    <p class="gu-design__lede t-lg measure">
+      A person asks a question; the assistant answers from internal documents and names the sources it used. That is the reported
+      design. Everything past it is still being built, and I do not describe the real system's internals.
+    </p>
+    <div class="gu-status-grid">
+      <div class="gu-status-col" data-kind="done">
+        <h3 class="gu-status-col__title">Completed</h3>
+        <ul role="list">
+          {
+            COMPLETED.map((item) => (
+              <li>
+                <span class="gu-tick" aria-hidden="true">✓</span>
+                <div>
+                  <p>{item.text}</p>
+                  {item.evidence && <EvidenceChip kind={item.evidence} />}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="gu-status-col" data-kind="open">
+        <h3 class="gu-status-col__title">In progress or open</h3>
+        <ul role="list">
+          {
+            IN_PROGRESS.map((item) => (
+              <li>
+                <span class="gu-tick" aria-hidden="true">○</span>
+                <div>
+                  <p>{item.text}</p>
+                  {item.evidence && <EvidenceChip kind={item.evidence} />}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="gu-status-col" data-kind="no">
+        <h3 class="gu-status-col__title">Not claimed here</h3>
+        <ul role="list">
+          {
+            NOT_CLAIMED.map((text) => (
+              <li>
+                <span class="gu-tick" aria-hidden="true">—</span>
+                <div><p>{text}</p></div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid gu-model">
+      <div class="span-4">
+        <h3 class="gu-model__title">About the browser model</h3>
+        <p class="t-label">Engineering notes</p>
+      </div>
+      <div class="span-7 start-6 prose" data-reveal="fade">
+        {modelNotes.map((p) => <p>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="gu-dataset" aria-labelledby="gu-dataset-h">
+    <SectionHeader sheet={s(4)} kicker="Dataset spec" id="gu-dataset-h" mixed>
+      <Fragment slot="title">The evaluation dataset, <em class="serif">as reported</em></Fragment>
+      <EvidenceChip slot="aside" kind="user-reported" />
+    </SectionHeader>
+    <div class="grid gu-dataset">
+      <div class="span-7">
+        <div class="gu-table-wrap" role="region" aria-label="Reported dataset counts" tabindex="0">
+          <table class="gu-table">
+            <caption class="visually-hidden">Guidely evaluation dataset, counts reported by the author.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col" class="gu-table__num">Count</th>
+                <th scope="col">Note</th>
+                <th scope="col">Provenance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                DATASET_ROWS.map((row) => (
+                  <tr>
+                    <th scope="row">{row.item}</th>
+                    <td class="gu-table__num t-mono">{row.count.toLocaleString('en-US')}</td>
+                    <td>{row.note}</td>
+                    <td><EvidenceChip kind="user-reported" /></td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="span-4 start-9 gu-contrast" aria-label="Dataset versus browser corpus">
+        <h3 class="gu-contrast__title">Not the same thing</h3>
+        <dl>
+          <div>
+            <dt class="t-label">Reported dataset</dt>
+            <dd><span class="gu-contrast__n t-mono">{kbDocs}</span> documents · <span class="gu-contrast__n t-mono">{evalQs}</span> questions</dd>
+          </div>
+          <div>
+            <dt class="t-label">Explorer corpus (fictional)</dt>
+            <dd><span class="gu-contrast__n t-mono">{demo.documents}</span> documents · <span class="gu-contrast__n t-mono">{demo.evalQuestions}</span> questions</dd>
+          </div>
+        </dl>
+        <p>{separateNote}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="gu-stack">
+    <SectionHeader sheet={s(5)} kicker="Stack" id="gu-stack" mixed>
+      <Fragment slot="title">Reported <em class="serif">stack</em></Fragment>
+      <EvidenceChip slot="aside" kind="user-reported" />
+    </SectionHeader>
+    <ul class="gu-stack" role="list">
+      {
+        REPORTED_STACK.map((item, i) => (
+          <li>
+            <span class="gu-stack__n t-mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="gu-stack__name">{item.name}</span>
+            <span class="gu-stack__kind t-label">{item.kind}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="gu-stack__note t-label">
+      The explorer on this page is separate: TypeScript, no dependencies. Without a repository the reported stack cannot be checked.
+    </p>
+  </section>
+
+  <section class="section container gu-next" aria-labelledby="gu-lessons">
+    <SectionHeader sheet={s(6)} kicker="Outcome and lessons" id="gu-lessons" mixed>
+      <Fragment slot="title">Too early for conclusions, <em class="serif">not</em> for lessons</Fragment>
+    </SectionHeader>
+    <div class="grid">
+      <div class="span-6 prose" data-reveal="fade">
+        <h3 class="gu-prose-h">Outcome</h3>
+        {outcome.map((p) => <p>{inlineParts(p).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>)}
+      </div>
+      <div class="span-5 start-8 prose" data-reveal="fade">
+        <h3 class="gu-prose-h">Lessons</h3>
+        {lessons.map((p) => <p class="gu-lesson">{p}</p>)}
+      </div>
+    </div>
+    <div class="cluster gu-next__cta">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+    </div>
+    <p class="t-label gu-next__back"><a href={withBase('/work/')}>← Exit to index</a></p>
+  </section>
+</WorldLayout>

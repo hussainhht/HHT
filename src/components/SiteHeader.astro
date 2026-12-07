@@ -20,12 +20,13 @@ const cv = withBase(SITE.cvPath);
 
 <header class="hdr" data-header>
   <div class="hdr__inner container">
-    <a class="hdr__brand" href={withBase('/')} aria-label={`${SITE.shortName} — ${SITE.name}, home`}>
+    <a class="hdr__brand" href={withBase('/')}>
       <Monogram size={30} />
-      <span class="hdr__word" aria-hidden="true">
+      <span class="hdr__word">
         <span class="hdr__mark">{SITE.shortName}</span>
         <span class="hdr__sub">{world ? 'Index' : SITE.identity}</span>
       </span>
+      <span class="visually-hidden">— {SITE.name}, home</span>
     </a>
 
     {
@@ -75,9 +76,10 @@ const cv = withBase(SITE.cvPath);
 <dialog id="site-menu" class="menu" aria-label="Site menu" data-menu>
   <div class="menu__inner">
     <div class="menu__top container">
-      <a class="hdr__brand" href={withBase('/')} aria-label={`${SITE.shortName} — home`}>
+      <a class="hdr__brand" href={withBase('/')}>
         <Monogram size={30} />
-        <span class="hdr__word" aria-hidden="true"><span class="hdr__mark">{SITE.shortName}</span><span class="hdr__sub">Index</span></span>
+        <span class="hdr__word"><span class="hdr__mark">{SITE.shortName}</span><span class="hdr__sub">Index</span></span>
+        <span class="visually-hidden">— home</span>
       </a>
       <button class="menu__close t-mono" type="button" data-menu-close>
         Close <span aria-hidden="true">✕</span>

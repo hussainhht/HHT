@@ -15,6 +15,8 @@ export interface CountTarget {
   decimals: number;
   prefix: string;
   suffix: string;
+  /** Thousands separators only when the source used them ("1,200" yes, "2026" no). */
+  grouping: boolean;
 }
 
 /**
@@ -31,12 +33,13 @@ export function parseCountTarget(raw: string | null | undefined, decimalsAttr?: 
   const inferred = num.includes('.') ? (num.split('.')[1] ?? '').length : 0;
   const explicit = decimalsAttr != null && decimalsAttr !== '' ? Number(decimalsAttr) : NaN;
   const decimals = Number.isInteger(explicit) && explicit >= 0 && explicit <= 6 ? explicit : inferred;
-  return { value, decimals, prefix, suffix };
+  return { value, decimals, prefix, suffix, grouping: num.includes(',') };
 }
 
 /** Formats an in-flight counter value with thousands separators. */
 export function formatCount(value: number, target: CountTarget): string {
   const fixed = value.toLocaleString('en-US', {
+    useGrouping: target.grouping,
     minimumFractionDigits: target.decimals,
     maximumFractionDigits: target.decimals,
   });
