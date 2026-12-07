@@ -19,7 +19,7 @@
 - TypeScript strict (astro/tsconfigs/strictest), no `any`. Pure logic gets Vitest tests next to it.
 
 ## Quality gates (must pass before handoff)
-`npm run check` (0 errors) · `npm run test` · `npm run build` · `npm run build:subpath` · `node scripts/check-links.mjs` (if present) · your e2e spec `E2E_PORT=<free port, e.g. 4400-4499> npx playwright test tests/e2e/worlds/<slug>.spec.ts` (the shared suite in `tests/e2e/` also covers your route automatically) (loads page, no console errors, demo interaction works by keyboard, reduced-motion OK, 390 px no overflow).
+`npm run check` (0 errors) · `npm run test` · `npm run build` · `npm run build:subpath` · `node scripts/check-links.mjs` (if present) · your e2e spec `E2E_PORT=<free port, e.g. 4400-4499> npx playwright test tests/e2e/worlds/<slug>.spec.ts` **plus the shared route checks** `E2E_PORT=<port> npx playwright test tests/e2e/a11y.spec.ts tests/e2e/layout.spec.ts -g "<slug>"` (axe: zero serious/critical; no overflow at 360–1920 — common axe failures: `aria-label` on a role-less `div` → add `role="group"`/`"img"`; a button's `aria-label` must contain its visible text) (loads page, no console errors, demo interaction works by keyboard, reduced-motion OK, 390 px no overflow).
 Screenshots: `node scripts/screenshots.mjs .project-memory/QA/<TASK-ID> http://localhost:4321/ work/<slug>/` against `npm run preview`. **Only open/view the `*-fold.png` viewport captures (≤1440×900)** — never view full-page captures (very tall images can crash your session). LOOK at them, compare against DESIGN_SYSTEM + WORLDS brief, and iterate until it is genuinely premium: strong hierarchy, generous spacing, precise alignment, restrained motion, project-authentic palette.
 
 ## Git & handoff
