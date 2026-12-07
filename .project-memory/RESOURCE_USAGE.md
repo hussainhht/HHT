@@ -39,7 +39,7 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | C1b | Claude Sonnet 5.5 (medium), worktree | done — 30 files polished, no numbers added, key frontmatter unchanged (leader scripted diff check), build OK; merged d67b6f7 |
 | H1 | Antigravity Gemini 4 Neon (high), worktree | running — home/orrery/catalog/core pages |
 | W-SN | Codex GPT-6.2 Sol (high), worktree | running — Spatial Network 3D world |
-| W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | running — GridDominion + Tetris worlds |
+| W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | done — both worlds, 8/8 e2e (agent), leader re-ran check/test/build; Match Lab 8.7 KB gz, visualiser 5.6 KB gz |
 | W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | **failed: Antigravity third-party (Claude) weekly quota exhausted (resets in ~159 h)** after ~4.5k uncommitted lines; leader committed WIP 53033f8 and handed over to W-GU2 |
 | W-GU2 | Claude Sonnet 5.5 (high), worktree | running — audit + finish Guidely, build LinearLab |
 | W-DP | Codex GPT-6.2 Sol (high), worktree | running — Devil Patrick world |
