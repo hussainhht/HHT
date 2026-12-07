@@ -38,5 +38,6 @@ export function themeDeclarations(theme: WorldTheme = {}): string {
 export function worldCss(slug: string, theme: WorldTheme = {}): string {
   const safeSlug = slug.replace(/[^a-z0-9-]/gi, '');
   const decl = themeDeclarations(theme);
+  // (0,1,0): beats the zero-specificity defaults in tokens.css; a world's own world.css (later) still wins.
   return decl ? `[data-world="${safeSlug}"]{${decl}}` : '';
 }

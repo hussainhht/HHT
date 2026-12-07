@@ -1,0 +1,494 @@
+---
+/**
+ * RT — Real-Time Forum. Parchment, slate and rose; two synthetic browser clients share one
+ * in-memory bus so cursor paging, presence and unread markers can be inspected without a Go
+ * server. Facts come from src/content/projects/real-time-forum.mdx; the conversation is invented.
+ */
+import './world.css';
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import Button from '@/components/Button.astro';
+import { DOMAIN_LABEL, STATUS_LABEL, projectHref, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import {
+  CLIENT_IDS,
+  createRoom,
+  openConversation,
+  PAGE_SIZE,
+  THROTTLE_MS,
+} from '@/worlds/real-time-forum/bus';
+import { framesHtml, messagesHtml, windowLabel } from '@/worlds/real-time-forum/view';
+import { SAMPLE_CONVERSATION } from '@/lib/data/real-time-forum/sample';
+import signInShot from '@/assets/projects/real-time-forum/sign-in-desktop.jpg';
+import notFoundShot from '@/assets/projects/real-time-forum/error-404.jpg';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const room = openConversation(createRoom(SAMPLE_CONVERSATION), 'tomas');
+const panes = CLIENT_IDS.map((id) => {
+  const client = room.clients[id];
+  const to = room.clients[client.peer].name;
+  return {
+    id,
+    client,
+    to,
+    messages: messagesHtml(client),
+    window: windowLabel(client, room.archive.length),
+    inbox: client.unread,
+  };
+});
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: 'Team of 2 · with @NawraaSayed' },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  { label: 'Source', value: 'GitHub repository', href: d.repo?.url },
+  { label: 'Hosting', value: 'Not hosted · Go and SQLite server' },
+];
+
+const groups = [
+  { key: 'personal', title: 'My commits', items: d.contribution.personal },
+  { key: 'team', title: 'NawraaSayed', items: d.contribution.team },
+  { key: 'ai', title: 'AI-generated', items: d.contribution.ai },
+] as const;
+
+const architecture = {
+  nodes: [
+    { id: 'view', label: 'Chat view', layer: 'browser', detail: 'Conversation pane, unread markers, older-message button and the scroll anchoring that keeps the reader in place.' },
+    { id: 'socket', label: 'WebSocket client', layer: 'browser', detail: 'One live connection per session; reconnects while the 24-hour cookie is valid.' },
+    { id: 'http', label: 'Go HTTP handlers', layer: 'server', detail: 'Sessions with bcrypt, posts, comments and the message and history endpoints.' },
+    { id: 'hub', label: 'WebSocket hub', layer: 'server', detail: 'Current hub owned by NawraaSayed: registration, presence broadcasts, request limits, one socket per user.' },
+    { id: 'handler', label: 'Message handler', layer: 'server', detail: 'Validates, stores, then pushes the saved record back to both sides.' },
+    { id: 'db', label: 'SQLite', layer: 'storage', detail: 'Users, posts, comments and private messages; history is read with before_id and a ten-row page.' },
+  ],
+  edges: [
+    { from: 'view', to: 'socket', label: 'frames in and out' },
+    { from: 'socket', to: 'hub', label: 'upgrade + session cookie' },
+    { from: 'http', to: 'db', label: 'sessions, posts, comments' },
+    { from: 'hub', to: 'handler', label: 'new_message' },
+    { from: 'handler', to: 'db', label: 'insert, read the saved row' },
+    { from: 'db', to: 'handler', label: 'stored record' },
+    { from: 'handler', to: 'hub', label: 'push after the write' },
+  ],
+};
+
+const facts = [
+  { label: 'Messages per page', value: `${PAGE_SIZE}` },
+  { label: 'Scroll throttle', value: `${THROTTLE_MS} ms leading edge` },
+  { label: 'Commit share', value: '51 of 87' },
+  { label: 'Message queries', value: '114 / 114 lines mine' },
+];
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <section class="rt-hero container" aria-labelledby="world-title">
+    <div class="rt-hero__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier}</span>
+      <span class="rt-hero__rule" aria-hidden="true"></span>
+      <span>Sheet {String(position.n).padStart(2, '0')} / {String(position.of).padStart(2, '0')}</span>
+    </div>
+
+    <div class="rt-hero__grid">
+      <div class="rt-hero__title">
+        <p class="rt-eyebrow t-label">Two clients · one socket bus · cursor history</p>
+        <h1 class="t-display rt-title" id="world-title">{d.name}</h1>
+        <p class="t-lg rt-tagline">{d.tagline}</p>
+        <div class="cluster rt-chips">
+          <EvidenceChip kind="team" size={d.team.size} />
+          <EvidenceChip kind={d.team.status} />
+          <EvidenceChip kind="simulation" label="Demo · synthetic users" />
+        </div>
+      </div>
+
+      <aside class="rt-team-card" aria-label="Team">
+        <p class="t-label rt-team-card__kicker">Built as a pair</p>
+        <p class="rt-team-card__names">
+          <span>Hussain Ali Hassan</span>
+          <span aria-hidden="true">+</span>
+          <span>@NawraaSayed</span>
+        </p>
+        <p class="rt-team-card__note">
+          I led chat history and the messaging UI and co-built the WebSocket path. NawraaSayed owns the current hub,
+          the request limits and the registration events.
+        </p>
+        <ul class="rt-team-card__figures t-mono" role="list">
+          <li><span>my commits</span><span>51 / 87</span></li>
+          <li><span>message queries</span><span>114 / 114</span></li>
+          <li><span>handler lines mine</span><span>57 / 142</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <section class="section container" aria-labelledby="rt-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="A forum where two people meet" id="rt-overview" />
+    <div class="grid rt-overview">
+      <div class="span-7 rt-overview__prose">
+        <p class="t-lg">{d.summary}</p>
+        <p>
+          The useful part for this page is the message path: a saved record first, then a push. Cursor history loads
+          below the row you are looking at, so a new message never shifts the page you are reading. Presence arrives as
+          its own event, and unread markers clear when the conversation is opened, not when a frame lands.
+        </p>
+        <dl class="rt-ledger">
+          <div class="rt-ledger__row">
+            <dt class="t-label">My part</dt>
+            <dd>Conversation query, first messaging flow, chat view, older-message loading, unread markers, first WebSocket endpoint and client.</dd>
+          </div>
+          <div class="rt-ledger__row">
+            <dt class="t-label">My teammate</dt>
+            <dd>NawraaSayed wrote the current WebSocket hub, the request limits and the registration events.</dd>
+          </div>
+          <div class="rt-ledger__row">
+            <dt class="t-label">History</dt>
+            <dd>before_id cursor · {PAGE_SIZE} rows per page · the smallest returned id is the next cursor</dd>
+          </div>
+          <div class="rt-ledger__row">
+            <dt class="t-label">Typing</dt>
+            <dd>No typing indicators. The README lists them as future work and the server has no event for them.</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="span-4 start-9 rt-overview__aside">
+        <div class="rt-card">
+          <p class="t-label rt-card__kicker">Case file</p>
+          <p class="rt-card__line"><span>Built</span><span>28 Jun – 17 Aug 2026</span></p>
+          <p class="rt-card__line"><span>Last push</span><span>1 Oct 2026</span></p>
+          <p class="rt-card__line"><span>Server</span><span>Go · SQLite · Gorilla WebSocket</span></p>
+          <p class="rt-card__line"><span>Hosted</span><span>No · local Go server</span></p>
+          <p class="rt-card__foot t-label">Evidence: repository history, README, source and blame</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid rt-metrics">
+      <MetricStat class="span-4" value="10" label="Messages returned per history page" status="verified" count={false} />
+      <MetricStat class="span-4" value="200" unit="ms" label="Scroll throttle, leading edge, 50 px from the top" status="verified" count={false} />
+      <MetricStat class="span-4" value="51" unit="of 87" label="Commits made by me in the shared repository" status="verified" />
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="rt-demo">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature simulation"
+      title="Two panes, one in-memory bus"
+      id="rt-demo"
+      mixed
+    />
+    <DemoFrame title="Forum simulation — synthetic clients" kind="simulation" resettable={true} id="rt-demo-frame">
+      <div class="rt-demo" data-rt-demo>
+        <div class="rt-banner">
+          <p class="rt-banner__chip">
+            <span class="rt-banner__tag t-label">Simulation</span>
+            <span>Browser simulation — no server.</span>
+          </p>
+          <ul class="rt-banner__transport t-mono" role="list">
+            <li>transport · in-memory</li>
+            <li><span data-rt-seq>{room.seq} frames</span></li>
+            <li>leading edge · {THROTTLE_MS} ms</li>
+          </ul>
+        </div>
+
+        <div class="rt-lanes">
+          {
+            panes.map(({ id, client, to, messages, window }) => (
+              <article
+                class="rt-client"
+                data-rt-client={id}
+                data-open={client.open ? 'true' : 'false'}
+                data-online={client.online ? 'true' : 'false'}
+                aria-labelledby={`rt-name-${id}`}
+              >
+                <header class="rt-client__head">
+                  <span class="rt-avatar" aria-hidden="true">
+                    <span class="rt-avatar__ring"></span>
+                    <span class="rt-avatar__initials">{client.name.split(' ').map((p) => p[0]).join('')}</span>
+                    <span class="rt-avatar__dot"></span>
+                  </span>
+                  <div class="rt-client__id">
+                    <p class="t-label">Client · {id}</p>
+                    <h3 class="rt-name" id={`rt-name-${id}`}>{client.name}</h3>
+                    <p class="rt-handle t-mono">@{client.handle} · {client.role}</p>
+                  </div>
+                  <div class="rt-client__actions">
+                    <button
+                      class="rt-presence"
+                      type="button"
+                      data-rt-presence
+                      aria-pressed={client.online ? 'true' : 'false'}
+                    >
+                      <span class="rt-presence__ring" aria-hidden="true"></span>
+                      <span class="visually-hidden">{client.name} presence: </span>
+                      <span data-rt-presence-label>{client.online ? 'Online' : 'Offline'}</span>
+                    </button>
+                    <button class="rt-pane-toggle" type="button" data-rt-toggle>
+                      <span data-rt-toggle-verb>Close</span> pane<span class="visually-hidden"> for {client.name}</span>
+                    </button>
+                    <span class="rt-unread" data-rt-unread hidden={client.unread === 0} aria-live="polite">
+                      {client.unread} unread
+                    </span>
+                  </div>
+                </header>
+
+                <div class="rt-inbox" data-rt-inbox>
+                  <p class="rt-inbox__title">Inbox · {to}</p>
+                  <p class="rt-inbox__count t-mono" data-rt-inbox-count>{client.unread} unread</p>
+                  <p class="rt-inbox__note" data-rt-inbox-note>
+                    {client.unread === 0 ? 'No new messages. This pane is closed.' : 'Messages wait here until you open the conversation.'}
+                  </p>
+                  <button class="rt-inbox__open" type="button" data-rt-open>Open conversation</button>
+                </div>
+
+                <div class="rt-convo" data-rt-convo>
+                  <div class="rt-convo__bar">
+                    <button class="rt-older" type="button" data-rt-older disabled={client.exhausted}>
+                      <span data-rt-older-label>{client.exhausted ? 'Start of history' : `Load older · ${PAGE_SIZE} per page`}</span>
+                    </button>
+                    <span class="rt-window t-mono" data-rt-window>{window}</span>
+                    <span class="rt-throttle t-mono" data-rt-throttle aria-live="polite">Leading edge · {THROTTLE_MS} ms</span>
+                  </div>
+
+                  <ol
+                    class="rt-messages"
+                    data-rt-messages
+                    tabindex="0"
+                    aria-label={`Messages between ${client.name} and ${to}`}
+                    set:html={messages}
+                  />
+
+                  <form class="rt-composer" data-rt-form>
+                    <label class="visually-hidden" for={`rt-input-${id}`}>Message to {to.split(' ')[0]} as {client.name.split(' ')[0]}</label>
+                    <input
+                      id={`rt-input-${id}`}
+                      class="rt-composer__input"
+                      data-rt-input
+                      type="text"
+                      name={`message-${id}`}
+                      autocomplete="off"
+                      maxlength="500"
+                      placeholder={`Write as ${client.name.split(' ')[0]}…`}
+                    />
+                    <button class="rt-composer__send" type="submit" data-rt-send>Send</button>
+                  </form>
+                  <p class="rt-client__note t-mono" data-rt-note aria-live="polite">
+                    {client.messages.length} rows loaded · {client.exhausted ? 'history start reached' : `cursor before_id=${client.cursor}`}
+                  </p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+
+        <section class="rt-log" aria-labelledby="rt-log-title">
+          <header class="rt-log__head">
+            <div>
+              <h4 class="rt-log__title" id="rt-log-title">Frame log</h4>
+              <p class="t-label">JSON lines · type, from, to, ts</p>
+            </div>
+            <button class="rt-log__clear t-mono" type="button" data-rt-clear>Clear log</button>
+          </header>
+          <ol class="rt-log__list" data-rt-frames aria-live="polite" aria-label="WebSocket frames in arrival order" set:html={framesHtml(room.frames)} />
+        </section>
+
+        <p class="rt-demo__hint">
+          Try: close a pane, send a message from the other one, and watch the badge. Or press <em>Load older</em> twice
+          quickly — the second request is dropped inside the 200 ms leading edge. Every action writes a JSON frame.
+        </p>
+      </div>
+      <Fragment slot="fallback">
+        <p>
+          This is a browser-only simulation of two forum clients. Without JavaScript the transcript above is readable
+          as text, but presence, unread badges, sending and cursor paging stay inert. No server is contacted.
+        </p>
+      </Fragment>
+      <Fragment slot="caption">
+        Synthetic users and messages · bus, throttle and frame log run in this tab · no typing indicators anywhere.
+      </Fragment>
+    </DemoFrame>
+  </section>
+
+  <section class="section container" aria-labelledby="rt-build">
+    <SectionHeader sheet={s(3)} kicker="What I built" title="The pane, the page and the wire" id="rt-build" mixed />
+    <div class="grid">
+      <div class="span-7 rt-build__prose prose" data-reveal="fade">
+        <Content />
+      </div>
+      <aside class="span-4 start-9 rt-contrib" aria-labelledby="rt-contrib-title">
+        <h3 class="t-label rt-contrib__title" id="rt-contrib-title">Contribution ledger</h3>
+        {
+          groups
+            .filter((g) => g.items.length > 0)
+            .map((g) => (
+              <div class="rt-contrib__group">
+                <h4 class="rt-contrib__head t-mono">{g.title}</h4>
+                <ul role="list">
+                  {g.items.map((c) => (
+                    <li>
+                      <p>{c.text}</p>
+                      <EvidenceChip kind={g.key === 'ai' ? 'ai' : c.status} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+        }
+        <p class="rt-contrib__note t-label">
+          The team section is deliberately explicit: the current hub is NawraaSayed's work, not mine.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="rt-notes">
+    <SectionHeader sheet={s(4)} kicker="Engineering notes" title="Four decisions that shaped it" id="rt-notes" mixed />
+    <div class="grid rt-notes">
+      <article class="span-3 rt-note">
+        <p class="t-mono rt-note__no">01</p>
+        <h3 class="rt-note__title">Persist, then push</h3>
+        <p>
+          The handler stores the message and returns the saved record to the sender. Both sides render the same id and
+          timestamp, so a retry cannot show a different bubble.
+        </p>
+        <p class="t-label">message path · sender and recipient share one record</p>
+      </article>
+      <article class="span-3 rt-note">
+        <p class="t-mono rt-note__no">02</p>
+        <h3 class="rt-note__title">Cursor, not offset</h3>
+        <p>
+          A page asks for the ten newest rows below <code>before_id</code> and reports the smallest id it sent. New
+          messages cannot shift an older page, and the client adds the height delta to <code>scrollTop</code>.
+        </p>
+        <p class="t-label">message_queries.go · message.js</p>
+      </article>
+      <article class="span-3 rt-note">
+        <p class="t-mono rt-note__no">03</p>
+        <h3 class="rt-note__title">One socket per user</h3>
+        <p>
+          A second tab replaces the first. On unregister the hub compares the connection instance before removing it,
+          so a stale socket cannot delete its replacement.
+        </p>
+        <p class="t-label">hub reconnect path · NawraaSayed's current hub</p>
+      </article>
+      <article class="span-3 rt-note">
+        <p class="t-mono rt-note__no">04</p>
+        <h3 class="rt-note__title">Throttle on the leading edge</h3>
+        <p>
+          The scroll handler fetches within 50 px of the top, at most once every 200 ms. A flick is one request, not a
+          burst. This demo shows the drop as a <code>throttled</code> frame.
+        </p>
+        <p class="t-label">message.js:250–284</p>
+      </article>
+    </div>
+
+    <div class="rt-arch">
+      <ArchitectureDiagram
+        graph={architecture}
+        id="rt-architecture"
+        title="Real-Time Forum message path"
+        caption="Redrawn from the repository's handlers, hub and message queries. The simulation keeps the same envelope."
+      />
+    </div>
+
+    <div class="rt-exclusions">
+      <p class="t-label">Out of scope on this page</p>
+      <ul role="list">
+        <li>No typing indicators — the server has no event for them.</li>
+        <li>No hosted app — the original needs a Go process and SQLite, so nothing is deployed here.</li>
+        <li>No real users, messages or moderation data. Both people and all twenty-four rows are invented.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="rt-links">
+    <SectionHeader sheet={s(5)} kicker="Links" title="Read the repository" id="rt-links" mixed />
+    <div class="grid rt-links">
+      <div class="span-7 rt-linkpanel">
+        <p class="t-label">Source · public repository</p>
+        <a class="rt-linkpanel__primary" href={d.repo?.url ?? '#'} target="_blank" rel="noopener noreferrer">
+          <span>github.com/hussainhht/real-time-forum</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <p>
+          There is no hosted version: the app needs a Go process with SQLite. The repository holds the handlers, the
+          hub and the browser chat script this page's simulation is modelled on.
+        </p>
+        <div class="cluster">
+          {d.repo && (
+            <Button href={d.repo.url} variant="secondary" icon="external" size="sm">
+              Repository on GitHub
+            </Button>
+          )}
+          <Button href="/work/" variant="link" size="sm">All projects</Button>
+        </div>
+      </div>
+      <div class="span-5 rt-linkpanel rt-linkpanel--quiet">
+        <p class="t-label">Build record</p>
+        <ul class="rt-figures" role="list">
+          {facts.map((f) => (
+            <li><span>{f.label}</span><span class="t-mono">{f.value}</span></li>
+          ))}
+        </ul>
+        <p class="t-label">No production data, credentials or private messages appear on this page.</p>
+      </div>
+    </div>
+
+    <div class="grid rt-evidence">
+      <div class="span-6">
+        <ScreenshotFrame
+          src={signInShot}
+          alt="Real-Time Forum sign-in screen with a paper-toned card and two fields"
+          caption="Sign-in screen · local production render"
+          source="real-time-forum @d41b03f"
+          index="RT-A"
+        />
+      </div>
+      <div class="span-5 start-8">
+        <ScreenshotFrame
+          src={notFoundShot}
+          alt="Real-Time Forum 404 page with a short error message"
+          caption="Not-found page · the app's own error route"
+          source="real-time-forum @d41b03f"
+          index="RT-B"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section container rt-next" aria-labelledby="rt-next-title">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="rt-next-title" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label rt-next__exit"><a href={withBase('/work/')}>← Exit to index</a></p>
+  </section>
+</WorldLayout>
+
+<script>
+  import { initForum } from '@/worlds/real-time-forum/forum';
+  initForum();
+</script>

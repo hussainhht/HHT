@@ -201,7 +201,7 @@ const visTests = GD_TEST_BREAKDOWN.filter((t) => t.group === 'visualiser').reduc
 
             <div class="gd-lab__transport" role="group" aria-label="Turn transport">
               <div class="gd-lab__transport-btns">
-                <button type="button" class="gd-btn" data-gd-prev aria-label="Previous turn">◀ Prev</button>
+                <button type="button" class="gd-btn" data-gd-prev aria-label="Prev turn">◀ Prev</button>
                 <button type="button" class="gd-btn gd-btn--primary" data-gd-play aria-pressed="false" aria-label="Play or pause match">
                   ▶ Play
                 </button>
@@ -262,7 +262,7 @@ const visTests = GD_TEST_BREAKDOWN.filter((t) => t.group === 'visualiser').reduc
             </div>
 
             <div class="gd-piece-inspect">
-              <div class="gd-piece-grid" data-gd-piece-grid aria-label="Current piece with padding"></div>
+              <div class="gd-piece-grid" data-gd-piece-grid role="img" aria-label="Current piece with padding"></div>
               <div class="gd-inspect-readout">
                 <span class="gd-inspect-readout__title">Candidate territory overlay</span>
                 <div class="gd-inspect-readout__stats">
