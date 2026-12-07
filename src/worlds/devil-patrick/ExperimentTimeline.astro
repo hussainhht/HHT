@@ -1,0 +1,365 @@
+---
+import { agents, leadCheckpoints, tasks } from '@/lib/data/devil-patrick/agents';
+import { bugs } from '@/lib/data/devil-patrick/bugs';
+import { duration, formatElapsed, milestones, plotWidth, plotX } from '@/lib/data/devil-patrick/timeline';
+import BugBar from './BugBar.astro';
+
+const laneHeight = 44;
+const plotHeight = agents.length * laneHeight;
+const hours = [1, 2, 3, 4, 5];
+---
+
+<dp-experiment class="dp-experiment">
+  <div class="dp-experiment__heading">
+    <div>
+      <p class="t-label">Elapsed time · H:MM:SS</p>
+      <p class="dp-experiment__clock" data-clock>0:00:00</p>
+    </div>
+    <p class="dp-experiment__milestone" data-milestone>Experiment start</p>
+    <button class="dp-experiment__play t-mono" data-play type="button" hidden>Play timeline</button>
+    <p class="visually-hidden" data-live aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <div class="dp-experiment__scrub" data-scrub hidden>
+    <label for="dp-elapsed" class="visually-hidden">Experiment elapsed time</label>
+    <input
+      id="dp-elapsed"
+      data-elapsed
+      type="range"
+      min="0"
+      max={duration}
+      value="0"
+      step="1"
+      aria-valuetext="0:00:00, Experiment start"
+    />
+  </div>
+
+  <div class="dp-experiment__grid">
+    <p class="t-label dp-experiment__role-heading">Agent role</p>
+    <div class="dp-experiment__axis t-mono" aria-hidden="true">
+      <span>0:00</span>
+      {hours.map((hour) => <span class="dp-experiment__hour" style={`left: ${(plotX(hour * 3600) / plotWidth) * 100}%`}>{hour}:00</span>)}
+      <span>5:12</span>
+    </div>
+    <ul role="list" class="dp-experiment__lanes">
+      {agents.map((agent) => (
+        <li>
+          <strong>{agent.role}</strong>
+          <span>{agent.model}</span>
+        </li>
+      ))}
+    </ul>
+    <svg
+      class="dp-experiment__plot"
+      viewBox={`0 0 ${plotWidth} ${plotHeight}`}
+      height={plotHeight}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Task intervals and lead checkpoints by agent role and time. The recorded tasks below give the exact offsets."
+    >
+      {agents.map((_, index) => (
+        <rect class="dp-experiment__row" x="0" y={index * laneHeight} width={plotWidth} height={laneHeight} />
+      ))}
+      <rect class="dp-experiment__elapsed" data-plot-elapsed x="0" y="0" width="0" height={plotHeight} />
+      {hours.map((hour) => {
+        const x = plotX(hour * 3600);
+        return <line class="dp-experiment__gridline" x1={x} x2={x} y1="0" y2={plotHeight} />;
+      })}
+      {milestones.map(({ elapsed }) => {
+        const x = plotX(elapsed);
+        return <line class="dp-experiment__marker" x1={x} x2={x} y1="0" y2={plotHeight} />;
+      })}
+      {tasks.map((task) => {
+        const y = agents.findIndex(({ id }) => id === task.agent) * laneHeight + laneHeight / 2;
+        return (
+          <line
+            class:list={['dp-experiment__task', { 'dp-experiment__task--blocked': task.blocked }]}
+            data-task-start={task.start}
+            data-task-end={task.end}
+            x1={plotX(task.start)}
+            x2={plotX(task.end)}
+            y1={y}
+            y2={y}
+          >
+            <title>{task.label} · {formatElapsed(task.start)} to {formatElapsed(task.end)}</title>
+          </line>
+        );
+      })}
+      {leadCheckpoints.map(({ elapsed, label }) => {
+        const x = plotX(elapsed);
+        return (
+          <line class="dp-experiment__checkpoint" x1={x} x2={x} y1={laneHeight / 2 - 5} y2={laneHeight / 2 + 5}>
+            <title>{label} · {formatElapsed(elapsed)}</title>
+          </line>
+        );
+      })}
+      <line class="dp-experiment__cursor" data-cursor x1="0" x2="0" y1="0" y2={plotHeight} />
+    </svg>
+  </div>
+
+  <ol class="dp-experiment__milestones" role="list" aria-label="Milestones">
+    {milestones.map(({ elapsed, time, label, note }) => (
+      <li>
+        <p data-static-milestone><strong class="t-mono">{time}</strong><span>{label}</span><small>{note}</small></p>
+        <button type="button" data-jump={elapsed} hidden>
+          <strong class="t-mono">{time}</strong><span>{label}</span><small>{note}</small>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <section class="dp-experiment__reports" aria-labelledby="dp-reports">
+    <div class="dp-experiment__reports-title">
+      <h3 id="dp-reports" class="t-label">Who found it by this point?</h3>
+      <p class="t-mono"><strong data-bug-total>0</strong> / {bugs.length} reports</p>
+    </div>
+    <BugBar elapsed={0} />
+  </section>
+
+  <details class="dp-experiment__ledger">
+    <summary>Recorded tasks</summary>
+    <p>Horizontal bars run from assignment to completion notice. Vertical ticks in the lead’s lane mark checkpoints.</p>
+    <ol role="list">
+      {tasks.map((task) => (
+        <li>
+          <span class="t-mono">{formatElapsed(task.start)}–{formatElapsed(task.end)}</span>
+          <span>
+            <strong>{agents.find(({ id }) => id === task.agent)?.role}</strong>
+            {task.label}
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p class="dp-experiment__checkpoint-title t-label">Lead checkpoints</p>
+    <ol role="list">
+      {leadCheckpoints.map(({ elapsed, label }) => (
+        <li><span class="t-mono">{formatElapsed(elapsed)}</span><span>{label}</span></li>
+      ))}
+    </ol>
+  </details>
+  <noscript><p class="dp-experiment__fallback">The plot shows the recorded task intervals. The complete report tally is in Findings.</p></noscript>
+</dp-experiment>
+
+<script>
+  import './experiment';
+</script>
+
+<style>
+  .dp-experiment {
+    --lane-size: 44px;
+    --lane-label: clamp(112px, 27vw, 220px);
+    --pad: clamp(12px, 2.5vw, 32px);
+    display: block;
+    padding: var(--pad);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .dp-experiment__heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .dp-experiment__clock {
+    margin-top: var(--s-1);
+    color: var(--dp-pink);
+    font: 500 clamp(1.65rem, 4.5vw, 3.25rem)/1 var(--font-mono);
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-experiment__milestone {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .dp-experiment__play {
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: var(--fs-mono);
+  }
+
+  .dp-experiment__play:hover {
+    border-color: var(--dp-pink);
+  }
+
+  .dp-experiment__scrub {
+    margin-block: var(--s-3) var(--s-4);
+    margin-inline-start: var(--lane-label);
+  }
+
+  input[type='range'] {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--dp-pink);
+    cursor: ew-resize;
+  }
+
+  .dp-experiment__grid {
+    display: grid;
+    grid-template-columns: var(--lane-label) minmax(0, 1fr);
+    margin-block-start: var(--s-4);
+    border-block: 1px solid var(--line-strong);
+  }
+
+  .dp-experiment__role-heading,
+  .dp-experiment__axis {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    padding-inline: var(--s-2);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .dp-experiment__axis {
+    position: relative;
+    justify-content: space-between;
+    border-inline-start: 1px solid var(--line-strong);
+    font-size: var(--fs-mono);
+    color: var(--muted);
+  }
+
+  .dp-experiment__hour {
+    display: none;
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  .dp-experiment__lanes li {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: var(--lane-size);
+    padding-inline: var(--s-2);
+    border-bottom: 1px solid var(--line);
+    line-height: 1.15;
+  }
+
+  .dp-experiment__lanes strong {
+    font-size: clamp(0.67rem, 1.45vw, 0.875rem);
+    font-weight: 600;
+  }
+
+  .dp-experiment__lanes span {
+    margin-top: 2px;
+    color: var(--muted);
+    font: 400 clamp(0.59rem, 1.2vw, 0.72rem)/1.15 var(--font-mono);
+  }
+
+  .dp-experiment__plot {
+    display: block;
+    width: 100%;
+    border-inline-start: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .dp-experiment__plot line,
+  .dp-experiment__row {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .dp-experiment__row { fill: transparent; stroke: var(--line); }
+  .dp-experiment__elapsed { fill: var(--dp-pink); opacity: 0.065; }
+  .dp-experiment__gridline { stroke: var(--line-strong); }
+  .dp-experiment__marker { stroke: var(--dp-pink); opacity: 0.5; stroke-dasharray: 3 6; }
+  .dp-experiment__task { stroke: var(--dp-sea); stroke-width: 6; stroke-linecap: square; }
+  .dp-experiment__task[data-state='complete'] { stroke: var(--dp-pink); }
+  .dp-experiment__task[data-state='active'] { stroke: var(--dp-yellow); stroke-width: 10; }
+  .dp-experiment__task--blocked { stroke: var(--dp-red); }
+  .dp-experiment__task--blocked[data-state] { stroke: var(--dp-red); }
+  .dp-experiment__checkpoint { stroke: var(--dp-sand); stroke-width: 2; }
+  .dp-experiment__cursor { stroke: var(--dp-pink); stroke-width: 2; }
+
+  .dp-experiment__milestones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: var(--s-3);
+    background: var(--line-strong);
+    border: 1px solid var(--line-strong);
+  }
+
+  .dp-experiment__milestones li > :not([hidden]) {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    padding: var(--s-3);
+    text-align: left;
+    font-size: var(--fs-sm);
+    background: var(--bg);
+  }
+
+  .dp-experiment__milestones button:not([hidden]):is(:hover, [aria-current='step']) {
+    background: var(--surface-2);
+  }
+
+  .dp-experiment__milestones button[aria-current='step'] {
+    box-shadow: inset 0 2px var(--dp-pink);
+  }
+
+  .dp-experiment__milestones strong { color: var(--dp-pink); font-size: 1.125rem; }
+  .dp-experiment__milestones small { color: var(--muted); font-size: var(--fs-mono); }
+
+  .dp-experiment__reports {
+    display: grid;
+    gap: var(--s-3);
+    margin-block: var(--s-5);
+  }
+
+  .dp-experiment__reports-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .dp-experiment__reports-title strong { color: var(--dp-pink); }
+
+  .dp-experiment__ledger {
+    border-top: 1px solid var(--line-strong);
+    font-size: var(--fs-sm);
+  }
+
+  .dp-experiment__ledger summary {
+    min-height: 44px;
+    padding-block: var(--s-3);
+    cursor: pointer;
+  }
+
+  .dp-experiment__ledger p,
+  .dp-experiment__fallback { color: var(--muted); }
+
+  .dp-experiment__ledger ol { margin-top: var(--s-3); }
+
+  .dp-experiment__checkpoint-title { margin-top: var(--s-5); }
+
+  .dp-experiment__ledger li {
+    display: grid;
+    gap: var(--s-1) var(--s-4);
+    padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+
+  .dp-experiment__ledger li > span:first-child { color: var(--dp-pink); font-size: var(--fs-mono); }
+  .dp-experiment__ledger li strong { display: block; }
+
+  @media (min-width: 700px) {
+    .dp-experiment__heading { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .dp-experiment__milestone { grid-column: auto; grid-row: auto; margin-inline-start: var(--s-4); }
+    .dp-experiment__hour:not(:nth-last-child(2)) { display: block; }
+    .dp-experiment__milestones { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dp-experiment__ledger li { grid-template-columns: 17ch minmax(0, 1fr); }
+  }
+</style>

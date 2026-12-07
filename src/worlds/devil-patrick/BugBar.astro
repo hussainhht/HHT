@@ -1,0 +1,67 @@
+---
+import { bugCategories, bugCountsAt, bugs } from '@/lib/data/devil-patrick/bugs';
+
+interface Props {
+  elapsed: number;
+}
+const counts = bugCountsAt(Astro.props.elapsed);
+---
+
+<div class="dp-bug-bar">
+  <div class="dp-bug-bar__track" aria-hidden="true">
+    {bugCategories.map(({ id }) => (
+      <span data-segment={id} style={`width: ${(counts[id] / bugs.length) * 100}%`}></span>
+    ))}
+  </div>
+  <ul class="dp-bug-bar__key" role="list">
+    {bugCategories.map(({ id, label }) => (
+      <li>
+        <span class="dp-bug-bar__swatch" data-category={id} aria-hidden="true"></span>
+        <strong data-count-for={id}>{counts[id]}</strong>
+        <span>{label}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .dp-bug-bar {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .dp-bug-bar__track {
+    display: flex;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .dp-bug-bar__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  .dp-bug-bar__key li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dp-bug-bar__key strong {
+    color: var(--fg);
+    font-family: var(--font-mono);
+  }
+
+  .dp-bug-bar__swatch {
+    width: 8px;
+    height: 8px;
+  }
+
+  [data-category='different'], [data-segment='different'] { background: var(--dp-pink); }
+  [data-category='same'], [data-segment='same'] { background: var(--dp-sea); }
+  [data-category='process'], [data-segment='process'] { background: var(--dp-sand); }
+</style>

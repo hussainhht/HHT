@@ -1,0 +1,374 @@
+[data-world='devil-patrick'] main {
+  --dp-pink: #f59ab8;
+  --dp-deep-pink: #c2507a;
+  --dp-ink: #2a1030;
+  --dp-yellow: #ffe14d;
+  --dp-red: #ff3b3b;
+  --dp-sea: #2fa6d6;
+  --dp-sand: #f3dca6;
+  --dp-artifact-font: 'Fredoka Variable', system-ui, sans-serif;
+}
+
+[data-world='devil-patrick'] .dp-hero {
+  padding-block: clamp(36px, 6.5vw, 96px) clamp(32px, 5vw, 72px);
+}
+
+[data-world='devil-patrick'] .dp-hero__grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 4.2vw, 64px);
+  margin-bottom: clamp(24px, 3.8vw, 56px);
+}
+
+[data-world='devil-patrick'] .dp-hero__copy {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+[data-world='devil-patrick'] .dp-hero__meta {
+  color: var(--muted);
+}
+
+[data-world='devil-patrick'] .dp-hero__meta span {
+  color: var(--accent-text);
+}
+
+[data-world='devil-patrick'] .dp-hero__title {
+  max-width: 8ch;
+  margin-block: clamp(12px, 2vw, 26px) var(--s-3);
+  color: var(--dp-pink);
+  font: 400 clamp(4.15rem, 18vw, 6.25rem)/0.83 'Luckiest Guy', fantasy;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+[data-world='devil-patrick'] .dp-hero__lede {
+  margin-bottom: var(--s-4);
+  font-size: clamp(1.125rem, 2.1vw, 1.875rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+[data-world='devil-patrick'] .dp-artifact {
+  min-width: 0;
+  padding: clamp(6px, 1.2vw, 16px);
+  border: 1px solid var(--dp-deep-pink);
+  background: var(--dp-ink);
+}
+
+[data-world='devil-patrick'] .dp-artifact__body {
+  position: relative;
+  color: var(--dp-yellow);
+  border: 1px solid var(--dp-deep-pink);
+}
+
+[data-world='devil-patrick'] .dp-artifact__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-world='devil-patrick'] .dp-artifact__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-4);
+  padding: var(--s-2) var(--s-1) 0;
+  color: var(--dp-sand);
+}
+
+[data-world='devil-patrick'] .dp-artifact__caption strong {
+  font: 550 clamp(1.15rem, 2.1vw, 1.75rem)/1.1 var(--dp-artifact-font);
+}
+
+[data-world='devil-patrick'] .dp-artifact__caption a,
+[data-world='devil-patrick'] .dp-source {
+  font: 400 var(--fs-mono)/1.4 var(--font-mono);
+  text-underline-offset: 0.2em;
+}
+
+[data-world='devil-patrick'] .dp-artifact__caption a {
+  color: var(--dp-pink);
+  text-decoration-color: currentColor;
+}
+
+[data-world='devil-patrick'] .dp-section {
+  padding-block: clamp(44px, 6vw, 90px);
+}
+
+[data-world='devil-patrick'] .dp-section-heading {
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+[data-world='devil-patrick'] .dp-reading {
+  display: grid;
+  align-items: start;
+  gap: clamp(24px, 4vw, 64px);
+}
+
+[data-world='devil-patrick'] .dp-reading--below {
+  margin-top: clamp(24px, 4vw, 64px);
+}
+
+[data-world='devil-patrick'] .dp-prose {
+  max-width: 68ch;
+}
+
+[data-world='devil-patrick'] .dp-prose > * + * {
+  margin-top: var(--s-4);
+}
+
+[data-world='devil-patrick'] .dp-note {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+  padding: clamp(var(--s-4), 2.5vw, var(--s-6));
+  border-inline-start: 2px solid var(--dp-deep-pink);
+  background-color: var(--surface);
+}
+
+[data-world='devil-patrick'] .dp-note > p {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+[data-world='devil-patrick'] .dp-ruled {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[data-world='devil-patrick'] .dp-roles {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+
+[data-world='devil-patrick'] .dp-roles dt {
+  font-weight: 650;
+}
+
+[data-world='devil-patrick'] .dp-roles dd,
+[data-world='devil-patrick'] .dp-resource-notes dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+[data-world='devil-patrick'] .dp-roles dd {
+  font-size: var(--fs-sm);
+}
+
+[data-world='devil-patrick'] .dp-section-intro {
+  max-width: 70ch;
+  margin-bottom: var(--s-4);
+}
+
+[data-world='devil-patrick'] .dp-inline-chip {
+  margin-bottom: var(--s-4);
+}
+
+[data-world='devil-patrick'] .dp-trailing-chip {
+  margin-top: var(--s-4);
+}
+
+[data-world='devil-patrick'] .dp-finding {
+  display: grid;
+  align-items: center;
+  gap: var(--s-6) clamp(24px, 5vw, 72px);
+  padding: clamp(var(--s-5), 4vw, var(--s-8));
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+}
+
+[data-world='devil-patrick'] .dp-finding__figure {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+[data-world='devil-patrick'] .dp-finding__figure strong {
+  color: var(--dp-pink);
+  font-size: clamp(4rem, 9.5vw, 9rem);
+  font-weight: 800;
+  font-stretch: var(--stretch-condensed);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+[data-world='devil-patrick'] .dp-finding__figure span,
+[data-world='devil-patrick'] .dp-source {
+  color: var(--dp-pink);
+}
+
+[data-world='devil-patrick'] .dp-finding__chart {
+  display: grid;
+  gap: var(--s-3);
+}
+
+[data-world='devil-patrick'] .dp-finding__chart > p {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+[data-world='devil-patrick'] .dp-finding__chart small,
+[data-world='devil-patrick'] .dp-bug-notes small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+[data-world='devil-patrick'] .dp-bug-notes {
+  padding: var(--s-4);
+  border: 1px solid var(--line-strong);
+}
+
+[data-world='devil-patrick'] .dp-bug-notes > div {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line-strong);
+  font-size: var(--fs-sm);
+}
+
+[data-world='devil-patrick'] .dp-bug-notes__id {
+  color: var(--dp-pink);
+}
+
+[data-world='devil-patrick'] .dp-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin-bottom: var(--s-6);
+}
+
+[data-world='devil-patrick'] .dp-resource-notes {
+  margin: 0;
+  padding-inline: clamp(var(--s-4), 4vw, var(--s-7));
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+}
+
+[data-world='devil-patrick'] .dp-resource-notes > div {
+  display: grid;
+  gap: var(--s-2) var(--s-5);
+  padding-block: clamp(var(--s-4), 2.7vw, var(--s-6));
+}
+
+[data-world='devil-patrick'] .dp-resource-notes > div + div {
+  border-top: 1px solid var(--line-strong);
+}
+
+[data-world='devil-patrick'] .dp-resource-notes dt {
+  color: var(--dp-pink);
+  font: 500 var(--fs-sm)/1.5 var(--font-mono);
+}
+
+[data-world='devil-patrick'] .dp-gallery {
+  display: grid;
+  align-items: start;
+  gap: var(--s-5);
+}
+
+[data-world='devil-patrick'] .dp-gallery__item {
+  min-width: 0;
+}
+
+[data-world='devil-patrick'] .dp-source {
+  display: inline-block;
+  margin-top: var(--s-2);
+}
+
+[data-world='devil-patrick'] .dp-play {
+  --fg: var(--dp-ink);
+  --line-strong: rgb(42 16 48 / 0.42);
+  display: grid;
+  justify-items: start;
+  align-items: end;
+  gap: var(--s-5);
+  padding: clamp(var(--s-5), 5vw, var(--s-9));
+  border: 1px solid var(--dp-yellow);
+  border-left: clamp(6px, 1vw, 12px) solid var(--dp-deep-pink);
+  color: var(--fg);
+  background: var(--dp-yellow);
+}
+
+[data-world='devil-patrick'] .dp-play__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+}
+
+[data-world='devil-patrick'] .dp-play__label {
+  font: 550 var(--fs-lg)/1.2 var(--dp-artifact-font);
+}
+
+[data-world='devil-patrick'] .dp-play h2 {
+  font-size: clamp(2.25rem, 6.3vw, 6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+[data-world='devil-patrick'] .dp-play__button {
+  min-height: 58px;
+  background: var(--dp-ink);
+  color: var(--dp-yellow);
+}
+
+[data-world='devil-patrick'] .dp-play__button:focus-visible {
+  outline-color: var(--dp-ink);
+}
+
+[data-world='devil-patrick'] .dp-links {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+[data-world='devil-patrick'] .dp-next {
+  padding-bottom: clamp(64px, 8vw, 128px);
+}
+
+@media (min-width: 640px) {
+  [data-world='devil-patrick'] .dp-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  [data-world='devil-patrick'] .dp-resource-notes > div {
+    grid-template-columns: minmax(110px, 0.25fr) minmax(0, 1fr);
+  }
+
+  [data-world='devil-patrick'] .dp-finding {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  [data-world='devil-patrick'] .dp-hero__grid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  [data-world='devil-patrick'] .dp-hero__title {
+    font-size: clamp(3.5rem, 8.9vw, 9.75rem);
+  }
+
+  [data-world='devil-patrick'] .dp-reading {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  [data-world='devil-patrick'] .dp-gallery {
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  }
+
+  [data-world='devil-patrick'] .dp-gallery__item:first-child {
+    grid-row: span 2;
+  }
+
+  [data-world='devil-patrick'] .dp-play {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
