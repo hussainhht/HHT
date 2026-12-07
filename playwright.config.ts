@@ -5,7 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * BASE_PATH is honoured so the same suite can validate the GitHub Pages (/HHT/) build.
  */
 const PORT = Number(process.env.E2E_PORT ?? 4321);
-const rawBase = process.env.BASE_PATH ?? '/';
+// E2E_SUBPATH=1 → build + test the GitHub Pages variant under /HHT/ (env-safe on Git Bash).
+const rawBase = process.env.E2E_SUBPATH === '1' ? '/HHT' : (process.env.BASE_PATH ?? '/');
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 export default defineConfig({
@@ -33,8 +34,10 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npx astro preview --port ${PORT}`,
     url: `http://localhost:${PORT}${base}`,
-    reuseExistingServer: !process.env.CI,
+    // Never silently test a stale build: reuse only when explicitly asked (E2E_REUSE=1).
+    reuseExistingServer: process.env.E2E_REUSE === '1',
     timeout: 240_000,
+    env: { BASE_PATH: base },
     stdout: 'ignore',
     stderr: 'pipe',
   },
