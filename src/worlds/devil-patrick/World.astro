@@ -1,0 +1,291 @@
+---
+import { Picture } from 'astro:assets';
+import '@fontsource/luckiest-guy/latin-400.css';
+import '@fontsource-variable/fredoka';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import Button from '@/components/Button.astro';
+import Crosshair from '@/components/Crosshair.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import coralRow from '@/assets/projects/devil-patrick/coral-row-gameplay.jpg';
+import titleScreen from '@/assets/projects/devil-patrick/title-screen-desktop.jpg';
+import devilMode from '@/assets/projects/devil-patrick/devil-mode-gameplay.jpg';
+import settingsScreen from '@/assets/projects/devil-patrick/settings-screen.jpg';
+import manifest from '@/assets/projects/manifest.json';
+import { agents } from '@/lib/data/devil-patrick/agents';
+import { bugCountsAt, bugs, notableBugs } from '@/lib/data/devil-patrick/bugs';
+import { passedStages, testStages } from '@/lib/data/devil-patrick/test-evidence';
+import { duration } from '@/lib/data/devil-patrick/timeline';
+import { projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import BugBar from './BugBar.astro';
+import ExperimentTimeline from './ExperimentTimeline.astro';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const repo = d.repo?.visibility === 'public' ? d.repo.url : undefined;
+const evidenceRoot = repo && `${repo}/blob/b5394a4`;
+const acceptedSuite = 'research/evidence/test-outputs/run-all_2026-12-05T17-27-53-946Z_summary.json';
+const audit = 'research/audit/FINAL_INDEPENDENT_AUDIT.md';
+const bugLedger = 'research/BUG_REPORT.csv';
+
+// This entry's body is plain paragraphs under level-two headings. Keep the prose in the
+// collection and place each section alongside the corresponding world-specific evidence.
+const body = new Map(
+  (project.body ?? '').split(/^## /m).slice(1).map((section) => {
+    const [heading = '', ...paragraphs] = section.trim().split(/\r?\n/);
+    return [heading, paragraphs.join('\n').trim().split(/\n\s*\n/)];
+  }),
+);
+const paragraphs = (heading: string) => {
+  const content = body.get(heading);
+  if (!content?.[0]) throw new Error(`Devil Patrick is missing its "${heading}" content section.`);
+  return content;
+};
+
+const heroImage = manifest.find(({ slug, file }) => slug === project.id && file === 'coral-row-gameplay.jpg');
+const gallery = [
+  { file: 'title-screen-desktop.jpg', image: titleScreen, source: 'Public build' },
+  { file: 'devil-mode-gameplay.jpg', image: devilMode, source: 'Independent audit' },
+  { file: 'settings-screen.jpg', image: settingsScreen, source: 'Independent audit' },
+].map((shot) => {
+  const meta = manifest.find(({ slug, file }) => slug === project.id && file === shot.file);
+  if (!meta) throw new Error(`Devil Patrick asset manifest is missing ${shot.file}.`);
+  return { ...shot, alt: meta.alt, caption: meta.caption, evidence: meta.source.split(' (Playwright')[0] };
+});
+if (!heroImage) throw new Error('Devil Patrick asset manifest is missing the Coral Row capture.');
+
+const totals = bugCountsAt(duration);
+const crossModelShare = Math.round((100 * totals.different) / totals.total);
+const checkGroups = [testStages.unit, testStages.gameplay, testStages.ui, testStages.regression];
+const rows = [
+  { label: 'Role', value: 'Experiment designer & spec author' },
+  { label: 'Implementation', value: 'One AI lead + five AI delegates' },
+  { label: 'Run date', value: '5 December 2026' },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Study design', value: 'Single exploratory run' },
+  ...(repo ? [{ label: 'Record', value: 'Public research repository', href: repo }] : []),
+  ...(d.liveDemo ? [{ label: 'Release', value: 'Public game', href: d.liveDemo.url }] : []),
+];
+---
+
+<WorldLayout
+  slug={project.id}
+  name={d.name}
+  theme={{ accent2: '#EF4444' }}
+  title={d.name}
+  description={d.summary}
+>
+  <section class="dp-hero container" aria-labelledby="dp-title">
+    <div class="dp-hero__grid">
+      <div class="dp-hero__copy">
+        <p class="t-label dp-hero__meta"><span>DP-00</span> / AI development research</p>
+        <h1 id="dp-title" class="dp-hero__title">{d.name}</h1>
+        <p class="dp-hero__lede">One spec. Six models.<br />A playable game.</p>
+        <EvidenceChip kind="ai" />
+      </div>
+      <figure class="dp-artifact">
+        <div class="dp-artifact__body">
+          <Crosshair pos="tl" />
+          <Crosshair pos="br" />
+          <Picture
+            src={coralRow}
+            alt={heroImage.alt}
+            formats={['avif', 'webp']}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 1440px) 735px, (min-width: 900px) 54vw, 92vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <figcaption class="dp-artifact__caption">
+          <strong>Coral Row</strong>
+          <a href={heroImage.source}>Independent audit capture <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+    </div>
+    <TitleBlock rows={rows} title="Experiment record" sheet={position} cols={4} />
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-overview">
+    <SectionHeader class="dp-section-heading" sheet="DP-01" kicker="Overview" title="What can one spec set in motion?" id="dp-overview" mixed />
+    <div class="dp-reading">
+      <div class="dp-prose">
+        {paragraphs('Overview').map((paragraph) => <p>{paragraph}</p>)}
+        <EvidenceChip kind="ai" />
+      </div>
+      <aside class="dp-note dp-ruled">
+        <h3 class="t-label">The research question</h3>
+        <p>Can a lead AI plan, build, test and document a 3D browser game while coordinating other models?</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-method">
+    <SectionHeader class="dp-section-heading" sheet="DP-02" kicker="Methodology" title="One prompt, then a stop decision" id="dp-method" mixed />
+    <div class="dp-reading">
+      <div class="dp-prose">
+        {paragraphs('What I built').map((paragraph) => <p>{paragraph}</p>)}
+        {paragraphs('Process & leadership').map((paragraph) => <p>{paragraph}</p>)}
+        <EvidenceChip kind="ai" />
+      </div>
+      <aside class="dp-note dp-ruled">
+        <h3 class="t-label">Who did what</h3>
+        <dl class="dp-roles">
+          <div><dt>Hussain Ali Hassan</dt><dd>Designed the experiment, wrote the specification and made the stop decision.</dd></div>
+          <div><dt>{agents[0].model}</dt><dd>Led the run, implemented the game and coordinated the delegates.</dd></div>
+          <div><dt>{agents[1].model}</dt><dd>Set the audit rubric before the build and independently checked checkpoints.</dd></div>
+        </dl>
+        <EvidenceChip kind="ai" />
+      </aside>
+    </div>
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-timeline">
+    <SectionHeader class="dp-section-heading" sheet="DP-03" kicker="Timeline" title="From prompt to close-out" id="dp-timeline" mixed />
+    <p class="dp-section-intro">Drag the slider or pick a milestone. Use the arrow keys to step by one minute, or Home and End to jump to the start or close-out. Bug counts follow the 35-report research snapshot.</p>
+    <EvidenceChip kind="ai" class="dp-inline-chip" />
+    <ExperimentTimeline />
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-findings">
+    <SectionHeader class="dp-section-heading" sheet="DP-04" kicker="Findings" title="Who found the bugs?" id="dp-findings" mixed />
+    <div class="dp-finding dp-ruled">
+      <p class="dp-finding__figure"><strong>{crossModelShare}%</strong><span class="t-mono">{totals.different} of {totals.total} reports</span></p>
+      <div class="dp-finding__chart">
+        <p>First reported by a model other than the author.</p>
+        <BugBar elapsed={duration} />
+        <small>The latest ledger has 43 reports. This chart uses the 35-report cohort from the published analysis.</small>
+      </div>
+    </div>
+    <div class="dp-reading dp-reading--below">
+      <div class="dp-prose">
+        {paragraphs('Engineering challenges').map((paragraph) => <p>{paragraph}</p>)}
+        <EvidenceChip kind="ai" />
+      </div>
+      <aside class="dp-bug-notes" aria-labelledby="dp-notable-bugs">
+        <h3 class="t-label" id="dp-notable-bugs">Notable bugs</h3>
+        {notableBugs.map(({ id, title, detail }) => {
+          const row = bugs.find(([bugId]) => bugId === id);
+          const reporter = agents.find(({ id: modelId }) => modelId === row?.[2]);
+          const author = agents.find(({ id: modelId }) => modelId === row?.[3]);
+          return (
+            <div>
+              <p class="t-label dp-bug-notes__id">{id}</p>
+              <h4>{title}</h4>
+              <p>{detail}</p>
+              <small>Reporter · {reporter?.model}<br />Author · {author?.model}</small>
+            </div>
+          );
+        })}
+      </aside>
+    </div>
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-tests">
+    <SectionHeader class="dp-section-heading" sheet="DP-05" kicker="Test evidence" title="The accepted build passed nine stages" id="dp-tests" mixed />
+    <div class="dp-metrics">
+      {checkGroups.map(({ label, checks }) => <MetricStat value={String(checks)} label={`${label} checks`} count={false} />)}
+      <MetricStat value={String(passedStages)} label="Stages passed" unit={`/ ${Object.keys(testStages).length}`} count={false} />
+    </div>
+    <div class="dp-prose">
+      {paragraphs('Outcome').map((paragraph) => <p>{paragraph}</p>)}
+      <p>The saved suite also covered the build, a smoke test, a leak probe and two audio stages.</p>
+      <div class="cluster">
+        <EvidenceChip kind="ai" />
+        {evidenceRoot && <a href={`${evidenceRoot}/${acceptedSuite}`}>Saved run · 01bebb7</a>}
+      </div>
+    </div>
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-resources">
+    <SectionHeader class="dp-section-heading" sheet="DP-06" kicker="Resource notes" title="A partial measurement record" id="dp-resources" mixed />
+    <dl class="dp-resource-notes dp-ruled">
+      <div>
+        <dt>Token usage</dt>
+        <dd>Local logs recorded 553,601 output tokens for the lead through 16:16 UTC, including thinking. Most of the measured input came from cache reads. The record covers four Codex tasks and one Sonnet task. Gemini counts were unavailable.</dd>
+      </div>
+      <div>
+        <dt>Spend</dt>
+        <dd>The run recorded no new purchases or top-ups. It used existing subscriptions, and the study did not calculate an API-price equivalent.</dd>
+      </div>
+      <div>
+        <dt>Hardware</dt>
+        <dd>The accepted build averaged 59.3 fps in a 300-second production soak on one Windows laptop with a Ryzen 7 5700U and integrated Radeon graphics. This was a measured run on that machine.</dd>
+      </div>
+    </dl>
+    <EvidenceChip kind="ai" class="dp-trailing-chip" />
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-limitations">
+    <SectionHeader class="dp-section-heading" sheet="DP-07" kicker="Limitations" title="A single exploratory run" id="dp-limitations" mixed />
+    <div class="dp-prose">
+      {paragraphs('Lessons').map((paragraph) => <p>{paragraph}</p>)}
+      <EvidenceChip kind="ai" />
+    </div>
+  </section>
+
+  <section class="dp-section container" aria-labelledby="dp-screens">
+    <SectionHeader class="dp-section-heading" sheet="DP-08" kicker="Screenshots" title="The game in frames" id="dp-screens" mixed />
+    <EvidenceChip kind="ai" class="dp-inline-chip" />
+    <div class="dp-gallery">
+      {gallery.map((shot, index) => (
+        <div class="dp-gallery__item">
+          <ScreenshotFrame
+            src={shot.image}
+            alt={shot.alt}
+            caption={shot.caption}
+            source={shot.source}
+            sizes={index === 0 ? '(min-width: 900px) 58vw, 90vw' : '(min-width: 900px) 34vw, 90vw'}
+          />
+          {shot.evidence && <a class="dp-source t-mono" href={shot.evidence}>View source <span aria-hidden="true">↗</span></a>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {d.liveDemo && (
+    <section class="dp-section container" aria-labelledby="dp-play">
+      <div class="dp-play">
+        <div class="dp-play__copy">
+          <p class="dp-play__label">Public release</p>
+          <h2 id="dp-play">Explore Coral Row</h2>
+          <p>Touch controls were added after the experiment.</p>
+          <EvidenceChip kind="ai" />
+        </div>
+        <Button href={d.liveDemo.url} class="dp-play__button" variant="secondary">Play the game</Button>
+      </div>
+    </section>
+  )}
+
+  {repo && evidenceRoot && (
+    <section class="dp-section container" aria-labelledby="dp-links">
+      <SectionHeader class="dp-section-heading" sheet="DP-09" kicker="Links" title="Read the experiment record" id="dp-links" mixed />
+      <EvidenceChip kind="ai" class="dp-inline-chip" />
+      <ul class="dp-links" role="list">
+        <li><Button href={repo} variant="link">Repository and README</Button></li>
+        <li><Button href={`${evidenceRoot}/research/FINAL_EXPERIMENT_REPORT.md`} variant="link">Final experiment report</Button></li>
+        <li><Button href={`${evidenceRoot}/${audit}`} variant="link">Independent audit</Button></li>
+        <li><Button href={`${evidenceRoot}/${bugLedger}`} variant="link">Bug ledger</Button></li>
+        <li><Button href={`${evidenceRoot}/POST_EXPERIMENT_UPDATES.md`} variant="link">Post-experiment release notes</Button></li>
+      </ul>
+    </section>
+  )}
+
+  <section class="dp-section dp-next container" aria-labelledby="dp-next">
+    <SectionHeader class="dp-section-heading" sheet="DP-10" kicker="Next project" title={next?.data.name ?? 'Back to the index'} id="dp-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Explore {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+    </div>
+  </section>
+</WorldLayout>
