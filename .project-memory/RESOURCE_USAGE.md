@@ -44,10 +44,13 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | **failed: Antigravity third-party (Claude) weekly quota exhausted (resets in ~159 h)** after ~4.5k uncommitted lines; leader committed WIP 53033f8 and handed over to W-GU2 |
 | W-GU2 | Claude Sonnet 5.5 (high), worktree | done — excellent: fixed inherited dark-on-dark + 183 px overflow, moved index to a Web Worker, built LinearLab; 30/30 e2e per world; found the world-theme specificity bug |
 | W-DP | Codex GPT-6.2 Sol (high), worktree | done — strong; 10/10 e2e (agent); surfaced flaky RAG timing test (leader fixed) |
-| W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
+| W-T2a | OpenCode Big Pickle, worktree | **ended without a result** but both worlds were substantially built; leader removed scratch files, committed (05da473), merged master, fixed RT axe (label/contrast), a wrong figure (handler 57/85 → 57/142 lines) and the Personal chip on a team project; 28/28 e2e; merged 5f52906. Big Pickle: good UI, does not finish (no commit/handoff) |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | done — excellent: goldens from real Go 1.24.2 binary, exact output parity on 8 maps, 48 tests (first launch rejected: OpenCode accepts only option `variant`) |
 | W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | done — good; 8/8 e2e (agent) |
 | W-NP | Codex GPT-6.2 Sol (high), worktree | **failed twice at start (API 400 Bad Request)**, no work produced → reassigned to W-NP2. Codex 400s now 4 total (R2, R3, W-NP×2); W-SN/W-DP/AG1b succeeded. Treat Codex as intermittent. |
-| W-NP2 | Antigravity Gemini 4 Carbon (high), worktree | running — Null Pointer world (first task for this model) |
+| W-NP2 | Antigravity Gemini 4 Carbon (high), worktree | **Antigravity Gemini individual quota reached** (resets ~3h40m) right after finishing the world, before commit/handoff. Leader committed (dbe0c8f), ran gates (check 0/0, 12 unit, 9/9 e2e), reviewed folds, merged 1e33b4e. Gemini Carbon: strong UI |
 | W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | **stopped without a result** after budget + helpers (no world); leader committed WIP ecfd338 → W-LM2. DeepSeek: excellent for pure logic (OC1, OC3), not yet for UI |
-| W-LM2 | Antigravity Gemini 4 Neon (high), worktree | running — finish Lem-in 3D world |
+| W-LM2 | Antigravity Gemini 4 Neon (high), worktree | **Antigravity Gemini individual quota reached** mid-task (budget/helpers only, no world); leader committed 5b86725 → W-LM3 |
+| P1 | Antigravity Gemini 4 Hydrogen (high), worktree | **Antigravity Gemini individual quota reached** mid-task (Match Lab extracted to Lab.astro, Motion Lab helpers); leader committed 2746cc2 → P2 |
+| W-LM3 | Codex GPT-6.2 Sol (high), worktree | running — Lem-in 3D world from W-LM2 WIP (Gemini out; Codex has a separate quota) |
+| P2 | Claude Sonnet 5.5 (high), worktree | running — Engineering Playground from P1 WIP (quality-critical page) |
