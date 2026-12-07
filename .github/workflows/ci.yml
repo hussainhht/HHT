@@ -1,8 +1,8 @@
 name: CI
 
+# Runs on pull requests and on demand only (not on every push), so frequent pushes to the
+# private repository do not consume the account's Actions minutes.
 on:
-  push:
-    branches: [master, main]
   pull_request:
   workflow_dispatch:
 

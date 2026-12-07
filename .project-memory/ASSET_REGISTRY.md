@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Asset Registry
 
 Every external or generated asset that ships in `src/` or `public/` is recorded here
@@ -72,10 +71,6 @@ Budget: target < 12 MB for `src/assets/projects` — actual 2.86 MB.
 
 Projects with **no shipped image**: `tetris-optimizer` (cache has an empty manifest and no captures),
 `ascii-art-web` (the only capture is an unstyled/truncated render — dropped, see `.project-memory/HANDOFFS/A1.md`).
-=======
-# ASSET_REGISTRY — every shipped asset: source, licence, optimisation
-
-Add a row whenever an asset ships. Nothing here may come from `private/` or `.project-memory/`.
 
 ## Fonts (self-hosted via Fontsource, imported in `src/styles/fonts.css`)
 
@@ -102,7 +97,7 @@ Add a row whenever an asset ships. Nothing here may come from `private/` or `.pr
 | `sitemap-index.xml`, `sitemap-0.xml` | `@astrojs/sitemap` (excludes `/styleguide`, `/404`) |
 | Responsive images (avif/webp) | Astro `<Picture>` via sharp in `ScreenshotFrame.astro` (none shipped yet) |
 
-## Pending / owned elsewhere
+## Pending / owned elsewhere (F0 view; project images now registered above)
 
 | Asset | Owner | Status |
 | --- | --- | --- |
@@ -113,4 +108,15 @@ Add a row whenever an asset ships. Nothing here may come from `private/` or `.pr
 
 GSAP 3.15 (Standard "no charge" licence, incl. ScrollTrigger + SplitText) · three.js 0.187 (MIT) ·
 Astro 6.4 (MIT). No CDN, no remote fonts, no trackers.
->>>>>>> 3d33030 (docs(F0): asset registry, handoff and QA screenshots)
+
+## World fonts (D12, imported only inside the world that uses them)
+
+| Package (5.3.1, exact) | Licence | Used by |
+| --- | --- | --- |
+| `@fontsource-variable/cinzel` | SIL OFL 1.1 | Reboot Guild Hall |
+| `@fontsource/luckiest-guy` | Apache-2.0 | Devil Patrick (game title only) |
+| `@fontsource-variable/fredoka` | SIL OFL 1.1 | Devil Patrick (artifact labels) |
+| `@fontsource-variable/oxanium` | SIL OFL 1.1 | The Other Me |
+| `@fontsource/dseg7-classic` | SIL OFL 1.1 | The Other Me (numerals) |
+| `@fontsource-variable/stix-two-text` | SIL OFL 1.1 | LinearLab |
+| `@fontsource/atkinson-hyperlegible` | SIL OFL 1.1 | LinearLab |
