@@ -1,0 +1,225 @@
+---
+import type { ImageMetadata } from 'astro';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import Button from '@/components/Button.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import SceneFrame from '@/components/SceneFrame.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import manifest from '@/assets/projects/manifest.json';
+import graph from '@/lib/data/spatial-network/architecture.json';
+import { projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import CaseProse from './CaseProse.astro';
+import Leadership from './Leadership.astro';
+import MembershipDemo from './MembershipDemo.astro';
+import PlanetPicker from './PlanetPicker.astro';
+import PlanetPoster from './PlanetPoster.astro';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const sheet = (n: number) => `${d.world.prefix}-${String(n).padStart(2, '0')}`;
+const titleRows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: d.team.kind === 'team' ? `Team of ${d.team.size}` : 'Solo' },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.liveDemo ? [{ label: 'Live', value: 'Open demo', href: d.liveDemo.url }] : []),
+  ...(d.repo ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+
+// This entry uses level-two sections, paragraphs, and inline code. Place its sections beside the relevant demos.
+const copy = new Map((project.body ?? '').trim().split(/^## /m).slice(1).map((section) => {
+  const end = section.indexOf('\n');
+  return [section.slice(0, end).trim(), section.slice(end + 1).trim().split(/\r?\n\s*\r?\n/)];
+}));
+function paragraphs(heading: string): string[] {
+  const section = copy.get(heading);
+  if (!section) throw new Error(`Missing Spatial Network case-study section: ${heading}`);
+  return section;
+}
+const contribution = paragraphs('What I built').filter((p) => !p.startsWith('The planets on this page'));
+const lead = paragraphs('Process & leadership');
+const aiCopy = lead.filter((p) => p.startsWith('AI was part'));
+const leadershipCopy = lead.filter((p) => !aiCopy.includes(p));
+const metrics = [d.metrics[3], d.metrics[0], d.metrics[2]].filter((metric) => metric !== undefined);
+
+const captures = import.meta.glob<{ default: ImageMetadata }>('@/assets/projects/spatial-network/*.jpg', { eager: true });
+const gallery = ['appearance-settings-desktop.jpg', 'theme-mars.jpg', 'theme-jupiter.jpg', 'home-feed-desktop.jpg', 'group-page-desktop.jpg'].map((file) => {
+  const entry = manifest.find((item) => item.slug === project.id && item.file === file);
+  const image = Object.entries(captures).find(([path]) => path.endsWith(`/${file}`))?.[1].default;
+  if (!entry || !image) throw new Error(`Missing Spatial Network capture or manifest item: ${file}`);
+  return { ...entry, image, credit: entry.source.includes('github.com/') ? 'Project README' : 'GitHub Pages demo' };
+});
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <section class="sn-hero" aria-labelledby="sn-title">
+    <div class="container sn-hero__grid">
+      <div class="sn-hero__content">
+        <p class="sn-hero__eyebrow t-label"><span>{sheet(0)}</span> <span class="sn-hero__eyebrow-line"></span> Project case study</p>
+        <h1 id="sn-title">{d.name}</h1>
+        <p class="sn-hero__tagline">{d.tagline}</p>
+        <div class="sn-hero__links">
+          {d.liveDemo && <Button href={d.liveDemo.url} class="sn-button-primary">Explore live demo</Button>}
+          <a class="sn-hero__jump" href={withBase('#sn-membership')}>Try membership <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <figure class="sn-hero__figure">
+        <div class="sn-orbit">
+          <SceneFrame id="sn-planet-scene" class="sn-orbit__scene" label="Procedural planet with a starfield and orbiting network of 24 nodes" aspect="680 / 538" note="Static planet preview">
+            <PlanetPoster slot="poster" />
+          </SceneFrame>
+          <div class="sn-orbit__reticle" aria-hidden="true"></div>
+          <div class="sn-orbit__plate">
+            <span class="t-label sn-orbit__planet"><i aria-hidden="true"></i><span data-sn-planet-label>Earth</span></span>
+            <span class="t-label">24 nodes · Social graph</span>
+          </div>
+        </div>
+        <PlanetPicker compact />
+        <noscript><p class="sn-note">Enable JavaScript to switch the planet theme.</p></noscript>
+      </figure>
+    </div>
+    <div class="container sn-hero__facts">
+      <TitleBlock rows={titleRows} title={d.name} sheet={position} cols={4} />
+    </div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-overview">
+    <SectionHeader sheet={sheet(1)} title="Overview" id="sn-overview" mixed />
+    <div class="sn-editorial">
+      <div class="prose sn-prose">
+        <CaseProse paragraphs={paragraphs('Overview')} />
+        <h3>What I built</h3>
+        <CaseProse paragraphs={contribution} />
+      </div>
+      <aside class="sn-facts" aria-label="Project metrics">
+        {metrics.map((metric) => <MetricStat {...metric} />)}
+      </aside>
+    </div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-planets">
+    <SectionHeader sheet={sheet(2)} title="Planets" id="sn-planets" mixed />
+    <div class="sn-theme">
+      <div class="sn-theme__controls">
+        <p>Choose a planet to apply its nine appearance tokens across this case study.</p>
+        <PlanetPicker />
+      </div>
+      <div class="sn-theme__sample" aria-live="polite">
+        <span class="sn-theme__swatch" aria-hidden="true"></span>
+        <div>
+          <p class="t-label"><span data-sn-planet-label>Earth</span> <span data-sn-accent-value>#69AEF0</span></p>
+          <p data-sn-planet-description>Blue oceans, cloud systems, and a small Moon.</p>
+        </div>
+      </div>
+    </div>
+    <p class="sn-note">Planets on this page are original procedural renders; the app's own 3D models are third-party CC-BY assets and are not reused.</p>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-architecture">
+    <SectionHeader sheet={sheet(3)} title="Architecture" id="sn-architecture" mixed />
+    <ArchitectureDiagram graph={graph} id="sn-system" title="Spatial Network production architecture" caption="Browser, Go services, WebSocket events, and SQLite. Focus a component to read its connections." />
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-membership">
+    <SectionHeader sheet={sheet(4)} title="Membership, transactionally" id="sn-membership" mixed />
+    <p class="sn-section__intro">Switch actors to test who can change a group membership. Race two responses to see how the pending-status check lets one commit.</p>
+    <MembershipDemo />
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-leadership">
+    <SectionHeader sheet={sheet(5)} title="Leading four engineers" id="sn-leadership" mixed />
+    <Leadership />
+    <div class="prose sn-prose sn-followup"><CaseProse paragraphs={leadershipCopy} /></div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-challenges">
+    <SectionHeader sheet={sheet(6)} title="Engineering challenges" id="sn-challenges" mixed />
+    <div class="prose sn-prose"><CaseProse paragraphs={paragraphs('Engineering challenges')} /></div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-ai">
+    <SectionHeader sheet={sheet(7)} title="AI disclosure" id="sn-ai" mixed />
+    <div class="sn-editorial">
+      <div class="prose sn-prose">
+        <CaseProse paragraphs={aiCopy} />
+        <p>{d.contribution.ai[0]?.text} The ambient layer replaced it.</p>
+      </div>
+      <div class="sn-disclosure">
+        <EvidenceChip kind="ai" />
+        <ol><li>Route-intercepting prototype</li><li>Removed after routing and mobile failures</li><li>Ambient planet layer</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-recognition">
+    <SectionHeader sheet={sheet(8)} title="Recognition" id="sn-recognition" mixed />
+    <div class="sn-recognition">
+      {d.recognition.map((entry) => <div class="sn-recognition__entry"><p>{entry.text}</p><EvidenceChip kind={entry.status} /></div>)}
+      <div class="prose sn-prose"><CaseProse paragraphs={paragraphs('Outcome')} /></div>
+    </div>
+  </section>
+
+  <section class="sn-lessons" aria-labelledby="sn-lessons">
+    <div class="container sn-section">
+      <SectionHeader sheet={sheet(9)} title="Lessons" id="sn-lessons" mixed />
+      <div class="prose sn-prose"><CaseProse paragraphs={paragraphs('Lessons')} /></div>
+    </div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-gallery">
+    <SectionHeader sheet={sheet(10)} title="Gallery" id="sn-gallery" mixed />
+    <div class="sn-gallery">
+      {gallery.map(({ image, alt, caption, credit }, i) => (
+        <ScreenshotFrame src={image} alt={alt} caption={caption} source={credit} class={i === 0 ? 'sn-gallery__feature' : ''} sizes={i === 0 ? '(min-width: 1440px) 1328px, 92vw' : '(min-width: 768px) 45vw, 92vw'} />
+      ))}
+    </div>
+  </section>
+
+  <section class="container sn-section" aria-labelledby="sn-links">
+    <SectionHeader sheet={sheet(11)} title="Links" id="sn-links" mixed />
+    <div class="sn-links">
+      <div>
+        <h3>Demo mode</h3>
+        <p>Explore the app with fictional data stored in your browser.</p>
+        {d.liveDemo && <Button href={d.liveDemo.url} class="sn-button-primary">Open GitHub Pages demo</Button>}
+      </div>
+      <div>
+        <h3>Production</h3>
+        <p>Full deployment. Sign-in required.</p>
+        <Button href="https://social.l3acler.com/" variant="secondary">Open production app</Button>
+      </div>
+      <div>
+        <h3>Source</h3>
+        <p>Explore the original application and its history.</p>
+        {d.repo && <Button href={d.repo.url} variant="secondary">View repository</Button>}
+      </div>
+    </div>
+  </section>
+
+  <section class="container sn-section sn-next" aria-labelledby="sn-next">
+    <SectionHeader sheet={sheet(12)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="sn-next" mixed />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)} class="sn-button-primary">Next project</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+    </div>
+  </section>
+</WorldLayout>
+
+<script>
+  import { activatePlanets } from './planet-control';
+  activatePlanets(document.documentElement);
+</script>

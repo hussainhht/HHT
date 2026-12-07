@@ -1,0 +1,53 @@
+[
+  {
+    "week": "2026-08-24",
+    "total": 5,
+    "byMerger": {
+      "hussainali7": 5
+    }
+  },
+  {
+    "week": "2026-08-31",
+    "total": 11,
+    "byMerger": {
+      "hussainali7": 11
+    }
+  },
+  {
+    "week": "2026-09-07",
+    "total": 13,
+    "byMerger": {
+      "hussainali7": 13
+    }
+  },
+  {
+    "week": "2026-09-14",
+    "total": 28,
+    "byMerger": {
+      "hussainali7": 23,
+      "Bader Alafoo": 3,
+      "ahmedhasan1": 2
+    }
+  },
+  {
+    "week": "2026-09-21",
+    "total": 1,
+    "byMerger": {
+      "hussainali7": 1
+    }
+  },
+  {
+    "week": "2026-10-26",
+    "total": 2,
+    "byMerger": {
+      "hussainhht": 2
+    }
+  },
+  {
+    "week": "2026-11-02",
+    "total": 2,
+    "byMerger": {
+      "l3acler": 2
+    }
+  }
+]

@@ -1,0 +1,74 @@
+---
+import timeline from '@/lib/data/spatial-network/pr-timeline.json';
+
+const weeks = timeline
+  .filter(({ week }) => week >= '2026-08-24' && week <= '2026-09-21')
+  .map(({ total, byMerger }, i) => ({
+    label: `W${35 + i}`,
+    hussain: byMerger.hussainali7 ?? 0,
+    others: total - (byMerger.hussainali7 ?? 0),
+    total,
+  }));
+const slices = [
+  { domain: 'Groups / events', owner: 'Hussain Ali Hassan' },
+  { domain: 'Chat / WebSockets', owner: 'Bader Alafoo' },
+  { domain: 'Posts / comments / likes', owner: 'ahmedhasan1' },
+  { domain: 'Followers / users', owner: 'sayedssharaf' },
+];
+const height = (count: number) => count * 5.7;
+const baseline = 204;
+const ticks = [0, 10, 20, 30];
+---
+
+<div class="sn-leadership">
+  <figure class="sn-leadership__chart">
+    <div class="sn-leadership__heading">
+      <h3>Weekly pull request merges</h3>
+      <span class="t-label">Reboot01 Gitea · 2026</span>
+    </div>
+    <svg viewBox="0 0 464 240" role="img" aria-labelledby="sn-merge-title sn-merge-desc">
+      <title id="sn-merge-title">Weekly pull requests merged by Hussain and other teammates</title>
+      <desc id="sn-merge-desc">{weeks.map((w) => `${w.label}, Hussain ${w.hussain}, others ${w.others}`).join('. ')}.</desc>
+      <defs>
+        <pattern id="sn-merge-others" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" fill="var(--sn-soft)" />
+          <path d="M 0 0 V 5" stroke="var(--w-muted)" stroke-width="3" />
+        </pattern>
+      </defs>
+      {ticks.map((value) => {
+        const y = baseline - height(value);
+        return <g class="sn-leadership__tick"><text x="28" y={y} text-anchor="end" dominant-baseline="central">{value}</text><path d={`M 42 ${y} H 452`} /></g>;
+      })}
+      {weeks.map((week, i) => {
+        const x = 62 + i * 79;
+        return (
+          <g class="sn-leadership__bar">
+            <rect x={x} y={baseline - height(week.hussain)} width="51" height={height(week.hussain)} fill="var(--planet-accent)" />
+            {week.others > 0 && <rect x={x} y={baseline - height(week.total)} width="51" height={height(week.others)} fill="url(#sn-merge-others)" />}
+            <text x={x + 25.5} y={baseline - height(week.total) - 10} text-anchor="middle">{week.total}</text>
+            <text class="sn-leadership__week" x={x + 25.5} y={227} text-anchor="middle">{week.label}</text>
+          </g>
+        );
+      })}
+    </svg>
+    <figcaption class="sn-leadership__legend">
+      <span><i aria-hidden="true"></i>Merged by Hussain</span>
+      <span><i aria-hidden="true"></i>Merged by teammates</span>
+    </figcaption>
+    <details>
+      <summary>Read the weekly counts</summary>
+      <table>
+        <thead><tr><th scope="col">Week</th><th scope="col">Hussain</th><th scope="col">Teammates</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          {weeks.map((week) => <tr><th scope="row">{week.label}</th><td>{week.hussain}</td><td>{week.others}</td><td>{week.total}</td></tr>)}
+        </tbody>
+      </table>
+    </details>
+  </figure>
+  <section class="sn-leadership__slices" aria-labelledby="sn-slices">
+    <div class="sn-leadership__heading"><h3 id="sn-slices">Vertical-slice ownership</h3></div>
+    <dl>
+      {slices.map(({ domain, owner }) => <div><dt>{domain}</dt><dd>{owner}</dd></div>)}
+    </dl>
+  </section>
+</div>

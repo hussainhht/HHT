@@ -1,0 +1,155 @@
+---
+import DemoFrame from '@/components/DemoFrame.astro';
+import { actors, membershipEvents, type MembershipState } from './membership';
+
+const nodes = {
+  none: { x: 69, y: 128 },
+  requested: { x: 211, y: 55 },
+  invited: { x: 211, y: 199 },
+  member: { x: 384, y: 55 },
+  declined: { x: 384, y: 199 },
+  removed: { x: 384, y: 128 },
+} satisfies Record<MembershipState, { x: number; y: number }>;
+const edges = [
+  { from: 'none', to: 'requested', path: 'M 104 117 Q 117 55 159 55' },
+  { from: 'none', to: 'invited', path: 'M 104 139 Q 117 199 159 199' },
+  { from: 'requested', to: 'member', path: 'M 259 55 H 333' },
+  { from: 'requested', to: 'declined', path: 'M 259 63 Q 305 75 302 160 Q 302 193 333 193' },
+  { from: 'invited', to: 'member', path: 'M 259 191 Q 279 177 282 113 Q 288 69 333 63' },
+  { from: 'invited', to: 'declined', path: 'M 259 209 H 333' },
+  { from: 'member', to: 'removed', path: 'M 384 75 V 104' },
+] as const;
+---
+
+<DemoFrame id="sn-membership-demo" title="Group membership" kind="simulation" resettable={false}>
+  <div class="sn-membership" data-sn-membership>
+    <div class="sn-membership__model">
+      <div class="sn-membership__top">
+        <div class="sn-membership__state">
+          <span class="t-label">Membership state</span>
+          <strong data-sn-membership-state>None</strong>
+          <span class="sn-membership__pending" data-sn-membership-pending hidden>Request and invitation both pending</span>
+        </div>
+        <div class="sn-membership__selectors">
+          <label><span class="t-label">Act as</span>
+            <select data-sn-actor disabled>
+              {actors.map((actor) => <option value={actor}>{actor[0]!.toUpperCase() + actor.slice(1)}</option>)}
+            </select>
+          </label>
+          <label><span class="t-label">Group privacy</span>
+            <select data-sn-privacy disabled>
+              <option value="public">Public</option><option value="private">Private</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <svg class="sn-membership__graph" viewBox="0 0 453 247" role="img" aria-labelledby="sn-membership-graph-title sn-membership-graph-desc">
+        <title id="sn-membership-graph-title">Group membership paths</title>
+        <desc id="sn-membership-graph-desc">A request or invitation can lead to membership or a decline. The owner can remove a member. The selected node follows each action.</desc>
+        <defs>
+          <marker id="sn-membership-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="7" refY="5" orient="auto-start-reverse">
+            <path d="M 2 1 L 8 5 L 2 9" fill="none" stroke="context-stroke" stroke-width="1.5" />
+          </marker>
+        </defs>
+        {edges.map(({ from, to, path }) => <path d={path} class="sn-membership__edge" data-sn-edge={`${from}-${to}`} marker-end="url(#sn-membership-arrow)" />)}
+        {Object.entries(nodes).map(([key, { x, y }]) => (
+          <g class="sn-membership__node" data-sn-node={key}>
+            <rect x={x - (key === 'none' ? 35 : 47)} y={y - 19} width={key === 'none' ? 70 : 94} height="38" rx="2" data-sn-active={key === 'none' ? '' : undefined} />
+            <text x={x} y={y} text-anchor="middle" dominant-baseline="central" data-sn-active={key === 'none' ? '' : undefined}>{key}</text>
+          </g>
+        ))}
+      </svg>
+      <fieldset class="sn-membership__actions" data-sn-actions disabled>
+        <legend class="t-label">Send an event</legend>
+        <div class="sn-membership__buttons">
+          {Object.entries(membershipEvents).map(([event, label]) => <button type="button" data-sn-action={event}>{label}</button>)}
+        </div>
+        <div class="sn-membership__extra">
+          <button type="button" data-sn-race>Race two responses</button>
+          <button type="button" data-sn-reset>Reset</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="sn-membership__readout">
+      <div class="sn-membership__guard" role="status">
+        <span class="t-label">Server guard</span>
+        <strong data-sn-outcome>Awaiting an event</strong>
+        <p data-sn-rule>Public groups accept requests. The creator approves requests or sends invitations. Only the invitee can respond to their invitation.</p>
+      </div>
+      <div class="sn-membership__transaction">
+        <h3 class="t-label">Transaction log</h3>
+        <pre data-sn-transaction tabindex="0" aria-label="Simulated transaction log">No operation recorded.</pre>
+      </div>
+    </div>
+  </div>
+  <p slot="fallback">With scripting enabled, you can change actor and group privacy, then try a request, invitation, or two competing responses.</p>
+  <span slot="caption">Race two responses as the owner of a pending request or as the recipient of a pending invitation.</span>
+</DemoFrame>
+
+<script>
+  import {
+    displayState, initialMembership, membershipEvents, raceMembershipResponse, transitionMembership,
+    type Actor, type MembershipEvent, type Privacy,
+  } from './membership';
+
+  const demo = document.querySelector<HTMLElement>('[data-sn-membership]');
+  const actor = demo?.querySelector<HTMLSelectElement>('[data-sn-actor]');
+  const privacy = demo?.querySelector<HTMLSelectElement>('[data-sn-privacy]');
+  const controls = demo?.querySelector<HTMLFieldSetElement>('[data-sn-actions]');
+  const state = demo?.querySelector<HTMLElement>('[data-sn-membership-state]');
+  const pending = demo?.querySelector<HTMLElement>('[data-sn-membership-pending]');
+  const outcome = demo?.querySelector<HTMLElement>('[data-sn-outcome]');
+  const rule = demo?.querySelector<HTMLElement>('[data-sn-rule]');
+  const transaction = demo?.querySelector<HTMLElement>('[data-sn-transaction]');
+
+  if (demo && actor && privacy && controls && state && pending && outcome && rule && transaction) {
+    const originalRule = rule.textContent;
+    const nodes = demo.querySelectorAll<SVGGElement>('[data-sn-node]');
+    const edges = demo.querySelectorAll<SVGPathElement>('[data-sn-edge]');
+    let record = initialMembership;
+    actor.disabled = false;
+    privacy.disabled = false;
+    controls.disabled = false;
+
+    function draw(previous?: string) {
+      const current = displayState(record);
+      state!.textContent = current[0]!.toUpperCase() + current.slice(1);
+      pending!.hidden = record.request !== 'pending' || record.invitation !== 'pending';
+      for (const node of nodes) {
+        const isCurrent = node.dataset.snNode === current;
+        for (const part of node.children) part.toggleAttribute('data-sn-active', isCurrent);
+      }
+      for (const edge of edges) edge.classList.toggle('is-current', edge.dataset.snEdge === `${previous}-${current}`);
+    }
+
+    controls.addEventListener('click', ({ target }) => {
+      if (!(target instanceof HTMLButtonElement)) return;
+      if (target.hasAttribute('data-sn-reset')) {
+        record = initialMembership;
+        actor.value = 'outsider';
+        privacy.value = 'public';
+        outcome.textContent = 'Awaiting an event';
+        delete outcome.dataset.result;
+        rule.textContent = originalRule;
+        transaction.textContent = 'No operation recorded.';
+        draw();
+        return;
+      }
+      const action = target.dataset.snAction as MembershipEvent | undefined;
+      const race = target.hasAttribute('data-sn-race');
+      if (!race && !action) return;
+      const previous = displayState(record);
+      const result = race
+        ? raceMembershipResponse(record, actor.value as Actor, privacy.value as Privacy)
+        : transitionMembership(record, actor.value as Actor, privacy.value as Privacy, action!);
+      record = result.record;
+      const summary = { allowed: 'Allowed', blocked: 'Blocked', conflict: 'Conflict' }[result.outcome];
+      const event = action ? membershipEvents[action] : 'Competing responses';
+      outcome.textContent = `${summary} · ${event} · ${displayState(record)}`;
+      outcome.dataset.result = result.outcome;
+      rule.textContent = result.rule;
+      transaction.textContent = result.log.join('\n');
+      draw(previous);
+    });
+  }
+</script>
