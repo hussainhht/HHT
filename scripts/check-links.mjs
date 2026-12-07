@@ -22,7 +22,7 @@ const site = new URL(process.env.SITE_URL ?? 'https://hussainhht.github.io');
  * Assets owned by another task that may legitimately be absent from this build.
  * Reported as warnings, never as failures. Remove entries once the asset lands.
  */
-const PENDING = new Set(['/cv/Hussain-Ali-Hassan-CV.pdf']);
+const PENDING = new Set([]); // the public CV now ships in public/cv/
 
 if (!existsSync(root)) {
   console.error(`[links] ${root} does not exist — build first.`);
@@ -68,6 +68,13 @@ function toPathname(url, pageUrlPath) {
   if (/^https?:\/\//i.test(url) || url.startsWith('//')) {
     const u = new URL(url, site);
     if (u.host !== site.host) return null; // external
+    // Same host but outside this site = another GitHub Pages project (e.g. /Devil-Patrick/) → external.
+    if (base) {
+      if (u.pathname !== base && !u.pathname.startsWith(`${base}/`)) return null;
+    } else {
+      const first = decodeURIComponent(u.pathname.split('/')[1] ?? '');
+      if (first && !existsSync(join(root, first))) return null;
+    }
     return { path: u.pathname, absolute: true };
   }
   const u = new URL(url, `http://x${pageUrlPath}`);
