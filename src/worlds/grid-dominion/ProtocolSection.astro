@@ -1,0 +1,136 @@
+---
+/**
+ * Protocol section — shows the raw Filler engine stdin lines parsed live into the grid
+ * via parseEngineStream() and runBot() from src/lib/algorithms/filler.
+ */
+import { parseEngineStream, runBot, boardToRows, pieceToRows } from '@/lib/algorithms/filler';
+import { GD_PROTOCOL_SAMPLE } from '@/lib/data/grid-dominion/fixtures';
+
+const lines = GD_PROTOCOL_SAMPLE.split('\n');
+const parsed = parseEngineStream(`${GD_PROTOCOL_SAMPLE}\n`);
+const botAnswer = runBot(`${GD_PROTOCOL_SAMPLE}\n`);
+
+const turn = parsed.ok && parsed.value.turns[0]?.ok ? parsed.value.turns[0] : null;
+const boardRows = turn ? boardToRows(turn.board) : [];
+const pieceRows = turn ? pieceToRows(turn.piece) : [];
+const stdoutLine = botAnswer.ok ? botAnswer.value.trim() : '0 0';
+
+function classifyLine(line: string, index: number): 'player' | 'header' | 'piece' | 'row' {
+  if (line.startsWith('$$$')) return 'player';
+  if (line.startsWith('Anfield ') || line.startsWith('Piece ')) return 'header';
+  if (index >= lines.length - 1) return 'piece';
+  return 'row';
+}
+---
+
+<div class="gd-proto" data-proto-root>
+  <div class="gd-proto__terminal" data-proto-animate>
+    <div class="gd-proto__bar">
+      <span class="t-mono">STDIN · ENGINE TURN STREAM</span>
+      <button type="button" class="gd-btn" data-proto-replay>Replay draft-in</button>
+    </div>
+    <pre class="gd-proto__lines" aria-label="Raw Filler engine stdin protocol turn">{
+      lines.map((line, idx) => (
+        <span class="gd-proto__line" data-token={classifyLine(line, idx)} style={`transition-delay:${Math.min(idx * 22, 460)}ms`}>
+          <span class="gd-proto__ln">{String(idx + 1).padStart(2, '0')}</span>
+          <span class="gd-proto__txt">{line}</span>
+        </span>
+      ))
+    }</pre>
+  </div>
+
+  <div class="gd-proto__decoded">
+    <div class="gd-proto__bar">
+      <span class="t-mono">PARSED · BOARD &amp; PIECE</span>
+      <span class="t-mono" style="color: var(--gd-selected);">STDOUT → {stdoutLine}</span>
+    </div>
+    <div class="gd-proto__decoded-body">
+      {
+        turn && (
+          <>
+            <div class="gd-proto__mini-grid" role="img" aria-label={`Parsed ${turn.board.width} by ${turn.board.height} Anfield board with P1 at (4,4) and P2 at (17,11)`}>
+              {boardRows.map((row) => (
+                <div class="gd-proto__mini-row">
+                  {Array.from(row).map((ch) => (
+                    <span
+                      class:list={[
+                        'gd-proto__mini-cell',
+                        (ch === '@' || ch === 'a') && 'is-p1',
+                        (ch === '$' || ch === 's') && 'is-p2',
+                      ]}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div class="cluster">
+              <span class="t-label">Piece {turn.piece.width}×{turn.piece.height}:</span>
+              <div class="gd-piece-grid" style={`grid-template-columns: repeat(${turn.piece.width}, 12px);`} aria-hidden="true">
+                {pieceRows.flatMap((r) =>
+                  Array.from(r).map((ch) => <span class:list={['gd-piece-cell', ch !== '.' && 'is-on']} />),
+                )}
+              </div>
+              <span class="t-mono" style="color: var(--gd-piece);">
+                {turn.piece.occupied.map((o) => `(${o.column},${o.row})`).join(' ')}
+              </span>
+            </div>
+          </>
+        )
+      }
+      <div class="gd-proto__rules">
+        <div class="gd-proto__rule">
+          <span class="t-label" style="color: var(--gd-selected);">Line 01 · 3rd-token player ID</span>
+          <p class="t-muted">
+            <code>parsePlayer</code> checks token #3 (<code>p1</code> or <code>p2</code>) so executable paths like <code>[solution/p1_bot]</code> cannot spoof the side.
+          </p>
+        </div>
+        <div class="gd-proto__rule">
+          <span class="t-label" style="color: var(--gd-p1);">Lines 02–19 · Stateless Anfield</span>
+          <p class="t-muted">
+            Each turn is parsed standalone from scratch: header dimensions, skipped column index line, and <code>NNN</code> row prefixes.
+          </p>
+        </div>
+        <div class="gd-proto__rule">
+          <span class="t-label" style="color: var(--gd-piece);">Lines 20–21 · Sparse Piece offsets</span>
+          <p class="t-muted">
+            Every non-<code>.</code> cell is stored as an occupied offset; trailing empty margins may extend past the right or bottom board edge.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-proto-root]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const box = root.querySelector<HTMLElement>('[data-proto-animate]');
+    const replay = root.querySelector<HTMLButtonElement>('[data-proto-replay]');
+    if (!box) continue;
+
+    const trigger = () => {
+      box.classList.remove('is-drafted');
+      void box.offsetWidth;
+      box.classList.add('is-drafted');
+    };
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      box.classList.add('is-drafted');
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            box.classList.add('is-drafted');
+            io.disconnect();
+          }
+        },
+        { threshold: 0.2 },
+      );
+      io.observe(box);
+    }
+
+    replay?.addEventListener('click', trigger);
+  }
+</script>
