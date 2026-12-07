@@ -1,0 +1,174 @@
+---
+import Button from '@/components/Button.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import { solve } from '@/lib/algorithms/lemin';
+import { LM_DEFAULT_PRESET, LM_PRESETS, LM_SEARCH_BUDGET, LM_THEME } from '@/lib/data/lem-in-3d/fixtures';
+import { COLONY_VIEW, colonyPlot } from '@/lib/data/lem-in-3d/simulator-helpers';
+import { projectHref, type Project } from '@/lib/projects';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const preset = LM_DEFAULT_PRESET;
+const solution = solve(preset.map, LM_SEARCH_BUDGET);
+const plot = colonyPlot(solution.graph, solution);
+const rows = [
+  { label: 'Team', value: `${d.team.size} developers` },
+  { label: 'My role', value: d.role },
+  { label: 'Stack', value: d.stack.join(' · ') },
+];
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={LM_THEME} description={d.summary} title={d.name}>
+  <div class="lm-intro">
+    <section class="container lm-hero" aria-labelledby="lm-title">
+      <div class="lm-hero__title">
+        <p class="t-label lm-kicker">Algorithms / Graph routing</p>
+        <h1 id="lm-title" class="t-display">{d.name}</h1>
+      </div>
+      <div class="lm-hero__details">
+        <p>How do you move a colony through a network in the fewest turns? Each tunnel carries one ant per turn, and each intermediate room holds one ant.</p>
+        {d.liveDemo && <Button href={d.liveDemo.url} size="sm" variant="secondary">Open WebAssembly playground</Button>}
+      </div>
+    </section>
+  </div>
+
+  <section class="container lm-demo" aria-labelledby="lm-simulator">
+    <h2 id="lm-simulator" class="lm-demo__title">Colony simulator</h2>
+    <DemoFrame title="Sample maps" kind="port" resettable={false}>
+      <div class="lm-simulator" data-lm-simulator>
+        <fieldset class="lm-toolbar" disabled data-lm-controls>
+          <legend class="visually-hidden">Replay controls</legend>
+          <label class="lm-field">
+            <span>Map</span>
+            <select data-lm-preset>
+              {LM_PRESETS.map(({ id, label }) => <option value={id} selected={id === preset.id}>{label}</option>)}
+            </select>
+          </label>
+          <div class="lm-transport">
+            <button type="button" data-lm-action="prev" aria-label="Step back" aria-disabled="true">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 4 6 8l4.5 4M4 4v8" /></svg>
+            </button>
+            <button type="button" data-lm-action="toggle">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="lm-play-icon" d="m6 4 6 4-6 4Z" /><path class="lm-pause-icon" d="M6 4v8m4-8v8" /></svg>
+              <span data-lm-play-label>Play</span>
+            </button>
+            <button type="button" data-lm-action="next" aria-label="Step forward">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m5.5 4 4.5 4-4.5 4M12 4v8" /></svg>
+            </button>
+            <button type="button" data-lm-action="reset">Reset</button>
+          </div>
+          <label class="lm-field">
+            <span>Speed</span>
+            <select data-lm-speed>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+        </fieldset>
+        <p class="lm-message" data-lm-error role="status" hidden></p>
+        <div class="lm-board">
+          <div class="lm-stage">
+            <dl class="lm-counts">
+              <div><dt>Turn</dt><dd data-lm-turn>0 of {solution.turns.length}</dd></div>
+              <div><dt>Ants at end</dt><dd data-lm-arrived>0 of {solution.graph.antCount}</dd></div>
+            </dl>
+            <svg class="lm-graph" viewBox={`0 0 ${COLONY_VIEW.width} ${COLONY_VIEW.height}`} role="img" aria-labelledby="lm-graph-title">
+              <title id="lm-graph-title" data-lm-graph-title>{preset.label} colony graph</title>
+              <g data-lm-tunnels>
+                {plot.edges.map(({ coordinates, hue }) => (
+                  <line class="lm-tunnel" {...coordinates} stroke={hue} data-selected={hue ? '' : undefined} />
+                ))}
+              </g>
+              <g data-lm-rooms>
+                {plot.rooms.map(({ name, x, y, endpoint, hue }) => (
+                  <g transform={`translate(${x} ${y})`} color={hue} data-endpoint={endpoint}>
+                    <circle class="lm-room" />
+                    <text class="lm-room-label" text-anchor="middle">{endpoint ? `##${endpoint}` : name}</text>
+                    {endpoint && <text class="lm-room-count" text-anchor="middle" dominant-baseline="central">
+                      {endpoint === 'start' ? solution.graph.antCount : 0}
+                    </text>}
+                  </g>
+                ))}
+              </g>
+              <g data-lm-ants></g>
+            </svg>
+            <p class="lm-key">Room positions follow the map’s coordinates. Bright tunnels were used on the current turn.</p>
+          </div>
+          <div class="lm-paths">
+            <h3>Chosen paths</h3>
+            <ol class="lm-routes" data-lm-routes role="list">
+              {plot.routes.map(({ hue, rooms, tunnels, ants }) => (
+                <li class="lm-route" style={`--lm-route:${hue}`}>
+                  <p class="lm-route__rooms">{rooms}</p>
+                  <p class="lm-route__stats">{tunnels} {tunnels === 1 ? 'tunnel' : 'tunnels'} · {ants} {ants === 1 ? 'ant' : 'ants'}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <p class="visually-hidden" role="status" data-lm-summary>Turn 0 of {solution.turns.length}. All {solution.graph.antCount} ants waiting at start.</p>
+      </div>
+      <span slot="caption">A TypeScript port of the team’s Go solver, running in your browser.</span>
+      <span slot="fallback">The map and chosen paths are shown at turn zero. Enable JavaScript to replay the ants’ movements.</span>
+    </DemoFrame>
+  </section>
+
+  <section class="section container lm-story" aria-labelledby="lm-contribution">
+    <SectionHeader sheet={`${d.world.prefix}-01`} kicker="Contribution" title="From Go to the browser" id="lm-contribution" mixed />
+    <div class="grid">
+      <div class="span-7 lm-contribution">
+        <div class="flow">
+          <EvidenceChip kind="team" />
+          <p>We built the Go solver in a team of three. I wrote most of the map parser and export layer and contributed to the native raylib 3D visualiser.</p>
+        </div>
+        <div class="flow">
+          <EvidenceChip kind="personal" />
+          <p>I built the browser playground on my own, including the Go-to-WebAssembly bridge, the Web Worker and the React Three Fiber playback.</p>
+        </div>
+      </div>
+      <TitleBlock class="span-5" rows={rows} sheet={position} cols={3} />
+    </div>
+  </section>
+
+  <section class="section container lm-story" aria-labelledby="lm-engineering">
+    <SectionHeader sheet={`${d.world.prefix}-02`} kicker="Engineering" title="Picking routes by turn count" id="lm-engineering" mixed />
+    <div class="grid">
+      <div class="span-6 flow">
+        <h3>Room-disjoint routes</h3>
+        <p>The solver enumerates simple paths in breadth-first order. It searches sets of paths that share no intermediate rooms, estimates their turn counts with binary search and then assigns ants to the chosen paths.</p>
+      </div>
+      <div class="span-6 flow">
+        <h3>Keeping search bounded</h3>
+        <p>Dense maps can produce many paths. The original WebAssembly playground caps the search and runs the solver in a worker that the page can stop on timeout or cancel.</p>
+      </div>
+    </div>
+    <div class="cluster lm-links">
+      {d.repo?.visibility === 'public' && <Button href={d.repo.url} variant="secondary">View source</Button>}
+      {next && <Button href={projectHref(next)} variant="link">Next project · {next.data.name}</Button>}
+    </div>
+  </section>
+</WorldLayout>
+
+<script>
+  const simulator = document.querySelector<HTMLElement>('[data-lm-simulator]');
+  if (simulator) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      void import('./simulator').then(({ mountSimulator }) => mountSimulator(simulator));
+    }, { rootMargin: '200px 0px' });
+    observer.observe(simulator);
+  }
+</script>
