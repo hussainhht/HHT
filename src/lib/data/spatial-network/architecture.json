@@ -1,0 +1,111 @@
+{
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "Browser",
+      "layer": "client"
+    },
+    {
+      "id": "next",
+      "label": "Next.js 16 App Router (React 19)",
+      "layer": "frontend"
+    },
+    {
+      "id": "space",
+      "label": "Space layer: R3F Canvas + CSS theme tokens",
+      "layer": "frontend"
+    },
+    {
+      "id": "ws-client",
+      "label": "WebSocketProvider (one socket, offline queue)",
+      "layer": "frontend"
+    },
+    {
+      "id": "api",
+      "label": "Go net/http ServeMux + session and rate-limit middleware",
+      "layer": "backend"
+    },
+    {
+      "id": "domain",
+      "label": "Domain services: groups, posts, comments, followers, chat, notifications, search",
+      "layer": "backend"
+    },
+    {
+      "id": "hub",
+      "label": "Gorilla WebSocket hub /api/ws",
+      "layer": "backend"
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite (WAL, embedded migrations)",
+      "layer": "data"
+    },
+    {
+      "id": "uploads",
+      "label": "Uploads volume",
+      "layer": "data"
+    },
+    {
+      "id": "glb",
+      "label": "9 optimised GLB planets (Git LFS)",
+      "layer": "assets"
+    },
+    {
+      "id": "docker",
+      "label": "Docker Compose, Nginx, GHCR image, Cloudflare Tunnel",
+      "layer": "ops"
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "next",
+      "label": "HTML/RSC"
+    },
+    {
+      "from": "next",
+      "to": "api",
+      "label": "credentialed REST"
+    },
+    {
+      "from": "ws-client",
+      "to": "hub",
+      "label": "typed JSON events"
+    },
+    {
+      "from": "api",
+      "to": "domain",
+      "label": "user id from session"
+    },
+    {
+      "from": "hub",
+      "to": "domain",
+      "label": "event router"
+    },
+    {
+      "from": "domain",
+      "to": "sqlite",
+      "label": "SQL, transactions"
+    },
+    {
+      "from": "domain",
+      "to": "uploads",
+      "label": "validated media"
+    },
+    {
+      "from": "domain",
+      "to": "hub",
+      "label": "SendToUser(userId, event)"
+    },
+    {
+      "from": "space",
+      "to": "glb",
+      "label": "useGLTF cache"
+    },
+    {
+      "from": "docker",
+      "to": "api",
+      "label": "packages and fronts"
+    }
+  ]
+}

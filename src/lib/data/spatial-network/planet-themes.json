@@ -1,0 +1,178 @@
+{
+  "planets": [
+    {
+      "id": "earth",
+      "label": "Earth",
+      "theme": {
+        "accent": "#69aef0",
+        "accentHover": "#86c3f7",
+        "accentActive": "#285f96",
+        "accentSoft": "rgba(82, 157, 224, 0.1)",
+        "border": "rgba(103, 178, 239, 0.18)",
+        "borderStrong": "rgba(103, 178, 239, 0.34)",
+        "glow": "rgba(66, 145, 218, 0.14)",
+        "surfaceTint": "rgba(50, 114, 178, 0.045)",
+        "focusRing": "#78b6ef"
+      },
+      "scene": {
+        "bodyScale": 2.2,
+        "spin": 0.018,
+        "ambient": 0.12,
+        "directional": 3
+      }
+    },
+    {
+      "id": "mercury",
+      "label": "Mercury",
+      "theme": {
+        "accent": "#b7c0ca",
+        "accentHover": "#d7dde4",
+        "accentActive": "#59636f",
+        "accentSoft": "rgba(183, 192, 202, 0.085)",
+        "border": "rgba(183, 192, 202, 0.17)",
+        "borderStrong": "rgba(203, 213, 225, 0.31)",
+        "glow": "rgba(183, 192, 202, 0.11)",
+        "surfaceTint": "rgba(183, 192, 202, 0.035)",
+        "focusRing": "#cbd5e1"
+      },
+      "scene": {
+        "bodyScale": 1.48,
+        "spin": 0.014,
+        "ambient": 0.14,
+        "directional": 3.1
+      }
+    },
+    {
+      "id": "venus",
+      "label": "Venus",
+      "theme": {
+        "accent": "#dfb46a",
+        "accentHover": "#f0cd8c",
+        "accentActive": "#876126",
+        "accentSoft": "rgba(223, 180, 106, 0.09)",
+        "border": "rgba(223, 180, 106, 0.18)",
+        "borderStrong": "rgba(240, 205, 140, 0.31)",
+        "glow": "rgba(202, 145, 57, 0.12)",
+        "surfaceTint": "rgba(223, 180, 106, 0.038)",
+        "focusRing": "#e8c17e"
+      },
+      "scene": {
+        "bodyScale": 1.38,
+        "spin": 0.012,
+        "ambient": 0.13,
+        "directional": 2.8
+      }
+    },
+    {
+      "id": "mars",
+      "label": "Mars",
+      "theme": {
+        "accent": "#d8794e",
+        "accentHover": "#ed9a72",
+        "accentActive": "#883e26",
+        "accentSoft": "rgba(216, 121, 78, 0.09)",
+        "border": "rgba(216, 121, 78, 0.18)",
+        "borderStrong": "rgba(237, 154, 114, 0.31)",
+        "glow": "rgba(196, 76, 35, 0.12)",
+        "surfaceTint": "rgba(216, 121, 78, 0.04)",
+        "focusRing": "#e58b63"
+      },
+      "scene": {
+        "bodyScale": 1.42,
+        "spin": 0.02,
+        "ambient": 0.12,
+        "directional": 3
+      }
+    },
+    {
+      "id": "jupiter",
+      "label": "Jupiter",
+      "theme": {
+        "accent": "#c7a27c",
+        "accentHover": "#dec19f",
+        "accentActive": "#755334",
+        "accentSoft": "rgba(199, 162, 124, 0.085)",
+        "border": "rgba(199, 162, 124, 0.17)",
+        "borderStrong": "rgba(222, 193, 159, 0.3)",
+        "glow": "rgba(181, 128, 76, 0.11)",
+        "surfaceTint": "rgba(199, 162, 124, 0.036)",
+        "focusRing": "#d1b18e"
+      },
+      "scene": {
+        "bodyScale": 1.23,
+        "spin": 0.026,
+        "ambient": 0.1,
+        "directional": 2.6
+      }
+    },
+    {
+      "id": "saturn",
+      "label": "Saturn",
+      "theme": {
+        "accent": "#d8c188",
+        "accentHover": "#ead9aa",
+        "accentActive": "#7b6735",
+        "accentSoft": "rgba(216, 193, 136, 0.085)",
+        "border": "rgba(216, 193, 136, 0.18)",
+        "borderStrong": "rgba(234, 217, 170, 0.31)",
+        "glow": "rgba(196, 166, 92, 0.11)",
+        "surfaceTint": "rgba(216, 193, 136, 0.036)",
+        "focusRing": "#dfca96"
+      },
+      "scene": {
+        "bodyScale": 1.54,
+        "spin": 0.022,
+        "ambient": 0.14,
+        "directional": 2.9
+      }
+    },
+    {
+      "id": "uranus",
+      "label": "Uranus",
+      "theme": {
+        "accent": "#6fcfd3",
+        "accentHover": "#99e3e4",
+        "accentActive": "#287780",
+        "accentSoft": "rgba(111, 207, 211, 0.085)",
+        "border": "rgba(111, 207, 211, 0.17)",
+        "borderStrong": "rgba(153, 227, 228, 0.3)",
+        "glow": "rgba(76, 185, 192, 0.11)",
+        "surfaceTint": "rgba(111, 207, 211, 0.035)",
+        "focusRing": "#82dadd"
+      },
+      "scene": {
+        "bodyScale": 1.34,
+        "spin": 0.016,
+        "ambient": 0.14,
+        "directional": 2.65
+      }
+    },
+    {
+      "id": "sun",
+      "label": "Sun",
+      "theme": {
+        "accent": "#e5a13c",
+        "accentHover": "#f2bd65",
+        "accentActive": "#925713",
+        "accentSoft": "rgba(229, 161, 60, 0.09)",
+        "border": "rgba(229, 161, 60, 0.18)",
+        "borderStrong": "rgba(242, 189, 101, 0.31)",
+        "glow": "rgba(222, 139, 33, 0.12)",
+        "surfaceTint": "rgba(229, 161, 60, 0.038)",
+        "focusRing": "#edb252"
+      },
+      "scene": {
+        "bodyScale": 1.2,
+        "spin": 0.01,
+        "ambient": 0.06,
+        "directional": 0.75
+      }
+    }
+  ],
+  "moonOrbit": {
+    "radius": 2.75,
+    "radPerSec": 0.042,
+    "scale": 0.18,
+    "inclination": 0.3
+  }
+}
