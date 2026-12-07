@@ -1,0 +1,35 @@
+---
+/**
+ * Project world route. T1/T2 only (T3 entries link to their repository from the catalog).
+ * Resolves a bespoke world from src/worlds/<slug>/World.astro, else the themed template.
+ */
+import type { GetStaticPaths } from 'astro';
+import ProjectWorldTemplate from '@/components/world/ProjectWorldTemplate.astro';
+import { getProjects, type Project } from '@/lib/projects';
+import { getWorld } from '@/worlds';
+
+export const getStaticPaths = (async () => {
+  const all = await getProjects();
+  const pages = all.filter((p) => p.data.tier !== 3);
+  return pages.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: pages[(i + 1) % pages.length], position: { n: i + 1, of: pages.length } },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const World = await getWorld(project.id);
+---
+
+{
+  World ? (
+    <World project={project} next={next?.id === project.id ? undefined : next} position={position} />
+  ) : (
+    <ProjectWorldTemplate project={project} next={next?.id === project.id ? undefined : next} position={position} />
+  )
+}

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import Filters from '@/components/Filters.astro';
+import ProjectRow from '@/components/ProjectRow.astro';
+import { buildDimensions } from '@/lib/filters';
+import { FILTER_SPEC, getProjects, projectFacets } from '@/lib/projects';
+
+const projects = await getProjects();
+const dimensions = buildDimensions(projects.map(projectFacets), FILTER_SPEC);
+const t1 = projects.filter((p) => p.data.tier === 1).length;
+---
+
+<BaseLayout title="Projects" description="Catalog of Hussain Ali Hassan's software projects — filter by technology, category, language, status and team.">
+  <section class="section container catalog" aria-labelledby="catalog-title">
+    <SectionHeader sheet="A-01" kicker="Catalog" as="h1" size="3xl" title="Projects" id="catalog-title" reveal>
+      <span slot="aside" class="t-label">{projects.length} sheets · {t1} worlds</span>
+    </SectionHeader>
+    <p class="catalog__lede t-lg measure">
+      Each flagship project is drawn as its own world with a working demo; the rest are catalogued here with their stack and evidence.
+    </p>
+    <!-- CONTENT: full catalog (T1+T2+T3) arrives with the content agent -->
+    <Filters dimensions={dimensions} target="catalog-list" total={projects.length} />
+    <ol id="catalog-list" class="catalog__list" role="list">
+      {projects.map((p, i) => <ProjectRow project={p} index={i + 1} />)}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .catalog {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .catalog__lede {
+    color: var(--muted);
+    margin-bottom: var(--s-7);
+  }
+
+  .catalog__list {
+    margin-top: var(--s-6);
+  }
+</style>

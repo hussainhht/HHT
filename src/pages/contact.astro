@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import Button from '@/components/Button.astro';
+import { SITE } from '@/lib/site';
+---
+
+<BaseLayout title="Contact" description="Contact Hussain Ali Hassan — email, GitHub, LinkedIn and résumé.">
+  <section class="section container contact-page" aria-labelledby="contact-title">
+    <SectionHeader sheet="A-05" kicker="Contact" as="h1" size="3xl" title="Start a drawing" id="contact-title" reveal />
+    <a class="contact-page__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <div class="grid contact-page__grid">
+      <p class="span-5 t-lg t-muted">Email is the fastest line. No forms, no trackers — just the links below.</p>
+      <div class="span-6 start-7">
+        <TitleBlock
+          cols={2}
+          title="Direct lines"
+          rows={[
+            { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
+            { label: 'GitHub', value: 'hussainhht', href: SITE.github },
+            { label: 'LinkedIn', value: 'in/hussainhht', href: SITE.linkedin },
+            { label: 'Based in', value: `${SITE.location} · ${SITE.coordinates}` },
+          ]}
+        />
+      </div>
+    </div>
+    <div class="cluster contact-page__cta">
+      <Button href={`mailto:${SITE.email}`}>Write an email</Button>
+      <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-page {
+    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .contact-page__mail {
+    display: inline-block;
+    margin-bottom: var(--s-8);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 110%;
+    font-size: clamp(1.4rem, 0.6rem + 4.2vw, 4.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 2px no-repeat;
+    padding-bottom: 0.12em;
+    transition: background-size var(--t-lg) var(--ease-out);
+  }
+
+  .contact-page__mail:hover {
+    background-size: 100% 2px;
+  }
+
+  .contact-page__grid {
+    align-items: start;
+  }
+
+  .contact-page__cta {
+    margin-top: var(--s-8);
+  }
+</style>

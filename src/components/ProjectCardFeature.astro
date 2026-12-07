@@ -1,0 +1,150 @@
+---
+/**
+ * Full-bleed feature for a flagship project (Selected Work, slot 1).
+ *  project  CollectionEntry<'projects'>
+ *  index    1-based position (sheet numbering)
+ */
+import { Picture } from 'astro:assets';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { isExternal, withBase } from '@/lib/url';
+import EvidenceChip from './EvidenceChip.astro';
+import ProjectPlate from './ProjectPlate.astro';
+import TitleBlock from './TitleBlock.astro';
+import Crosshair from './Crosshair.astro';
+
+interface Props {
+  project: Project;
+  index?: number;
+}
+const { project, index = 1 } = Astro.props;
+const d = project.data;
+const href = projectHref(project);
+const ext = isExternal(href);
+const n = String(index).padStart(2, '0');
+const lead = /lead/i.test(d.role);
+---
+
+<article class="pf" aria-labelledby={`pf-${project.id}`}>
+  <div class="pf__meta t-label">
+    <span class="t-accent">{d.world.prefix}-{n}</span>
+    <span>{DOMAIN_LABEL[d.domain]}</span>
+    <span class="pf__meta-year">{d.year}</span>
+  </div>
+  <h3 class="pf__name t-3xl" id={`pf-${project.id}`}>
+    <a href={withBase(href)} class="pf__link" target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
+      {d.name}
+    </a>
+  </h3>
+  <div class="pf__body grid">
+    <div class="pf__media span-8">
+      <Crosshair pos="tl" />
+      <Crosshair pos="br" />
+      {
+        d.cover ? (
+          <Picture src={d.cover.src} alt={d.cover.alt} formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 66vw, 92vw" />
+        ) : (
+          <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} />
+        )
+      }
+    </div>
+    <div class="pf__text span-4">
+      <p class="pf__tagline t-lg">{d.tagline}</p>
+      <div class="cluster">
+        {lead && <EvidenceChip kind="team-lead" />}
+        {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
+        {d.recognition[0] && <EvidenceChip kind={d.recognition[0].status} label={/shortlist/i.test(d.recognition[0].text) ? "Shortlisted" : "Recognition"} />}
+      </div>
+      <TitleBlock
+        cols={2}
+        rows={[
+          { label: 'Role', value: d.role },
+          { label: 'Status', value: STATUS_LABEL[d.status] },
+          { label: 'Stack', value: d.stack.slice(0, 4).join(' · ') },
+          { label: 'Year', value: String(d.year) },
+        ]}
+      />
+      <span class="pf__cta t-mono" aria-hidden="true">Enter the world <span class="t-accent">→</span></span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pf {
+    position: relative;
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .pf__meta {
+    display: flex;
+    gap: var(--s-5);
+  }
+
+  .pf__meta-year {
+    margin-inline-start: auto;
+  }
+
+  .pf__name {
+    max-width: 14ch;
+  }
+
+  .pf__link {
+    text-decoration: none;
+  }
+
+  /* whole card is the link target */
+  .pf__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .pf__link:focus-visible {
+    outline: none;
+  }
+
+  .pf:has(.pf__link:focus-visible) {
+    outline: 2px solid var(--c-red);
+    outline-offset: 8px;
+  }
+
+  .pf__body {
+    align-items: end;
+  }
+
+  .pf__media {
+    position: relative;
+  }
+
+  .pf__media :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-strong);
+  }
+
+  .pf__text {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .pf__tagline {
+    color: var(--fg);
+    max-width: 34ch;
+  }
+
+  .pf__cta {
+    display: inline-flex;
+    gap: var(--s-2);
+    transition: transform var(--t-sm) var(--ease-out);
+  }
+
+  .pf:hover .pf__cta {
+    transform: translateX(6px);
+  }
+
+  .pf :global(.tb a) {
+    position: relative;
+    z-index: 3;
+  }
+</style>

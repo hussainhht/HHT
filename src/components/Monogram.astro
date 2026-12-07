@@ -1,0 +1,140 @@
+---
+/**
+ * HHT monogram — a facade: three pillars (H-stem · shared H/T stem · H-stem) under one crimson
+ * lintel (the T's crossbar); the two H crossbars are floor slabs at different heights.
+ * Outer pillars stop short of the lintel (shadow gap) so the T reads through the centre stem.
+ *
+ * Props
+ *  size   px height (number) or CSS length. ≤ 24px switches to the pixel-grid cut.
+ *  orbit  thin orbit ellipse passing behind the pillars with one node (not for small sizes).
+ *  title  accessible name; omit for decorative use (aria-hidden).
+ *  variant solid (default) | outline — hairline linework for large watermarks.
+ */
+interface Props {
+  size?: number | string;
+  orbit?: boolean;
+  title?: string;
+  variant?: 'solid' | 'outline';
+  class?: string;
+}
+
+const { size = 32, orbit = false, title, variant = 'solid', class: className } = Astro.props;
+const px = typeof size === 'number' ? size : null;
+const small = px !== null && px <= 24;
+const showOrbit = orbit && !small;
+const uid = `mg-${Math.random().toString(36).slice(2, 8)}`;
+const vb = small ? '0 0 16 16' : showOrbit ? '-4 0 72 64' : '0 0 64 64';
+const ratio = small ? 1 : showOrbit ? 72 / 64 : 1;
+const height = px !== null ? px : size;
+const width = px !== null ? Math.round(px * ratio * 100) / 100 : undefined;
+const a11y = title ? { role: 'img' as const, 'aria-labelledby': `${uid}-t` } : { 'aria-hidden': 'true' as const, focusable: 'false' };
+---
+
+<svg
+  class:list={['monogram', `monogram--${variant}`, className]}
+  viewBox={vb}
+  width={width}
+  height={px !== null ? height : undefined}
+  style={px === null ? `height:${size};width:auto` : undefined}
+  xmlns="http://www.w3.org/2000/svg"
+  shape-rendering={small ? 'crispEdges' : undefined}
+  {...a11y}
+>
+  {title && <title id={`${uid}-t`}>{title}</title>}
+  {
+    small ? (
+      <>
+        <rect class="monogram__lintel" x="1" y="1" width="14" height="2" />
+        <g class="monogram__facade">
+          <rect x="2" y="4" width="2" height="11" />
+          <rect x="7" y="3" width="2" height="12" />
+          <rect x="12" y="4" width="2" height="11" />
+          <rect x="4" y="7" width="3" height="2" />
+          <rect x="9" y="10" width="3" height="2" />
+        </g>
+      </>
+    ) : (
+      <>
+        {showOrbit && (
+          <>
+            <defs>
+              <mask id={`${uid}-k`} maskUnits="userSpaceOnUse" x="-4" y="0" width="72" height="64">
+                <rect x="-4" y="0" width="72" height="64" fill="#fff" />
+                <g fill="#000">
+                  <rect x="7" y="14" width="12" height="46" />
+                  <rect x="26" y="10" width="12" height="50" />
+                  <rect x="45" y="14" width="12" height="46" />
+                  <rect x="17" y="28" width="11" height="9" />
+                  <rect x="36" y="39" width="11" height="9" />
+                </g>
+              </mask>
+            </defs>
+            <ellipse
+              class="monogram__orbit"
+              cx="32"
+              cy="38"
+              rx="33"
+              ry="7.5"
+              transform="rotate(-9 32 38)"
+              mask={`url(#${uid}-k)`}
+            />
+          </>
+        )}
+        <rect class="monogram__lintel" x="4" y="6" width="56" height="6" />
+        <g class="monogram__facade">
+          <rect x="9" y="16" width="8" height="42" />
+          <rect x="28" y="12" width="8" height="46" />
+          <rect x="47" y="16" width="8" height="42" />
+          <rect x="17" y="30" width="11" height="5" />
+          <rect x="36" y="41" width="11" height="5" />
+        </g>
+        {showOrbit && <circle class="monogram__node" cx="63.6" cy="32.4" r="1.9" />}
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .monogram {
+    display: block;
+    flex: none;
+    overflow: visible;
+    color: var(--mono-fg, var(--fg));
+  }
+
+  .monogram__lintel {
+    fill: var(--mono-accent, var(--c-crimson));
+  }
+
+  .monogram__facade {
+    fill: currentColor;
+  }
+
+  .monogram__orbit {
+    fill: none;
+    stroke: var(--mono-orbit, var(--c-titanium));
+    stroke-width: 0.75;
+  }
+
+  .monogram__node {
+    fill: var(--c-red);
+  }
+
+  .monogram--outline .monogram__lintel,
+  .monogram--outline .monogram__facade {
+    fill: none;
+  }
+
+  .monogram--outline rect {
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .monogram--outline .monogram__lintel {
+    stroke: var(--mono-accent, var(--c-crimson));
+  }
+
+  .monogram--outline .monogram__facade {
+    stroke: currentColor;
+  }
+</style>

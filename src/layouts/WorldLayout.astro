@@ -1,0 +1,59 @@
+---
+/**
+ * WorldLayout — a project "room" inside the building.
+ * Sets data-world on <html>, injects the world's --w-* tokens, remaps the semantic tokens inside
+ * <main> so world content inherits its palette while shared chrome (header/footer) stays brand.
+ * Bespoke worlds additionally import their own world.css scoped under [data-world="<slug>"].
+ *  slug, name   world id + display name (header indicator "● NAME")
+ *  theme        partial --w-* overrides (from the project's `world.theme`)
+ */
+import BaseLayout from './BaseLayout.astro';
+import { worldCss, type WorldTheme } from '@/lib/world';
+
+interface Props {
+  slug: string;
+  name: string;
+  theme?: WorldTheme | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  image?: string | undefined;
+}
+const { slug, name, theme, title, description, image } = Astro.props;
+const css = worldCss(slug, theme);
+---
+
+<BaseLayout
+  title={title ?? name}
+  description={description}
+  image={image}
+  type="article"
+  dataWorld={slug}
+  world={{ name: name.toUpperCase(), color: theme?.accent2 ?? theme?.accent }}
+>
+  {css && (
+    <Fragment slot="head">
+      <style is:inline set:html={css} />
+    </Fragment>
+  )}
+  <slot name="before-main" slot="before-main" />
+  <slot />
+</BaseLayout>
+
+<style is:global>
+  [data-world] body {
+    background-color: var(--w-bg);
+  }
+
+  [data-world] main {
+    --bg: var(--w-bg);
+    --surface: var(--w-surface);
+    --fg: var(--w-fg);
+    --muted: var(--w-muted);
+    --line: var(--w-line);
+    --accent: var(--w-accent);
+    --accent-text: var(--w-accent-2);
+    --font-display: var(--w-font-display);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+</style>

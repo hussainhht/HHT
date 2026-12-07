@@ -1,0 +1,281 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import Button from '@/components/Button.astro';
+import Crosshair from '@/components/Crosshair.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import OrrerySketch from '@/components/OrrerySketch.astro';
+import ProjectCardFeature from '@/components/ProjectCardFeature.astro';
+import ProjectCardSplit from '@/components/ProjectCardSplit.astro';
+import ProjectRow from '@/components/ProjectRow.astro';
+import SkillMap from '@/components/SkillMap.astro';
+import Timeline from '@/components/Timeline.astro';
+import { getProjects } from '@/lib/projects';
+import { deriveSkillMap } from '@/lib/skills';
+import { SITE } from '@/lib/site';
+
+const projects = await getProjects();
+const [feature, split, ...rest] = projects;
+const skillMap = deriveSkillMap(projects);
+const recognised = projects.filter((p) => p.data.recognition.length > 0);
+---
+
+<BaseLayout>
+  <!-- ─── A-00 · Hero ──────────────────────────────────────────────── -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero__meta">
+      <span class="t-mono t-accent">A-00</span>
+      <span class="t-label">/ Index</span>
+      <span class="hero__rule" aria-hidden="true"></span>
+      <span class="t-label hero__coords">{SITE.location} · {SITE.coordinates}</span>
+    </div>
+
+    <h1 class="hero__title t-display" id="hero-title" data-reveal="lines">
+      <span class="hero__l">Hussain</span>
+      <span class="hero__l">Ali <span class="hero__l-m">Hassan</span></span>
+    </h1>
+
+    <div class="hero__grid grid">
+      <div class="hero__lead span-5">
+        <p class="hero__role t-xl">{SITE.jobTitle}</p>
+        <p class="hero__slogan">Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.</p>
+        <div class="hero__cta cluster">
+          <Button href="/work/">Explore my work</Button>
+          <Button href={SITE.github} variant="secondary">View GitHub</Button>
+          <Button href={SITE.cvPath} variant="link" download>Download résumé</Button>
+        </div>
+      </div>
+      <div class="hero__orrery span-6 start-7">
+        <Crosshair pos="tl" />
+        <Crosshair pos="br" />
+        <!-- CONTENT: hero orrery — homepage agent replaces OrrerySketch with the live Orrery (≈10 KB, vanilla TS) -->
+        <OrrerySketch projects={projects} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── A-01 · Selected work ─────────────────────────────────────── -->
+  <section class="section container" aria-labelledby="work-title">
+    <SectionHeader sheet="A-01" kicker="Selected work" title="Buildings, not thumbnails" id="work-title" reveal>
+      <Button slot="aside" href="/work/" variant="link">All projects</Button>
+    </SectionHeader>
+    <div class="work stack-lg stack">
+      {feature && <ProjectCardFeature project={feature} index={1} />}
+      {split && <ProjectCardSplit project={split} index={2} flip />}
+      {
+        rest.length > 0 && (
+          <ol class="work__rows" role="list" aria-label="More projects">
+            {rest.map((p, i) => (
+              <ProjectRow project={p} index={i + 3} />
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ─── A-02 · About (paper sheet) ───────────────────────────────── -->
+  <section class="section sheet-paper" aria-labelledby="about-title">
+    <div class="container">
+      <SectionHeader sheet="A-02" kicker="About" title="The drawing set" id="about-title" />
+      <div class="grid">
+        <!-- CONTENT: about teaser copy — content agent -->
+        <p class="about__lede t-2xl t-mixed span-9" data-reveal="fade">
+          Every project here is a working room, not a <span class="serif">screenshot</span>.
+        </p>
+        <div class="span-5 start-8 stack">
+          <p class="t-lg">
+            {SITE.name} — {SITE.shortName} — is a full-stack developer in {SITE.location}: backends in Go and Rust, real-time web,
+            algorithms and 3D, and the team leadership to ship them.
+          </p>
+          <Button href="/about/" variant="link">Read the story</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── A-03 · Skills → evidence ─────────────────────────────────── -->
+  <section class="section container" aria-labelledby="skills-title">
+    <SectionHeader sheet="A-03" kicker="Skills" title="Every skill points at a building" id="skills-title" mixed />
+    <!-- CONTENT: replace derived map with profile/skills.json (SKILL_PROJECT_MAP) -->
+    <SkillMap groups={skillMap.groups} projects={skillMap.projects} />
+  </section>
+
+  <!-- ─── A-04 · Journey ───────────────────────────────────────────── -->
+  <section class="section container" aria-labelledby="journey-title">
+    <SectionHeader sheet="A-04" kicker="Journey" title="Rings of the orrery" id="journey-title" mixed />
+    <!-- CONTENT: journey milestones from profile/journey.json -->
+    <Timeline
+      items={[
+        { date: '2024', title: 'University of Bahrain — BSc Computer Science', kind: 'Education', status: 'user-reported' },
+        { date: '2025', title: 'Reboot01 — Reboot Coding Institute', kind: 'Education', status: 'user-reported' },
+        { date: '2026-05', title: 'Tetris Optimizer', kind: 'Project', status: 'verified', href: '/work/tetris-optimizer/' },
+        { date: '2026-09', title: 'Spatial Network — team lead', kind: 'Leadership', status: 'user-reported', href: '/work/spatial-network/' },
+      ]}
+    />
+  </section>
+
+  <!-- ─── A-05 · Recognition ───────────────────────────────────────── -->
+  <section class="section container" aria-labelledby="ach-title">
+    <SectionHeader sheet="A-05" kicker="Achievements" title="On the record" id="ach-title" />
+    <ul class="ach" role="list">
+      {
+        recognised.flatMap((p) =>
+          p.data.recognition.map((r) => (
+            <li class="ach__item">
+              <span class="t-label">{p.data.name}</span>
+              <p class="t-xl t-mixed">{r.text}</p>
+              <EvidenceChip kind={r.status} />
+            </li>
+          )),
+        )
+      }
+    </ul>
+    <Button href="/achievements/" variant="link">All achievements</Button>
+  </section>
+
+  <!-- ─── A-06 · Contact ───────────────────────────────────────────── -->
+  <section class="section container contact" aria-labelledby="contact-title">
+    <SectionHeader sheet="A-06" kicker="Contact" title="Start a drawing" id="contact-title" />
+    <a class="contact__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <div class="cluster">
+      <Button href={SITE.github} variant="secondary">GitHub</Button>
+      <Button href={SITE.linkedin} variant="secondary">LinkedIn</Button>
+      <Button href={SITE.cvPath} variant="link" download>Résumé (PDF)</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: clamp(var(--s-6), 4vw, var(--s-8));
+    padding-block: clamp(var(--s-7), 7vw, var(--s-9)) clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .hero__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .hero__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .hero__coords {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .hero__coords {
+      display: inline;
+    }
+  }
+
+  .hero__title {
+    display: grid;
+    margin-inline-start: -0.04em;
+  }
+
+  .hero__l {
+    display: block;
+  }
+
+  .hero__l-m {
+    display: block;
+  }
+
+  @media (min-width: 900px) {
+    .hero__l-m {
+      display: inline;
+    }
+  }
+
+  .hero__grid {
+    align-items: start;
+    row-gap: var(--s-8);
+  }
+
+  @media (min-width: 1024px) {
+    .hero__orrery {
+      margin-top: calc(var(--s-9) * -1.1);
+    }
+  }
+
+  .hero__lead {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+  }
+
+  .hero__role {
+    text-transform: uppercase;
+  }
+
+  .hero__slogan {
+    font-size: var(--fs-lg);
+    color: var(--muted);
+  }
+
+  .hero__slogan .serif {
+    color: var(--fg);
+    font-size: 1.2em;
+  }
+
+  .hero__cta {
+    margin-top: var(--s-3);
+    --cluster-gap: var(--s-3) var(--s-4);
+  }
+
+  .hero__orrery {
+    position: relative;
+    padding: var(--s-4);
+  }
+
+  .work__rows {
+    margin-top: var(--s-6);
+  }
+
+  .about__lede {
+    max-width: 16ch;
+    line-height: 1;
+  }
+
+  .ach {
+    display: grid;
+    gap: var(--s-6);
+    margin-bottom: var(--s-7);
+  }
+
+  .ach__item {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    max-width: 44ch;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .contact__mail {
+    display: inline-block;
+    margin-bottom: var(--s-7);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 110%;
+    font-size: clamp(1.4rem, 0.6rem + 4.2vw, 4.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 2px no-repeat;
+    padding-bottom: 0.12em;
+    transition: background-size var(--t-lg) var(--ease-out);
+  }
+
+  .contact__mail:hover {
+    background-size: 100% 2px;
+  }
+</style>

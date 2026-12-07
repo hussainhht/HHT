@@ -1,0 +1,74 @@
+---
+/**
+ * Markup contract for mountLazyScene() (src/lib/three). Renders the poster (SVG/image slot) that
+ * stays visible until WebGL is ready, and stays forever when WebGL is unavailable.
+ * The page/world script calls mountLazyScene(el, () => import('…scene')).
+ *  label   accessible description of the scene
+ *  aspect  CSS aspect-ratio (default 16 / 9)
+ */
+interface Props {
+  label: string;
+  aspect?: string;
+  id?: string;
+  note?: string;
+  class?: string;
+}
+const { label, aspect = '16 / 9', id, note = 'Static preview — 3D view unavailable on this device.', class: className } = Astro.props;
+---
+
+<div class:list={['scene', className]} id={id} data-scene role="img" aria-label={label} style={`aspect-ratio:${aspect}`}>
+  <div class="scene__poster" data-scene-poster aria-hidden="true">
+    <slot name="poster" />
+  </div>
+  <div class="scene__host" data-scene-host></div>
+  <p class="scene__note t-label" aria-hidden="true">{note}</p>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+  }
+
+  .scene__poster,
+  .scene__host {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene__poster :global(svg),
+  .scene__poster :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .scene__host :global(canvas) {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .scene__poster {
+    transition: opacity var(--t-md) var(--ease-out);
+  }
+
+  .scene[data-scene-state='ready'] .scene__poster {
+    opacity: 0;
+  }
+
+  .scene__note {
+    position: absolute;
+    left: var(--s-4);
+    bottom: var(--s-3);
+    display: none;
+  }
+
+  .scene[data-scene-state='fallback'] .scene__note,
+  .scene[data-scene-state='error'] .scene__note {
+    display: block;
+  }
+</style>

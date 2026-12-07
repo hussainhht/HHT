@@ -1,0 +1,119 @@
+/* ==========================================================================
+   HHT · The Crimson Architect — design tokens
+   Source of truth: .project-memory/DESIGN_SYSTEM.md
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* — Colour — */
+  --c-obsidian: #0b0b0d;
+  --c-graphite: #151518;
+  --c-graphite-2: #1c1c21;
+  --c-ink-line: rgb(245 245 245 / 0.08);
+  --c-ink-line-strong: rgb(245 245 245 / 0.16);
+  --c-crimson: #b91c1c;
+  --c-red: #ef4444;
+  --c-titanium: #a1a1aa;
+  --c-platinum: #f5f5f5;
+  --c-paper: #f2f1ee;
+  --c-paper-ink: #0b0b0d;
+  --c-paper-muted: #55555c; /* AA on paper */
+  --c-paper-line: rgb(11 11 13 / 0.12);
+  --c-paper-red: #a51818; /* AA red text on paper */
+
+  /* Semantic aliases (worlds and paper sheets remap these) */
+  --bg: var(--c-obsidian);
+  --surface: var(--c-graphite);
+  --surface-2: var(--c-graphite-2);
+  --fg: var(--c-platinum);
+  --muted: var(--c-titanium);
+  --line: var(--c-ink-line);
+  --line-strong: var(--c-ink-line-strong);
+  --accent: var(--c-crimson);
+  --accent-text: var(--c-red);
+
+  /* — Type — */
+  --font-display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --fs-mono: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --fs-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --fs-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
+  --fs-3xl: clamp(2.75rem, 1.6rem + 5vw, 6.5rem);
+  --fs-display: clamp(3.25rem, 1rem + 9vw, 11rem);
+
+  --stretch-display: 118%;
+  --stretch-wide: 112%;
+  --stretch-condensed: 75%;
+  --track-display: -0.032em;
+  --track-tight: -0.02em;
+  --track-mono: 0.08em;
+  --lh-tight: 0.92;
+  --lh-snug: 1.15;
+  --lh-text: 1.6;
+  --measure: 66ch;
+
+  /* — Space (4/8/12/16/24/32/48/64/96/128/192) — */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --s-11: 192px;
+  --section-y: clamp(80px, 12vw, 200px);
+
+  /* — Layout — */
+  --max: 1440px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --col-gap: clamp(12px, 2vw, 24px);
+  --header-h: 64px;
+
+  /* — Shape — */
+  --r-0: 0;
+  --r-1: 2px;
+  --r-pill: 999px;
+  --hairline: 1px;
+
+  /* — Motion — */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-draft: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-ui: 160ms;
+  --t-sm: 320ms;
+  --t-md: 640ms;
+  --t-lg: 1100ms;
+
+  /* — Layers — */
+  --z-grid: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-menu: 60;
+  --z-skip: 100;
+
+  /* — Project world contract (worlds override under [data-world]) — */
+  --w-bg: var(--c-obsidian);
+  --w-surface: var(--c-graphite);
+  --w-fg: var(--c-platinum);
+  --w-muted: var(--c-titanium);
+  --w-accent: var(--c-crimson);
+  --w-accent-2: var(--c-red);
+  --w-line: var(--c-ink-line);
+  --w-font-display: var(--font-display);
+  --w-font-mono: var(--font-mono);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-h: 72px;
+  }
+}

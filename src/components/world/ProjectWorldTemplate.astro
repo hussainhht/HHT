@@ -1,0 +1,237 @@
+---
+/**
+ * Themed T2 / fallback world template. Sequence (DESIGN_SYSTEM § Project worlds):
+ * hero + TitleBlock → overview (MDX body) → demo → contribution → recognition → links → next orbit.
+ * Theming comes from the entry's `world.theme` via WorldLayout (--w-* tokens).
+ */
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import Button from '@/components/Button.astro';
+import Crosshair from '@/components/Crosshair.astro';
+import ProjectPlate from '@/components/ProjectPlate.astro';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+  ...(d.liveDemo ? [{ label: 'Live', value: 'Open demo', href: d.liveDemo.url }] : []),
+];
+const groups = [
+  { key: 'personal', title: 'Personal', items: d.contribution.personal },
+  { key: 'team', title: 'With the team', items: d.contribution.team },
+  { key: 'ai', title: 'AI-generated', items: d.contribution.ai },
+] as const;
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <section class="wh container" aria-labelledby="world-title">
+    <div class="wh__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier}</span>
+    </div>
+    <h1 class="wh__title t-display" id="world-title" data-reveal="lines">{d.name}</h1>
+    <div class="wh__grid grid">
+      <p class="wh__tagline t-lg span-6">{d.tagline}</p>
+      <div class="span-5 start-8 wh__chips cluster">
+        {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
+        <EvidenceChip kind={d.team.status} />
+      </div>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <section class="section container" aria-labelledby="w-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="Outcome first" id="w-overview" />
+    <div class="grid">
+      <div class="span-7 prose" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <Content />
+      </div>
+      <div class="span-4 start-9 wh__plate">
+        <Crosshair pos="tr" />
+        <ProjectPlate prefix={P} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} aspect="4 / 5" />
+      </div>
+    </div>
+  </section>
+
+  {
+    d.world.hasDemo && (
+      <section class="section container" aria-labelledby="w-demo">
+        <SectionHeader sheet={s(2)} kicker="Signature interactive" title={d.world.demoLabel ?? 'Demo'} id="w-demo" mixed />
+        {/* CONTENT: world agent mounts the real demo here */}
+        <DemoFrame title={d.world.demoLabel ?? 'Demo'} kind={d.world.demoKind ?? 'interactive'} resettable={false}>
+          <div class="wh__demo-pending">
+            <p class="t-label">Demo in production</p>
+            <p>
+              This sheet is drafted; the interactive {d.world.demoKind === 'port' ? 'browser port' : 'piece'} lands in a later build.
+            </p>
+          </div>
+        </DemoFrame>
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="w-contrib">
+    <SectionHeader sheet={s(3)} kicker="My contribution" title="Who built what" id="w-contrib" mixed />
+    <div class="wh__contrib grid">
+      {
+        groups
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <div class="span-4 wh__col">
+              <h3 class="t-label wh__col-title">{g.title}</h3>
+              <ul role="list">
+                {g.items.map((c) => (
+                  <li>
+                    <p>{c.text}</p>
+                    <EvidenceChip kind={g.key === 'ai' ? 'ai' : c.status} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+      }
+    </div>
+  </section>
+
+  {
+    d.recognition.length > 0 && (
+      <section class="section container" aria-labelledby="w-rec">
+        <SectionHeader sheet={s(4)} kicker="Recognition" title="Outcomes" id="w-rec" />
+        <ul role="list" class="wh__rec">
+          {d.recognition.map((r) => (
+            <li>
+              <p class="t-xl t-mixed">{r.text}</p>
+              <EvidenceChip kind={r.status} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="section container wh__next" aria-labelledby="w-next">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="w-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label wh__back"><a href={withBase('/work/')}>← Exit to index</a></p>
+  </section>
+</WorldLayout>
+
+<style>
+  .wh {
+    display: grid;
+    gap: clamp(var(--s-6), 4vw, var(--s-8));
+    padding-block: clamp(var(--s-8), 10vw, var(--s-10)) var(--s-8);
+  }
+
+  .wh__meta {
+    display: flex;
+    gap: var(--s-5);
+  }
+
+  .wh__title {
+    font-family: var(--w-font-display);
+    max-width: 12ch;
+    overflow-wrap: anywhere;
+  }
+
+  .wh__grid {
+    align-items: end;
+  }
+
+  .wh__chips {
+    justify-content: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .wh__chips {
+      justify-content: flex-end;
+    }
+  }
+
+  .wh__plate {
+    position: relative;
+  }
+
+  .wh__demo-pending {
+    display: grid;
+    gap: var(--s-3);
+    place-content: center;
+    min-height: 320px;
+    padding: var(--s-7);
+    text-align: center;
+    color: var(--muted);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .wh__col {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .wh__col-title {
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .wh__col ul {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .wh__col li {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+  }
+
+  .wh__rec {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .wh__rec li {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    max-width: 40ch;
+  }
+
+  .wh__back {
+    margin-top: var(--s-7);
+  }
+
+  .wh__back a {
+    text-decoration: none;
+  }
+</style>

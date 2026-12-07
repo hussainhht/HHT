@@ -1,0 +1,195 @@
+---
+/**
+ * Button / link-button.
+ *  variant  primary (crimson fill from left) · secondary (hairline) · link (text + sliding →)
+ *  href     renders <a> (internal hrefs are passed through withBase)
+ *  download / external / icon ('arrow' | 'download' | 'external' | 'none')
+ */
+import { isExternal, withBase } from '@/lib/url';
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'link';
+type Icon = 'arrow' | 'download' | 'external' | 'none';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
+  variant?: Variant;
+  href?: string;
+  download?: boolean | string;
+  external?: boolean;
+  icon?: Icon;
+  size?: 'md' | 'sm';
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  href,
+  download,
+  external,
+  icon: iconProp,
+  size = 'md',
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const ext = external ?? (href ? isExternal(href) && !href.startsWith('#') && !href.startsWith('mailto:') : false);
+const icon: Icon = iconProp ?? (download ? 'download' : ext ? 'external' : 'arrow');
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
+const resolved = href ? withBase(href) : undefined;
+---
+
+{
+  resolved ? (
+    <a
+      class:list={classes}
+      href={resolved}
+      download={download === true ? '' : download || undefined}
+      target={ext ? '_blank' : undefined}
+      rel={ext ? 'noopener noreferrer' : undefined}
+      {...(rest as Record<string, unknown>)}
+    >
+      <span class="btn__label">
+        <slot />
+      </span>
+      {icon !== 'none' && (
+        <span class="btn__icon" aria-hidden="true">
+          {icon === 'download' ? '↓' : icon === 'external' ? '↗' : '→'}
+        </span>
+      )}
+      {ext && <span class="visually-hidden">(opens in a new tab)</span>}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      <span class="btn__label">
+        <slot />
+      </span>
+      {icon !== 'none' && (
+        <span class="btn__icon" aria-hidden="true">
+          {icon === 'download' ? '↓' : icon === 'external' ? '↗' : '→'}
+        </span>
+      )}
+    </button>
+  )
+}
+
+<style>
+  .btn {
+    --btn-h: 52px;
+    --btn-px: 22px;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    min-height: var(--btn-h);
+    padding: 0 var(--btn-px);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--r-0);
+    overflow: hidden;
+    transition:
+      color var(--t-sm) var(--ease-out),
+      border-color var(--t-sm) var(--ease-out),
+      background-color var(--t-sm) var(--ease-out);
+  }
+
+  .btn--sm {
+    --btn-h: 40px;
+    --btn-px: 16px;
+    gap: var(--s-4);
+  }
+
+  .btn__icon {
+    display: inline-block;
+    font-family: var(--font-text);
+    font-size: 1.15em;
+    line-height: 1;
+    transition: transform var(--t-sm) var(--ease-out);
+  }
+
+  /* primary — crimson; a darker fill sweeps in from the left on hover */
+  .btn--primary {
+    background: var(--c-crimson);
+    color: var(--c-platinum);
+  }
+
+  .btn--primary::before,
+  .btn--secondary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--t-md) var(--ease-out);
+  }
+
+  .btn--primary::before {
+    background: #8f1515;
+  }
+
+  .btn--secondary {
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .btn--secondary::before {
+    background: var(--c-crimson);
+  }
+
+  .btn--primary:hover::before,
+  .btn--secondary:hover::before {
+    transform: scaleX(1);
+  }
+
+  .btn--secondary:hover {
+    color: var(--c-platinum);
+    box-shadow: inset 0 0 0 1px var(--c-crimson);
+  }
+
+  .btn:hover .btn__icon {
+    transform: translateX(4px);
+  }
+
+  .btn[download]:hover .btn__icon {
+    transform: translateY(3px);
+  }
+
+  /* link — text + arrow, red underline draws on hover */
+  .btn--link {
+    --btn-px: 0;
+    --btn-h: 32px;
+    gap: var(--s-3);
+    color: var(--fg);
+    overflow: visible;
+    justify-content: flex-start;
+  }
+
+  .btn--link .btn__label {
+    background: linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 0 1px no-repeat;
+    padding-block: 4px;
+    transition: background-size var(--t-md) var(--ease-out);
+  }
+
+  .btn--link:hover .btn__label {
+    background-size: 100% 1px;
+  }
+
+  .btn--link .btn__icon {
+    color: var(--accent-text);
+  }
+
+  @media (forced-colors: active) {
+    .btn {
+      border: 1px solid ButtonText;
+    }
+  }
+</style>

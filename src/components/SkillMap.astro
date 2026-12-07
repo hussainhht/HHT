@@ -1,0 +1,161 @@
+---
+/**
+ * Skill → project map. Data-driven; every skill links to the projects that evidence it.
+ * No percentages, no bars — evidence only. Hovering/focusing a project link lights every
+ * skill it evidences.
+ *  groups    [{ name, skills: [{ name, projects: [slug] }] }]
+ *  projects  [{ slug, name, href }]
+ */
+import { withBase } from '@/lib/url';
+
+interface Props {
+  groups: { name: string; skills: { name: string; projects: string[] }[] }[];
+  projects: { slug: string; name: string; href: string }[];
+  class?: string;
+}
+const { groups, projects, class: className } = Astro.props;
+const bySlug = new Map(projects.map((p) => [p.slug, p]));
+---
+
+<div class:list={['sm', className]} data-skillmap>
+  {
+    groups.map((g, gi) => (
+      <section class="sm__group" aria-labelledby={`smg-${gi}`}>
+        <h3 class="sm__group-name t-label" id={`smg-${gi}`}>
+          <span class="t-accent">{String(gi + 1).padStart(2, '0')}</span> {g.name}
+        </h3>
+        <dl class="sm__list">
+          {g.skills.map((s) => (
+            <div class="sm__row" data-skill-projects={s.projects.join(' ')}>
+              <dt class="sm__skill">{s.name}</dt>
+              <dd class="sm__projects">
+                {s.projects.length === 0 ? (
+                  <span class="t-label">Evidence pending</span>
+                ) : (
+                  s.projects.map((slug) => {
+                    const p = bySlug.get(slug);
+                    return p ? (
+                      <a class="sm__proj" href={withBase(p.href)} data-project={slug}>
+                        {p.name}
+                      </a>
+                    ) : null;
+                  })
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-skillmap]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-skill-projects]'));
+    const set = (slug: string | null) => {
+      root.toggleAttribute('data-focus', !!slug);
+      for (const r of rows) r.classList.toggle('is-lit', !!slug && (r.dataset.skillProjects ?? '').split(' ').includes(slug));
+    };
+    for (const a of root.querySelectorAll<HTMLElement>('[data-project]')) {
+      const slug = a.dataset.project ?? null;
+      a.addEventListener('mouseenter', () => set(slug));
+      a.addEventListener('focus', () => set(slug));
+      a.addEventListener('mouseleave', () => set(null));
+      a.addEventListener('blur', () => set(null));
+    }
+  }
+</script>
+
+<style>
+  .sm {
+    display: grid;
+    gap: var(--s-7) var(--col-gap);
+  }
+
+  @media (min-width: 768px) {
+    .sm {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .sm {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .sm__group-name {
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .sm__list {
+    margin: 0;
+  }
+
+  .sm__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    transition: opacity var(--t-sm) var(--ease-out);
+  }
+
+  .sm[data-focus] .sm__row:not(.is-lit) {
+    opacity: 0.35;
+  }
+
+  .sm__row.is-lit .sm__skill {
+    color: var(--fg);
+  }
+
+  .sm__row.is-lit .sm__skill::before {
+    background: var(--c-red);
+  }
+
+  .sm__skill {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-weight: 500;
+  }
+
+  .sm__skill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    background: var(--line-strong);
+    transform: translateY(-2px);
+  }
+
+  .sm__projects {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 12px;
+  }
+
+  .sm__proj {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-block: 4px;
+  }
+
+  .sm__proj:hover,
+  .sm__proj:focus-visible {
+    color: var(--fg);
+    border-bottom-color: var(--c-red);
+  }
+</style>

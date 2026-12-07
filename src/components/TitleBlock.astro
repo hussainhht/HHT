@@ -1,0 +1,132 @@
+---
+/**
+ * The stamped table in the corner of an architectural drawing — a project's fact sheet.
+ *  rows   [{ label, value, href? }] (internal hrefs via withBase)
+ *  title  optional heading cell (e.g. project name)
+ *  sheet  { n, of } → "SHEET 01 / 03"
+ *  cols   desktop column count (default 3); collapses to 2 on mobile
+ */
+import { isExternal, withBase } from '@/lib/url';
+
+interface Row {
+  label: string;
+  value: string;
+  href?: string | undefined;
+}
+interface Props {
+  rows: Row[];
+  title?: string;
+  sheet?: { n: number; of: number };
+  cols?: 2 | 3 | 4;
+  class?: string;
+}
+const { rows, title, sheet, cols = 3, class: className } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class:list={['tb', className]} style={`--tb-cols:${cols}`}>
+  {
+    (title || sheet) && (
+      <div class="tb__head">
+        {title && <span class="tb__title">{title}</span>}
+        {sheet && (
+          <span class="tb__sheet t-mono">
+            Sheet {pad(sheet.n)} / {pad(sheet.of)}
+          </span>
+        )}
+      </div>
+    )
+  }
+  <dl class="tb__grid">
+    {
+      rows.map((r) => (
+        <div class="tb__cell">
+          <dt class="t-label">{r.label}</dt>
+          <dd>
+            {r.href ? (
+              <a
+                href={withBase(r.href)}
+                target={isExternal(r.href) && !r.href.startsWith('mailto:') ? '_blank' : undefined}
+                rel={isExternal(r.href) ? 'noopener noreferrer' : undefined}
+              >
+                {r.value}
+                {isExternal(r.href) && !r.href.startsWith('mailto:') && <span aria-hidden="true"> ↗</span>}
+              </a>
+            ) : (
+              r.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style>
+  .tb {
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .tb__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .tb__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: var(--stretch-wide);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-size: var(--fs-sm);
+  }
+
+  .tb__sheet {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tb__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .tb__grid {
+      grid-template-columns: repeat(var(--tb-cols), minmax(0, 1fr));
+    }
+  }
+
+  .tb__cell {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    margin: 0 -1px -1px 0;
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    min-width: 0;
+  }
+
+  .tb__grid {
+    overflow: hidden;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  dd a {
+    text-decoration-color: var(--accent-text);
+  }
+</style>

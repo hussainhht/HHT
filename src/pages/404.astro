@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import Crosshair from '@/components/Crosshair.astro';
+---
+
+<BaseLayout title="Sheet not found" description="This sheet is not part of the drawing set." noindex>
+  <section class="nf container" aria-labelledby="nf-title">
+    <div class="nf__frame">
+      <Crosshair pos="tl" />
+      <Crosshair pos="tr" />
+      <Crosshair pos="bl" />
+      <Crosshair pos="br" />
+      <span class="t-mono t-accent">Sheet 404 / ∅</span>
+      <h1 class="t-display nf__title" id="nf-title">Not<br />drawn</h1>
+      <p class="t-lg t-muted">This sheet isn't part of the set. It may have moved, or it was never drafted.</p>
+      <div class="cluster">
+        <Button href="/">Back to the index</Button>
+        <Button href="/work/" variant="secondary">See the projects</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(var(--s-8), 10vw, var(--s-10));
+  }
+
+  .nf__frame {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    padding: clamp(var(--s-6), 6vw, var(--s-9));
+    border: 1px dashed var(--line-strong);
+  }
+
+  .nf__title {
+    font-stretch: 125%;
+  }
+</style>

@@ -1,0 +1,236 @@
+---
+/**
+ * Footer — slogan, values, index, contact, a mini title block and a monogram watermark.
+ */
+import { NAV, SITE } from '@/lib/site';
+import { withBase } from '@/lib/url';
+import Monogram from './Monogram.astro';
+import Crosshair from './Crosshair.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr">
+  <div class="ftr__mark" aria-hidden="true">
+    <Monogram size="100%" variant="outline" />
+  </div>
+  <div class="container ftr__inner">
+    <div class="ftr__lead">
+      <p class="ftr__slogan">
+        Always <span class="serif">building.</span><br />Always <span class="serif">evolving.</span>
+      </p>
+      <p class="ftr__values t-mono">{SITE.values.map((v) => `${v}.`).join(' ')}</p>
+    </div>
+
+    <div class="ftr__cols">
+      <nav class="ftr__col" aria-label="Footer">
+        <h2 class="t-label">Index</h2>
+        <ul role="list">
+          {
+            NAV.map((n) => (
+              <li>
+                <a href={withBase(n.href)}>
+                  <span class="t-mono ftr__sheet">{n.sheet}</span> {n.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="ftr__col">
+        <h2 class="t-label">Contact</h2>
+        <ul role="list">
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li>
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span></a>
+          </li>
+          <li>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span></a>
+          </li>
+          <li><a href={withBase(SITE.cvPath)} download>Résumé (PDF) <span aria-hidden="true">↓</span></a></li>
+        </ul>
+      </div>
+      <div class="ftr__tbwrap">
+        <Crosshair pos="tl" size={9} />
+        <Crosshair pos="br" size={9} />
+        <dl class="ftr__tb" aria-label="Title block">
+        <div><dt>Sheet</dt><dd>End</dd></div>
+        <div><dt>Drawn by</dt><dd>H. A. Hassan</dd></div>
+        <div><dt>Location</dt><dd>{SITE.location}</dd></div>
+        <div><dt>Coordinates</dt><dd>{SITE.coordinates}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ftr__base t-label">
+      <span>© {year} {SITE.name}</span>
+      <span>{SITE.shortName} — {SITE.identity}</span>
+      <a href="#top" class="ftr__top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--c-ink-line);
+    background: var(--c-obsidian);
+    color: var(--c-platinum);
+    padding-top: clamp(var(--s-9), 10vw, var(--s-11));
+  }
+
+  .ftr__mark {
+    position: absolute;
+    right: calc(var(--gutter) - 2vw);
+    bottom: -9vw;
+    width: min(44vw, 640px);
+    aspect-ratio: 1;
+    pointer-events: none;
+    --mono-fg: rgb(245 245 245 / 0.09);
+    --mono-accent: rgb(239 68 68 / 0.4);
+  }
+
+  .ftr__mark :global(svg) {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .ftr__inner {
+    position: relative;
+    display: grid;
+    gap: clamp(var(--s-8), 8vw, var(--s-10));
+  }
+
+  .ftr__slogan {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 122%;
+    font-size: var(--fs-3xl);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  .ftr__slogan .serif {
+    text-transform: none;
+    font-size: 1.06em;
+    letter-spacing: -0.01em;
+    color: var(--c-platinum);
+  }
+
+  .ftr__values {
+    margin-top: var(--s-5);
+    color: var(--c-titanium);
+  }
+
+  .ftr__cols {
+    display: grid;
+    gap: var(--s-7) var(--col-gap);
+  }
+
+  @media (min-width: 768px) {
+    .ftr__cols {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .ftr__col:nth-child(1) {
+      grid-column: span 3;
+    }
+
+    .ftr__col:nth-child(2) {
+      grid-column: span 4;
+    }
+
+    .ftr__tbwrap {
+      grid-column: 9 / span 4;
+      align-self: start;
+    }
+  }
+
+  .ftr__col h2 {
+    margin-bottom: var(--s-4);
+  }
+
+  .ftr__col ul {
+    display: grid;
+    gap: 2px;
+  }
+
+  .ftr__col a {
+    display: inline-flex;
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: 6px;
+    text-decoration: none;
+    color: var(--c-platinum);
+    background: linear-gradient(var(--c-red), var(--c-red)) left calc(100% - 4px) / 0 1px no-repeat;
+    transition: background-size var(--t-md) var(--ease-out);
+  }
+
+  .ftr__col a:hover {
+    background-size: 100% 1px;
+  }
+
+  .ftr__sheet {
+    color: var(--c-titanium);
+  }
+
+  .ftr__tb {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: 1px solid var(--c-ink-line-strong);
+    background: var(--c-obsidian);
+  }
+
+  .ftr__tb div {
+    padding: var(--s-3) var(--s-4);
+    border-right: 1px solid var(--c-ink-line-strong);
+    border-bottom: 1px solid var(--c-ink-line-strong);
+    margin: 0 -1px -1px 0;
+  }
+
+  .ftr__tb dt {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-titanium);
+  }
+
+  .ftr__tb dd {
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ftr__tbwrap {
+    position: relative;
+  }
+
+  .ftr__tb {
+    overflow: hidden;
+  }
+
+  .ftr__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--c-ink-line);
+  }
+
+  .ftr__top {
+    margin-inline-start: auto;
+    color: var(--c-titanium);
+    text-decoration: none;
+  }
+
+  .ftr__top:hover {
+    color: var(--c-platinum);
+  }
+</style>

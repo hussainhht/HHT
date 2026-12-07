@@ -1,0 +1,205 @@
+---
+/**
+ * PLACEHOLDER (F0) — static, server-rendered sketch of "The Orrery of Work".
+ * Rings = years (inner → outer), sectors = domains, nodes = real projects (sized by tier) and
+ * real links. The homepage agent replaces this with the live, rotating Orrery component.
+ */
+import type { Project } from '@/lib/projects';
+import { DOMAIN_LABEL, projectHref } from '@/lib/projects';
+import { DOMAINS } from '@/content.config';
+import { withBase, isExternal } from '@/lib/url';
+
+interface Props {
+  projects: Project[];
+  years?: number[];
+}
+const { projects } = Astro.props;
+const years = Astro.props.years ?? [2024, 2025, 2026];
+const W = 640;
+const H = 420;
+const cx = W / 2;
+const cy = H / 2 + 6;
+const r0 = 92;
+const step = 78;
+const tilt = 0.38;
+const ring = (i: number) => ({ rx: r0 + i * step, ry: (r0 + i * step) * tilt });
+const sector = (d: string) => DOMAINS.indexOf(d as (typeof DOMAINS)[number]);
+const angleOf = (d: string, k: number) => ((sector(d) + 0.5) / DOMAINS.length) * Math.PI * 2 - Math.PI / 2 + 0.2 + k * 0.32;
+const counts = new Map<string, number>();
+const nodes = projects.map((p) => {
+  const yi = Math.max(0, years.indexOf(p.data.year));
+  const key = `${p.data.domain}-${yi}`;
+  const k = counts.get(key) ?? 0;
+  counts.set(key, k + 1);
+  const { rx, ry } = ring(yi === -1 ? years.length - 1 : yi);
+  const a = angleOf(p.data.domain, k);
+  return {
+    p,
+    x: cx + rx * Math.cos(a),
+    y: cy + ry * Math.sin(a),
+    r: p.data.tier === 1 ? 7 : p.data.tier === 2 ? 5 : 3.5,
+    now: p.data.status === 'in-development',
+    flip: cx + rx * Math.cos(a) > cx + 40,
+    drop: k % 2 === 1,
+  };
+});
+const outer = ring(years.length - 1);
+---
+
+<figure class="orr" aria-labelledby="orr-cap">
+  <svg viewBox={`0 0 ${W} ${H}`} class="orr__svg" role="group" aria-label="Orrery of work: projects placed by year and domain" data-reveal="draft">
+    <defs>
+      <radialGradient id="orr-heat" cx="50%" cy="52%" r="50%">
+        <stop offset="0" stop-color="#b91c1c" stop-opacity="0.12"></stop>
+        <stop offset="1" stop-color="#b91c1c" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <ellipse cx={cx} cy={cy} rx={outer.rx + 40} ry={outer.ry + 60} fill="url(#orr-heat)" data-draft-skip></ellipse>
+    {
+      DOMAINS.map((_d, i) => {
+        const a = (i / DOMAINS.length) * Math.PI * 2 - Math.PI / 2;
+        return <path class="orr__spoke" d={`M${cx} ${cy}L${cx + (outer.rx + 18) * Math.cos(a)} ${cy + (outer.ry + 18) * Math.sin(a)}`} />;
+      })
+    }
+    {
+      years.map((y, i) => {
+        const { rx, ry } = ring(i);
+        return (
+          <g>
+            <ellipse class:list={['orr__ring', { 'orr__ring--now': i === years.length - 1 }]} cx={cx} cy={cy} rx={rx} ry={ry} />
+            <text class="orr__year" x={cx - rx - 8} y={cy + 4} text-anchor="end">
+              {y}
+            </text>
+          </g>
+        );
+      })
+    }
+    {
+      DOMAINS.map((d, i) => {
+        const a = ((i + 0.5) / DOMAINS.length) * Math.PI * 2 - Math.PI / 2;
+        const x = cx + (outer.rx + 34) * Math.cos(a);
+        const y = cy + (outer.ry + 34) * Math.sin(a) + (Math.sin(a) > 0 ? 10 : 0);
+        return (
+          <text class="orr__sector" x={x} y={y} text-anchor={Math.cos(a) > 0.2 ? 'start' : Math.cos(a) < -0.2 ? 'end' : 'middle'}>
+            {DOMAIN_LABEL[d].toUpperCase()}
+          </text>
+        );
+      })
+    }
+    <circle class="orr__core" cx={cx} cy={cy} r="3"></circle>
+    {
+      nodes.map((n) => {
+        const href = projectHref(n.p);
+        return (
+          <a href={withBase(href)} class="orr__node" aria-label={`${n.p.data.name} — ${DOMAIN_LABEL[n.p.data.domain]}, ${n.p.data.year}`} target={isExternal(href) ? '_blank' : undefined}>
+            <circle cx={n.x} cy={n.y} r={n.r + 10} class="orr__hit" data-draft-skip />
+            <circle cx={n.x} cy={n.y} r={n.r} class:list={['orr__dot', { 'orr__dot--t1': n.p.data.tier === 1 }]} />
+            <text x={n.flip ? n.x - n.r - 8 : n.x + n.r + 8} y={n.y + (n.drop ? 20 : 4)} text-anchor={n.flip ? 'end' : 'start'} class="orr__label">
+              {n.p.data.name}
+            </text>
+          </a>
+        );
+      })
+    }
+  </svg>
+  <figcaption id="orr-cap" class="t-label orr__cap">Fig. 0 — Rings: years · Sectors: domains · Nodes: projects</figcaption>
+</figure>
+
+<style>
+  .orr {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .orr__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .orr__ring {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+
+  .orr__ring--now {
+    stroke: rgb(245 245 245 / 0.28);
+  }
+
+  .orr__spoke {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+
+  .orr__year,
+  .orr__sector {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    fill: var(--muted);
+  }
+
+  .orr__core {
+    fill: var(--c-crimson);
+  }
+
+  .orr__dot {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.25;
+    transition: fill var(--t-ui) var(--ease-out);
+  }
+
+  .orr__dot--t1 {
+    fill: var(--c-crimson);
+    stroke: var(--c-red);
+  }
+
+  .orr__hit {
+    fill: transparent;
+  }
+
+  .orr__label {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--fg);
+  }
+
+  .orr__node {
+    outline: none;
+  }
+
+  .orr__node:hover .orr__dot,
+  .orr__node:focus-visible .orr__dot {
+    fill: var(--c-red);
+  }
+
+  .orr__node:focus-visible .orr__hit {
+    stroke: var(--c-red);
+    stroke-width: 2;
+  }
+
+  .orr__cap {
+    text-align: right;
+  }
+
+  @media (max-width: 639px) {
+    .orr__label,
+    .orr__sector {
+      display: none;
+    }
+
+    .orr__year {
+      font-size: 16px;
+    }
+  }
+</style>

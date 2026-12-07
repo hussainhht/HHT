@@ -1,0 +1,128 @@
+---
+/**
+ * Frame for interactive demos.
+ * Label bar: title · INTERACTIVE · SIMULATION/PORT chip · reset.
+ *  kind       interactive | simulation | port | live
+ *  resettable shows a Reset button that dispatches a `demo:reset` CustomEvent on the frame
+ *  id         used to scope the event
+ * Slots: default = the demo; "fallback" = static explanation shown without JS (noscript).
+ *        "caption" = text under the frame.
+ */
+import EvidenceChip from './EvidenceChip.astro';
+
+interface Props {
+  title: string;
+  kind?: 'interactive' | 'simulation' | 'port' | 'live';
+  resettable?: boolean;
+  id?: string;
+  class?: string;
+}
+const { title, kind = 'interactive', resettable = true, id, class: className } = Astro.props;
+---
+
+<figure class:list={['demo', className]} id={id} data-demo-frame>
+  <div class="demo__bar">
+    <span class="demo__title t-mono">{title}</span>
+    <span class="demo__flags">
+      <span class="t-label demo__interactive">Interactive</span>
+      {kind !== 'interactive' && <EvidenceChip kind={kind} />}
+      {
+        resettable && (
+          <button class="demo__reset t-mono" type="button" data-demo-reset aria-label={`Reset ${title}`}>
+            <span aria-hidden="true">↺</span> Reset
+          </button>
+        )
+      }
+    </span>
+  </div>
+  <div class="demo__stage">
+    <slot />
+    {
+      Astro.slots.has('fallback') && (
+        <noscript>
+          <div class="demo__fallback">
+            <slot name="fallback" />
+          </div>
+        </noscript>
+      )
+    }
+  </div>
+  {
+    Astro.slots.has('caption') && (
+      <figcaption class="demo__caption t-label">
+        <slot name="caption" />
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-demo-reset]')) {
+    if (btn.dataset.bound) continue;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      btn.closest('[data-demo-frame]')?.dispatchEvent(new CustomEvent('demo:reset', { bubbles: true }));
+    });
+  }
+</script>
+
+<style>
+  .demo {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .demo__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .demo__flags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+
+  .demo__interactive::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 7px;
+    background: var(--c-red);
+    vertical-align: 1px;
+  }
+
+  .demo__reset {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    transition: border-color var(--t-ui) var(--ease-out);
+  }
+
+  .demo__reset:hover {
+    border-color: var(--accent-text);
+  }
+
+  .demo__stage {
+    position: relative;
+    min-height: 240px;
+  }
+
+  .demo__fallback {
+    padding: var(--s-6);
+    max-width: var(--measure);
+  }
+
+  .demo__caption {
+    padding: var(--s-3) var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+</style>

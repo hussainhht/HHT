@@ -17,3 +17,6 @@ private/
 .research-cache/
 .DS_Store
 Thumbs.db
+
+# local scratch helpers
+.*.tmp.mjs
