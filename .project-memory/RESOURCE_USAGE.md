@@ -45,3 +45,4 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-DP | Codex GPT-6.2 Sol (high), worktree | running — Devil Patrick world |
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in TS port (first attempt rejected: option `reasoning_effort` unsupported; OpenCode accepts only `variant`) |
+| W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |

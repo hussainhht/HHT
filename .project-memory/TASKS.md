@@ -13,7 +13,8 @@
 | W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | running |
 | W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | running |
 | OC3 | Lem-in TS port (`src/lib/algorithms/lemin`) + tests | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | running |
-| W-T2b | The Other Me, Lem-in 3D, Null Pointer, HHT.js worlds | TBD (free/Gemini) | worktrees | after OC3 / wave-1 capacity |
+| W-T2b1 | The Other Me (time seam) + HHT.js (Framework Lab running his real source) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-T2b1` | running |
+| W-T2b2 | Null Pointer + Lem-in 3D worlds | TBD | worktree | after OC3 |
 | P1 | Playground assembly (compact islands) | TBD | worktree | after worlds |
 | Q1 | QA: e2e matrix 360–1920, axe, overflow, Lighthouse | TBD | worktree | after merges |
 | V1 | Independent visual + technical review | different provider, fresh context | read-only | after Q1 |
