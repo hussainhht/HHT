@@ -1,0 +1,447 @@
+---
+/**
+ * HHT.js — Tier 2 Code-Documentation World.
+ * Sections: TitleBlock → overview → Framework Lab → architecture → reconciliation notes → screenshots → links.
+ */
+import { render } from 'astro:content';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import Button from '@/components/Button.astro';
+import docsDarkImg from '@/assets/projects/hht-js/docs-portal-dark.jpg';
+import docsLightImg from '@/assets/projects/hht-js/docs-portal-light.jpg';
+import todomvcImg from '@/assets/projects/hht-js/todomvc-demo.png';
+import {
+  HJ_API_SNIPPETS,
+  HJ_ARCHITECTURE_GRAPH,
+  HJ_INITIAL_ITEMS,
+  HJ_MODULE_FOOTPRINT,
+  HJ_THEME,
+} from '@/lib/data/hht-js/fixtures';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const totalBytes = HJ_MODULE_FOOTPRINT.reduce((sum, m) => sum + m.bytes, 0);
+const defaultSnippet = HJ_API_SNIPPETS[0]!;
+
+const rows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: 'Solo (37 of 37 commits)' },
+  { label: 'Footprint', value: '598 lines · 19,381 bytes · 5 modules' },
+  { label: 'Runtime deps', value: '0 in framework/' },
+  { label: 'Year', value: String(d.year) },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={HJ_THEME} description={d.summary} title={d.name}>
+  <!-- HJ-00 · Hero & Title Block -->
+  <section class="hj-hero container" aria-labelledby="world-title">
+    <div class="hj-hero__meta t-label">
+      <span class="t-accent">{s(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Tier {d.tier} · Reboot01 Mini-Framework</span>
+    </div>
+    <div class="hj-hero__title-row">
+      <h1 class="hj-hero__title t-display" id="world-title" data-reveal="lines">
+        {d.name}
+      </h1>
+      <div class="hj-hero__brace" aria-hidden="true">{'{ }'}</div>
+    </div>
+    <div class="hj-hero__grid grid">
+      <p class="t-lg span-6">{d.tagline}</p>
+      <div class="span-5 start-8 hj-hero__chips cluster">
+        <EvidenceChip kind="personal" />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="live" label="Runs the real HHT.js source" />
+      </div>
+    </div>
+    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <!-- HJ-01 · Overview -->
+  <section class="section container" aria-labelledby="hj-overview">
+    <SectionHeader sheet={s(1)} kicker="Overview" title="Build from the DOM up" id="hj-overview" mixed />
+    <div class="hj-overview-grid">
+      <div class="prose" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <Content />
+      </div>
+
+      <div class="stack" style="gap: var(--s-6); align-content: start;">
+        <div class="hj-metrics-row">
+          <MetricStat value="598" unit="lines" label="Five ES modules" status="verified" />
+          <MetricStat value="0" unit="deps" label="Zero runtime dependencies" status="verified" />
+          <MetricStat value="157" unit="of 159" label="Node tests passing at fa2bcf3" status="verified" />
+        </div>
+
+        <div class="hj-modules-card">
+          <div class="cluster" style="justify-content: space-between; align-items: baseline;">
+            <span class="t-label">Module footprint (commit fa2bcf3)</span>
+            <span class="t-mono t-muted">{totalBytes.toLocaleString('en-US')} B</span>
+          </div>
+          <table class="hj-table" aria-label="HHT.js framework module sizes">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Responsibility</th>
+                <th class="is-num">Bytes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                HJ_MODULE_FOOTPRINT.map((m) => (
+                  <tr>
+                    <td><code>{m.file}</code></td>
+                    <td class="t-muted">{m.role}</td>
+                    <td class="is-num">{m.bytes.toLocaleString('en-US')}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HJ-02 · Signature Interactive: Framework Lab -->
+  <section class="section container" aria-labelledby="hj-lab-sec">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature interactive"
+      title="Framework Lab"
+      id="hj-lab-sec"
+      mixed
+    >
+      <div slot="aside">
+        <EvidenceChip kind="live" label="Runs the real HHT.js source" />
+      </div>
+    </SectionHeader>
+
+    <DemoFrame title="HHT.js vdom · keyed diff & MutationObserver" kind="live" id="hj-framework-lab">
+      <div class="hj-lab" data-hj-lab>
+        <div class="hj-lab__bar">
+          <div class="hj-lab__bar-left">
+            <span class="t-mono">vendor/index.js @ fa2bcf3</span>
+            <EvidenceChip kind="live" label="Runs the real HHT.js source" />
+          </div>
+          <span class="hj-lab__mode-badge" data-hj-mode-badge data-keyed="true">
+            KEYED · moveBefore
+          </span>
+        </div>
+
+        <div class="hj-lab__toolbar" role="group" aria-label="List reconciliation controls">
+          <button type="button" class="hj-btn hj-btn--primary" data-hj-shuffle>Shuffle</button>
+          <button type="button" class="hj-btn" data-hj-reverse>Reverse</button>
+          <button type="button" class="hj-btn" data-hj-add>Add item</button>
+          <button type="button" class="hj-btn" data-hj-remove-last>Remove last</button>
+          <button type="button" class="hj-btn hj-btn--toggle" data-hj-keyed-toggle aria-pressed="true">
+            Keyed: ON
+          </button>
+          <button type="button" class="hj-btn" data-hj-focus-demo>Focus item #2 &amp; Shuffle</button>
+        </div>
+
+        <div class="hj-lab__body">
+          <div class="hj-lab__stage">
+            <div class="hj-lab__stage-head">
+              <span class="t-label">Live HHT.js rendered container</span>
+              <span class="t-mono t-muted">Tip: focus any input, then press Alt+S or Alt+↑/↓</span>
+            </div>
+
+            <div class="hj-list-host" data-hj-list-host>
+              <ul class="hj-list" aria-label="Initial static fallback list">
+                {
+                  HJ_INITIAL_ITEMS.map((item) => (
+                    <li class="hj-row">
+                      <span class="hj-pill">key="{item.id}"</span>
+                      <span class="hj-row__main">
+                        <span>{item.label}</span>
+                        <span class="hj-row__module">framework/{item.module}</span>
+                      </span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="hj-focus-banner" data-hj-focus-banner aria-live="polite">
+              Focus any row input and press Alt+S (or click "Focus item #2 &amp; Shuffle") to verify DOM node identity and focus retention.
+            </div>
+          </div>
+
+          <aside class="hj-lab__ops" aria-label="MutationObserver operation log">
+            <div class="cluster" style="justify-content: space-between; align-items: baseline;">
+              <span class="t-label">MutationObserver op log</span>
+              <span class="t-mono t-muted">Renders: <strong data-hj-stat="renders">0</strong></span>
+            </div>
+
+            <div class="hj-op-counters">
+              <div class="hj-op-stat">
+                <span class="hj-op-stat__k">Moved</span>
+                <span class="hj-op-stat__v hj-op-stat__v--moved" data-hj-stat="moved">0</span>
+              </div>
+              <div class="hj-op-stat">
+                <span class="hj-op-stat__k">Inserted</span>
+                <span class="hj-op-stat__v hj-op-stat__v--inserted" data-hj-stat="inserted">0</span>
+              </div>
+              <div class="hj-op-stat">
+                <span class="hj-op-stat__k">Removed</span>
+                <span class="hj-op-stat__v hj-op-stat__v--removed" data-hj-stat="removed">0</span>
+              </div>
+              <div class="hj-op-stat">
+                <span class="hj-op-stat__k">Updated</span>
+                <span class="hj-op-stat__v hj-op-stat__v--updated" data-hj-stat="updated">0</span>
+              </div>
+            </div>
+
+            <ul class="hj-op-log" data-hj-op-log aria-label="DOM operations recorded by MutationObserver">
+              <li class="hj-op-entry">Trigger Shuffle, Reverse, Add, or Remove to observe DOM ops.</li>
+            </ul>
+
+            <div class="hj-weakmap-note">
+              <strong>WeakMap listener pool:</strong> <code>handlersByElement</code> in <code>events.js</code> is
+              module-private (unobservable without altering vendor code), so removed elements stay garbage-collectible
+              while surviving elements reuse one native listener wrapper across renders.
+            </div>
+          </aside>
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-hj-live></p>
+      </div>
+
+      <div slot="fallback">
+        <p>
+          Framework Lab runs Hussain Ali Hassan's vendored HHT.js modules (<code>dom.js</code>, <code>events.js</code>,
+          <code>store.js</code>) directly in the browser. Enable JavaScript to shuffle, reverse, add, or remove items
+          and inspect live <code>MutationObserver</code> operations.
+        </p>
+      </div>
+      <span slot="caption">
+        Executes vendored unchanged <code>hussainhht/HHT.js@fa2bcf3</code> modules · Instrumentation uses browser
+        <code>MutationObserver</code> outside the framework.
+      </span>
+    </DemoFrame>
+
+    <!-- API Snippet Panel -->
+    <div class="hj-api-panel" data-hj-api>
+      <div class="hj-api-panel__head">
+        <span class="t-label">API snippets from live Framework Lab usage</span>
+        <div class="hj-api-tabs" role="tablist" aria-label="HHT.js API modules">
+          {
+            HJ_API_SNIPPETS.map((sn, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class="hj-api-tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-hj-api-tab={sn.id}
+              >
+                {sn.id}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="hj-api-body" aria-live="polite">
+        <div class="hj-api-meta">
+          <strong class="t-mono" data-hj-api-symbol>{defaultSnippet.symbol}</strong>
+          <span class="t-mono t-muted" data-hj-api-file>{defaultSnippet.file}</span>
+        </div>
+        <p class="t-muted" data-hj-api-summary>{defaultSnippet.summary}</p>
+        <pre class="hj-code"><code data-hj-api-code>{defaultSnippet.code}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- HJ-03 · Architecture -->
+  <section class="section container" aria-labelledby="hj-arch-sec">
+    <SectionHeader
+      sheet={s(3)}
+      kicker="System architecture"
+      title="Five modules, seven exports"
+      id="hj-arch-sec"
+      mixed
+    />
+    <ArchitectureDiagram
+      graph={HJ_ARCHITECTURE_GRAPH}
+      id="hj-arch-diagram"
+      title="HHT.js module architecture"
+      caption="Modules import each other directly to avoid circular barrel dependencies; apps import only framework/index.js."
+    />
+  </section>
+
+  <!-- HJ-04 · Reconciliation Notes -->
+  <section class="section container" aria-labelledby="hj-notes-sec">
+    <SectionHeader
+      sheet={s(4)}
+      kicker="Reconciliation notes"
+      title="How patchKeyedChildren preserves DOM identity"
+      id="hj-notes-sec"
+      mixed
+    />
+    <div class="hj-notes-grid">
+      <article class="hj-note-card">
+        <span class="hj-note-card__num">01 / PRUNE ABSENT KEYS FIRST</span>
+        <h3 class="t-xl t-mixed">Release refs, then remove</h3>
+        <p class="t-muted">
+          <code>patchKeyedChildren</code> maps previous <code>(tree, node)</code> pairs by key and drops every key
+          missing from <code>nextKeys</code> first—flushing child-before-parent <code>ref(null)</code> cleanups before
+          any reordering happens so deleting an item never shifts its neighbours unnecessarily.
+        </p>
+      </article>
+
+      <article class="hj-note-card">
+        <span class="hj-note-card__num">02 / MOVEBEFORE + FALLBACK</span>
+        <h3 class="t-xl t-mixed">Atomic move keeps focus</h3>
+        <p class="t-muted">
+          For each surviving key, <code>patchNode</code> patches attributes and children on the existing element, then
+          <code>moveNode</code> calls <code>parent.moveBefore(node, current)</code> when supported and connected—preserving
+          focus and element state—falling back to <code>parent.insertBefore(node, current)</code> otherwise.
+        </p>
+      </article>
+
+      <article class="hj-note-card">
+        <span class="hj-note-card__num">03 / STABLE LISTENERS &amp; STORE</span>
+        <h3 class="t-xl t-mixed">Swap handler, not listener</h3>
+        <p class="t-muted">
+          Inline arrow handlers update <code>record.handler</code> inside a <code>WeakMap</code> instead of calling
+          <code>removeEventListener</code>/<code>addEventListener</code> on every render, while <code>state()</code>
+          replaces its subscriber array immutably so re-entrant updates stay safe.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- HJ-05 · Screenshots -->
+  <section class="section container" aria-labelledby="hj-shots-sec">
+    <SectionHeader
+      sheet={s(5)}
+      kicker="Reference apps"
+      title="Documentation portal & TodoMVC"
+      id="hj-shots-sec"
+      mixed
+    />
+    <div class="hj-shots-grid">
+      <ScreenshotFrame
+        src={docsDarkImg}
+        alt="HHT.js documentation portal in its dark theme at 1440x900"
+        caption="Documentation portal, dark theme"
+        source="github.com/hussainhht/HHT.js@fa2bcf3 /docs.html"
+        index="FIG 01"
+      />
+      <ScreenshotFrame
+        src={docsLightImg}
+        alt="HHT.js documentation portal in its light theme at 1440x900"
+        caption="Documentation portal, light theme"
+        source="github.com/hussainhht/HHT.js@fa2bcf3 /docs.html"
+        index="FIG 02"
+      />
+      <div class="hj-shots-grid__wide">
+        <ScreenshotFrame
+          src={todomvcImg}
+          alt="TodoMVC reference app built on HHT.js, dark theme, with interactive task state"
+          caption="TodoMVC reference app built on HHT.js (styled with todomvc-app-css ^2.4.3)"
+          source="github.com/hussainhht/HHT.js@fa2bcf3 /index.html"
+          index="FIG 03"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- HJ-09 · Links & Next Orbit -->
+  <section class="section container" aria-labelledby="hj-next">
+    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="hj-next" />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label hj-next-back">
+      <a href={withBase('/work/')}>← Exit to index</a>
+    </p>
+  </section>
+</WorldLayout>
+
+<script>
+  import { HJ_API_SNIPPETS } from '@/lib/data/hht-js/fixtures';
+  import { mountFrameworkLab } from './framework-lab';
+
+  for (const lab of document.querySelectorAll<HTMLElement>('[data-hj-lab]')) {
+    if (lab.dataset.bound) continue;
+    lab.dataset.bound = '1';
+
+    let cleanup: (() => void) | null = null;
+    const start = () => {
+      if (cleanup) return;
+      cleanup = mountFrameworkLab(lab);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          start();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' },
+    );
+    io.observe(lab);
+    lab.addEventListener('focusin', start, { once: true });
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        io.disconnect();
+        cleanup?.();
+        cleanup = null;
+      },
+      { once: true },
+    );
+  }
+
+  for (const apiRoot of document.querySelectorAll<HTMLElement>('[data-hj-api]')) {
+    if (apiRoot.dataset.bound) continue;
+    apiRoot.dataset.bound = '1';
+
+    const tabs = Array.from(apiRoot.querySelectorAll<HTMLButtonElement>('[data-hj-api-tab]'));
+    const symbolEl = apiRoot.querySelector<HTMLElement>('[data-hj-api-symbol]');
+    const fileEl = apiRoot.querySelector<HTMLElement>('[data-hj-api-file]');
+    const summaryEl = apiRoot.querySelector<HTMLElement>('[data-hj-api-summary]');
+    const codeEl = apiRoot.querySelector<HTMLElement>('[data-hj-api-code]');
+    const byId = new Map(HJ_API_SNIPPETS.map((s) => [s.id, s]));
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.hjApiTab;
+        const snippet = id ? byId.get(id) : undefined;
+        if (!snippet) return;
+        for (const t of tabs) t.setAttribute('aria-selected', String(t === tab));
+        if (symbolEl) symbolEl.textContent = snippet.symbol;
+        if (fileEl) fileEl.textContent = snippet.file;
+        if (summaryEl) summaryEl.textContent = snippet.summary;
+        if (codeEl) codeEl.textContent = snippet.code;
+      });
+    }
+  }
+</script>
