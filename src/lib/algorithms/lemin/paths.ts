@@ -34,8 +34,10 @@ export type LeminSolveErrorCode =
  * unbounded, which is the Go behaviour and what the golden fixtures rely on.
  */
 export interface SearchBudget {
-  /** Maximum number of simple paths the BFS may discover, finished or not. */
+  /** Maximum number of partial paths the BFS may queue, finished or not. */
   readonly maxPaths?: number;
+  /** Maximum number of completed start-to-end paths accepted into subset selection. */
+  readonly maxCandidatePaths?: number;
   /** Maximum number of disjoint subsets the backtracking search may score. */
   readonly maxExpansions?: number;
 }
@@ -68,13 +70,14 @@ export function enumeratePaths(
   const results: Path[] = [];
   const queue: string[][] = [];
   const maxPaths = budget.maxPaths;
+  const maxCandidatePaths = budget.maxCandidatePaths;
 
   let discovered = 0;
   const enqueue = (path: string[]): void => {
     discovered += 1;
     if (maxPaths !== undefined && discovered > maxPaths) {
       throw new LeminSolveError(
-        `Path search exceeded ${maxPaths} candidate paths`,
+        `Path search exceeded ${maxPaths} queued paths`,
         'budget-exceeded',
       );
     }
@@ -95,6 +98,12 @@ export function enumeratePaths(
 
     if (lastRoom === graph.end) {
       results.push({ rooms: path });
+      if (maxCandidatePaths !== undefined && results.length > maxCandidatePaths) {
+        throw new LeminSolveError(
+          `Path search exceeded ${maxCandidatePaths} candidate paths`,
+          'budget-exceeded',
+        );
+      }
       continue;
     }
 

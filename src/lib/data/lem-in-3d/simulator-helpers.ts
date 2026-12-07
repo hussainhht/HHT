@@ -1,15 +1,11 @@
 /**
  * Pure helpers for the Lem-in 3D colony simulator: view-space layout, ant
- * playback state and the transport reducer. No DOM, so Vitest can pin the
- * scaling maths and the clamping rules.
+ * playback state, tunnel highlighting, frame interpolation and the transport
+ * reducer. No DOM, so Vitest can pin the scaling maths and clamping rules.
  */
 import {
   formatTurn,
-  LeminParseError,
-  LeminSolveError,
-  parseMap,
-  schedule,
-  selectPaths,
+  trySolve,
   type Graph,
   type LeminParseErrorCode,
   type LeminSolveErrorCode,
@@ -19,7 +15,7 @@ import {
 } from '@/lib/algorithms/lemin';
 
 /** Design space of the SVG stage; user units, scaled by the rendered width. */
-export const COLONY_VIEW = { width: 1000, height: 620, pad: 56 } as const;
+export const COLONY_VIEW = { width: 1000, height: 600, pad: 72 } as const;
 
 export type LabelSide = 'left' | 'right' | 'below';
 
@@ -35,6 +31,8 @@ export interface LayoutRoom {
 
 export interface LayoutEdge {
   readonly key: string;
+  readonly a: string;
+  readonly b: string;
   readonly x1: number;
   readonly y1: number;
   readonly x2: number;
@@ -56,6 +54,11 @@ export interface ViewMetrics {
   readonly roomRadius: number;
   readonly antRadius: number;
   readonly labelSize: number;
+}
+
+/** Canonical undirected key for a tunnel between two rooms. */
+export function tunnelKey(a: string, b: string): string {
+  return a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`;
 }
 
 /**
@@ -102,8 +105,8 @@ export function computeColonyLayout(graph: Graph): ColonyLayout {
     const point = project(room.x, room.y);
     let labelSide: LabelSide = 'below';
     if (spanX > 0) {
-      if (room.x <= minX + spanX / 3) labelSide = 'left';
-      else if (room.x >= maxX - spanX / 3) labelSide = 'right';
+      if (room.x <= minX + spanX * 0.12) labelSide = 'left';
+      else if (room.x >= maxX - spanX * 0.12) labelSide = 'right';
     }
     placed.set(room.name, {
       name: room.name,
@@ -127,11 +130,19 @@ export function computeColonyLayout(graph: Graph): ColonyLayout {
   }
 
   const edges: LayoutEdge[] = [];
-  for (const [index, link] of graph.links.entries()) {
+  for (const link of graph.links) {
     const from = placed.get(link.a);
     const to = placed.get(link.b);
     if (!from || !to) continue;
-    edges.push({ key: `${link.a}\u0000${link.b}\u0000${index}`, x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+    edges.push({
+      key: tunnelKey(link.a, link.b),
+      a: link.a,
+      b: link.b,
+      x1: from.x,
+      y1: from.y,
+      x2: to.x,
+      y2: to.y,
+    });
   }
 
   return {
@@ -145,15 +156,15 @@ export function computeColonyLayout(graph: Graph): ColonyLayout {
 
 /**
  * Converts device pixels into the stage's user units so rooms, labels and ants
- * keep a constant optical size while the integer coordinates are auto-fitted.
+ * keep a consistent optical size while coordinates are auto-fitted.
  */
 export function computeViewMetrics(layout: ColonyLayout, widthPx: number): ViewMetrics {
   const safeWidth = Number.isFinite(widthPx) && widthPx > 0 ? widthPx : COLONY_VIEW.width;
   const pxPerUnit = safeWidth / layout.width;
   const gapPx = Math.max(0, layout.minRoomGap) * pxPerUnit;
-  const roomRadiusPx = clamp(Math.min(6.4, gapPx * 0.3), 2.4, 8);
-  const antRadiusPx = clamp(roomRadiusPx * 0.5, 1.4, 3.4);
-  const labelPx = clamp(roomRadiusPx * 1.65, 6.2, 11);
+  const roomRadiusPx = clamp(Math.min(7.5, gapPx * 0.28), 3, 9);
+  const antRadiusPx = clamp(roomRadiusPx * 0.56, 2.2, 4.4);
+  const labelPx = clamp(roomRadiusPx * 1.65, 8.5, 12);
   return {
     pxPerUnit,
     roomRadius: round(roomRadiusPx / pxPerUnit),
@@ -195,9 +206,10 @@ export interface AntPlacement {
   readonly y: number;
   readonly phase: AntPhase;
   readonly routeIndex: number | null;
+  readonly moving: boolean;
 }
 
-/** Room → selected-path index. Start and end are shared and get no tint. */
+/** Room → selected-path index. Start and end are shared and get no single tint. */
 export function buildRouteIndex(graph: Graph, paths: readonly Path[]): ReadonlyMap<string, number> {
   const index = new Map<string, number>();
   paths.forEach((path, pathIndex) => {
@@ -207,6 +219,31 @@ export function buildRouteIndex(graph: Graph, paths: readonly Path[]): ReadonlyM
     }
   });
   return index;
+}
+
+/** Undirected tunnel key → selected-path index (0..k-1). */
+export function buildPathEdgeIndex(graph: Graph, paths: readonly Path[]): ReadonlyMap<string, number> {
+  const index = new Map<string, number>();
+  paths.forEach((path, pathIndex) => {
+    let prev = graph.start;
+    for (const room of path.rooms) {
+      const key = tunnelKey(prev, room);
+      if (!index.has(key)) index.set(key, pathIndex);
+      prev = room;
+    }
+  });
+  return index;
+}
+
+/** Undirected tunnel keys actively traversed on `turnIndex` (1-based). */
+export function activeTunnelKeys(result: Schedule, turnIndex: number): ReadonlySet<string> {
+  const active = new Set<string>();
+  const turn = result.turns[turnIndex - 1];
+  if (!turn) return active;
+  for (const move of turn.moves) {
+    active.add(tunnelKey(move.from, move.to));
+  }
+  return active;
 }
 
 /**
@@ -232,7 +269,7 @@ export function placeAnts(
     else byRoom.set(room, [id]);
   }
 
-  const step = metrics.antRadius * 2.6;
+  const step = metrics.antRadius * 2.25;
   const placed: AntPlacement[] = [];
   for (const [roomName, ids] of byRoom) {
     const room = roomByName.get(roomName);
@@ -240,7 +277,7 @@ export function placeAnts(
     ids.sort((a, b) => a - b);
     ids.forEach((id, slot) => {
       const angle = slot * 2.399963229728653;
-      const radius = ids.length === 1 ? 0 : step * Math.sqrt(slot + 0.5);
+      const radius = ids.length === 1 ? 0 : Math.min(metrics.roomRadius * 2.4, step * Math.sqrt(slot + 0.5));
       placed.push({
         id,
         room: roomName,
@@ -248,11 +285,72 @@ export function placeAnts(
         y: round(room.y + Math.sin(angle) * radius),
         phase: roomName === graph.start ? 'start' : roomName === graph.end ? 'arrived' : 'transit',
         routeIndex: roomName === graph.start || roomName === graph.end ? null : routeIndex.get(roomName) ?? null,
+        moving: false,
       });
     });
   }
 
   return placed;
+}
+
+/**
+ * Interpolates ant coordinates along their tunnel segments for a turn
+ * transition (`progress` in `[0, 1]`). Under reduced motion or instant scrub,
+ * pass `progress = 1`.
+ */
+export function computeAntFrame(
+  graph: Graph,
+  layout: ColonyLayout,
+  result: Schedule,
+  turnIndex: number,
+  progress: number,
+  metrics: ViewMetrics,
+  routeIndex: ReadonlyMap<string, number>,
+  edgeIndex: ReadonlyMap<string, number>,
+  maxAnts = Infinity,
+): AntPlacement[] {
+  const clampedTurn = Math.max(0, Math.min(turnIndex, result.turns.length));
+  const t = clamp(Number.isFinite(progress) ? progress : 1, 0, 1);
+
+  const targetState = replayAnts(graph, result, clampedTurn);
+  const targetPlaced = placeAnts(graph, layout, targetState, metrics, routeIndex, maxAnts);
+  const turn = clampedTurn > 0 ? result.turns[clampedTurn - 1] : undefined;
+
+  if (!turn || t >= 1) {
+    if (!turn) return targetPlaced;
+    const movedIds = new Set(turn.moves.map((m) => m.ant));
+    return targetPlaced.map((ant) => ({ ...ant, moving: movedIds.has(ant.id) }));
+  }
+
+  const prevState = replayAnts(graph, result, clampedTurn - 1);
+  const prevPlaced = placeAnts(graph, layout, prevState, metrics, routeIndex, maxAnts);
+  const prevById = new Map(prevPlaced.map((ant) => [ant.id, ant]));
+  const moveById = new Map(turn.moves.map((move) => [move.ant, move]));
+  const roomByName = new Map(layout.rooms.map((room) => [room.name, room]));
+
+  // Smoothstep easing so tunnel gliding feels crisp without overshoot.
+  const eased = t * t * (3 - 2 * t);
+
+  return targetPlaced.map((ant) => {
+    const move = moveById.get(ant.id);
+    if (!move) return ant;
+    const fromRoom = roomByName.get(move.from);
+    const toRoom = roomByName.get(move.to);
+    const prev = prevById.get(ant.id);
+    const startX = fromRoom?.x ?? prev?.x ?? ant.x;
+    const startY = fromRoom?.y ?? prev?.y ?? ant.y;
+    const endX = toRoom?.x ?? ant.x;
+    const endY = toRoom?.y ?? ant.y;
+    const moveRoute = edgeIndex.get(tunnelKey(move.from, move.to)) ?? ant.routeIndex ?? prev?.routeIndex ?? null;
+    return {
+      ...ant,
+      x: round(startX + (endX - startX) * eased),
+      y: round(startY + (endY - startY) * eased),
+      phase: 'transit',
+      routeIndex: moveRoute,
+      moving: true,
+    };
+  });
 }
 
 export interface TurnStats {
@@ -290,6 +388,7 @@ export interface PathSummary {
   readonly index: number;
   readonly hue: string;
   readonly rooms: readonly string[];
+  /** Number of tunnel hops from start to end (`rooms.length`, since start is omitted). */
   readonly tunnels: number;
   readonly ants: number;
 }
@@ -302,7 +401,7 @@ export function summarisePaths(
     index,
     hue: hueFor(index),
     rooms: path.rooms,
-    tunnels: Math.max(0, path.rooms.length - 1),
+    tunnels: path.rooms.length,
     ants: result.distribution[index] ?? 0,
   }));
 }
@@ -364,33 +463,35 @@ export type SolveOutcome =
   | { readonly ok: true; readonly graph: Graph; readonly result: Schedule }
   | {
       readonly ok: false;
-      readonly kind: 'parse' | 'solve';
+      readonly kind: 'parse' | 'budget-exceeded' | 'solve';
       readonly code: LeminParseErrorCode | LeminSolveErrorCode;
       readonly message: string;
       readonly line: number | null;
     };
 
-/** Parses and solves map text, reporting failures as data instead of throws. */
+/** Parses and solves map text, reporting failures as typed data via `trySolve`. */
 export function solveMapText(text: string, budget?: SearchBudget): SolveOutcome {
-  let graph: Graph;
-  try {
-    graph = parseMap(text);
-  } catch (error) {
-    if (error instanceof LeminParseError) {
-      return { ok: false, kind: 'parse', code: error.code, message: error.message, line: error.line };
-    }
-    throw error;
+  const outcome = trySolve(text, budget);
+  if (outcome.ok) {
+    const { graph, ...result } = outcome.solution;
+    return { ok: true, graph, result };
   }
-
-  try {
-    const paths = budget === undefined ? selectPaths(graph) : selectPaths(graph, budget);
-    return { ok: true, graph, result: schedule(graph, paths) };
-  } catch (error) {
-    if (error instanceof LeminSolveError) {
-      return { ok: false, kind: 'solve', code: error.code, message: error.message, line: null };
-    }
-    throw error;
+  if (outcome.kind === 'parse') {
+    return {
+      ok: false,
+      kind: 'parse',
+      code: outcome.code,
+      message: outcome.message,
+      line: outcome.line,
+    };
   }
+  return {
+    ok: false,
+    kind: outcome.kind,
+    code: outcome.code,
+    message: outcome.message,
+    line: null,
+  };
 }
 
 /** Human-readable label for a failed solve. */
@@ -411,7 +512,7 @@ export function describeOutcomeFailure(outcome: SolveOutcome): { code: string; m
 /** Short one-line prose for the live region after a step. */
 export function describeStep(stats: TurnStats, line: string): string {
   if (stats.turn === 0) {
-    return `Turn 0 of ${stats.total}. ${stats.atStart} ants at the start room.`;
+    return `Turn 0 of ${stats.total}. ${stats.atStart} ants waiting at start.`;
   }
   const moves = line.trim() === '' ? 'no moves' : line;
   return `Turn ${stats.turn} of ${stats.total}: ${moves}. ${stats.atStart} at start, ${stats.inTunnels} in tunnels, ${stats.arrived} arrived.`;

@@ -14,6 +14,7 @@ import {
   schedule,
   selectPaths,
   solve,
+  trySolve,
   type Graph,
   type LeminParseErrorCode,
   type Schedule,
@@ -345,6 +346,49 @@ describe('path selection', () => {
     );
     expect(() => selectPaths(graph)).toThrow(LeminSolveError);
     expect(() => selectPaths(graph)).toThrow(/No paths found/);
+  });
+
+  it('returns a typed budget-exceeded result when maxPaths, maxCandidatePaths or maxExpansions is spent', () => {
+    // Complete graph K9 has thousands of simple paths; cap queued paths tightly.
+    const rooms = Array.from({ length: 9 }, (_, i) => `r${i} ${i} ${i % 3}`);
+    const links: string[] = [];
+    for (let a = 0; a < rooms.length; a += 1) {
+      for (let b = a + 1; b < rooms.length; b += 1) links.push(`r${a}-r${b}`);
+    }
+    const denseMap = `4\n##start\n${rooms[0]}\n${rooms.slice(1, -1).join('\n')}\n##end\n${rooms[rooms.length - 1]}\n${links.join('\n')}`;
+
+    const queued = trySolve(denseMap, { maxPaths: 200 });
+    expect(queued.ok).toBe(false);
+    if (!queued.ok) {
+      expect(queued.kind).toBe('budget-exceeded');
+      expect(queued.code).toBe('budget-exceeded');
+      expect(queued.message).toContain('200 queued paths');
+    }
+
+    const candidates = trySolve(denseMap, { maxPaths: 50_000, maxCandidatePaths: 20 });
+    expect(candidates.ok).toBe(false);
+    if (!candidates.ok) {
+      expect(candidates.kind).toBe('budget-exceeded');
+      expect(candidates.code).toBe('budget-exceeded');
+      expect(candidates.message).toContain('20 candidate paths');
+    }
+
+    const ex05 = fixtures.find((f) => f.file === 'example05.txt');
+    expect(ex05).toBeDefined();
+    if (!ex05) return;
+    const expansions = trySolve(ex05.map, { maxExpansions: 2 });
+    expect(expansions.ok).toBe(false);
+    if (!expansions.ok) {
+      expect(expansions.kind).toBe('budget-exceeded');
+      expect(expansions.code).toBe('budget-exceeded');
+      expect(expansions.message).toContain('2 scored subsets');
+    }
+
+    const ok = trySolve(ex05.map, { maxPaths: 8_000, maxCandidatePaths: 256, maxExpansions: 120_000 });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(formatTurns(ok.solution.turns)).toEqual([...ex05.output]);
+    }
   });
 });
 

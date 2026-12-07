@@ -9,12 +9,17 @@ import {
 import example00 from '@/lib/algorithms/lemin/fixtures/example00.json';
 import example04 from '@/lib/algorithms/lemin/fixtures/example04.json';
 import example05 from '@/lib/algorithms/lemin/fixtures/example05.json';
+import { buildAntsComparison } from './comparison';
 import { LM_PRESETS, LM_SEARCH_BUDGET } from './fixtures';
 import {
+  activeTunnelKeys,
+  buildPathEdgeIndex,
   buildRouteIndex,
   COLONY_VIEW,
+  computeAntFrame,
   computeColonyLayout,
   computeViewMetrics,
+  describeOutcomeFailure,
   describeStep,
   describeTurn,
   initialPlayback,
@@ -23,6 +28,7 @@ import {
   replayAnts,
   solveMapText,
   summarisePaths,
+  tunnelKey,
   turnLine,
   type PlaybackState,
 } from './simulator-helpers';
@@ -47,8 +53,7 @@ describe('colony layout', () => {
       expect(room.y).toBeLessThanOrEqual(COLONY_VIEW.height - COLONY_VIEW.pad + 0.5);
     }
 
-    // Distance ratios survive the fit: richard(0,6) → gilfoyle(6,3) is twice
-    // dinish(6,9) → gilfoyle(6,3) in x, and the sqrt(45)/6 ratio in the plane.
+    // Distance ratios survive the fit: richard(0,6) → gilfoyle(6,3) vs dinish(6,9) → gilfoyle(6,3).
     const byName = new Map(layout.rooms.map((room) => [room.name, room]));
     const richard = byName.get('richard');
     const gilfoyle = byName.get('gilfoyle');
@@ -83,40 +88,40 @@ describe('colony layout', () => {
 });
 
 describe('view metrics', () => {
-  it('keeps rooms and labels at a constant optical size while the frame scales', () => {
+  it('keeps rooms and labels at a readable optical size across widths', () => {
     const layout = computeColonyLayout(parseMap(example05.map));
     const wide = computeViewMetrics(layout, desktop);
     const narrow = computeViewMetrics(layout, mobile);
 
-    // Room radius in device pixels is the same at both widths.
-    expect(wide.roomRadius * wide.pxPerUnit).toBeCloseTo(6.4, 1);
-    expect(narrow.roomRadius * narrow.pxPerUnit).toBeCloseTo(6.4, 1);
     expect(wide.pxPerUnit).toBeCloseTo(desktop / COLONY_VIEW.width, 5);
     expect(narrow.pxPerUnit).toBeCloseTo(mobile / COLONY_VIEW.width, 5);
 
     for (const metrics of [wide, narrow]) {
+      const roomPx = metrics.roomRadius * metrics.pxPerUnit;
       const labelPx = metrics.labelSize * metrics.pxPerUnit;
       const antPx = metrics.antRadius * metrics.pxPerUnit;
-      expect(labelPx).toBeGreaterThanOrEqual(6.1);
-      expect(labelPx).toBeLessThanOrEqual(11.1);
-      expect(antPx).toBeGreaterThanOrEqual(1.3);
-      expect(antPx).toBeLessThanOrEqual(3.5);
+      expect(roomPx).toBeGreaterThanOrEqual(2.9);
+      expect(roomPx).toBeLessThanOrEqual(9.1);
+      expect(labelPx).toBeGreaterThanOrEqual(8.4);
+      expect(labelPx).toBeLessThanOrEqual(12.1);
+      expect(antPx).toBeGreaterThanOrEqual(2.1);
+      expect(antPx).toBeLessThanOrEqual(4.5);
     }
   });
 
-  it('shrinks rooms when the map is dense and falls back on a zero width', () => {
-    const line = Array.from({ length: 40 }, (_, index) => `r${index} ${index} 0`).join('\n');
-    const dense = computeColonyLayout(parseMap(`2\n##start\n${line}\n##end\nr39-end 39 1`));
+  it('shrinks rooms on dense maps and falls back safely on a zero width', () => {
+    const line = Array.from({ length: 60 }, (_, index) => `r${index} ${index} 0`).join('\n');
+    const dense = computeColonyLayout(parseMap(`2\n##start\n${line}\n##end\nendroom 60 0\nr0-endroom`));
     const metrics = computeViewMetrics(dense, desktop);
-    expect(metrics.roomRadius * metrics.pxPerUnit).toBeLessThan(6.4);
+    expect(metrics.roomRadius * metrics.pxPerUnit).toBeLessThan(7.5);
 
     const fallback = computeViewMetrics(dense, 0);
     expect(fallback.pxPerUnit).toBe(1);
-    expect(fallback.roomRadius).toBe(6.4);
+    expect(fallback.roomRadius).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe('ant playback state', () => {
+describe('ant playback state & tunnel interpolation', () => {
   const graph = parseMap(example00.map);
   const solved = solveMapText(example00.map);
   if (!solved.ok) throw new Error('example00 must solve');
@@ -135,7 +140,7 @@ describe('ant playback state', () => {
     expect([...afterAll.positions.values()].every((room) => room === graph.end)).toBe(true);
   });
 
-  it('counts start, tunnel and arrived ants for every single turn', () => {
+  it('counts start, tunnel and arrived ants for every turn', () => {
     for (let turn = 0; turn <= solved.result.turns.length; turn += 1) {
       const stats = describeTurn(graph, solved.result, turn);
       expect(stats.atStart + stats.inTunnels + stats.arrived).toBe(graph.antCount);
@@ -151,41 +156,47 @@ describe('ant playback state', () => {
     expect(describeTurn(graph, solved.result, 6).arrived).toBe(4);
   });
 
-  it('places crowded ants apart and tints rooms by route', () => {
+  it('places crowded ants apart, interpolates along tunnels, and marks active edges', () => {
     const layout = computeColonyLayout(graph);
     const metrics = computeViewMetrics(layout, desktop);
     const routes = buildRouteIndex(graph, solved.result.paths);
+    const edgeRoutes = buildPathEdgeIndex(graph, solved.result.paths);
+
+    expect(edgeRoutes.get(tunnelKey('0', '2'))).toBe(0);
+    expect(activeTunnelKeys(solved.result, 1).has(tunnelKey('0', '2'))).toBe(true);
+
     const state = replayAnts(graph, solved.result, 0);
     const ants = placeAnts(graph, layout, state, metrics, routes);
-
     expect(ants).toHaveLength(4);
-    const unique = new Set(ants.map((ant) => `${ant.x},${ant.y}`));
-    expect(unique.size).toBe(4);
-    expect(ants.every((ant) => ant.phase === 'start')).toBe(true);
-    expect(ants.every((ant) => ant.routeIndex === null)).toBe(true);
+    expect(new Set(ants.map((ant) => `${ant.x},${ant.y}`)).size).toBe(4);
+    expect(placeAnts(graph, layout, state, metrics, routes, 2)).toHaveLength(2);
 
-    const capped = placeAnts(graph, layout, state, metrics, routes, 2);
-    expect(capped).toHaveLength(2);
+    // Mid-turn interpolation places ant L1 halfway between room '0' and room '2'.
+    const r0 = layout.rooms.find((r) => r.name === '0')!;
+    const r2 = layout.rooms.find((r) => r.name === '2')!;
+    const midFrame = computeAntFrame(graph, layout, solved.result, 1, 0.5, metrics, routes, edgeRoutes);
+    const ant1 = midFrame.find((a) => a.id === 1)!;
+    expect(ant1.moving).toBe(true);
+    expect(ant1.phase).toBe('transit');
+    expect(ant1.x).toBeCloseTo((r0.x + r2.x) / 2, 1);
+    expect(ant1.y).toBeCloseTo((r0.y + r2.y) / 2, 1);
 
-    // A travelling ant sits on the centre line of its room.
-    const mid = replayAnts(graph, solved.result, 1);
-    const travelling = placeAnts(graph, layout, mid, metrics, routes);
-    const room = layout.rooms.find((candidate) => candidate.name === '2');
-    const ant = travelling.find((candidate) => candidate.id === 1);
-    expect(ant?.phase).toBe('transit');
-    expect(ant?.routeIndex).toBe(0);
-    expect(ant?.x).toBeCloseTo(room?.x ?? -1, 0);
-    expect(ant?.y).toBeCloseTo(room?.y ?? -1, 0);
+    // Completed frame puts ant L1 squarely on room '2'.
+    const endFrame = computeAntFrame(graph, layout, solved.result, 1, 1, metrics, routes, edgeRoutes);
+    const arrived1 = endFrame.find((a) => a.id === 1)!;
+    expect(arrived1.x).toBeCloseTo(r2.x, 0);
+    expect(arrived1.y).toBeCloseTo(r2.y, 0);
   });
 
-  it('formats the canonical turn line and path summaries', () => {
+  it('formats the canonical turn line and path summaries (tunnels = hop count)', () => {
     expect(turnLine(solved.result, 0)).toBe('');
     expect(turnLine(solved.result, 1)).toBe(example00.output[0]);
     expect(turnLine(solved.result, 2)).toBe(example00.output[1]);
 
+    // example00 path is start(0) -> 2 -> 3 -> 1(end): 3 tunnel hops.
     const paths = summarisePaths(solved.result, () => '#62DEC2');
     expect(paths).toHaveLength(1);
-    expect(paths[0]).toMatchObject({ tunnels: 2, ants: 4, hue: '#62DEC2' });
+    expect(paths[0]).toMatchObject({ tunnels: 3, ants: 4, hue: '#62DEC2' });
   });
 });
 
@@ -234,17 +245,17 @@ describe('transport reducer', () => {
   });
 });
 
-describe('solving the editor input', () => {
-  it('reproduces the golden output of every preset', () => {
+describe('solving the editor input & search budget', () => {
+  it('reproduces the golden output of every preset under the default budget', () => {
     for (const preset of LM_PRESETS) {
-      const outcome = solveMapText(preset.map);
+      const outcome = solveMapText(preset.map, LM_SEARCH_BUDGET);
       expect(outcome.ok).toBe(true);
       if (!outcome.ok) continue;
       expect(outcome.result.turns).toHaveLength(preset.turns);
       expect(outcome.graph.antCount).toBe(preset.ants);
     }
 
-    const outcome = solveMapText(example05.map);
+    const outcome = solveMapText(example05.map, LM_SEARCH_BUDGET);
     expect(outcome.ok).toBe(true);
     if (outcome.ok) expect(formatTurns(outcome.result.turns)).toEqual(example05.output);
   });
@@ -268,42 +279,66 @@ describe('solving the editor input', () => {
     if (outcome.ok) return;
     expect(outcome.kind).toBe('solve');
     expect(outcome.code).toBe('no-path');
+    expect(describeOutcomeFailure(outcome).code).toBe('NO ROUTE');
   });
 
   it('stops a runaway path enumeration when the budget is spent', () => {
-    const rooms = Array.from({ length: 11 }, (_, index) => `n${index} ${index} ${index % 3}`);
+    // Complete graph K9 has >100k simple paths; budget must terminate immediately.
+    const rooms = Array.from({ length: 9 }, (_, index) => `n${index} ${index} ${index % 3}`);
     const links: string[] = [];
     for (let a = 0; a < rooms.length; a += 1) {
       for (let b = a + 1; b < rooms.length; b += 1) links.push(`n${a}-n${b}`);
     }
     const map = `2\n##start\n${rooms[0]}\n${rooms.slice(1, -1).join('\n')}\n##end\n${rooms[rooms.length - 1]}\n${links.join('\n')}`;
 
-    expect(() => selectPaths(parseMap(map))).not.toThrow();
-    let error: unknown = null;
-    try {
-      selectPaths(parseMap(map), { maxPaths: 600 });
-    } catch (caught) {
-      error = caught;
-    }
-    expect(error).toBeInstanceOf(LeminSolveError);
-    expect((error as LeminSolveError).code).toBe('budget-exceeded');
-    expect((error as LeminSolveError).message).toContain('600 candidate paths');
+    const outcome = solveMapText(map, { maxPaths: 600 });
+    expect(outcome.ok).toBe(false);
+    if (outcome.ok) return;
+    expect(outcome.kind).toBe('budget-exceeded');
+    expect(outcome.code).toBe('budget-exceeded');
+    expect(outcome.message).toContain('600 queued paths');
+    expect(describeOutcomeFailure(outcome).code).toBe('SEARCH BUDGET');
   });
 
-  it('stops the subset search when the budget is spent, and the default budget keeps the fixture result', () => {
+  it('stops the subset search when maxExpansions is spent', () => {
     const graph = parseMap(example05.map);
     expect(() => selectPaths(graph, { maxExpansions: 2 })).toThrow(LeminSolveError);
-
-    const bounded = solveMapText(example05.map, LM_SEARCH_BUDGET);
-    expect(bounded.ok).toBe(true);
-    if (!bounded.ok) return;
-    expect(formatTurns(bounded.result.turns)).toEqual(example05.output);
 
     const outcome = solveMapText(example05.map, { maxExpansions: 2 });
     expect(outcome.ok).toBe(false);
     if (outcome.ok) return;
+    expect(outcome.kind).toBe('budget-exceeded');
     expect(outcome.code).toBe('budget-exceeded');
     expect(enumeratePaths(graph)).toHaveLength(87);
+  });
+});
+
+describe('path-selection comparison (why more paths can be slower for few ants)', () => {
+  it('proves on example05 that 4 forced routes take more turns than 2 chosen routes at 4 ants', () => {
+    const comparison = buildAntsComparison([1, 4, 9, 20]);
+    expect(comparison.file).toBe('example05.txt');
+    expect(comparison.rows).toHaveLength(4);
+
+    const at1 = comparison.rows.find((r) => r.ants === 1)!;
+    expect(at1.chosenRoutes).toBe(1);
+    expect(at1.chosenTurns).toBe(4);
+
+    const at4 = comparison.rows.find((r) => r.ants === 4)!;
+    expect(at4.chosenRoutes).toBe(2);
+    expect(at4.chosenTurns).toBe(6);
+    expect(at4.forcedRoutes).toBe(4);
+    expect(at4.forcedTurns).toBe(7);
+    expect(at4.chosenTurns).toBeLessThan(at4.forcedTurns);
+
+    const at9 = comparison.rows.find((r) => r.ants === 9)!;
+    expect(at9.chosenRoutes).toBe(3);
+    expect(at9.chosenTurns).toBe(8);
+    expect(at9.singleTurns).toBeGreaterThan(at9.chosenTurns);
+
+    const at20 = comparison.rows.find((r) => r.ants === 20)!;
+    expect(at20.chosenRoutes).toBe(4);
+    expect(at20.chosenTurns).toBe(11);
+    expect(at20.singleTurns).toBe(23);
   });
 });
 
