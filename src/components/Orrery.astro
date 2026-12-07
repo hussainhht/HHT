@@ -1,0 +1,830 @@
+---
+/**
+ * "The Orrery of Work" — signature architectural data visualisation of Hussain's projects.
+ * Rings = years (2024 inner → 2026 outer), sectors = 5 domains, T1+T2 = interactive link nodes
+ * sized by tier, T3 = faint orbital dust. Layout and collision-free labels are computed at build
+ * time (SSR SVG works without JS). Vanilla TS adds slow orbit, ±4° tilt, constellation lines,
+ * telemetry card, and 5-domain sector highlighting.
+ */
+import type { Project } from '@/lib/projects';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL } from '@/lib/projects';
+import { computeOrreryLayout, type OrreryProjectInput } from '@/lib/orrery/layout';
+import { isExternal, withBase } from '@/lib/url';
+
+interface Props {
+  projects: Project[];
+  years?: number[];
+  class?: string;
+}
+
+const { projects, years = [2024, 2025, 2026], class: className } = Astro.props;
+
+const inputs: OrreryProjectInput[] = projects.map((p) => {
+  const rawHref = projectHref(p);
+  const ext = isExternal(rawHref);
+  return {
+    slug: p.id,
+    name: p.data.name,
+    tier: p.data.tier,
+    order: p.data.order,
+    year: p.data.year,
+    domain: p.data.domain,
+    role: p.data.role,
+    tagline: p.data.tagline,
+    status: p.data.status,
+    stack: p.data.stack,
+    href: withBase(rawHref),
+    isExternal: ext,
+  };
+});
+
+const layout = computeOrreryLayout(inputs, { years });
+const outer = layout.rings[layout.rings.length - 1]!;
+const nodeBySlug = new Map(layout.nodes.map((n) => [n.slug, n]));
+
+const runtimePayload = {
+  cx: layout.cx,
+  cy: layout.cy,
+  width: layout.width,
+  height: layout.height,
+  nodes: layout.nodes.map((n) => ({
+    slug: n.slug,
+    name: n.name,
+    tier: n.tier,
+    year: n.year,
+    domain: n.domain,
+    domainLabel: DOMAIN_LABEL[n.domain],
+    role: n.role,
+    tagline: n.tagline,
+    statusLabel: STATUS_LABEL[n.status],
+    keyTech: n.keyTech,
+    href: n.href,
+    isExternal: n.isExternal,
+    rx: n.rx,
+    ry: n.ry,
+    angle: n.angle,
+    x0: n.x,
+    y0: n.y,
+    lx0: n.labelX,
+    ly0: n.labelY,
+    r: n.r,
+  })),
+  dust: layout.dust.map((d) => ({
+    slug: d.slug,
+    rx: d.rx,
+    ry: d.ry,
+    angle: d.angle,
+  })),
+  edges: layout.edges,
+};
+---
+
+<figure class:list={['orr', className]} data-orrery aria-labelledby="orr-caption">
+  <script type="application/json" data-orrery-data set:html={JSON.stringify(runtimePayload)} />
+
+  <!-- 5-domain legend & sector filter + motion control (instrument header) -->
+  <div class="orr__controls" data-orrery-controls hidden>
+    <div class="orr__legend" role="group" aria-label="Highlight domain sector">
+      {
+        layout.sectors.map((s) => (
+          <button
+            type="button"
+            class="orr__pill"
+            aria-pressed="false"
+            data-orrery-domain={s.domain}
+            data-orrery-domain-label={DOMAIN_LABEL[s.domain]}
+            data-orrery-domain-count={String(s.projectCount)}
+          >
+            <span class="orr__pill-dot" aria-hidden="true" />
+            <span>{DOMAIN_LABEL[s.domain]}</span>
+            <span class="orr__pill-count" aria-hidden="true">{s.projectCount}</span>
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="orr__toggle t-mono" data-orrery-toggle aria-pressed="false">
+      Pause orbit
+    </button>
+  </div>
+
+  <div class="orr__stage" data-orrery-stage>
+    <div class="orr__reticle" aria-hidden="true"></div>
+    <div class="orr__plane">
+      <svg
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        class="orr__svg"
+        role="group"
+        aria-label="Orrery of work: projects placed by year on orbital rings and by domain in five sectors"
+        data-reveal="draft"
+      >
+        <defs>
+          <radialGradient id="orr-heat" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#B91C1C" stop-opacity="0.11"></stop>
+            <stop offset="55%" stop-color="#B91C1C" stop-opacity="0.04"></stop>
+            <stop offset="100%" stop-color="#B91C1C" stop-opacity="0"></stop>
+          </radialGradient>
+          <radialGradient id="orr-active-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#EF4444" stop-opacity="0.6"></stop>
+            <stop offset="100%" stop-color="#B91C1C" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+
+        <!-- Soft crimson heat behind the orrery core (<=12% opacity) -->
+        <ellipse
+          cx={layout.cx}
+          cy={layout.cy}
+          rx={outer.rx + 64}
+          ry={outer.ry + 68}
+          fill="url(#orr-heat)"
+          data-draft-skip
+        />
+
+        <!-- Sector highlight wedges (illuminated via domain legend) -->
+        <g class="orr__wedges" aria-hidden="true" data-draft-skip>
+          {
+            layout.sectors.map((s) => (
+              <path d={s.wedgePath} class="orr__wedge" data-wedge-domain={s.domain} />
+            ))
+          }
+        </g>
+
+        <!-- Crosshair center axes -->
+        <g class="orr__axes" aria-hidden="true" data-draft-skip>
+          <line x1={layout.cx - outer.rx - 22} y1={layout.cy} x2={layout.cx + outer.rx + 22} y2={layout.cy} />
+          <line x1={layout.cx} y1={layout.cy - outer.ry - 22} x2={layout.cx} y2={layout.cy + outer.ry + 22} />
+        </g>
+
+        <!-- Sector divider spokes -->
+        <g class="orr__spokes" aria-hidden="true">
+          {
+            layout.sectors.map((s) => (
+              <path class="orr__spoke" d={`M${layout.cx} ${layout.cy}L${s.spokeEndX} ${s.spokeEndY}`} />
+            ))
+          }
+        </g>
+
+        <!-- Companion inner-2026 track for Tier 2 builds -->
+        <ellipse
+          class="orr__track-t2"
+          cx={layout.cx}
+          cy={layout.cy}
+          rx={layout.t2Track.rx}
+          ry={layout.t2Track.ry}
+          aria-hidden="true"
+        />
+
+        <!-- Year rings (2024 inner → 2026 outer) -->
+        {
+          layout.rings.map((ring) => (
+            <g class="orr__ring-group">
+              <ellipse
+                class:list={['orr__ring', { 'orr__ring--outer': ring.isOuter }]}
+                cx={layout.cx}
+                cy={layout.cy}
+                rx={ring.rx}
+                ry={ring.ry}
+              />
+              <text class="orr__year" x={layout.cx - ring.rx - 7} y={layout.cy - 5} text-anchor="end">
+                {ring.year}
+              </text>
+            </g>
+          ))
+        }
+
+        <!-- Sector labels -->
+        <g class="orr__sectors" aria-hidden="true">
+          {
+            layout.sectors.map((s) => (
+              <text class="orr__sector" x={s.labelX} y={s.labelY} text-anchor={s.textAnchor}>
+                {DOMAIN_LABEL[s.domain].toUpperCase()}
+              </text>
+            ))
+          }
+        </g>
+
+        <!-- Shared-technology constellation lines (revealed on node hover/focus) -->
+        <g class="orr__edges" aria-hidden="true" data-draft-skip>
+          {
+            layout.edges.map((e) => {
+              const a = nodeBySlug.get(e.from);
+              const b = nodeBySlug.get(e.to);
+              if (!a || !b) return null;
+              return (
+                <line
+                  class="orr__edge"
+                  data-edge-id={e.id}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                />
+              );
+            })
+          }
+        </g>
+
+        <!-- T3 archive dust particles on their year rings -->
+        <g class="orr__dust-group" aria-hidden="true" data-draft-skip>
+          {
+            layout.dust.map((d) => (
+              <circle class="orr__dust" data-dust-slug={d.slug} cx={d.x} cy={d.y} r={d.r} />
+            ))
+          }
+        </g>
+
+        <!-- Center datum mark -->
+        <g class="orr__origin" aria-hidden="true" data-draft-skip>
+          <circle cx={layout.cx} cy={layout.cy} r="6" class="orr__origin-ring" />
+          <circle cx={layout.cx} cy={layout.cy} r="2.5" class="orr__core" />
+        </g>
+
+        <!-- Interactive project nodes (T1 + T2 real links) -->
+        <g class="orr__nodes" data-draft-skip>
+          {
+            layout.nodes.map((n) => (
+              <a
+                href={n.href}
+                class:list={['orr__node', `orr__node--t${n.tier}`, { 'orr__node--active-now': n.isActiveNow }]}
+                data-node-slug={n.slug}
+                data-node-domain={n.domain}
+                aria-label={`${n.name} — ${DOMAIN_LABEL[n.domain]}, ${n.year}, ${n.role}`}
+                target={n.isExternal ? '_blank' : undefined}
+                rel={n.isExternal ? 'noopener noreferrer' : undefined}
+              >
+                {n.leader && (
+                  <line
+                    class="orr__leader"
+                    x1={n.leader.x1}
+                    y1={n.leader.y1}
+                    x2={n.leader.x2}
+                    y2={n.leader.y2}
+                  />
+                )}
+                {n.isActiveNow && (
+                  <circle cx={n.x} cy={n.y} r={n.r + 13} fill="url(#orr-active-glow)" class="orr__glow" />
+                )}
+                {n.tier === 1 && (
+                  <circle cx={n.x} cy={n.y} r={n.r + 4.5} class="orr__halo" />
+                )}
+                <circle cx={n.x} cy={n.y} r={n.r + 12} class="orr__hit" />
+                <circle cx={n.x} cy={n.y} r={n.r} class:list={['orr__dot', `orr__dot--t${n.tier}`]} />
+                <text
+                  x={n.labelX}
+                  y={n.labelY}
+                  text-anchor={n.labelAnchor}
+                  class:list={['orr__label', `orr__label--t${n.tier}`]}
+                >
+                  {n.name}
+                </text>
+              </a>
+            ))
+          }
+        </g>
+      </svg>
+    </div>
+
+    <!-- Node telemetry tray: never overlaps SVG nodes on mobile; overlays corner cleanly on desktop -->
+    <div class="orr__tray">
+      <p class="orr__hint t-label" data-orrery-hint>
+        Hover, focus or tap a node to inspect telemetry &amp; shared-tech constellations.
+      </p>
+      <div class="orr__card" data-orrery-card hidden role="region" aria-label="Selected project details">
+        <div class="orr__card-head">
+          <span class="t-label orr__card-meta" data-card-meta></span>
+          <button type="button" class="orr__card-close t-mono" data-card-close aria-label="Close project preview">
+            ✕
+          </button>
+        </div>
+        <p class="orr__card-title" data-card-title></p>
+        <p class="orr__card-role t-mono" data-card-role></p>
+        <p class="orr__card-tagline" data-card-tagline></p>
+        <p class="orr__card-constellation t-mono" data-card-constellation hidden></p>
+        <a class="orr__card-cta t-mono" data-card-cta href={withBase('/work/')}>Enter world →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="orr__bar">
+    <div class="orr__foot">
+      <figcaption id="orr-caption" class="t-label orr__cap">
+        Fig. A-00 — Rings: years (2024–2026) · Sectors: domains · {layout.nodes.length} worlds &amp; builds · {layout.dust.length} archive nodes
+      </figcaption>
+      <p class="visually-hidden" aria-live="polite" data-orrery-status></p>
+    </div>
+
+    <noscript>
+      <p class="t-label orr__noscript">
+        Each node above links directly to its project. <a href={withBase('/work/')}>View the full index as a list →</a>
+      </p>
+    </noscript>
+  </div>
+</figure>
+
+<script>
+  import { mountOrrery } from '@/lib/orrery/controller';
+  document.querySelectorAll<HTMLElement>('[data-orrery]').forEach((el) => {
+    mountOrrery(el);
+  });
+</script>
+
+<style>
+  .orr {
+    margin: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .orr__stage {
+    position: relative;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 45%, var(--bg));
+    padding: clamp(var(--s-2), 2vw, var(--s-4));
+    perspective: 1100px;
+    overflow: hidden;
+  }
+
+  /* Subtle pointer crosshair inside the orrery stage (desktop pointer:fine only) */
+  .orr__reticle {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-sm) var(--ease-out);
+    z-index: 1;
+  }
+
+  @media (pointer: fine) {
+    .orr__stage[data-pointer='1'] .orr__reticle {
+      opacity: 1;
+    }
+
+    .orr__reticle::before,
+    .orr__reticle::after {
+      content: '';
+      position: absolute;
+      background: rgb(245 245 245 / 0.07);
+    }
+
+    .orr__reticle::before {
+      left: 0;
+      right: 0;
+      top: var(--my, 50%);
+      height: 1px;
+    }
+
+    .orr__reticle::after {
+      top: 0;
+      bottom: 0;
+      left: var(--mx, 50%);
+      width: 1px;
+    }
+  }
+
+  .orr__plane {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .orr__svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .orr__wedges,
+  .orr__axes,
+  .orr__spokes,
+  .orr__ring-group,
+  .orr__track-t2,
+  .orr__sectors,
+  .orr__edges,
+  .orr__dust-group,
+  .orr__origin {
+    pointer-events: none;
+  }
+
+  .orr__axes line {
+    stroke: rgb(245 245 245 / 0.045);
+    stroke-width: 1;
+  }
+
+  .orr__wedge {
+    fill: var(--c-crimson);
+    opacity: 0;
+    transition: opacity var(--t-sm) var(--ease-out);
+  }
+
+  .orr__wedge.is-active {
+    opacity: 0.09;
+  }
+
+  .orr__spoke {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+  }
+
+  .orr__track-t2 {
+    fill: none;
+    stroke: rgb(245 245 245 / 0.07);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+
+  .orr__ring {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+
+  .orr__ring--outer {
+    stroke: rgb(245 245 245 / 0.28);
+  }
+
+  .orr__year {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    fill: var(--muted);
+  }
+
+  .orr__sector {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.11em;
+    fill: rgb(161 161 170 / 0.72);
+  }
+
+  .orr__origin-ring {
+    fill: none;
+    stroke: rgb(185 28 28 / 0.45);
+    stroke-width: 1;
+  }
+
+  .orr__core {
+    fill: var(--c-crimson);
+  }
+
+  .orr__dust {
+    fill: rgb(245 245 245 / 0.24);
+  }
+
+  /* Constellation edges */
+  .orr__edge {
+    stroke: var(--c-red);
+    stroke-width: 1.1;
+    stroke-dasharray: 3 3;
+    opacity: 0;
+    transition: opacity var(--t-sm) var(--ease-out);
+  }
+
+  .orr__edge.is-lit {
+    opacity: 0.65;
+  }
+
+  /* Interactive nodes */
+  .orr__node {
+    outline: none;
+    cursor: pointer;
+    opacity: var(--node-depth, 1);
+    transition: opacity var(--t-sm) var(--ease-out);
+  }
+
+  .orr__node.is-dim {
+    opacity: 0.22;
+  }
+
+  .orr__node.is-active,
+  .orr__node.is-connected,
+  .orr__node:focus-visible {
+    opacity: 1;
+  }
+
+  .orr__hit {
+    fill: transparent;
+  }
+
+  .orr__halo {
+    fill: none;
+    stroke: rgb(239 68 68 / 0.42);
+    stroke-width: 1;
+    transition: stroke var(--t-ui) var(--ease-out), stroke-width var(--t-ui) var(--ease-out);
+  }
+
+  .orr__dot {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.35;
+    transition:
+      fill var(--t-ui) var(--ease-out),
+      stroke var(--t-ui) var(--ease-out);
+  }
+
+  .orr__dot--t1 {
+    fill: var(--c-crimson);
+    stroke: var(--c-red);
+    stroke-width: 1.5;
+  }
+
+  .orr__node--active-now .orr__dot {
+    fill: var(--c-red);
+    stroke: var(--c-platinum);
+  }
+
+  .orr__node:hover .orr__dot,
+  .orr__node:focus-visible .orr__dot,
+  .orr__node.is-active .orr__dot {
+    fill: var(--c-red);
+    stroke: var(--c-platinum);
+  }
+
+  .orr__node.is-connected .orr__dot {
+    stroke: var(--c-red);
+    fill: var(--c-graphite-2);
+  }
+
+  .orr__node:hover .orr__halo,
+  .orr__node:focus-visible .orr__halo,
+  .orr__node.is-active .orr__halo {
+    stroke: var(--c-red);
+    stroke-width: 1.5;
+  }
+
+  .orr__node:focus-visible .orr__hit {
+    stroke: var(--c-red);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+
+  .orr__leader {
+    stroke: rgb(245 245 245 / 0.22);
+    stroke-width: 0.9;
+    pointer-events: none;
+  }
+
+  .orr__node.is-active .orr__leader,
+  .orr__node:hover .orr__leader,
+  .orr__node:focus-visible .orr__leader {
+    stroke: var(--c-red);
+  }
+
+  .orr__label {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 4.5px;
+    stroke-linejoin: round;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: fill var(--t-ui) var(--ease-out);
+  }
+
+  .orr__label--t1 {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--c-platinum);
+  }
+
+  .orr__label--t2 {
+    font-size: 9px;
+    fill: var(--c-titanium);
+  }
+
+  .orr__node:hover .orr__label,
+  .orr__node:focus-visible .orr__label,
+  .orr__node.is-active .orr__label,
+  .orr__node.is-connected .orr__label {
+    fill: var(--c-platinum);
+  }
+
+  /* Telemetry tray (below SVG on mobile; floating corner card on desktop) */
+  .orr__tray {
+    position: relative;
+    z-index: 3;
+    margin-top: var(--s-3);
+    min-height: 52px;
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    display: grid;
+    align-content: center;
+  }
+
+  .orr__hint {
+    font-size: 0.65rem;
+    color: var(--muted);
+    padding: var(--s-4);
+    border: 1px dashed var(--line);
+  }
+
+  .orr__card {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-left: 2px solid var(--c-crimson);
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    display: grid;
+    gap: 4px;
+  }
+
+  @media (min-width: 900px) {
+    .orr__tray {
+      position: absolute;
+      left: var(--s-4);
+      bottom: var(--s-4);
+      margin-top: 0;
+      min-height: 0;
+      border-top: 0;
+      padding-top: 0;
+      width: min(320px, calc(100% - var(--s-6)));
+      pointer-events: none;
+    }
+
+    .orr__hint {
+      display: none;
+    }
+
+    .orr__card {
+      padding: var(--s-4);
+      pointer-events: auto;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+    }
+  }
+
+  .orr__card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .orr__card-meta {
+    font-size: 0.65rem;
+    color: var(--accent-text);
+  }
+
+  .orr__card-close {
+    color: var(--muted);
+    font-size: 0.75rem;
+    min-width: 28px;
+    min-height: 28px;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .orr__card-close:hover {
+    color: var(--fg);
+  }
+
+  .orr__card-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 114%;
+    font-size: var(--fs-lg);
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+
+  .orr__card-role {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+
+  .orr__card-tagline {
+    font-size: var(--fs-sm);
+    color: var(--fg);
+    line-height: 1.45;
+  }
+
+  .orr__card-constellation {
+    font-size: 0.65rem;
+    color: var(--muted);
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .orr__card-cta {
+    justify-self: start;
+    font-size: 0.6875rem;
+    color: var(--accent-text);
+    text-decoration: none;
+    padding-top: 2px;
+  }
+
+  .orr__card-cta:hover {
+    text-decoration: underline;
+  }
+
+  /* Domain legend & footer bar */
+  .orr__bar {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .orr__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .orr__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .orr__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 3px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition:
+      color var(--t-ui) var(--ease-out),
+      border-color var(--t-ui) var(--ease-out),
+      background-color var(--t-ui) var(--ease-out);
+  }
+
+  .orr__pill:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+
+  .orr__pill[aria-pressed='true'] {
+    background: var(--c-crimson);
+    border-color: var(--c-crimson);
+    color: var(--c-platinum);
+  }
+
+  .orr__pill-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .orr__pill-count {
+    opacity: 0.7;
+  }
+
+  .orr__toggle {
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-height: 28px;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+  }
+
+  .orr__toggle:hover {
+    color: var(--fg);
+    border-color: var(--line-strong);
+  }
+
+  .orr__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .orr__cap {
+    font-size: 0.6875rem;
+  }
+
+  .orr__noscript a {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 639px) {
+    .orr__label--t2,
+    .orr__sector,
+    .orr__leader {
+      display: none;
+    }
+
+    .orr__label--t1 {
+      font-size: 13px;
+    }
+
+    .orr__year {
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orr__plane {
+      transform: none !important;
+    }
+  }
+</style>

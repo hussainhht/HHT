@@ -6,50 +6,118 @@ import Button from '@/components/Button.astro';
 import { SITE } from '@/lib/site';
 ---
 
-<BaseLayout title="Contact" description="Contact Hussain Ali Hassan — email, GitHub, LinkedIn and résumé.">
+<BaseLayout title="Contact" description="Get in touch by email, GitHub or LinkedIn, or download the résumé. Based in Bahrain.">
   <section class="section container contact-page" aria-labelledby="contact-title">
-    <SectionHeader sheet="A-05" kicker="Contact" as="h1" size="3xl" title="Start a drawing" id="contact-title" reveal />
-    <a class="contact-page__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <SectionHeader sheet="A-05" kicker="Write to me" as="h1" size="3xl" title="Contact" id="contact-title" reveal />
+
+    <p class="t-lg measure contact-page__intro">
+      If you are building something that needs a backend, a real-time layer or a careful algorithm, write to me. Email is
+      the best route.
+    </p>
+
+    <div class="contact-page__mailwrap">
+      <a class="contact-page__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="contact-page__copyrow">
+        <button
+          type="button"
+          class="copy-btn t-mono"
+          data-copy-email={SITE.email}
+          hidden
+        >
+          Copy email address
+        </button>
+        <span class="t-mono copy-status" aria-live="polite" data-copy-status></span>
+      </div>
+    </div>
+
     <div class="grid contact-page__grid">
-      <p class="span-5 t-lg t-muted">Email is the fastest line. No forms, no trackers — just the links below.</p>
+      <div class="span-5 stack contact-page__notes">
+        <p class="t-lg">
+          Say what you are building, what you need and when. A link to the repository or brief helps.
+        </p>
+        <p class="t-muted">
+          Based in {SITE.location}. No forms, no trackers — direct public channels only.
+        </p>
+        <div class="cluster contact-page__cta">
+          <Button href={`mailto:${SITE.email}`}>Send an email</Button>
+          <Button href={SITE.cvPath} variant="secondary" download>Download résumé (PDF)</Button>
+        </div>
+        <p class="t-label">One page, public version.</p>
+      </div>
+
       <div class="span-6 start-7">
         <TitleBlock
           cols={2}
-          title="Direct lines"
+          title="Direct channels"
           rows={[
             { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
-            { label: 'GitHub', value: 'hussainhht', href: SITE.github },
-            { label: 'LinkedIn', value: 'in/hussainhht', href: SITE.linkedin },
+            { label: 'GitHub', value: 'github.com/hussainhht', href: SITE.github },
+            { label: 'LinkedIn', value: 'linkedin.com/in/hussainhht', href: SITE.linkedin },
             { label: 'Based in', value: `${SITE.location} · ${SITE.coordinates}` },
           ]}
         />
       </div>
     </div>
-    <div class="cluster contact-page__cta">
-      <Button href={`mailto:${SITE.email}`}>Write an email</Button>
-      <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
-    </div>
+
+    <p class="contact-page__closing">
+      Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.
+    </p>
   </section>
 </BaseLayout>
 
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  if (btn && navigator.clipboard) {
+    btn.hidden = false;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.copyEmail ?? '';
+      try {
+        await navigator.clipboard.writeText(email);
+        if (status) status.textContent = 'Copied.';
+        btn.textContent = 'Copied';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.textContent = 'Copy email address';
+          if (status) status.textContent = '';
+        }, 2500);
+      } catch {
+        if (status) status.textContent = email;
+      }
+    });
+  }
+</script>
+
 <style>
   .contact-page {
-    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+    padding-top: clamp(var(--s-7), 7vw, var(--s-9));
+  }
+
+  .contact-page__intro {
+    color: var(--muted);
+    margin-bottom: var(--s-7);
+  }
+
+  .contact-page__mailwrap {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    margin-bottom: clamp(var(--s-7), 7vw, var(--s-9));
   }
 
   .contact-page__mail {
     display: inline-block;
-    margin-bottom: var(--s-8);
     font-family: var(--font-display);
     font-weight: 700;
-    font-stretch: 110%;
-    font-size: clamp(1.4rem, 0.6rem + 4.2vw, 4.5rem);
+    font-stretch: 112%;
+    font-size: clamp(1.35rem, 0.55rem + 4.2vw, 4.5rem);
     letter-spacing: -0.03em;
     line-height: 1;
     text-decoration: none;
     overflow-wrap: anywhere;
     background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 2px no-repeat;
-    padding-bottom: 0.12em;
+    padding-bottom: 0.14em;
     transition: background-size var(--t-lg) var(--ease-out);
   }
 
@@ -57,11 +125,57 @@ import { SITE } from '@/lib/site';
     background-size: 100% 2px;
   }
 
+  .contact-page__copyrow {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .copy-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    transition: color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out);
+  }
+
+  .copy-btn:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+
+  .copy-status {
+    color: var(--accent-text);
+  }
+
   .contact-page__grid {
     align-items: start;
+    row-gap: var(--s-7);
+  }
+
+  .contact-page__notes {
+    --stack-gap: var(--s-5);
   }
 
   .contact-page__cta {
-    margin-top: var(--s-8);
+    margin-top: var(--s-2);
+  }
+
+  .contact-page__closing {
+    margin-top: clamp(var(--s-8), 9vw, var(--s-10));
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 114%;
+    font-size: var(--fs-xl);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+  }
+
+  .contact-page__closing .serif {
+    text-transform: none;
+    color: var(--fg);
+    font-size: 1.15em;
   }
 </style>

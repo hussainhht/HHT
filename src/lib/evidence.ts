@@ -4,6 +4,7 @@ export type EvidenceKind =
   | 'team'
   | 'team-lead'
   | 'ai'
+  | 'ai-assisted'
   | 'verified'
   | 'user-reported'
   | 'conflict'

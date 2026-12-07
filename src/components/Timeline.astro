@@ -4,7 +4,7 @@
  *  items  [{ date: 'YYYY' | 'YYYY-MM', title, kind?, summary?, status?, href? }]
  */
 import type { Evidence } from '@/content.config';
-import { withBase } from '@/lib/url';
+import { isExternal, withBase } from '@/lib/url';
 import EvidenceChip from './EvidenceChip.astro';
 
 interface Item {
@@ -40,7 +40,22 @@ const fmt = (d: string) => {
           </time>
           <div class="tl__body">
             {it.kind && <span class="t-label">{it.kind}</span>}
-            <h3 class="tl__title">{it.href ? <a href={withBase(it.href)}>{it.title}</a> : it.title}</h3>
+            <h3 class="tl__title">
+              {
+                it.href ? (
+                  <a
+                    href={withBase(it.href)}
+                    target={isExternal(it.href) ? '_blank' : undefined}
+                    rel={isExternal(it.href) ? 'noopener noreferrer' : undefined}
+                  >
+                    {it.title}
+                    {isExternal(it.href) && <span aria-hidden="true"> ↗</span>}
+                  </a>
+                ) : (
+                  it.title
+                )
+              }
+            </h3>
             {it.summary && <p class="tl__summary">{it.summary}</p>}
           </div>
           {it.status && (

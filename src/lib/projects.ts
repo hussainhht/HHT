@@ -1,17 +1,23 @@
-/** Helpers over the `projects` collection (build-time only). */
+/** Helpers over the `projects` and `profile` collections (build-time only). */
+import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Evidence } from '@/content.config';
 import { encodeFacet, type Facets } from './filters';
 
 export type Project = CollectionEntry<'projects'>;
+export type ProfileEntry = CollectionEntry<'profile'>;
 
 export async function getProjects(): Promise<Project[]> {
   const all = await getCollection('projects', ({ data }) => !data.draft);
   return all.sort((a, b) => a.data.tier - b.data.tier || a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 }
 
-/** T1/T2 get a page (world); T3 links straight to its repository. */
+/** T1/T2 get a page (world); T3 links straight to its repository (or live demo). */
 export function projectHref(p: Project): string {
-  if (p.data.tier === 3 && p.data.repo) return p.data.repo.url;
+  if (p.data.tier === 3) {
+    if (p.data.repo && p.data.repo.visibility === 'public') return p.data.repo.url;
+    if (p.data.liveDemo) return p.data.liveDemo.url;
+  }
   return `/work/${p.id}/`;
 }
 
@@ -29,6 +35,136 @@ export const DOMAIN_LABEL: Record<Project['data']['domain'], string> = {
   'games-3d': 'Games & 3D',
   'research-ai': 'Research & AI',
 };
+
+/** Real screenshot cover candidates from src/assets/projects/manifest.json. */
+const ASSET_MODULES = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/**/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+
+interface CoverCandidate {
+  file: string;
+  alt: string;
+  caption?: string;
+}
+
+const COVER_MAP: Record<string, CoverCandidate> = {
+  'spatial-network': {
+    file: 'spatial-network/home-feed-desktop.jpg',
+    alt: 'Spatial Network home feed with posts over the planet background',
+    caption: 'Authenticated home feed',
+  },
+  'devil-patrick': {
+    file: 'devil-patrick/coral-row-gameplay.jpg',
+    alt: 'Independent audit gameplay capture of the procedural Coral Row street in Devil Patrick',
+    caption: 'Coral Row street, audit capture',
+  },
+  'grid-dominion': {
+    file: 'grid-dominion/replay-visualiser.png',
+    alt: 'GridDominion SDL2 replay viewer showing the territory grid from a recorded match',
+    caption: 'SDL2 replay viewer (Rust original)',
+  },
+  'the-other-me': {
+    file: 'the-other-me/past-overview.jpg',
+    alt: 'Intact Signal Laboratory in The Other Me, lit with the warm Past palette',
+    caption: 'Past timeline: Signal Laboratory',
+  },
+  linearlab: {
+    file: 'linearlab/rref-tool-dark.jpg',
+    alt: 'LinearLab exact-fraction RREF tool captured live on a dark background',
+    caption: 'Exact-fraction RREF tool',
+  },
+  'lem-in-3d': {
+    file: 'lem-in-3d/colony-playground-desktop.jpg',
+    alt: 'Lem-in 3D Colony Playground rendering the ant colony graph in WebGL',
+    caption: 'WASM + R3F Colony Playground',
+  },
+  'null-pointer-forum': {
+    file: 'null-pointer-forum/forum-home-desktop.png',
+    alt: 'Null Pointer forum home with featured and latest window cards',
+    caption: 'Static preview home view',
+  },
+  'hht-js': {
+    file: 'hht-js/docs-portal-dark.jpg',
+    alt: 'HHT.js documentation portal in its dark theme',
+    caption: 'Documentation portal',
+  },
+  'reboot-guild-hall': {
+    file: 'reboot-guild-hall/guild-hall-login-desktop.jpg',
+    alt: 'Reboot Guild Hall sign-in screen rendered from the production build',
+    caption: 'Guild Hall sign-in screen',
+  },
+  'real-time-forum': {
+    file: 'real-time-forum/sign-in-desktop.jpg',
+    alt: 'Real-Time Forum sign-in screen from the static SPA build',
+    caption: 'Static SPA sign-in',
+  },
+  'learn-gsap': {
+    file: 'learn-gsap/landing-page-desktop.jpg',
+    alt: 'GSAP Studies landing page rendered from the local production build',
+    caption: 'GSAP landing page study',
+  },
+};
+
+export interface ProjectCover {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string | undefined;
+}
+
+/** Resolve cover image: prefers MDX frontmatter `cover`, else manifest candidate via astro:assets. */
+export function getProjectCover(p: Project): ProjectCover | undefined {
+  if (p.data.cover) {
+    return { src: p.data.cover.src, alt: p.data.cover.alt };
+  }
+  const candidate = COVER_MAP[p.id];
+  if (!candidate) return undefined;
+  const mod = ASSET_MODULES[`../assets/projects/${candidate.file}`];
+  if (!mod?.default) return undefined;
+  return {
+    src: mod.default,
+    alt: candidate.alt,
+    caption: candidate.caption,
+  };
+}
+
+export function isTeamLead(p: Project): boolean {
+  return /lead/i.test(p.data.role);
+}
+
+/** Distinguish fully AI-generated work from human-led AI-assisted work. */
+export function getAiProvenance(p: Project): 'ai' | 'ai-assisted' | undefined {
+  if (
+    p.id === 'devil-patrick' ||
+    p.id === 'ai-gaming' ||
+    p.data.categories.some((c) => /ai-generated/i.test(c))
+  ) {
+    return 'ai';
+  }
+  if (p.data.contribution.ai.length > 0 || p.data.categories.some((c) => /ai-assisted/i.test(c))) {
+    return 'ai-assisted';
+  }
+  return undefined;
+}
+
+export interface ProjectOutcome {
+  value: string;
+  unit?: string | undefined;
+  label: string;
+  status: Evidence;
+}
+
+/** Primary verified (or first available) outcome metric for flagship cards. */
+export function getPrimaryOutcome(p: Project): ProjectOutcome | undefined {
+  const verified = p.data.metrics.find((m) => m.status === 'verified');
+  const m = verified ?? p.data.metrics[0];
+  if (!m) return undefined;
+  return {
+    value: m.value,
+    unit: m.unit,
+    label: m.label,
+    status: m.status,
+  };
+}
 
 /** Facets used by the /work/ catalog filters. */
 export function projectFacets(p: Project): Facets {
@@ -55,3 +191,15 @@ export const FILTER_SPEC = [
   { key: 'team', label: 'Solo / team' },
   { key: 'demo', label: 'Live demo', labels: { yes: 'Has demo', no: 'No demo' } },
 ] as const;
+
+/* ───────────── profile collection helpers ───────────── */
+
+export type ProfileSection<S extends ProfileEntry['data']['section']> = Extract<ProfileEntry['data'], { section: S }>;
+
+export async function getProfileSection<S extends ProfileEntry['data']['section']>(
+  section: S,
+): Promise<ProfileSection<S> | undefined> {
+  const all = await getCollection('profile');
+  const found = all.find((entry) => entry.data.section === section);
+  return found ? (found.data as ProfileSection<S>) : undefined;
+}

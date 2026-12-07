@@ -5,7 +5,16 @@
  *  index    1-based position (sheet numbering)
  */
 import { Picture } from 'astro:assets';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import {
+  DOMAIN_LABEL,
+  getAiProvenance,
+  getPrimaryOutcome,
+  getProjectCover,
+  isTeamLead,
+  projectHref,
+  STATUS_LABEL,
+  type Project,
+} from '@/lib/projects';
 import { isExternal, withBase } from '@/lib/url';
 import EvidenceChip from './EvidenceChip.astro';
 import ProjectPlate from './ProjectPlate.astro';
@@ -15,19 +24,24 @@ import Crosshair from './Crosshair.astro';
 interface Props {
   project: Project;
   index?: number;
+  priority?: boolean;
 }
-const { project, index = 1 } = Astro.props;
+const { project, index = 1, priority = false } = Astro.props;
 const d = project.data;
 const href = projectHref(project);
 const ext = isExternal(href);
 const n = String(index).padStart(2, '0');
-const lead = /lead/i.test(d.role);
+const lead = isTeamLead(project);
+const aiKind = getAiProvenance(project);
+const cover = getProjectCover(project);
+const outcome = getPrimaryOutcome(project);
 ---
 
 <article class="pf" aria-labelledby={`pf-${project.id}`}>
   <div class="pf__meta t-label">
     <span class="t-accent">{d.world.prefix}-{n}</span>
     <span>{DOMAIN_LABEL[d.domain]}</span>
+    <span class="pf__meta-status">{STATUS_LABEL[d.status]}</span>
     <span class="pf__meta-year">{d.year}</span>
   </div>
   <h3 class="pf__name t-3xl" id={`pf-${project.id}`}>
@@ -39,31 +53,83 @@ const lead = /lead/i.test(d.role);
     <div class="pf__media span-8">
       <Crosshair pos="tl" />
       <Crosshair pos="br" />
-      {
-        d.cover ? (
-          <Picture src={d.cover.src} alt={d.cover.alt} formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 66vw, 92vw" />
-        ) : (
-          <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} />
-        )
-      }
+      <div class="pf__frame">
+        {
+          cover ? (
+            <Picture
+              src={cover.src}
+              alt={cover.alt}
+              formats={['avif', 'webp']}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 64vw, 92vw"
+              loading={priority ? 'eager' : 'lazy'}
+              fetchpriority={priority ? 'high' : undefined}
+            />
+          ) : (
+            <ProjectPlate prefix={d.world.prefix} name={d.name} year={d.year} domain={DOMAIN_LABEL[d.domain]} tier={d.tier} />
+          )
+        }
+      </div>
+      {cover?.caption && <p class="pf__caption t-label">{cover.caption}</p>}
     </div>
     <div class="pf__text span-4">
       <p class="pf__tagline t-lg">{d.tagline}</p>
+
+      {
+        outcome && (
+          <div class="pf__outcome">
+            <div class="pf__outcome-val">
+              <span class="pf__num" data-count={/^\d+(\.\d+)?$/.test(outcome.value) ? outcome.value : undefined}>
+                {outcome.value}
+              </span>
+              {outcome.unit && <span class="t-mono pf__unit">{outcome.unit}</span>}
+            </div>
+            <div class="pf__outcome-foot">
+              <span class="t-label">{outcome.label}</span>
+              <EvidenceChip kind={outcome.status} />
+            </div>
+          </div>
+        )
+      }
+
       <div class="cluster">
         {lead && <EvidenceChip kind="team-lead" />}
         {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
-        {d.recognition[0] && <EvidenceChip kind={d.recognition[0].status} label={/shortlist/i.test(d.recognition[0].text) ? "Shortlisted" : "Recognition"} />}
+        {aiKind && <EvidenceChip kind={aiKind} />}
+        {d.recognition[0] && (
+          <EvidenceChip
+            kind={d.recognition[0].status}
+            label={/shortlist/i.test(d.recognition[0].text) ? 'Shortlisted' : 'Recognition'}
+          />
+        )}
       </div>
+
       <TitleBlock
         cols={2}
         rows={[
           { label: 'Role', value: d.role },
           { label: 'Status', value: STATUS_LABEL[d.status] },
-          { label: 'Stack', value: d.stack.slice(0, 4).join(' · ') },
+          { label: 'Stack', value: d.stack.slice(0, 5).join(' · ') },
           { label: 'Year', value: String(d.year) },
         ]}
       />
-      <span class="pf__cta t-mono" aria-hidden="true">Enter the world <span class="t-accent">→</span></span>
+
+      <div class="pf__actions cluster">
+        <span class="pf__cta t-mono" aria-hidden="true">Read the case study <span class="t-accent">→</span></span>
+        {
+          d.liveDemo && (
+            <a
+              class="pf__demo t-mono"
+              href={d.liveDemo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open live demo <span aria-hidden="true">↗</span>
+              <span class="visually-hidden">({d.name}, opens in a new tab)</span>
+            </a>
+          )
+        }
+      </div>
     </div>
   </div>
 </article>
@@ -73,11 +139,14 @@ const lead = /lead/i.test(d.role);
     position: relative;
     display: grid;
     gap: var(--s-5);
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--line);
   }
 
   .pf__meta {
     display: flex;
-    gap: var(--s-5);
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
   }
 
   .pf__meta-year {
@@ -110,17 +179,32 @@ const lead = /lead/i.test(d.role);
   }
 
   .pf__body {
-    align-items: end;
+    align-items: start;
   }
 
   .pf__media {
     position: relative;
   }
 
-  .pf__media :global(img) {
+  .pf__frame {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .pf__frame :global(img) {
     width: 100%;
     height: auto;
-    border: 1px solid var(--line-strong);
+    transition: transform var(--t-lg) var(--ease-out);
+  }
+
+  .pf:hover .pf__frame :global(img) {
+    transform: scale(1.02);
+  }
+
+  .pf__caption {
+    margin-top: var(--s-2);
+    font-size: 0.6875rem;
   }
 
   .pf__text {
@@ -130,7 +214,52 @@ const lead = /lead/i.test(d.role);
 
   .pf__tagline {
     color: var(--fg);
-    max-width: 34ch;
+    max-width: 36ch;
+  }
+
+  .pf__outcome {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--c-crimson);
+    background: var(--surface);
+  }
+
+  .pf__outcome-val {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .pf__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: var(--stretch-condensed);
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+
+  .pf__unit {
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+
+  .pf__outcome-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+
+  .pf__actions {
+    justify-content: space-between;
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
   }
 
   .pf__cta {
@@ -141,6 +270,22 @@ const lead = /lead/i.test(d.role);
 
   .pf:hover .pf__cta {
     transform: translateX(6px);
+  }
+
+  .pf__demo {
+    position: relative;
+    z-index: 3;
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: 6px;
+    border-bottom: 1px solid var(--line-strong);
+    transition: color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out);
+  }
+
+  .pf__demo:hover,
+  .pf__demo:focus-visible {
+    color: var(--fg);
+    border-bottom-color: var(--c-red);
   }
 
   .pf :global(.tb a) {
