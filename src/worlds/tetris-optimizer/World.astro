@@ -207,7 +207,7 @@ const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_F
                 <span data-to-depth-text>0 / 0 PLACED</span>
               </div>
               <div class="to-depth__bar" data-to-depth-bar aria-hidden="true"></div>
-              <div class="to-queue" data-to-queue aria-label="Parsed tetrominoes in input order"></div>
+              <div class="to-queue" data-to-queue role="group" aria-label="Parsed tetrominoes in input order"></div>
             </div>
           </div>
 
@@ -233,7 +233,7 @@ const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_F
             </div>
 
             <div class="to-transport" role="group" aria-label="Playback transport">
-              <button type="button" class="to-btn" data-to-back aria-label="Previous step">◀ Back</button>
+              <button type="button" class="to-btn" data-to-back aria-label="Back one step">◀ Back</button>
               <button type="button" class="to-btn" data-to-step aria-label="Next step">Step ▶</button>
               <button type="button" class="to-btn to-btn--run" data-to-run aria-pressed="false" aria-label="Run or pause solver">
                 ▶ Run

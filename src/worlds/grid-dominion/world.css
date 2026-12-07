@@ -774,6 +774,7 @@
 
 .gd-algo-card__head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--s-3);
@@ -851,6 +852,21 @@
   font-weight: 700;
   color: var(--gd-fresh);
   border-bottom: 0;
+}
+
+@media (max-width: 479px) {
+  .gd-test-table th,
+  .gd-test-table td {
+    padding: var(--s-2) var(--s-2);
+  }
+  .gd-test-table {
+    font-size: 0.78rem;
+  }
+}
+
+.gd-algo-card,
+.gd-algo-card__head > * {
+  min-width: 0;
 }
 
 /* ── Contribution & Case Study ───────────────────────────────────────────── */
