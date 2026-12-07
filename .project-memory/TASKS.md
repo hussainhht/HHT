@@ -1,24 +1,23 @@
-# Task Graph
+# Task Graph (updated 2026-12-07 ~10:45 Bahrain)
 
-| ID | Task | Agent / model | Isolation | Depends | Status |
-|---|---|---|---|---|---|
-| R0 | Skills, stack versions, design inspiration | Gemini 4 Neon (medium) | shared (vault only) | — | **done** |
-| R1 | GitHub breadth inventory, tiers, live-demo verification | Claude Sonnet 5.5 (high) | shared (vault only) | — | running |
-| R2 | Flagship deep dives: Spatial Network, Devil Patrick, GridDominion, The Other Me, Guidely | Codex GPT-6.2 Sol (high) | shared (vault only) | — | **failed** (API 400) after 4/5 files; spatial-network → R2b |
-| R3 | Tier-2 deep dives: Bombing Bad, LinearLab, Guild Hall, RTF, Tetris, GSAP | Codex GPT-6.2 Sol (high) | shared (vault only) | — | **failed** (API 400) after 5/6 files; bombing-bad → R2b |
-| R2b | Spatial Network + Bombing Bad deep dives (retry) | Claude Sonnet 5.5 (high) | shared (vault only) | — | running |
-| R4 | LinkedIn + public footprint | Claude Sonnet 5.5 (medium) | shared (vault only) | — | **done** (LinkedIn HTTP 999 — gaps logged) |
-| R5 | CV extraction + public-safe CV PDF | Claude Sonnet 5.5 (medium) | shared (vault + public/cv) | — | **done** (verified: no phone, clean metadata) |
-| OC1 | Tetris optimizer TS port + tests (`src/lib/algorithms/tetris`) | OpenCode DeepSeek V4.1 Flash Free (high) — capability probe | shared | — | running |
-| OC2 | Exact fractions + RREF TS port + tests (`src/lib/algorithms/linear`) | OpenCode Big Pickle — capability probe | shared | — | running |
-| AG1 | GridDominion filler TS port + simulator + tests (`src/lib/algorithms/filler`) | Antigravity Claude Opus 5.5 (high) | shared | — | running |
-| AG2 | Guidely RAG engine + synthetic corpus + tests (`src/lib/algorithms/rag`, `src/lib/data/guidely`) | Antigravity Gemini 4 Neon (high) | shared | — | running |
-| F0 | Foundation: scaffold, tokens, chrome, components, layouts, schemas, tests, CI | Claude Opus 5.5 (high) | worktree `agent/F0` | — | running |
-| S1 | Synthesis: PROFILE_MASTER, SKILL_PROJECT_MAP, tiers, discrepancies | leader | — | R1–R5 | todo |
-| C1 | Content: project MDX + profile data + copy | TBD | worktree | S1, F0 | todo |
-| H1 | Homepage (orrery hero, selected work, about, skills, journey, contact) + /work catalog | TBD | worktree | F0, C1 | todo |
-| W* | Project worlds (Spatial Network 3D, Devil Patrick, GridDominion, Guidely RAG, The Other Me, T2 set) | TBD | worktrees | F0, S1 | todo |
-| P1 | Playground | TBD | worktree | W* | todo |
-| Q1 | QA: e2e matrix, axe, overflow, Lighthouse | TBD | worktree | H1, W* | todo |
-| V1 | Independent visual + technical review | different model, fresh context | read-only | Q1 | todo |
-| G1 | Fixes, deployment verification, FINAL_REPORT | leader + agents | — | V1 | todo |
+| ID | Task | Agent / model | Isolation | Status |
+|---|---|---|---|---|
+| R0–R6, OC1, OC2, AG1/AG1b, AG2, A1, S1 | Research, catalog, algorithm engines, assets, synthesis | see RESOURCE_USAGE ledger | — | **done** |
+| C1 | Content: 27 project MDX + profile JSON + copy decks | Claude Sonnet 5.5 | worktree | **done** (validated by leader: check 0 errors, build OK) |
+| F0 | Foundation (scaffold, tokens, components, layouts, schemas, scripts) | Claude Opus 5.5 | `agent/F0` | merged; **finishing** e2e/CI/deploy/README |
+| H1 | Home (production orrery) + /work catalog + about/achievements/contact/404/playground shell | Antigravity Gemini 4 Neon (high) | `agent/H1` | running |
+| W-SN | Spatial Network world (procedural Three.js planets, switcher, membership machine, PR chart) | Codex GPT-6.2 Sol (high) | `agent/W-SN` | running |
+| W-GD | GridDominion (Match Lab) + Tetris Optimizer (backtracking visualiser) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-GD` | running |
+| W-GU | Guidely (RAG Pipeline Explorer) + LinearLab (RREF Lab) worlds | Antigravity Claude Sonnet 5.5 (high) | `agent/W-GU` | running |
+| C1b | Editorial voice polish of all content (remove audit-speak, keep facts) | Claude Sonnet 5.5 (medium) | `agent/C1b` | running |
+| W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | queued (wave 2) |
+| W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | queued (wave 2) |
+| OC3 | Lem-in TS port (`src/lib/algorithms/lemin`) + tests | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | queued (wave 2) |
+| W-T2b | The Other Me, Lem-in 3D, Null Pointer, HHT.js worlds | TBD (free/Gemini) | worktrees | after OC3 / wave-1 capacity |
+| P1 | Playground assembly (compact islands) | TBD | worktree | after worlds |
+| Q1 | QA: e2e matrix 360–1920, axe, overflow, Lighthouse | TBD | worktree | after merges |
+| V1 | Independent visual + technical review | different provider, fresh context | read-only | after Q1 |
+| G1 | Fixes, deploy config verification, FINAL_REPORT, scorecard | leader + agents | — | last |
+
+Merge rule after history scrub (D11): agent branches created from old base `81943a3` (wave 1) are replayed with
+`git branch tmp-X agent/X && git rebase --onto master 81943a3 tmp-X` (F0: `--onto master 63a54e5`), then `git merge --no-ff tmp-X`. Never merge the old-history branch directly.
