@@ -2,94 +2,283 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
 import EvidenceChip from '@/components/EvidenceChip.astro';
-import type { Evidence } from '@/content.config';
+import Button from '@/components/Button.astro';
+import { getProfileSection, getProjects, projectHref } from '@/lib/projects';
+import { isExternal, withBase } from '@/lib/url';
 
-// SEED (F0) — from MASTER_PROMPT §19 ("confirmed information"), marked self-reported until
-// evidence lands (R4: LinkedIn inaccessible). CONTENT: replace with profile/achievements.json.
-const items: { title: string; kind: string; detail: string; status: Evidence; team?: number }[] = [
-  { title: 'Spatial Network — shortlisted', kind: 'Recognition', detail: 'Reboot01 Project of the Month shortlist.', status: 'user-reported' },
-  { title: 'Capture the Flag — 4th place', kind: 'Competition', detail: 'Placed fourth as part of a team.', status: 'user-reported' },
-  { title: 'Reboot01 BHASH', kind: 'Competition', detail: 'AI-assisted bug-fixing competition — participant.', status: 'user-reported' },
-  { title: 'Reboot CHECKPOINT Game Jam 2026', kind: 'Game jam', detail: 'Participant.', status: 'user-reported' },
-  { title: 'Toastmasters', kind: 'Speaking', detail: 'Member; public speaking practice.', status: 'user-reported' },
+const projects = await getProjects();
+const projectBySlug = new Map(projects.map((p) => [p.id, p]));
+const achievements = await getProfileSection('achievements');
+const allItems = achievements?.items ?? [];
+
+interface GroupDef {
+  id: string;
+  sheet: string;
+  title: string;
+  kinds: readonly string[];
+}
+
+// Empty kinds (e.g. certifications, employment, volunteering) are automatically omitted.
+const GROUP_DEFS: readonly GroupDef[] = [
+  { id: 'recognition', sheet: 'A-03.1', title: 'Recognition & competitions', kinds: ['recognition', 'competition'] },
+  { id: 'hackathons', sheet: 'A-03.2', title: 'Hackathons', kinds: ['hackathon'] },
+  { id: 'leadership', sheet: 'A-03.3', title: 'Leadership', kinds: ['leadership'] },
+  { id: 'community', sheet: 'A-03.4', title: 'Community & speaking', kinds: ['community', 'speaking'] },
 ];
+
+const groups = GROUP_DEFS.map((g) => ({
+  ...g,
+  items: allItems.filter((it) => g.kinds.includes(it.kind)),
+})).filter((g) => g.items.length > 0);
 ---
 
-<BaseLayout title="Achievements" description="Recognition, competitions, leadership and community work by Hussain Ali Hassan — each item marked with its evidence status.">
+<BaseLayout
+  title="Achievements"
+  description="Project of the Month shortlist, a CTF team result, hackathons and community. Each item states what it is and how it is sourced."
+>
   <section class="section container ach-page" aria-labelledby="ach-title">
-    <SectionHeader sheet="A-03" kicker="Achievements" as="h1" size="3xl" title="On the record" id="ach-title" reveal />
+    <SectionHeader sheet="A-03" kicker="Recognition, stated as it is" as="h1" size="3xl" title="Achievements" id="ach-title" reveal>
+      <span slot="aside" class="t-label">{allItems.length} entries</span>
+    </SectionHeader>
+
     <p class="t-lg measure ach-page__lede">
-      Every item carries its provenance. <EvidenceChip kind="verified" /> means checked against a public source;
-      <EvidenceChip kind="user-reported" /> means stated by me and awaiting a linkable source.
+      Shortlisted means shortlisted. Participant means participant. Each item below carries its source label, and
+      project pages link the repositories.
     </p>
-    <ol class="ach-list" role="list">
+
+    <div class="ach-groups">
       {
-        items.map((it, i) => (
-          <li class="ach-list__item">
-            <span class="t-mono ach-list__n">{String(i + 1).padStart(2, '0')}</span>
-            <span class="t-label">{it.kind}</span>
-            <h2 class="ach-list__title">{it.title}</h2>
-            <p class="ach-list__detail">{it.detail}</p>
-            <EvidenceChip kind={it.status} />
-          </li>
+        groups.map((group) => (
+          <section class="ach-group" aria-labelledby={`ag-${group.id}`}>
+            <header class="ach-group__head">
+              <span class="t-mono t-accent">{group.sheet}</span>
+              <h2 id={`ag-${group.id}`} class="t-xl">{group.title}</h2>
+              <span class="t-label">{group.items.length}</span>
+            </header>
+
+            <ol class="ach-list" role="list">
+              {group.items.map((it, idx) => {
+                const linked = it.project ? projectBySlug.get(it.project) : undefined;
+                const href = linked ? projectHref(linked) : it.link;
+                const ext = href ? isExternal(href) : false;
+                const summary = it.summary ?? '';
+                const isAiAssisted = it.project === 'the-other-me';
+                const isLead = it.kind === 'leadership';
+                return (
+                  <li class="ach-item" data-reveal="fade">
+                    <span class="t-mono ach-item__n">{String(idx + 1).padStart(2, '0')}</span>
+                    <div class="ach-item__main">
+                      <div class="ach-item__meta t-label">
+                        {it.org && <span>{it.org}</span>}
+                        {it.date && <span>{it.date}</span>}
+                        {it.outcome && <span class="ach-item__outcome">{it.outcome}</span>}
+                      </div>
+                      <h3 class="ach-item__title">{it.title}</h3>
+                      {summary && <p class="ach-item__summary">{summary}</p>}
+                      {href && (
+                        <a
+                          class="ach-item__link t-mono"
+                          href={withBase(href)}
+                          target={ext ? '_blank' : undefined}
+                          rel={ext ? 'noopener noreferrer' : undefined}
+                        >
+                          See the project {ext ? '↗' : '→'}
+                        </a>
+                      )}
+                    </div>
+                    <div class="ach-item__chips cluster">
+                      {isLead && <EvidenceChip kind="team-lead" />}
+                      {it.team?.kind === 'team' && <EvidenceChip kind="team" size={it.team.size} />}
+                      {isAiAssisted && <EvidenceChip kind="ai-assisted" />}
+                      <EvidenceChip kind={it.status} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         ))
       }
-    </ol>
+    </div>
+
+    <!-- Shared provenance chip legend -->
+    <aside class="legend" aria-labelledby="legend-title">
+      <h2 id="legend-title" class="t-label legend__title">How to read these labels</h2>
+      <dl class="legend__grid">
+        <div class="legend__item">
+          <dt><EvidenceChip kind="verified" /></dt>
+          <dd>A repository, commit history or public record shows it.</dd>
+        </div>
+        <div class="legend__item">
+          <dt><EvidenceChip kind="user-reported" /></dt>
+          <dd>My own statement.</dd>
+        </div>
+        <div class="legend__item">
+          <dt><EvidenceChip kind="team" size={4} /></dt>
+          <dd>Built by a team of the stated size, with my own part listed separately.</dd>
+        </div>
+        <div class="legend__item">
+          <dt><EvidenceChip kind="ai-assisted" /></dt>
+          <dd>Human-led work in which AI tools wrote or reviewed some of the code.</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <div class="ach-foot">
+      <p class="t-muted">Questions about any item?</p>
+      <Button href="/contact/" variant="link">Write to me</Button>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
   .ach-page {
-    padding-top: clamp(var(--s-8), 8vw, var(--s-10));
+    padding-top: clamp(var(--s-7), 7vw, var(--s-9));
   }
 
   .ach-page__lede {
     color: var(--muted);
-    margin-bottom: var(--s-8);
-    line-height: 2;
+    margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
   }
 
-  .ach-list__item {
+  .ach-groups {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: var(--s-2) var(--s-4);
+    gap: clamp(var(--s-8), 7vw, var(--s-9));
+  }
+
+  .ach-group {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .ach-group__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .ach-group__head > .t-mono {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ach-group__head h2 {
+    text-transform: uppercase;
+  }
+
+  .ach-group__head .t-label {
+    margin-inline-start: auto;
+  }
+
+  .ach-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-3) var(--s-4);
     padding-block: var(--s-6);
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
 
-  .ach-list__item > :not(.ach-list__n) {
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .ach-list__n {
-    grid-row: 1 / span 4;
+  .ach-item__n {
     color: var(--accent-text);
     padding-top: 2px;
   }
 
-  @media (min-width: 1024px) {
-    .ach-list__item {
-      grid-template-columns: 3rem 10rem minmax(0, 1fr) minmax(0, 1fr) auto;
-      align-items: baseline;
-    }
-
-    .ach-list__item > :not(.ach-list__n) {
-      grid-column: auto;
-    }
-
-    .ach-list__n {
-      grid-row: auto;
-    }
+  .ach-item__main {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
   }
 
-  .ach-list__title {
-    font-size: var(--fs-lg);
+  .ach-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .ach-item__outcome {
+    color: var(--fg);
+  }
+
+  .ach-item__title {
+    font-size: var(--fs-xl);
     font-stretch: 112%;
+    letter-spacing: -0.02em;
   }
 
-  .ach-list__detail {
+  .ach-item__summary {
     color: var(--muted);
     font-size: var(--fs-sm);
+    max-width: 60ch;
+  }
+
+  .ach-item__link {
+    font-size: 0.6875rem;
+    color: var(--accent-text);
+    text-decoration: none;
+    padding-top: 2px;
+  }
+
+  .ach-item__link:hover {
+    text-decoration: underline;
+  }
+
+  .ach-item__chips {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  @media (min-width: 1024px) {
+    .ach-item {
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+      align-items: start;
+    }
+
+    .ach-item__chips {
+      grid-column: auto;
+      justify-content: flex-end;
+    }
+  }
+
+  .legend {
+    margin-top: clamp(var(--s-8), 8vw, var(--s-10));
+    padding: var(--s-6);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .legend__grid {
+    margin: 0;
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  @media (min-width: 768px) {
+    .legend__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .legend__item {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+
+  .legend__item dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .ach-foot {
+    margin-top: var(--s-7);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
   }
 </style>
