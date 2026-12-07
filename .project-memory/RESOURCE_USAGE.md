@@ -22,15 +22,23 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | R0 | Antigravity Gemini 4 Neon (medium) | done — good quality |
 | R1 | Claude Sonnet 5.5 (high) | done — 46 repos, 11 live demos verified, excellent attribution caveats |
 | R6 | Antigravity Gemini 4 Hydrogen (high) | done — 3 deep dives, ran original Go/node tests; good quality → eligible |
-| C1 | Claude Sonnet 5.5 (high) | running (profile synthesis + all site copy) |
+| C1 | Claude Sonnet 5.5 (high) | output complete, run cut by Claude Pro 5-h limit before handoff; leader validated (check 0 errors, 239 tests, 20 pages) and merged |
 | A1 | OpenCode Big Pickle | done — 36 images / 2.86 MB from 14 MB, manifest with alt text; leader spot-checked visuals |
 | R2, R3 | Codex GPT-6.2 Sol (high) | both failed with API 400 Bad Request near the end (9 of 11 files written, good quality) |
 | R2b | Claude Sonnet 5.5 (high) | done — flagship spatial-network.md (291/545 commits, 53/58 PRs merged), REBOOT content risk found |
 | R4 | Claude Sonnet 5.5 (medium) | done — LinkedIn blocked (HTTP 999) |
 | R5 | Claude Sonnet 5.5 (medium) | done — verified |
-| F0 | Claude Opus 5.5 (high), worktree | running |
+| F0 | Claude Opus 5.5 (high), worktree | hit Claude Pro 5-h limit, resumed via thread send; foundation merged (9bb909e→rewritten 9aae4ce); finishing e2e/CI/deploy |
 | OC1 | OpenCode DeepSeek V4.1 Flash Free (high) | **probe passed** — 46/46 tests (leader re-ran), goldens generated from the real Go binary; slow case gated behind SLOW=1 by leader → eligible |
 | OC2 | OpenCode Big Pickle | **probe passed** — 21/21 tests (leader re-ran), strict tsc clean, parity comments with original file:line; good code quality → eligible for routine + moderate logic tasks |
 | AG1 | Antigravity Claude Opus 5.5 (high) | **quota exhausted** (Antigravity third-party quota; resets ~4h50m from 02:22) after writing full module — 87/89 tests, 2 timeouts → AG1b |
 | AG1b | Codex GPT-6.2 Sol (high) | done — 94/94 (leader re-ran); 2,000-case before/after parity; 20×15 match 271→95 ms; no API errors on code-only work |
 | AG2 | Antigravity Gemini 4 Neon (high) | done — 13/13 tests (leader re-ran), recall@4 0.95, 20-doc original corpus |
+| C1b | Claude Sonnet 5.5 (medium), worktree | done — 30 files polished, no numbers added, key frontmatter unchanged (leader scripted diff check), build OK; merged d67b6f7 |
+| H1 | Antigravity Gemini 4 Neon (high), worktree | running — home/orrery/catalog/core pages |
+| W-SN | Codex GPT-6.2 Sol (high), worktree | running — Spatial Network 3D world |
+| W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | running — GridDominion + Tetris worlds |
+| W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | running — Guidely + LinearLab worlds |
+| W-DP | Codex GPT-6.2 Sol (high), worktree | running — Devil Patrick world |
+| W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
+| OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in TS port (first attempt rejected: option `reasoning_effort` unsupported; OpenCode accepts only `variant`) |
