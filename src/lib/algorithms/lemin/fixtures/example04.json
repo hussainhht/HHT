@@ -1,0 +1,15 @@
+{
+  "source": "hussainhht/3d-lim-in-solver@630309b test/example04.txt",
+  "file": "example04.txt",
+  "antCount": 9,
+  "turns": 6,
+  "map": "9\n##start\nrichard 0 6\ngilfoyle 6 3\nerlich 9 6\ndinish 6 9\njimYoung 11 7\n##end\npeter 14 6\nrichard-dinish\ndinish-jimYoung\nrichard-gilfoyle\ngilfoyle-peter\ngilfoyle-erlich\nrichard-erlich\nerlich-jimYoung\njimYoung-peter",
+  "output": [
+    "L1-erlich L2-gilfoyle",
+    "L1-jimYoung L2-peter L3-erlich L4-gilfoyle",
+    "L1-peter L3-jimYoung L4-peter L5-erlich L6-gilfoyle",
+    "L3-peter L5-jimYoung L6-peter L7-erlich L8-gilfoyle",
+    "L5-peter L7-jimYoung L8-peter L9-gilfoyle",
+    "L7-peter L9-peter"
+  ]
+}

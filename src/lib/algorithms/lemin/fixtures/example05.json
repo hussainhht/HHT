@@ -1,0 +1,17 @@
+{
+  "source": "hussainhht/3d-lim-in-solver@630309b test/example05.txt",
+  "file": "example05.txt",
+  "antCount": 9,
+  "turns": 8,
+  "map": "9\n#rooms\n##start\nstart 0 3\n##end\nend 10 1\nC0 1 0\nC1 2 0\nC2 3 0\nC3 4 0\nI4 5 0\nI5 6 0\nA0 1 2\nA1 2 1\nA2 4 1\nB0 1 4\nB1 2 4\nE2 6 4\nD1 6 3\nD2 7 3\nD3 8 3\nH4 4 2\nH3 5 2\nF2 6 2\nF3 7 2\nF4 8 2\nG0 1 5\nG1 2 5\nG2 3 5\nG3 4 5\nG4 6 5\nH3-F2\nH3-H4\nH4-A2\nstart-G0\nG0-G1\nG1-G2\nG2-G3\nG3-G4\nG4-D3\nstart-A0\nA0-A1\nA0-D1\nA1-A2\nA1-B1\nA2-end\nA2-C3\nstart-B0\nB0-B1\nB1-E2\nstart-C0\nC0-C1\nC1-C2\nC2-C3\nC3-I4\nD1-D2\nD1-F2\nD2-E2\nD2-D3\nD2-F3\nD3-end\nF2-F3\nF3-F4\nF4-end\nI4-I5\nI5-end",
+  "output": [
+    "L1-A0 L2-B0 L3-C0",
+    "L1-D1 L2-B1 L3-C1 L4-A0 L5-B0 L6-C0",
+    "L1-F2 L4-D1 L2-E2 L5-B1 L3-C2 L6-C1 L7-A0 L8-B0 L9-C0",
+    "L1-F3 L4-F2 L7-D1 L2-D2 L5-E2 L8-B1 L3-C3 L6-C2 L9-C1",
+    "L1-F4 L4-F3 L7-F2 L2-D3 L5-D2 L8-E2 L3-A2 L6-C3 L9-C2",
+    "L1-end L4-F4 L7-F3 L2-end L5-D3 L8-D2 L3-end L6-A2 L9-C3",
+    "L4-end L7-F4 L5-end L8-D3 L6-end L9-A2",
+    "L7-end L8-end L9-end"
+  ]
+}
