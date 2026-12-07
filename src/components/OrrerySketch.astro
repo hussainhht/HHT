@@ -40,9 +40,40 @@ const nodes = projects.map((p) => {
     r: p.data.tier === 1 ? 7 : p.data.tier === 2 ? 5 : 3.5,
     now: p.data.status === 'in-development',
     flip: cx + rx * Math.cos(a) > cx + 40,
-    drop: k % 2 === 1,
   };
 });
+
+// Greedy label placement: tier-1 projects first; each label takes the first candidate slot that
+// clears every node and every label already placed (mono 11px ≈ 7.3px per glyph incl. tracking).
+type Box = { x0: number; y0: number; x1: number; y1: number };
+const GLYPH = 7.3;
+const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const placed: Box[] = [];
+const labels = new Map<(typeof nodes)[number], { x: number; y: number; anchor: 'start' | 'end' | 'middle' }>();
+for (const n of [...nodes].sort((a, b) => a.p.data.tier - b.p.data.tier)) {
+  const w = n.p.data.name.length * GLYPH;
+  const g = n.r + 8;
+  const side = n.flip ? -1 : 1;
+  const candidates: { x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [
+    { x: n.x + side * g, y: n.y + 4, anchor: n.flip ? 'end' : 'start' },
+    { x: n.x - side * g, y: n.y + 4, anchor: n.flip ? 'start' : 'end' },
+    { x: n.x, y: n.y + n.r + 16, anchor: 'middle' },
+    { x: n.x, y: n.y - n.r - 8, anchor: 'middle' },
+    { x: n.x + side * g, y: n.y + n.r + 18, anchor: n.flip ? 'end' : 'start' },
+    { x: n.x + side * g, y: n.y - n.r - 10, anchor: n.flip ? 'end' : 'start' },
+  ];
+  const boxOf = (c: (typeof candidates)[number]): Box => {
+    const x0 = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - w : c.x - w / 2;
+    return { x0: x0 - 3, y0: c.y - 11, x1: x0 + w + 3, y1: c.y + 4 };
+  };
+  const nodeBoxes = nodes.map((m) => ({ x0: m.x - m.r - 2, y0: m.y - m.r - 2, x1: m.x + m.r + 2, y1: m.y + m.r + 2 }));
+  const pick = candidates.find((c) => {
+    const b = boxOf(c);
+    return !placed.some((o) => hit(b, o)) && !nodeBoxes.some((o) => hit(b, o));
+  }) ?? candidates[0]!;
+  placed.push(boxOf(pick));
+  labels.set(n, pick);
+}
 const outer = ring(years.length - 1);
 ---
 
@@ -94,7 +125,7 @@ const outer = ring(years.length - 1);
           <a href={withBase(href)} class="orr__node" aria-label={`${n.p.data.name} — ${DOMAIN_LABEL[n.p.data.domain]}, ${n.p.data.year}`} target={isExternal(href) ? '_blank' : undefined}>
             <circle cx={n.x} cy={n.y} r={n.r + 10} class="orr__hit" data-draft-skip />
             <circle cx={n.x} cy={n.y} r={n.r} class:list={['orr__dot', { 'orr__dot--t1': n.p.data.tier === 1 }]} />
-            <text x={n.flip ? n.x - n.r - 8 : n.x + n.r + 8} y={n.y + (n.drop ? 20 : 4)} text-anchor={n.flip ? 'end' : 'start'} class="orr__label">
+            <text x={labels.get(n)!.x} y={labels.get(n)!.y} text-anchor={labels.get(n)!.anchor} class="orr__label">
               {n.p.data.name}
             </text>
           </a>
