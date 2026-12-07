@@ -10,6 +10,7 @@ test.describe('layout: no horizontal overflow', () => {
 
   for (const route of ROUTES) {
     test(label(route), async ({ page }) => {
+      test.setTimeout(120_000); // six full page loads per route; heavy worlds exceed the 45 s default under parallel load
       const failures: string[] = [];
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });

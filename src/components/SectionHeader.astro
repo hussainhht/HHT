@@ -41,6 +41,8 @@ const hasAside = Astro.slots.has('aside');
 <style>
   .sh {
     display: grid;
+    /* minmax(0, 1fr): a long identifier in a title (e.g. patchKeyedChildren) must not widen the page at 360 px. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(var(--s-5), 3vw, var(--s-7));
     margin-block-end: clamp(var(--s-7), 6vw, var(--s-9));
   }
@@ -98,6 +100,7 @@ const hasAside = Astro.slots.has('aside');
 
   .sh__title {
     max-width: 18ch;
+    overflow-wrap: break-word;
   }
 
   @media (max-width: 639px) {
