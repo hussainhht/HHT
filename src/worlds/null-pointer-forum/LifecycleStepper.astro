@@ -1,0 +1,581 @@
+---
+import DemoFrame from '@/components/DemoFrame.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import {
+  REQUEST_PRESETS,
+  buildLifecycleTrace,
+  rowsTouchedThrough,
+} from './lifecycle';
+
+const initialTrace = buildLifecycleTrace('home', { hasSession: true });
+const initialStep = initialTrace.steps[0]!;
+const initialRows = rowsTouchedThrough(initialTrace, 0);
+
+const SVG_BANDS = [
+  { label: 'L1 · PROTOCOL', y: 12, h: 86 },
+  { label: 'L2 · DOMAIN', y: 114, h: 86 },
+  { label: 'L3 · DATA', y: 216, h: 86 },
+  { label: 'L4 · PRESENTATION', y: 318, h: 96 },
+] as const;
+
+const SVG_NODES = [
+  { id: 'http', num: '01', line1: 'net/http ServeMux', line2: '(:7777 router)', x: 24, y: 38, w: 280, h: 48 },
+  { id: 'api', num: '02', line1: 'Internal/api handlers', line2: '& Server.TempBlocks', x: 356, y: 38, w: 296, h: 48 },
+  { id: 'svc', num: '03', line1: 'Internal/service', line2: '(bcrypt, Chroma, tx)', x: 180, y: 140, w: 296, h: 48 },
+  { id: 'query', num: '04', line1: 'Internal/query', line2: 'parameterized SQL', x: 24, y: 242, w: 280, h: 48 },
+  { id: 'db', num: '05', line1: 'SQLite forum.db', line2: '(8 tables · CGO)', x: 344, y: 242, w: 264, h: 48 },
+  { id: 'demo', num: '07', line1: 'live-demo JS adapter', line2: '(GitHub Pages)', x: 24, y: 348, w: 280, h: 48 },
+  { id: 'tmpl', num: '06', line1: 'html/template', line2: '+ dynamic CSS vars', x: 356, y: 348, w: 296, h: 48 },
+] as const;
+
+const SVG_EDGES = [
+  { id: 'http->api', d: 'M 304 62 H 350', lx: 327, ly: 53, label: 'cookie' },
+  { id: 'api->svc', d: 'M 416 86 V 134', lx: 476, ly: 112, label: 'auth / posts' },
+  { id: 'svc->query', d: 'M 240 188 V 236', lx: 182, ly: 213, label: '? SQL' },
+  { id: 'query->db', d: 'M 304 266 H 338', lx: 321, ly: 256, label: 'sqlite3' },
+  { id: 'api->tmpl', d: 'M 634 86 V 342', lx: 630, ly: 213, label: 'PageData' },
+  { id: 'demo->tmpl', d: 'M 304 372 H 350', lx: 327, ly: 363, label: 'reuses', dashed: true },
+] as const;
+---
+
+<DemoFrame
+  id="np-lifecycle-demo"
+  title="Simulated request trace — no server"
+  kind="simulation"
+  resettable={true}
+>
+  <div class="np-stepper" data-np-stepper>
+    <div class="np-stepper__toolbar">
+      <div class="np-req-group" role="group" aria-label="Select HTTP request">
+        {
+          REQUEST_PRESETS.map((preset) => (
+            <button
+              type="button"
+              class="np-req-btn"
+              data-np-req={preset.id}
+              aria-pressed={preset.id === 'home' ? 'true' : 'false'}
+            >
+              <span class="np-req-btn__method" data-method={preset.method}>{preset.method}</span>
+              <span class="np-req-btn__label">{preset.shortLabel.replace(/^(GET|POST)\s+/, '')}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="np-guard-group" role="group" aria-label="Authentication guard state">
+        <span class="t-label np-guard-group__kicker" data-np-guard-kicker>Cookie state:</span>
+        <button
+          type="button"
+          class="np-guard-btn"
+          data-np-guard="pass"
+          aria-pressed="true"
+        >
+          <span data-np-guard-pass-label>session_id valid (24h)</span>
+        </button>
+        <button
+          type="button"
+          class="np-guard-btn"
+          data-np-guard="fail"
+          aria-pressed="false"
+        >
+          <span data-np-guard-fail-label>No session cookie</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="np-stepper__sim-banner">
+      <div class="np-stepper__sim-label">
+        <EvidenceChip kind="simulation" />
+        <span class="t-mono np-stepper__sim-text">Simulated request trace — no server</span>
+      </div>
+      <span class="t-label np-stepper__hint">Use buttons or <kbd>←</kbd> <kbd>→</kbd> keys to step across layers</span>
+    </div>
+
+    <div class="np-stepper__body">
+      <!-- Left column: SVG architectureGraph + transport -->
+      <div class="np-stepper__graph-col">
+        <div class="np-window">
+          <div class="np-window__bar">
+            <span class="np-window__title">architectureGraph · :7777 monolith</span>
+            <span class="np-window__controls" aria-hidden="true">
+              <span class="np-win-dot np-win-dot--min"></span>
+              <span class="np-win-dot np-win-dot--max"></span>
+              <span class="np-win-dot np-win-dot--close"></span>
+            </span>
+          </div>
+
+          <div class="np-arch-wrap">
+            <svg
+              class="np-arch"
+              viewBox="0 0 680 426"
+              role="img"
+              aria-labelledby="np-arch-title np-arch-desc"
+            >
+              <title id="np-arch-title">Null Pointer Go and SQLite architecture trace</title>
+              <desc id="np-arch-desc">
+                Four architectural layers: Protocol (net/http ServeMux and Internal/api), Domain (Internal/service),
+                Data (Internal/query and SQLite forum.db), and Presentation (html/template and live-demo JS interpreter).
+                The active request stage highlights the corresponding component and flow arrow.
+              </desc>
+              <defs>
+                <marker
+                  id="np-arrow"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="6.5"
+                  markerHeight="6.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 7 4 L 0 7 Z" class="np-arch__arrow" />
+                </marker>
+                <marker
+                  id="np-arrow-hot"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 7 4 L 0 7 Z" class="np-arch__arrow np-arch__arrow--hot" />
+                </marker>
+              </defs>
+
+              {
+                SVG_BANDS.map((b) => (
+                  <g>
+                    <rect class="np-arch__band" x="10" y={b.y} width="660" height={b.h} />
+                    <text class="np-arch__band-label" x="22" y={b.y + 17}>{b.label}</text>
+                  </g>
+                ))
+              }
+
+              {
+                SVG_EDGES.map((e) => (
+                  <g class="np-arch__edge-group" data-np-edge={e.id}>
+                    <path
+                      d={e.d}
+                      class:list={['np-arch__edge', { 'np-arch__edge--dashed': 'dashed' in e && e.dashed }]}
+                      marker-end="url(#np-arrow)"
+                      data-marker="url(#np-arrow)"
+                      data-marker-hot="url(#np-arrow-hot)"
+                    />
+                    <text class="np-arch__edge-label" x={e.lx} y={e.ly} text-anchor="middle">{e.label}</text>
+                  </g>
+                ))
+              }
+
+              {
+                SVG_NODES.map((node) => {
+                  const isActive = initialStep.activeNodes.includes(node.id);
+                  const isPrimary = initialStep.primaryNode === node.id;
+                  return (
+                    <g
+                      class="np-arch__node"
+                      data-np-node={node.id}
+                      data-active={isActive ? '' : undefined}
+                      data-primary={isPrimary ? '' : undefined}
+                    >
+                      <rect class="np-arch__node-box" x={node.x} y={node.y} width={node.w} height={node.h} rx="3" />
+                      <text class="np-arch__node-num" x={node.x + 10} y={node.y + 16}>{node.num}</text>
+                      <circle class="np-arch__node-dot" cx={node.x + node.w - 13} cy={node.y + 13} r="3.5" />
+                      <text class="np-arch__node-title" x={node.x + 10} y={node.y + 32}>{node.line1}</text>
+                      <text class="np-arch__node-sub" x={node.x + 10} y={node.y + 43}>{node.line2}</text>
+                    </g>
+                  );
+                })
+              }
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step rail & transport buttons -->
+        <div class="np-transport" role="group" aria-label="Lifecycle step controls">
+          <div class="np-transport__buttons">
+            <button type="button" class="np-step-btn" data-np-prev disabled>
+              <span aria-hidden="true">←</span> Previous step
+            </button>
+            <span class="np-step-counter t-mono" data-np-counter>
+              STEP 1 / {initialTrace.steps.length}
+            </span>
+            <button type="button" class="np-step-btn np-step-btn--primary" data-np-next>
+              Next step <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="np-step-dots" role="group" aria-label="Jump to lifecycle stage" data-np-dots>
+            {
+              initialTrace.steps.map((st, idx) => (
+                <button
+                  type="button"
+                  class="np-dot-btn"
+                  data-np-goto={String(idx)}
+                  aria-current={idx === 0 ? 'step' : undefined}
+                >
+                  {String(idx + 1).padStart(2, '0')} · {st.stage}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: Live narration, SQL shape, headers, rows touched -->
+      <div class="np-stepper__trace-col">
+        <!-- Narration card (aria-live) -->
+        <div class="np-window np-narration-card" role="status" aria-live="polite" data-np-live>
+          <div class="np-window__bar">
+            <span class="np-window__title" data-np-stage-title>{initialStep.stageTitle}</span>
+            <span class="np-source-tag t-mono" data-np-source>{initialStep.sourceRef}</span>
+          </div>
+          <div class="np-window__body">
+            <p class="np-guard-alert" data-np-guard-banner hidden>
+              Guard branch active
+            </p>
+            <p class="np-narration-text" data-np-narration>{initialStep.narration}</p>
+            <pre class="np-code-box" data-scroll-x><code data-np-code>{initialStep.codeSnippet}</code></pre>
+          </div>
+        </div>
+
+        <!-- Parameterized SQLite query shape -->
+        <div class="np-trace-panel" data-np-sql-panel>
+          <div class="np-trace-panel__head">
+            <span class="t-label">Parameterized SQLite shape</span>
+            <span class="np-sql-badge t-mono" data-np-sql-status>SCHEDULED · STEP 05</span>
+          </div>
+          <pre class="np-code-box np-code-box--sql" data-scroll-x><code data-np-sql>{initialTrace.featuredSql.statement}</code></pre>
+          <p class="np-sql-meta t-mono" data-np-sql-meta>
+            Source: {initialTrace.featuredSql.source} · Bound args: none (read-only CTE)
+          </p>
+        </div>
+
+        <!-- Simulated Request / Response headers -->
+        <div class="np-headers-grid">
+          <div class="np-trace-panel">
+            <div class="np-trace-panel__head">
+              <span class="t-label">Request headers</span>
+              <span class="t-mono np-pill">{initialTrace.request.method}</span>
+            </div>
+            <pre class="np-code-box np-code-box--compact" data-scroll-x><code data-np-req-headers>{initialTrace.requestHeaders.join('\n')}</code></pre>
+          </div>
+
+          <div class="np-trace-panel">
+            <div class="np-trace-panel__head">
+              <span class="t-label">Response headers</span>
+              <span class="t-mono np-pill" data-np-res-badge>IN FLIGHT → {initialTrace.statusCode}</span>
+            </div>
+            <pre class="np-code-box np-code-box--compact" data-scroll-x><code data-np-res-headers>{initialTrace.responseHeaders.join('\n')}</code></pre>
+          </div>
+        </div>
+
+        <!-- SQLite Rows Touched -->
+        <div class="np-trace-panel">
+          <div class="np-trace-panel__head">
+            <span class="t-label">SQLite rows touched (forum.db)</span>
+            <span class="t-mono np-pill" data-np-rows-count>{initialRows.length} ops so far</span>
+          </div>
+          <ul class="np-rows-list" role="list" data-np-rows>
+            <li class="np-rows-empty">No SQLite tables queried yet at step 01 (ServeMux route match).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="fallback">
+    <p>
+      Simulated request trace across Null Pointer’s Go architecture: <code>net/http</code> ServeMux (:7777) →
+      24h <code>HttpOnly</code> <code>session_id</code> cookie verification → <code>Internal/api</code> handlers →
+      <code>Internal/service</code> (bcrypt &amp; Chroma) → parameterized <code>go-sqlite3</code> queries →
+      <code>html/template</code> render. Enable JavaScript to step through each request and guard branch.
+    </p>
+  </div>
+  <span slot="caption">
+    All SQL shapes, routes, cookie flags (<code>HttpOnly</code>, <code>SameSite=Lax</code>, 24 h), and redirect guards mirror the public repository.
+  </span>
+</DemoFrame>
+
+<script>
+  import {
+    buildLifecycleTrace,
+    rowsTouchedThrough,
+    stepIndex,
+    type LifecycleTrace,
+    type RequestId,
+  } from './lifecycle';
+
+  function bindStepper(root: HTMLElement) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+
+    let currentReq: RequestId = 'home';
+    let guardPass = true;
+    let currentIdx = 0;
+    let trace: LifecycleTrace = buildLifecycleTrace(currentReq, { hasSession: true, validCredentials: true });
+
+    const reqBtns = root.querySelectorAll<HTMLButtonElement>('[data-np-req]');
+    const guardBtns = root.querySelectorAll<HTMLButtonElement>('[data-np-guard]');
+    const guardKicker = root.querySelector<HTMLElement>('[data-np-guard-kicker]');
+    const guardPassLabel = root.querySelector<HTMLElement>('[data-np-guard-pass-label]');
+    const guardFailLabel = root.querySelector<HTMLElement>('[data-np-guard-fail-label]');
+    const guardBanner = root.querySelector<HTMLElement>('[data-np-guard-banner]');
+
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-np-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-np-next]');
+    const counterEl = root.querySelector<HTMLElement>('[data-np-counter]');
+    const dotsWrap = root.querySelector<HTMLElement>('[data-np-dots]');
+
+    const svgNodes = root.querySelectorAll<SVGGElement>('[data-np-node]');
+    const svgEdges = root.querySelectorAll<SVGGElement>('[data-np-edge]');
+
+    const stageTitleEl = root.querySelector<HTMLElement>('[data-np-stage-title]');
+    const sourceEl = root.querySelector<HTMLElement>('[data-np-source]');
+    const narrationEl = root.querySelector<HTMLElement>('[data-np-narration]');
+    const codeEl = root.querySelector<HTMLElement>('[data-np-code]');
+
+    const sqlEl = root.querySelector<HTMLElement>('[data-np-sql]');
+    const sqlStatusEl = root.querySelector<HTMLElement>('[data-np-sql-status]');
+    const sqlMetaEl = root.querySelector<HTMLElement>('[data-np-sql-meta]');
+
+    const reqHeadersEl = root.querySelector<HTMLElement>('[data-np-req-headers]');
+    const resHeadersEl = root.querySelector<HTMLElement>('[data-np-res-headers]');
+    const resBadgeEl = root.querySelector<HTMLElement>('[data-np-res-badge]');
+
+    const rowsCountEl = root.querySelector<HTMLElement>('[data-np-rows-count]');
+    const rowsListEl = root.querySelector<HTMLUListElement>('[data-np-rows]');
+
+    function rebuildTrace(resetStep: boolean) {
+      trace =
+        currentReq === 'login'
+          ? buildLifecycleTrace('login', { hasSession: false, validCredentials: guardPass })
+          : buildLifecycleTrace(currentReq, { hasSession: guardPass, validCredentials: true });
+      if (resetStep || currentIdx >= trace.steps.length) {
+        currentIdx = 0;
+      }
+      renderDots();
+      render();
+    }
+
+    function renderDots() {
+      if (!dotsWrap) return;
+      dotsWrap.replaceChildren();
+      trace.steps.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'np-dot-btn';
+        btn.dataset.npGoto = String(idx);
+        btn.textContent = `${String(idx + 1).padStart(2, '0')} · ${st.stage}`;
+        if (idx === currentIdx) btn.setAttribute('aria-current', 'step');
+        dotsWrap.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const step = trace.steps[currentIdx] ?? trace.steps[0]!;
+
+      for (const b of reqBtns) {
+        b.setAttribute('aria-pressed', b.dataset.npReq === currentReq ? 'true' : 'false');
+      }
+      for (const b of guardBtns) {
+        const isPass = b.dataset.npGuard === 'pass';
+        b.setAttribute('aria-pressed', isPass === guardPass ? 'true' : 'false');
+      }
+
+      if (currentReq === 'login') {
+        if (guardKicker) guardKicker.textContent = 'Credentials:';
+        if (guardPassLabel) guardPassLabel.textContent = 'Valid bcrypt password';
+        if (guardFailLabel) guardFailLabel.textContent = 'Wrong password (401)';
+      } else {
+        if (guardKicker) guardKicker.textContent = 'Cookie state:';
+        if (guardPassLabel) guardPassLabel.textContent = 'session_id valid (24h)';
+        if (guardFailLabel) guardFailLabel.textContent = 'No session cookie';
+      }
+
+      if (guardBanner) {
+        if (trace.guardSummary) {
+          guardBanner.hidden = false;
+          guardBanner.textContent = trace.guardSummary;
+        } else {
+          guardBanner.hidden = true;
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = currentIdx === 0;
+      if (nextBtn) nextBtn.disabled = currentIdx >= trace.steps.length - 1;
+      if (counterEl) counterEl.textContent = `STEP ${currentIdx + 1} / ${trace.steps.length}`;
+
+      if (dotsWrap) {
+        for (const btn of dotsWrap.querySelectorAll<HTMLButtonElement>('[data-np-goto]')) {
+          const isCur = Number(btn.dataset.npGoto) === currentIdx;
+          if (isCur) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        }
+      }
+
+      for (const node of svgNodes) {
+        const id = node.dataset.npNode;
+        const active = !!id && step.activeNodes.includes(id as never);
+        const primary = id === step.primaryNode;
+        node.toggleAttribute('data-active', active);
+        node.toggleAttribute('data-primary', primary);
+      }
+
+      for (const edgeGroup of svgEdges) {
+        const id = edgeGroup.dataset.npEdge;
+        const active = !!id && step.activeEdges.includes(id as never);
+        edgeGroup.toggleAttribute('data-active', active);
+        const path = edgeGroup.querySelector<SVGPathElement>('path');
+        if (path) {
+          const marker = active ? path.dataset.markerHot : path.dataset.marker;
+          if (marker) path.setAttribute('marker-end', marker);
+        }
+      }
+
+      if (stageTitleEl) stageTitleEl.textContent = step.stageTitle;
+      if (sourceEl) sourceEl.textContent = step.sourceRef;
+      if (narrationEl) narrationEl.textContent = step.narration;
+      if (codeEl) codeEl.textContent = step.codeSnippet;
+
+      const activeSql = step.sql ?? trace.featuredSql;
+      if (sqlEl) sqlEl.textContent = activeSql.statement;
+      if (sqlMetaEl) {
+        const argsText = activeSql.params.length ? activeSql.params.join(', ') : 'none (read-only CTE)';
+        sqlMetaEl.textContent = `Source: ${activeSql.source} · Bound args: ${argsText}`;
+      }
+      if (sqlStatusEl) {
+        if (trace.guardTriggered && !trace.steps.some((s) => s.stage === 'query')) {
+          sqlStatusEl.textContent = 'SKIPPED BY SESSION GUARD';
+          sqlStatusEl.dataset.state = 'skipped';
+        } else if (step.sql) {
+          sqlStatusEl.textContent = 'EXECUTING NOW';
+          sqlStatusEl.dataset.state = 'active';
+        } else {
+          const queryIdx = trace.steps.findIndex((s) => s.stage === 'query');
+          if (queryIdx !== -1 && currentIdx > queryIdx) {
+            sqlStatusEl.textContent = 'EXECUTED';
+            sqlStatusEl.dataset.state = 'done';
+          } else {
+            sqlStatusEl.textContent = `SCHEDULED · STEP 0${queryIdx + 1}`;
+            sqlStatusEl.dataset.state = 'pending';
+          }
+        }
+      }
+
+      if (reqHeadersEl) reqHeadersEl.textContent = trace.requestHeaders.join('\n');
+      if (resHeadersEl) resHeadersEl.textContent = trace.responseHeaders.join('\n');
+      if (resBadgeEl) {
+        resBadgeEl.textContent = step.responseReady
+          ? `SENT · ${trace.statusText}`
+          : `IN FLIGHT → ${trace.statusCode}`;
+        resBadgeEl.dataset.sent = step.responseReady ? '1' : '0';
+      }
+
+      const touched = rowsTouchedThrough(trace, currentIdx);
+      if (rowsCountEl) {
+        const totalRows = touched.reduce((acc, r) => acc + r.rows, 0);
+        rowsCountEl.textContent = `${touched.length} ${touched.length === 1 ? 'query' : 'queries'} · ${totalRows} ${totalRows === 1 ? 'row' : 'rows'}`;
+      }
+      if (rowsListEl) {
+        rowsListEl.replaceChildren();
+        if (touched.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'np-rows-empty';
+          li.textContent =
+            trace.guardTriggered && step.responseReady
+              ? '0 SQLite rows touched — guard redirected before database access.'
+              : `No SQLite tables queried yet at step 0${currentIdx + 1}.`;
+          rowsListEl.appendChild(li);
+        } else {
+          for (const row of touched) {
+            const li = document.createElement('li');
+            li.className = 'np-rows-item';
+
+            const op = document.createElement('span');
+            op.className = 'np-rows-op t-mono';
+            op.dataset.op = row.op;
+            op.textContent = row.op;
+
+            const tbl = document.createElement('code');
+            tbl.className = 'np-rows-table';
+            tbl.textContent = `${row.table} (${row.rows})`;
+
+            const desc = document.createElement('span');
+            desc.className = 'np-rows-detail';
+            desc.textContent = row.detail;
+
+            li.append(op, tbl, desc);
+            rowsListEl.appendChild(li);
+          }
+        }
+      }
+    }
+
+    root.addEventListener('click', (event) => {
+      const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+      if (!target) return;
+
+      if (target.dataset.npReq) {
+        currentReq = target.dataset.npReq as RequestId;
+        guardPass = true;
+        rebuildTrace(true);
+        return;
+      }
+
+      if (target.dataset.npGuard) {
+        guardPass = target.dataset.npGuard === 'pass';
+        rebuildTrace(true);
+        return;
+      }
+
+      if (target.hasAttribute('data-np-prev')) {
+        currentIdx = stepIndex(trace, currentIdx, -1);
+        render();
+        return;
+      }
+
+      if (target.hasAttribute('data-np-next')) {
+        currentIdx = stepIndex(trace, currentIdx, 1);
+        render();
+        return;
+      }
+
+      if (target.dataset.npGoto !== undefined) {
+        const idx = Number(target.dataset.npGoto);
+        if (!Number.isNaN(idx) && idx >= 0 && idx < trace.steps.length) {
+          currentIdx = idx;
+          render();
+        }
+      }
+    });
+
+    root.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        currentIdx = stepIndex(trace, currentIdx, 1);
+        render();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        currentIdx = stepIndex(trace, currentIdx, -1);
+        render();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        currentIdx = 0;
+        render();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        currentIdx = trace.steps.length - 1;
+        render();
+      }
+    });
+
+    root.closest('[data-demo-frame]')?.addEventListener('demo:reset', () => {
+      currentReq = 'home';
+      guardPass = true;
+      rebuildTrace(true);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-np-stepper]').forEach(bindStepper);
+</script>

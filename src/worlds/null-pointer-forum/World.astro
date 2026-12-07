@@ -1,0 +1,400 @@
+---
+/**
+ * NP · Null Pointer — Tier 2 Project World.
+ * Sequence: TitleBlock → overview → lifecycle stepper → category themes →
+ * what I built (from content) → team credit → screenshots → links → next-project.
+ */
+import type { ImageMetadata } from 'astro';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import Button from '@/components/Button.astro';
+import manifest from '@/assets/projects/manifest.json';
+import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import CaseProse from './CaseProse.astro';
+import LifecycleStepper from './LifecycleStepper.astro';
+import CategoryThemeSwitcher from './CategoryThemeSwitcher.astro';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+
+const { project, next, position } = Astro.props;
+const d = project.data;
+const P = d.world.prefix;
+const sheet = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const titleRows = [
+  { label: 'Project', value: d.name },
+  { label: 'Role', value: d.role },
+  { label: 'Team', value: d.team.kind === 'team' ? `Team of ${d.team.size}` : 'Solo' },
+  { label: 'Stack', value: d.stack.join(' · ') },
+  { label: 'Timeline', value: `${d.dates?.start ?? String(d.year)} → ${d.dates?.end ?? String(d.year)}` },
+  { label: 'Status', value: STATUS_LABEL[d.status] },
+  ...(d.liveDemo ? [{ label: 'Live', value: 'Static browser preview', href: d.liveDemo.url }] : []),
+  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
+];
+
+// Parse MDX body sections verbatim so every claim stays synchronized with src/content/projects/null-pointer-forum.mdx.
+const sections = new Map(
+  (project.body ?? '')
+    .trim()
+    .split(/^## /m)
+    .slice(1)
+    .map((raw) => {
+      const nl = raw.indexOf('\n');
+      const heading = raw.slice(0, nl).trim();
+      const paras = raw
+        .slice(nl + 1)
+        .trim()
+        .split(/\r?\n\s*\r?\n/);
+      return [heading, paras];
+    }),
+);
+
+function paragraphs(heading: string): string[] {
+  const found = sections.get(heading);
+  if (!found || found.length === 0) {
+    throw new Error(`Missing Null Pointer MDX section: ${heading}`);
+  }
+  return found;
+}
+
+const PALETTE_SWATCHES = [
+  { label: 'BG #140a1a', hex: '#140a1a' },
+  { label: 'CARD #15001f', hex: '#15001f' },
+  { label: 'BAR #2e0043', hex: '#2e0043' },
+  { label: 'NEON #c042ff', hex: '#c042ff' },
+  { label: 'GO #00d4ff', hex: '#00d4ff' },
+] as const;
+
+const assetModules = import.meta.glob<{ default: ImageMetadata }>(
+  '@/assets/projects/null-pointer-forum/*.{png,jpg,jpeg}',
+  { eager: true },
+);
+
+const GALLERY_FILES = [
+  'forum-home-desktop.png',
+  'go-category-board.jpg',
+  'code-playground.png',
+  'forum-home-mobile.png',
+] as const;
+
+const gallery = GALLERY_FILES.map((file) => {
+  const meta = manifest.find((item) => item.slug === project.id && item.file === file);
+  const image = Object.entries(assetModules).find(([p]) => p.endsWith(`/${file}`))?.[1].default;
+  if (!meta || !image) {
+    throw new Error(`Missing Null Pointer screenshot or manifest entry: ${file}`);
+  }
+  const sourceLabel = meta.source.includes('github.io') ? 'GitHub Pages static preview' : 'live-demo verification capture';
+  return {
+    file,
+    image,
+    alt: meta.alt,
+    caption: meta.caption,
+    sourceLabel,
+  };
+});
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+  <!-- NP-00 · Hero + Retro Window Motif + TitleBlock -->
+  <section class="np-hero container" aria-labelledby="world-title">
+    <div class="np-hero__split">
+      <div class="np-hero__copy">
+        <div class="np-hero__meta t-label">
+          <span class="t-accent">{sheet(0)}</span>
+          <span>{DOMAIN_LABEL[d.domain]}</span>
+          <span>Tier {d.tier} · Go + SQLite Monolith</span>
+        </div>
+
+        <h1 class="np-hero__title" id="world-title" data-reveal="lines">
+          {d.name}
+        </h1>
+
+        <p class="np-hero__tagline">{d.tagline}</p>
+
+        <div class="cluster">
+          <EvidenceChip kind="team" size={d.team.size} />
+          <EvidenceChip kind="verified" />
+          <EvidenceChip kind="simulation" />
+        </div>
+
+        <div class="np-hero__actions">
+          {d.liveDemo && <Button href={d.liveDemo.url} class="np-btn-primary">Open static preview</Button>}
+          <a class="np-hero__jump" href={withBase('#np-lifecycle')}>
+            Step through a request <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Authentic Null Pointer retro window card schematic -->
+      <div class="np-window" aria-label="Null Pointer runtime summary" role="group">
+        <div class="np-window__bar">
+          <span class="np-window__title">root.html → home.html (:7777)</span>
+          <span class="np-window__controls" aria-hidden="true">
+            <span class="np-win-dot np-win-dot--min"></span>
+            <span class="np-win-dot np-win-dot--max"></span>
+            <span class="np-win-dot np-win-dot--close"></span>
+          </span>
+        </div>
+        <div class="np-window__body">
+          <div class="np-hero-card__rows">
+            <div class="np-hero-card__row">
+              <span class="np-hero-card__k">ROUTER</span>
+              <span class="np-hero-card__v">Go 1.23 net/http ServeMux (:7777)</span>
+            </div>
+            <div class="np-hero-card__row">
+              <span class="np-hero-card__k">AUTH</span>
+              <span class="np-hero-card__v">bcrypt + 24h HttpOnly session_id</span>
+            </div>
+            <div class="np-hero-card__row">
+              <span class="np-hero-card__k">STORAGE</span>
+              <span class="np-hero-card__v">SQLite forum.db · 8 tables · JSON blocks</span>
+            </div>
+            <div class="np-hero-card__row">
+              <span class="np-hero-card__k">STATIC DEMO</span>
+              <span class="np-hero-card__v">JS Go-template interpreter + localStorage</span>
+            </div>
+          </div>
+
+          <pre class="np-hero-card__code" data-scroll-x><code>mux.HandleFunc("GET /category/&#123;slug&#125;", s.Get_CategoryHandler)
+mux.HandleFunc("POST /create-post", s.Post_CreatePostHandler)</code></pre>
+
+          <div class="np-swatches" role="group" aria-label="Forum core palette">
+            {
+              PALETTE_SWATCHES.map((sw) => (
+                <span class="np-swatch">
+                  <i style={`background:${sw.hex}`} aria-hidden="true" />
+                  <span>{sw.label}</span>
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <TitleBlock rows={titleRows} title={d.name} sheet={position} cols={4} />
+  </section>
+
+  <!-- NP-01 · Overview -->
+  <section class="np-section container" aria-labelledby="np-overview">
+    <SectionHeader sheet={sheet(1)} kicker="Overview" title="Server-rendered Go, replayed in the browser" id="np-overview" mixed />
+    <div class="np-overview-grid">
+      <div class="np-prose" data-reveal="fade">
+        <p class="t-lg">{d.summary}</p>
+        <CaseProse paragraphs={paragraphs('Overview')} />
+      </div>
+      <aside class="np-metrics" aria-label="Verified project metrics">
+        {d.metrics.map((metric) => <MetricStat {...metric} />)}
+      </aside>
+    </div>
+  </section>
+
+  <!-- NP-02 · Signature 1: Request Lifecycle Stepper -->
+  <section class="np-section container" aria-labelledby="np-lifecycle">
+    <SectionHeader
+      sheet={sheet(2)}
+      kicker="Signature interactive"
+      title="Request lifecycle stepper"
+      id="np-lifecycle"
+      mixed
+    >
+      <span slot="aside" class="t-label np-sh-aside">ServeMux → Cookie → SQLite → html/template</span>
+    </SectionHeader>
+    <LifecycleStepper />
+  </section>
+
+  <!-- NP-03 · Signature 2: Category Theme Switcher -->
+  <section class="np-section container" aria-labelledby="np-themes">
+    <SectionHeader
+      sheet={sheet(3)}
+      kicker="Dynamic CSS tokens"
+      title="Eight language boards, one template"
+      id="np-themes"
+      mixed
+    >
+      <span slot="aside" class="t-label np-sh-aside">categoryhand.go · --lang-accent</span>
+    </SectionHeader>
+    <CategoryThemeSwitcher />
+  </section>
+
+  <!-- NP-04 · What I built & Engineering challenges (all MDX prose sections) -->
+  <section class="np-section container" aria-labelledby="np-built">
+    <SectionHeader sheet={sheet(4)} kicker="Case study" title="What I built & how it holds up" id="np-built" mixed />
+    <div class="np-build-grid">
+      <article class="np-build-card">
+        <span class="t-label np-build-card__eyebrow">01 / Implementation &amp; static interpreter</span>
+        <h3>What I built</h3>
+        <div class="np-prose">
+          <CaseProse paragraphs={paragraphs('What I built')} />
+        </div>
+      </article>
+
+      <article class="np-build-card">
+        <span class="t-label np-build-card__eyebrow">02 / Architecture &amp; trade-offs</span>
+        <h3>Engineering challenges</h3>
+        <div class="np-prose">
+          <CaseProse paragraphs={paragraphs('Engineering challenges')} />
+        </div>
+      </article>
+
+      <article class="np-build-card">
+        <span class="t-label np-build-card__eyebrow">03 / Packaging &amp; deployment</span>
+        <h3>Outcome</h3>
+        <div class="np-prose">
+          <CaseProse paragraphs={paragraphs('Outcome')} />
+        </div>
+      </article>
+
+      <article class="np-build-card">
+        <span class="t-label np-build-card__eyebrow">04 / Retrospective</span>
+        <h3>Lessons</h3>
+        <div class="np-prose">
+          <CaseProse paragraphs={paragraphs('Lessons')} />
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- NP-05 · Team credit -->
+  <section class="np-section container" aria-labelledby="np-team">
+    <SectionHeader sheet={sheet(5)} kicker="Provenance" title="Team credit & authorship" id="np-team" mixed />
+    <div class="np-team-grid">
+      <div class="np-credit-panel">
+        <div class="np-credit-panel__head">
+          <h3 class="t-label">My contributions</h3>
+          <EvidenceChip kind="personal" />
+        </div>
+        <ul class="np-credit-list" role="list">
+          {
+            d.contribution.personal.map((item) => (
+              <li>
+                <p>{item.text}</p>
+                <EvidenceChip kind={item.status} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="np-credit-panel">
+        <div class="np-credit-panel__head">
+          <h3 class="t-label">Reboot01 team of four</h3>
+          <EvidenceChip kind="team" size={d.team.size} />
+        </div>
+        <ul class="np-credit-list" role="list">
+          {
+            d.contribution.team.map((item) => (
+              <li>
+                <p>{item.text}</p>
+                <EvidenceChip kind={item.status} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- NP-06 · Screenshots -->
+  <section class="np-section container" aria-labelledby="np-screenshots">
+    <SectionHeader sheet={sheet(6)} kicker="Evidence" title="Forum & playground captures" id="np-screenshots" mixed />
+    <div class="np-gallery">
+      {
+        gallery.map((shot, idx) => (
+          <div
+            class:list={[
+              { 'np-gallery__wide': idx === 0 },
+              { 'np-gallery__mobile-wrap': shot.file === 'forum-home-mobile.png' },
+            ]}
+          >
+            <ScreenshotFrame
+              src={shot.image}
+              alt={shot.alt}
+              caption={shot.caption}
+              source={shot.sourceLabel}
+              index={`0${idx + 1}`}
+              sizes={
+                idx === 0
+                  ? '(min-width: 1440px) 1320px, 92vw'
+                  : shot.file === 'forum-home-mobile.png'
+                    ? '380px'
+                    : '(min-width: 760px) 45vw, 92vw'
+              }
+            />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- NP-07 · Links -->
+  <section class="np-section container" aria-labelledby="np-links">
+    <SectionHeader sheet={sheet(7)} kicker="Explore" title="Live static preview & source" id="np-links" mixed />
+    <div class="np-links-grid">
+      {
+        d.liveDemo && (
+          <div class="np-link-card">
+            <div>
+              <span class="t-label t-accent">GitHub Pages · live-demo branch</span>
+              <h3 class="t-xl t-mixed">Static browser preview</h3>
+              <p>
+                Runs the unmodified Go <code>html/template</code> files and stylesheets in your browser via a pure
+                JavaScript template interpreter backed by <code>localStorage</code>.
+              </p>
+            </div>
+            <div>
+              <Button href={d.liveDemo.url} class="np-btn-primary">Open static preview</Button>
+            </div>
+          </div>
+        )
+      }
+
+      {
+        d.repo && d.repo.visibility === 'public' && (
+          <div class="np-link-card">
+            <div>
+              <span class="t-label">Public repository · Go 1.23 + SQLite</span>
+              <h3 class="t-xl t-mixed">Null Pointer source</h3>
+              <p>
+                Inspect <code>Internal/api</code>, <code>Internal/service</code>, <code>Internal/query</code>,
+                <code>database/db.sql</code>, the multi-stage <code>Dockerfile</code>, and the static demo adapter.
+              </p>
+            </div>
+            <div>
+              <Button href={d.repo.url} variant="secondary">View repository</Button>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- NP-08 · Next project -->
+  <section class="np-section container" aria-labelledby="np-next">
+    <SectionHeader
+      sheet={sheet(8)}
+      kicker="Next orbit"
+      title={next ? next.data.name : 'Back to the index'}
+      id="np-next"
+      mixed
+    />
+    <div class="cluster">
+      {next && <Button href={projectHref(next)} class="np-btn-primary">Next: {next.data.name}</Button>}
+      <Button href="/work/" variant="secondary">All projects</Button>
+      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
+    </div>
+    <p class="t-label np-back">
+      <a href={withBase('/work/')}>← Exit to index</a>
+    </p>
+  </section>
+</WorldLayout>
