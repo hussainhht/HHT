@@ -38,15 +38,16 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | AG1b | Codex GPT-6.2 Sol (high) | done — 94/94 (leader re-ran); 2,000-case before/after parity; 20×15 match 271→95 ms; no API errors on code-only work |
 | AG2 | Antigravity Gemini 4 Neon (high) | done — 13/13 tests (leader re-ran), recall@4 0.95, 20-doc original corpus |
 | C1b | Claude Sonnet 5.5 (medium), worktree | done — 30 files polished, no numbers added, key frontmatter unchanged (leader scripted diff check), build OK; merged d67b6f7 |
-| H1 | Antigravity Gemini 4 Neon (high), worktree | running — home/orrery/catalog/core pages |
+| H1 | Antigravity Gemini 4 Neon (high), worktree | done — strong; orrery 2.74 KB gz, 26 e2e (agent); 3 merge conflicts with F0 resolved by leader |
 | W-SN | Codex GPT-6.2 Sol (high), worktree | done — excellent; 61.2 KB gz route JS excl. three; 8/8 e2e, axe clean (agent); leader reviewed folds |
 | W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | done — both worlds, 8/8 e2e (agent), leader re-ran check/test/build; Match Lab 8.7 KB gz, visualiser 5.6 KB gz |
 | W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | **failed: Antigravity third-party (Claude) weekly quota exhausted (resets in ~159 h)** after ~4.5k uncommitted lines; leader committed WIP 53033f8 and handed over to W-GU2 |
-| W-GU2 | Claude Sonnet 5.5 (high), worktree | running — audit + finish Guidely, build LinearLab |
+| W-GU2 | Claude Sonnet 5.5 (high), worktree | done — excellent: fixed inherited dark-on-dark + 183 px overflow, moved index to a Web Worker, built LinearLab; 30/30 e2e per world; found the world-theme specificity bug |
 | W-DP | Codex GPT-6.2 Sol (high), worktree | done — strong; 10/10 e2e (agent); surfaced flaky RAG timing test (leader fixed) |
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | done — excellent: goldens from real Go 1.24.2 binary, exact output parity on 8 maps, 48 tests (first launch rejected: OpenCode accepts only option `variant`) |
-| W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |
+| W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | done — good; 8/8 e2e (agent) |
 | W-NP | Codex GPT-6.2 Sol (high), worktree | **failed twice at start (API 400 Bad Request)**, no work produced → reassigned to W-NP2. Codex 400s now 4 total (R2, R3, W-NP×2); W-SN/W-DP/AG1b succeeded. Treat Codex as intermittent. |
 | W-NP2 | Antigravity Gemini 4 Carbon (high), worktree | running — Null Pointer world (first task for this model) |
-| W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in 3D world (first UI task for this model) |
+| W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | **stopped without a result** after budget + helpers (no world); leader committed WIP ecfd338 → W-LM2. DeepSeek: excellent for pure logic (OC1, OC3), not yet for UI |
+| W-LM2 | Antigravity Gemini 4 Neon (high), worktree | running — finish Lem-in 3D world |
