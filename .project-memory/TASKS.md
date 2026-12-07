@@ -8,7 +8,7 @@
 | H1 | Home (production orrery) + /work catalog + about/achievements/contact/404/playground shell | Antigravity Gemini 4 Neon (high) | `agent/H1` | running |
 | W-SN | Spatial Network world (procedural Three.js planets, switcher, membership machine, PR chart) | Codex GPT-6.2 Sol (high) | `agent/W-SN` | running |
 | W-GD | GridDominion (Match Lab) + Tetris Optimizer (backtracking visualiser) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-GD` | running |
-| W-GU | Guidely (RAG Pipeline Explorer) + LinearLab (RREF Lab) worlds | Antigravity Claude Sonnet 5.5 (high) | `agent/W-GU` | running |
+| W-GU | Guidely (RAG Pipeline Explorer) + LinearLab (RREF Lab) worlds | Antigravity Claude Sonnet 5.5 → **W-GU2 Claude Sonnet 5.5** (quota) | `agent/W-GU` (rebased onto clean master, 53033f8) → `agent/W-GU2` | running |
 | C1b | Editorial voice polish of all content (remove audit-speak, keep facts) | Claude Sonnet 5.5 (medium) | `agent/C1b` | **done**, merged d67b6f7 |
 | W-DP | Devil Patrick research world + data from repo CSVs | Codex GPT-6.2 Sol (high) | `agent/W-DP` | running |
 | W-T2a | Reboot Guild Hall + Real-Time Forum worlds | OpenCode Big Pickle | `agent/W-T2a` | running |

@@ -16,6 +16,8 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 - Antigravity **third-party (Claude) quota exhausted** at ~02:22 (reset ≈ 07:10). Gemini models on Antigravity still available.
 - Codex GPT-6.2 Sol: two research runs ended with API 400 near the end (cause unknown; possibly large image input) — retrying on code-only work.
 
+- **Antigravity Claude models unavailable for ~159 h** (from 2026-12-07 ~10:50). Use Antigravity only for Gemini models from now on.
+
 ## Ledger
 | Agent | Provider / model | Outcome |
 |---|---|---|
@@ -38,7 +40,8 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | H1 | Antigravity Gemini 4 Neon (high), worktree | running — home/orrery/catalog/core pages |
 | W-SN | Codex GPT-6.2 Sol (high), worktree | running — Spatial Network 3D world |
 | W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | running — GridDominion + Tetris worlds |
-| W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | running — Guidely + LinearLab worlds |
+| W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | **failed: Antigravity third-party (Claude) weekly quota exhausted (resets in ~159 h)** after ~4.5k uncommitted lines; leader committed WIP 53033f8 and handed over to W-GU2 |
+| W-GU2 | Claude Sonnet 5.5 (high), worktree | running — audit + finish Guidely, build LinearLab |
 | W-DP | Codex GPT-6.2 Sol (high), worktree | running — Devil Patrick world |
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in TS port (first attempt rejected: option `reasoning_effort` unsupported; OpenCode accepts only `variant`) |
