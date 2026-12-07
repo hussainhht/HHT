@@ -45,7 +45,7 @@ Routes: `/` (sheet A-00) and `/projects` (sheet A-01). Voice: first person, plai
 
 - kicker: Skills and where they show
 - heading: Capabilities
-- intro: Each skill points to the projects that show it. Nothing here is rated or given a percentage, and retrieval-augmented generation is marked as what it is: something I am learning.
+- intro: Each skill points to the projects that show it. Nothing here is rated or given a percentage, and retrieval-augmented generation is marked as something I am learning.
 - empty filter message: No project is listed for this skill yet.
 
 ## A-03 / About (teaser)
@@ -59,7 +59,7 @@ Routes: `/` (sheet A-00) and `/projects` (sheet A-01). Voice: first person, plai
 
 - kicker: The orbit, in order
 - heading: Journey
-- teaser: From a first repository in 2025 to a four-person team in 2026, with every date taken from a repository or a documented event.
+- teaser: From a first repository in 2025 to a four-person team in 2026, with dates from repositories and documented events.
 - CTA: Follow the journey
 
 ## A-05 / Contact (closing band)

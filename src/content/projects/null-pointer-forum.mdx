@@ -77,11 +77,11 @@ draft: false
 
 ## Overview
 
-Null Pointer is a working programming forum in Go, built by a team of four between August 2025 and October 2026. Visitors register, post, comment and react, filter by language, and paste code into a playground that highlights it. The static preview linked above lets you try it without a server. I made 195 of the 304 commits on main.
+Null Pointer is a working programming forum in Go, built by a team of four between August 2025 and October 2026. Visitors register, post, comment and react, filter by language, and paste code into a playground that highlights it. The static preview linked above lets you try it without a server.
 
 ## What I built
 
-Most of the web templates, much of the Go code under `Internal/` and the SQLite schema came from my commits. The forum has eight language boards, a post composer that stores text, code and link blocks as JSON, likes and dislikes, comments, profile photos, a discovery feed with search and sort, and a code playground that highlights with Chroma and downloads the file.
+Most of the changes to the web templates, the Go packages under `Internal/` and the SQLite schema are mine. The forum has eight language boards, a post composer that stores text, code and link blocks as JSON, likes and dislikes, comments, profile photos, a discovery feed with search and sort, and a code playground that highlights with Chroma and downloads the file.
 
 The preview is mine alone. The forum renders Go `html/template` files on a server, and GitHub Pages has no server. I wrote a small JavaScript interpreter for the template directives the forum uses, so the preview renders the unmodified templates and stylesheets against sample data kept in `localStorage`.
 
@@ -91,12 +91,12 @@ Each board has its own look, and duplicating templates per language would not sc
 
 The preview avoids a rewrite. A React copy of the UI would drift from the real one. The interpreter handles `if`, `range`, `eq` and `contains`, escapes dynamic text and never calls `eval`. The preview turns password inputs off and swaps avatars for local images.
 
-A flaw I know of: the repository still commits a built `forum` binary and a `forum.db` file, and the Docker image copies the database in.
+One known flaw: the repository still commits a built `forum` binary and a `forum.db` file, and the Docker image copies the database in.
 
 ## Outcome
 
-The forum is packaged as a Docker image with a multi-stage build that compiles SQLite support and ships a small runtime. There is no moderation or admin dashboard. The README leaves it unchecked and no handler exists. The preview is hosted on GitHub Pages and loads in a browser.
+The forum is packaged as a Docker image with a multi-stage build that compiles SQLite support and ships a small runtime. There is no moderation or admin dashboard. The preview runs on GitHub Pages.
 
 ## Lessons
 
-Rendering the real templates in the browser kept the preview faithful with far less code than a rewrite. The Go server was not run again for this page, and no Go tests were found on main. The only tests sit with the preview adapter.
+Rendering the real templates in the browser kept the preview faithful with far less code than a rewrite. Go tests are the gap: main has none, and the only tests cover the preview adapter.

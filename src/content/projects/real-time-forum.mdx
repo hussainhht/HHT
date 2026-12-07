@@ -27,7 +27,7 @@ contribution:
       status: verified
       source: "git shortlog"
   team:
-    - text: My teammate NawraaSayed owns the current WebSocket hub, request limits and registration events. In the current message handler I own 57 lines and my teammate 85.
+    - text: My teammate NawraaSayed owns the current WebSocket hub, request limits and registration events. The current message handler is shared, with 57 lines mine and 85 my teammate's.
       status: verified
       source: "repo: hub.go (104 of 104 lines), a9b1b57, 93b0be1"
   ai: []
@@ -78,9 +78,9 @@ Real-Time Forum lets registered users post, comment and exchange private message
 
 ## What I built
 
-I wrote the query that reads a conversation in both directions, the first messaging flow and the first WebSocket endpoint and client. I also built the chat view: the conversation pane, the older-message loading and the unread markers. I own all 114 lines of the message queries and 241 of the 285 lines in the chat script.
+I wrote the query that reads a conversation in both directions, the first messaging flow and the first WebSocket endpoint and client. I also built the chat view: the conversation pane, the older-message loading and the unread markers.
 
-I do not claim the whole messaging backend. In the current handler I own 57 lines and my teammate 85. My teammate also owns the current hub, the request limits and the registration events. I also do not claim typing indicators. The README lists them as future work and the server has no event for them.
+The current message handler is shared work. My teammate owns the current hub, the request limits and the registration events. Typing indicators did not ship; the README lists them as future work.
 
 ## Engineering challenges
 
@@ -96,4 +96,4 @@ The app does what its README lists: sessions with bcrypt and a 24-hour cookie, p
 
 ## Lessons
 
-Persist before you push. Compare connection identity before you unregister one. Treat the transport and the stored message as separate things, so a reconnect can never lose a message. For this page I model presence as independent events and describe typing as a possible extension, since the real app does not ship it.
+Persist before you push. Compare connection identity before you unregister one. Treat the transport and the stored message as separate things, so a reconnect can never lose a message. The demo here models presence as independent events.

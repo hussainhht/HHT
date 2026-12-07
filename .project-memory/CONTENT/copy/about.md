@@ -16,7 +16,7 @@ Routes: `/about` (sheet A-03) and `/journey` (sheet A-04). First person. Narrati
 
 - kicker: Who is building
 - heading: About
-- pull quote (paper sheet): I report what I did, what the team did and what an agent did.
+- pull quote (paper sheet): My work, the team's work and the agents' work, each named.
 
 ### Narrative
 
@@ -26,11 +26,11 @@ I study Computer Science at the University of Bahrain, expecting to graduate in 
 
 The largest was Spatial Network. In August 2026 I led a team of four through a four-week build of a social network with groups, events, chat and a live solar system behind the interface. I built the groups and events domain and the planet theming myself, and I merged 53 of the team's 58 pull requests. It was shortlisted for Reboot01's Project of the Month. The plan rested on domain-owned slices, written dependency gates and weekly checkpoints, and merges peaked at 28 in the final full week.
 
-I also work with AI agents on purpose, and I say where they did the work. Devil Patrick was an experiment I designed: one specification, a lead agent coordinating five other models, no human code. The game was playable after 55 minutes, and a model other than the author reported 26 of the 35 bugs. On Spatial Network, a four-agent 3D prototype we generated broke deep links and mobile, so we deleted it. I am now building Guidely, a retrieval-augmented assistant for internal documents, and I am still learning that field.
+I also work with AI agents on purpose. Devil Patrick was an experiment I designed: one specification, and a lead agent coordinating five other models, with the agents writing the code. The game was playable after 55 minutes, and a model other than the author reported 26 of the 35 bugs. On Spatial Network, a four-agent 3D prototype we generated broke deep links and mobile, so we deleted it. I am now building Guidely, a retrieval-augmented assistant for internal documents, and I am still learning that field.
 
 I am a member of Toastmasters, where I practise presenting.
 
-My longer ambition is to build a software company. The next steps toward it are the ones on this site: shipping with a team, reviewing other people's work, and stating plainly what I did and what I did not.
+My longer ambition is to build a software company. The next steps toward it are the ones on this site: shipping with a team and reviewing other people's work.
 
 ### Facts rail (title block)
 
@@ -44,7 +44,7 @@ My longer ambition is to build a software company. The next steps toward it are 
 ### Values
 
 - Engineering: Exact where it matters. Fractions in LinearLab, transactions in Spatial Network, 71 core tests in GridDominion.
-- Leadership: Four people, domain-owned slices, and a merge history that shows the work of integrating them.
+- Leadership: Four people, domain-owned slices and the integration work of merging them.
 - Innovation: Experiments with timestamps. Devil Patrick records when each milestone happened and which model found each bug.
 
 ### Closing line
@@ -60,11 +60,11 @@ My longer ambition is to build a software company. The next steps toward it are 
 
 ### Intro
 
-The orbits on the home page are years. This page lays the same data out in order. It begins with a degree in 2024 and a first repository in 2025, moves through Reboot01 projects in Go, a team of four in 2026 and a run of smaller builds that autumn, and ends with an AI experiment in December. Every date is a repository date or a documented event. Entries I can only report, not prove, are marked user-reported. Guidely, in development now, has no dated evidence yet, so it is not on the line.
+The orbits on the home page are years. This page lays the same data out in order. It begins with a degree in 2024 and a first repository in 2025, moves through Reboot01 projects in Go, a team of four in 2026 and a run of smaller builds that autumn, and ends with an AI experiment in December. Dates come from repositories and documented events. Guidely, still in development, is not on the line yet.
 
 ### Page chrome
 
-- legend: VERIFIED · REPO means a repository or public record shows it. USER-REPORTED means it is my statement and I could not attach proof.
+- legend: VERIFIED · REPO means a repository or public record shows it. USER-REPORTED means it is my own statement.
 - era labels: 2024 · 2025 · 2026
 - milestone kind labels: Education · Project · Competition · Leadership · Community
 - empty-state: No milestone matches that filter.
