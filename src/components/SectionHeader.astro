@@ -47,12 +47,15 @@ const hasAside = Astro.slots.has('aside');
 
   .sh__meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-2) var(--s-3);
     min-width: 0;
   }
 
   .sh__sheet {
+    flex: none;
+    white-space: nowrap;
     color: var(--accent-text);
   }
 
@@ -65,7 +68,7 @@ const hasAside = Astro.slots.has('aside');
   .sh__rule {
     position: relative;
     flex: 1 1 auto;
-    min-width: var(--s-6);
+    min-width: var(--s-5);
     height: 9px;
     border-bottom: 1px solid var(--line);
     display: flex;
@@ -87,8 +90,21 @@ const hasAside = Astro.slots.has('aside');
     flex: none;
   }
 
+  @media (max-width: 639px) {
+    .sh__aside {
+      flex-basis: 100%;
+    }
+  }
+
   .sh__title {
     max-width: 18ch;
+  }
+
+  @media (max-width: 639px) {
+    .sh__title.t-3xl {
+      font-size: clamp(1.85rem, 0.7rem + 5.2vw, 2.75rem);
+      font-stretch: 106%;
+    }
   }
 
   .sh__title.t-mixed {
