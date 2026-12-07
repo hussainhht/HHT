@@ -46,5 +46,5 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | done — excellent: goldens from real Go 1.24.2 binary, exact output parity on 8 maps, 48 tests (first launch rejected: OpenCode accepts only option `variant`) |
 | W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |
-| W-NP | Codex GPT-6.2 Sol (high), worktree | running — Null Pointer world |
+| W-NP | Codex GPT-6.2 Sol (high), worktree | run 1 failed at start (API 400, no work lost); resumed same thread (run 2) |
 | W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in 3D world (first UI task for this model) |
