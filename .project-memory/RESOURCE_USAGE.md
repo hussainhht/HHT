@@ -44,6 +44,7 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-GU2 | Claude Sonnet 5.5 (high), worktree | running — audit + finish Guidely, build LinearLab |
 | W-DP | Codex GPT-6.2 Sol (high), worktree | done — strong; 10/10 e2e (agent); surfaced flaky RAG timing test (leader fixed) |
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
-| OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in TS port (first attempt rejected: option `reasoning_effort` unsupported; OpenCode accepts only `variant`) |
+| OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | done — excellent: goldens from real Go 1.24.2 binary, exact output parity on 8 maps, 48 tests (first launch rejected: OpenCode accepts only option `variant`) |
 | W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |
 | W-NP | Codex GPT-6.2 Sol (high), worktree | running — Null Pointer world |
+| W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in 3D world (first UI task for this model) |
