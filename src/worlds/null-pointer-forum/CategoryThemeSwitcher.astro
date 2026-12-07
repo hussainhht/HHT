@@ -1,0 +1,207 @@
+---
+import DemoFrame from '@/components/DemoFrame.astro';
+import {
+  DEFAULT_CATEGORY_SLUG,
+  NP_CATEGORY_THEMES,
+  getCategoryTheme,
+} from '@/lib/data/null-pointer-forum/themes';
+
+const initial = getCategoryTheme(DEFAULT_CATEGORY_SLUG);
+const initialStyle = [
+  `--lang-accent: ${initial.accent}`,
+  `--lang-accent-dark: ${initial.accentDark}`,
+  `--lang-accent-light: ${initial.accentLight}`,
+  `--lang-secondary: ${initial.secondary}`,
+  `--lang-text-accent: ${initial.textAccent}`,
+].join('; ');
+---
+
+<DemoFrame
+  id="np-category-demo"
+  title="Dynamic CategoryTheme CSS injector (categoryhand.go)"
+  kind="simulation"
+  resettable={true}
+>
+  <div class="np-themes" data-np-themes>
+    <div class="np-themes__controls">
+      <p class="np-themes__lede">
+        Rather than duplicating HTML per board, <code>Get_CategoryHandler</code> populates a Go
+        <code>CategoryTheme</code> struct and writes <code>--lang-*</code> tokens into
+        <code>&lt;style id="dynamic-category-theme"&gt;</code> inside <code>root.html</code>.
+      </p>
+
+      <fieldset class="np-cat-fieldset">
+        <legend class="t-label">Language category palette (8 seeded boards)</legend>
+        <div class="np-cat-grid">
+          {
+            NP_CATEGORY_THEMES.map((theme) => (
+              <label class="np-cat-option">
+                <input
+                  type="radio"
+                  name="np-category-theme"
+                  value={theme.slug}
+                  checked={theme.slug === DEFAULT_CATEGORY_SLUG}
+                />
+                <span class="np-cat-chip">
+                  <i class="np-cat-swatch" style={`background:${theme.accent}`} aria-hidden="true" />
+                  <span class="np-cat-name">{theme.label}</span>
+                  <span class="np-cat-hex t-mono">{theme.accent}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="np-css-inspector">
+        <div class="np-trace-panel__head">
+          <span class="t-label">Injected &lt;style id="dynamic-category-theme"&gt;</span>
+          <span class="t-mono np-pill" data-np-cat-route>{initial.route}</span>
+        </div>
+        <pre class="np-code-box np-code-box--compact" data-scroll-x><code data-np-cat-css>{`:root {
+  --lang-accent: ${initial.sourceAccent};
+  --lang-accent-dark: ${initial.accentDark};
+  --lang-secondary: ${initial.secondary};
+}`}</code></pre>
+      </div>
+    </div>
+
+    <!-- Retro Window Card preview restyled via CSS variables -->
+    <div class="np-themes__preview">
+      <div
+        class="np-retro-card"
+        data-np-theme-card
+        data-category={initial.slug}
+        style={initialStyle}
+      >
+        <div class="np-retro-card__titlebar">
+          <div class="np-retro-card__win-meta">
+            <span class="np-retro-card__badge t-mono" data-np-card-zone>
+              The {initial.displayName} Zone
+            </span>
+            <span class="np-retro-card__file t-mono" data-np-card-file>
+              {initial.samplePost.codeFile}
+            </span>
+          </div>
+          <span class="np-retro-card__win-btns" aria-hidden="true">
+            <span class="np-retro-btn" title="Minimize">
+              <svg viewBox="0 0 10 10"><rect x="1" y="5" width="8" height="1.4" /></svg>
+            </span>
+            <span class="np-retro-btn" title="Maximize">
+              <svg viewBox="0 0 10 10"><path d="M1,1v8h8V1H1z M7.8,7.8H2.2V2.2h5.6V7.8z" /></svg>
+            </span>
+            <span class="np-retro-btn np-retro-btn--close" title="Close">
+              <svg viewBox="0 0 10 10"><polygon points="9,1.8 8.2,1 5,4.2 1.8,1 1,1.8 4.2,5 1,8.2 1.8,9 5,5.8 8.2,9 9,8.2 5.8,5" /></svg>
+            </span>
+          </span>
+        </div>
+
+        <div class="np-retro-card__body" role="status" aria-live="polite">
+          <div class="np-retro-card__tokens" data-np-card-tokens>
+            {initial.tokens.map((tok) => <span class="np-token-pill t-mono">{tok}</span>)}
+          </div>
+
+          <h3 class="np-retro-card__title" data-np-card-title>
+            {initial.samplePost.title}
+          </h3>
+
+          <p class="np-retro-card__excerpt" data-np-card-preview>
+            {initial.samplePost.preview}
+          </p>
+
+          <pre class="np-retro-card__code" data-scroll-x><code data-np-card-code>{initial.samplePost.codeLine}</code></pre>
+
+          <div class="np-retro-card__footer t-mono">
+            <span data-np-card-author>@{initial.samplePost.author} · {initial.samplePost.createdAgo}</span>
+            <span data-np-card-stats>
+              {initial.samplePost.likes} likes · {initial.samplePost.comments} comments · score {initial.samplePost.featuredScore}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="fallback">
+    <p>
+      Each of the eight language boards (<code>golang</code>, <code>python</code>, <code>javascript</code>,
+      <code>rust</code>, <code>ruby</code>, <code>java</code>, <code>matlab</code>, <code>brainfuck</code>)
+      recolours a single template through server-injected CSS custom properties.
+    </p>
+  </div>
+  <span slot="caption">
+    Palettes from <code>Internal/api/categoryhand.go:17-136</code> · Score formula from <code>Internal/query/post.go:261-266</code>.
+  </span>
+</DemoFrame>
+
+<script>
+  import { DEFAULT_CATEGORY_SLUG, getCategoryTheme } from '@/lib/data/null-pointer-forum/themes';
+
+  function bindCategoryThemes(root: HTMLElement) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+
+    const card = root.querySelector<HTMLElement>('[data-np-theme-card]');
+    const radios = root.querySelectorAll<HTMLInputElement>('input[name="np-category-theme"]');
+    const routeEl = root.querySelector<HTMLElement>('[data-np-cat-route]');
+    const cssEl = root.querySelector<HTMLElement>('[data-np-cat-css]');
+    const zoneEl = root.querySelector<HTMLElement>('[data-np-card-zone]');
+    const fileEl = root.querySelector<HTMLElement>('[data-np-card-file]');
+    const tokensEl = root.querySelector<HTMLElement>('[data-np-card-tokens]');
+    const titleEl = root.querySelector<HTMLElement>('[data-np-card-title]');
+    const previewEl = root.querySelector<HTMLElement>('[data-np-card-preview]');
+    const codeEl = root.querySelector<HTMLElement>('[data-np-card-code]');
+    const authorEl = root.querySelector<HTMLElement>('[data-np-card-author]');
+    const statsEl = root.querySelector<HTMLElement>('[data-np-card-stats]');
+
+    function applyTheme(slug: string) {
+      const theme = getCategoryTheme(slug);
+      if (card) {
+        card.dataset.category = theme.slug;
+        card.style.setProperty('--lang-accent', theme.accent);
+        card.style.setProperty('--lang-accent-dark', theme.accentDark);
+        card.style.setProperty('--lang-accent-light', theme.accentLight);
+        card.style.setProperty('--lang-secondary', theme.secondary);
+        card.style.setProperty('--lang-text-accent', theme.textAccent);
+      }
+      for (const r of radios) {
+        r.checked = r.value === theme.slug;
+      }
+      if (routeEl) routeEl.textContent = theme.route;
+      if (cssEl) {
+        cssEl.textContent = `:root {\n  --lang-accent: ${theme.sourceAccent};\n  --lang-accent-dark: ${theme.accentDark};\n  --lang-secondary: ${theme.secondary};\n}`;
+      }
+      if (zoneEl) zoneEl.textContent = `The ${theme.displayName} Zone`;
+      if (fileEl) fileEl.textContent = theme.samplePost.codeFile;
+      if (tokensEl) {
+        tokensEl.replaceChildren(
+          ...theme.tokens.map((tok) => {
+            const span = document.createElement('span');
+            span.className = 'np-token-pill t-mono';
+            span.textContent = tok;
+            return span;
+          }),
+        );
+      }
+      if (titleEl) titleEl.textContent = theme.samplePost.title;
+      if (previewEl) previewEl.textContent = theme.samplePost.preview;
+      if (codeEl) codeEl.textContent = theme.samplePost.codeLine;
+      if (authorEl) authorEl.textContent = `@${theme.samplePost.author} · ${theme.samplePost.createdAgo}`;
+      if (statsEl) {
+        statsEl.textContent = `${theme.samplePost.likes} likes · ${theme.samplePost.comments} comments · score ${theme.samplePost.featuredScore}`;
+      }
+    }
+
+    for (const radio of radios) {
+      radio.addEventListener('change', () => {
+        if (radio.checked) applyTheme(radio.value);
+      });
+    }
+
+    root.closest('[data-demo-frame]')?.addEventListener('demo:reset', () => {
+      applyTheme(DEFAULT_CATEGORY_SLUG);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-np-themes]').forEach(bindCategoryThemes);
+</script>
