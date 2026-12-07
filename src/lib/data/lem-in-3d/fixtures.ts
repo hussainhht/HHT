@@ -5,28 +5,12 @@
  * research §9). Presets are the upstream map fixtures, imported read-only so
  * the simulator and the golden tests share one copy of the input text.
  */
-import type { WorldTheme } from '@/lib/world';
 import type { SearchBudget } from '@/lib/algorithms/lemin';
 import example00 from '@/lib/algorithms/lemin/fixtures/example00.json';
 import example01 from '@/lib/algorithms/lemin/fixtures/example01.json';
 import example02 from '@/lib/algorithms/lemin/fixtures/example02.json';
 import example04 from '@/lib/algorithms/lemin/fixtures/example04.json';
 import example05 from '@/lib/algorithms/lemin/fixtures/example05.json';
-
-/**
- * Colony night. Matches `src/content/projects/lem-in-3d.mdx` frontmatter theme.
- * Keeps brand Archivo display and JetBrains Mono faces (Manrope/IBM Plex Mono
- * are not bundled on this site).
- */
-export const LM_THEME: WorldTheme = {
-  bg: '#080F19',
-  surface: '#0E1824',
-  fg: '#C8D4DF',
-  muted: '#7E92A5',
-  accent: '#6BDFC3',
-  accent2: '#E9B666',
-  line: '#21303E',
-};
 
 /** Six route tints of the live demo, in order. */
 export const LM_ROUTE_HUES = [
@@ -66,7 +50,7 @@ export interface LeminPreset {
 export const LM_PRESETS: readonly LeminPreset[] = [
   {
     id: 'example05',
-    label: 'example05 · grand grid',
+    label: 'Grand grid',
     file: example05.file,
     map: example05.map,
     ants: example05.antCount,
@@ -74,7 +58,7 @@ export const LM_PRESETS: readonly LeminPreset[] = [
   },
   {
     id: 'example01',
-    label: 'example01 · three branches',
+    label: 'Three branches',
     file: example01.file,
     map: example01.map,
     ants: example01.antCount,
@@ -82,7 +66,7 @@ export const LM_PRESETS: readonly LeminPreset[] = [
   },
   {
     id: 'example04',
-    label: 'example04 · named mesh',
+    label: 'Named mesh',
     file: example04.file,
     map: example04.map,
     ants: example04.antCount,
@@ -90,7 +74,7 @@ export const LM_PRESETS: readonly LeminPreset[] = [
   },
   {
     id: 'example02',
-    label: 'example02 · direct shortcut',
+    label: 'Direct shortcut',
     file: example02.file,
     map: example02.map,
     ants: example02.antCount,
@@ -98,7 +82,7 @@ export const LM_PRESETS: readonly LeminPreset[] = [
   },
   {
     id: 'example00',
-    label: 'example00 · single corridor',
+    label: 'Single corridor',
     file: example00.file,
     map: example00.map,
     ants: example00.antCount,

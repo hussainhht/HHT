@@ -6,7 +6,7 @@ import SectionHeader from '@/components/SectionHeader.astro';
 import TitleBlock from '@/components/TitleBlock.astro';
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import { solve } from '@/lib/algorithms/lemin';
-import { LM_DEFAULT_PRESET, LM_PRESETS, LM_SEARCH_BUDGET, LM_THEME } from '@/lib/data/lem-in-3d/fixtures';
+import { LM_DEFAULT_PRESET, LM_PRESETS, LM_SEARCH_BUDGET } from '@/lib/data/lem-in-3d/fixtures';
 import { COLONY_VIEW, colonyPlot } from '@/lib/data/lem-in-3d/simulator-helpers';
 import { projectHref, type Project } from '@/lib/projects';
 import './world.css';
@@ -29,7 +29,7 @@ const rows = [
 ];
 ---
 
-<WorldLayout slug={project.id} name={d.name} theme={LM_THEME} description={d.summary} title={d.name}>
+<WorldLayout slug={project.id} name={d.name} theme={{ accent: d.world.theme?.accent }} description={d.summary} title={d.name}>
   <div class="lm-intro">
     <section class="container lm-hero" aria-labelledby="lm-title">
       <div class="lm-hero__title">
@@ -104,7 +104,7 @@ const rows = [
               </g>
               <g data-lm-ants></g>
             </svg>
-            <p class="lm-key">Room positions follow the map’s coordinates. Bright tunnels were used on the current turn.</p>
+            <p class="lm-key">Colored tunnels are chosen paths. Thicker lines mark moves on the current turn.</p>
           </div>
           <div class="lm-paths">
             <h3>Chosen paths</h3>

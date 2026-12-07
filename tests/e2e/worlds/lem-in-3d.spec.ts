@@ -71,15 +71,14 @@ test.describe('Lem-in 3D world', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
-  test('shows the default map and its routes with JavaScript disabled', async ({ browser, baseURL }) => {
-    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
-    try {
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('shows the default map and its routes', async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole('img', { name: 'Grand grid colony graph' })).toBeVisible();
       await expect(page.locator('[data-lm-routes] li')).toHaveCount(3);
       await expect(page.getByText(/Enable JavaScript to replay/)).toBeVisible();
-    } finally {
-      await page.close();
-    }
+    });
   });
 });

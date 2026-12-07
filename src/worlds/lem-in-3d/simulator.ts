@@ -47,6 +47,7 @@ export function mountSimulator(root: HTMLElement): void {
   let roomPoints = new Map<string, { x: number; y: number }>();
   let activeLines = new Map<string, SVGLineElement>();
   let mapLabel = '';
+  let loadedPreset = '';
 
   function renderTurn(animate: boolean) {
     const { graph } = solution;
@@ -106,6 +107,7 @@ export function mountSimulator(root: HTMLElement): void {
     if (!result.ok) {
       error.hidden = false;
       error.textContent = `Could not load ${preset.label}. ${result.message}`;
+      if (loadedPreset) picker.value = loadedPreset;
       dispatch({ type: 'pause' });
       return;
     }
@@ -114,6 +116,7 @@ export function mountSimulator(root: HTMLElement): void {
     error.textContent = '';
     solution = result.solution;
     mapLabel = preset.label;
+    loadedPreset = preset.id;
     const plot = colonyPlot(solution.graph, solution);
     title.textContent = `${mapLabel} colony graph`;
     roomPoints = new Map(plot.rooms.map((room) => [room.name, room]));

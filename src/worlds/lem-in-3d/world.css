@@ -20,8 +20,8 @@
 
   .lm-hero {
     display: grid;
-    gap: var(--s-5);
-    padding-block: clamp(2rem, 5vw, 4.5rem);
+    gap: var(--s-4);
+    padding-block: clamp(1.5rem, 3vw, 2.75rem);
   }
 
   .lm-kicker {
@@ -53,13 +53,17 @@
   }
 
   .lm-demo {
-    padding-block: clamp(1.75rem, 4vw, 3.25rem);
+    padding-block: clamp(1.35rem, 2.8vw, 2.5rem) 2.5rem;
   }
 
   .lm-demo__title {
     margin: 0 0 var(--s-3);
     color: var(--lm-white);
     font-size: clamp(1.35rem, 2.6vw, 2rem);
+  }
+
+  .lm-demo .demo__interactive {
+    display: none;
   }
 
   .lm-simulator,
@@ -340,6 +344,7 @@
 
   @media (min-width: 900px) {
     .lm-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%); }
+    .lm-graph { max-height: 395px; }
     .lm-paths { border-top: none; border-left: 1px solid var(--w-line); }
   }
 }
