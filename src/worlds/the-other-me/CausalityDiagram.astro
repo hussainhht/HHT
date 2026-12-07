@@ -20,8 +20,8 @@ const defaultLink = OM_CAUSALITY_LINKS[0]!;
       viewBox={`0 0 ${SVG_W} ${SVG_H}`}
       width={SVG_W}
       height={SVG_H}
-      role="group"
-      aria-label="Past to Future causality links across the three prototype levels"
+      role="img"
+      aria-label="Causality diagram: for each of three links, a Past action passes a PuzzleManager host rule and unlocks a Future state. Use the link buttons below to read each one."
     >
       <defs>
         <marker id="om-arrow-past" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -49,10 +49,6 @@ const defaultLink = OM_CAUSALITY_LINKS[0]!;
           return (
             <g
               class:list={['om-causality__row', { 'is-active': idx === 0 }]}
-              tabindex="0"
-              role="button"
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-              aria-label={`${link.code} ${link.title}: ${link.pastAction} unlocks ${link.futureEffect}`}
               data-om-link-id={link.id}
             >
               <path class="om-causality__wire" d={`M 294 ${midY} L 336 ${midY}`} marker-end="url(#om-arrow-past)" />
@@ -97,14 +93,13 @@ const defaultLink = OM_CAUSALITY_LINKS[0]!;
     </svg>
   </div>
 
-  <div class="om-causality__tabs" role="tablist" aria-label="Select a causality link">
+  <div class="om-causality__tabs" role="group" aria-label="Select a causality link">
     {
       OM_CAUSALITY_LINKS.map((link, idx) => (
         <button
           type="button"
-          role="tab"
           class="om-causality__tab"
-          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
           data-om-tab={link.id}
         >
           {link.code} · {link.level}
@@ -165,10 +160,9 @@ const defaultLink = OM_CAUSALITY_LINKS[0]!;
       for (const r of rows) {
         const active = r.dataset.omLinkId === id;
         r.classList.toggle('is-active', active);
-        r.setAttribute('aria-pressed', String(active));
       }
       for (const t of tabs) {
-        t.setAttribute('aria-selected', String(t.dataset.omTab === id));
+        t.setAttribute('aria-pressed', String(t.dataset.omTab === id));
       }
 
       if (titleEl) titleEl.textContent = `${link.code} — ${link.title}`;
@@ -182,14 +176,8 @@ const defaultLink = OM_CAUSALITY_LINKS[0]!;
     for (const r of rows) {
       const id = r.dataset.omLinkId;
       if (!id) continue;
-      r.addEventListener('focus', () => select(id));
+      // Pointer shortcut only; the buttons below are the keyboard and assistive-technology control.
       r.addEventListener('click', () => select(id));
-      r.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          select(id);
-        }
-      });
     }
 
     for (const t of tabs) {

@@ -41,3 +41,9 @@ export function worldCss(slug: string, theme: WorldTheme = {}): string {
   // (0,1,0): beats the zero-specificity defaults in tokens.css; a world's own world.css (later) still wins.
   return decl ? `[data-world="${safeSlug}"]{${decl}}` : '';
 }
+
+/** Title-block "Team" value. An unverified team record says so instead of stating it as fact. */
+export function teamLabel(team: { kind: 'solo' | 'team'; size?: number | undefined; status: string }): string {
+  const base = team.kind === 'solo' ? 'Solo' : `Team of ${team.size ?? '?'}`;
+  return team.status === 'unverified' ? `${base} (unverified)` : base;
+}

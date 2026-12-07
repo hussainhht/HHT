@@ -5,6 +5,7 @@
  * src/content/projects/reboot-guild-hall.mdx; the demo is synthetic and labelled as such.
  */
 import '@fontsource-variable/cinzel/index.css';
+import { teamLabel } from '@/lib/world';
 import './world.css';
 import { render } from 'astro:content';
 import WorldLayout from '@/layouts/WorldLayout.astro';
@@ -103,7 +104,7 @@ const radars = SKILL_RADARS.map((radar) => {
 const rows = [
   { label: 'Project', value: d.name },
   { label: 'Role', value: d.role },
-  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Team', value: teamLabel(d.team) },
   { label: 'Stack', value: d.stack.join(' · ') },
   { label: 'Year', value: String(d.year) },
   { label: 'Status', value: STATUS_LABEL[d.status] },

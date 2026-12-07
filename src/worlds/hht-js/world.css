@@ -102,6 +102,8 @@
 }
 
 .hj-modules-card {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--hj-line-strong);
   background: var(--hj-surface);
   padding: var(--s-5);
@@ -111,7 +113,16 @@
 
 .hj-table {
   width: 100%;
+  table-layout: fixed;
   font-size: var(--fs-sm);
+}
+
+.hj-table th:first-child {
+  width: 36%;
+}
+
+.hj-table th.is-num {
+  width: 5.5rem;
 }
 
 .hj-table th {
@@ -126,6 +137,7 @@
 }
 
 .hj-table td {
+  overflow-wrap: anywhere;
   padding: var(--s-2) 0;
   border-bottom: 1px solid var(--hj-line);
   vertical-align: top;
@@ -616,7 +628,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 768px) {
+/* Three columns only when each card has room for the mono labels and inline code. */
+@media (min-width: 1180px) {
   .hj-notes-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -629,6 +642,11 @@
   display: grid;
   gap: var(--s-3);
   align-content: start;
+}
+
+.hj-note-card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hj-note-card__num {

@@ -40,7 +40,7 @@ test.describe('The Other Me world', () => {
     // Causality diagram keyboard focus/activation updates explanation readout
     const causality = page.locator('[data-om-causality]');
     await causality.scrollIntoViewIfNeeded();
-    const secondLink = causality.locator('[data-om-link-id="frequency-lock"]');
+    const secondLink = causality.locator('[data-om-tab="frequency-lock"]');
     await secondLink.focus();
     await page.keyboard.press('Enter');
     await expect(causality.locator('[data-om-c-title]')).toContainText('L1-B — 67 MHz / 70% waveform lock');

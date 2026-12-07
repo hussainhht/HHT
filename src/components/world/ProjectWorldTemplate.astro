@@ -5,6 +5,7 @@
  * Theming comes from the entry's `world.theme` via WorldLayout (--w-* tokens).
  */
 import { render } from 'astro:content';
+import { teamLabel } from '@/lib/world';
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
 import TitleBlock from '@/components/TitleBlock.astro';
@@ -30,7 +31,7 @@ const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
 const rows = [
   { label: 'Project', value: d.name },
   { label: 'Role', value: d.role },
-  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Team', value: teamLabel(d.team) },
   { label: 'Stack', value: d.stack.join(' · ') },
   { label: 'Year', value: String(d.year) },
   { label: 'Status', value: STATUS_LABEL[d.status] },

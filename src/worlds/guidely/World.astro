@@ -5,6 +5,7 @@
  * real in-browser RAG engine over a fictional corpus. Facts/copy come from guidely.mdx.
  */
 import WorldLayout from '@/layouts/WorldLayout.astro';
+import { teamLabel } from '@/lib/world';
 import SectionHeader from '@/components/SectionHeader.astro';
 import TitleBlock from '@/components/TitleBlock.astro';
 import EvidenceChip from '@/components/EvidenceChip.astro';
@@ -58,7 +59,7 @@ const theme = {
 const rows = [
   { label: 'Project', value: d.name },
   { label: 'Role', value: d.role },
-  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Team', value: teamLabel(d.team) },
   { label: 'Stack', value: d.stack.slice(0, 4).join(' · ') },
   { label: 'Year', value: String(d.year) },
   { label: 'Status', value: STATUS_LABEL[d.status] },
@@ -109,7 +110,6 @@ const contributions = d.contribution.personal;
         <p class="gu-hero__tag"><em class="serif">Answers</em> that cite their sources.</p>
         <p class="gu-hero__lede t-lg">{d.tagline}</p>
         <div class="cluster">
-          <EvidenceChip kind="personal" />
           <EvidenceChip kind={d.team.status} label={`Team size: ${d.team.status}`} />
           <EvidenceChip kind="simulation" label="Demo: simplified model" />
         </div>

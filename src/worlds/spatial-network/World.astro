@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { teamLabel } from '@/lib/world';
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
 import Button from '@/components/Button.astro';
@@ -31,7 +32,7 @@ const sheet = (n: number) => `${d.world.prefix}-${String(n).padStart(2, '0')}`;
 const titleRows = [
   { label: 'Project', value: d.name },
   { label: 'Role', value: d.role },
-  { label: 'Team', value: d.team.kind === 'team' ? `Team of ${d.team.size}` : 'Solo' },
+  { label: 'Team', value: teamLabel(d.team) },
   { label: 'Year', value: String(d.year) },
   { label: 'Stack', value: d.stack.join(' · ') },
   { label: 'Status', value: STATUS_LABEL[d.status] },

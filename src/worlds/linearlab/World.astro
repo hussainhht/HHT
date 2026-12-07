@@ -5,6 +5,7 @@
  * linearlab.mdx.
  */
 import WorldLayout from '@/layouts/WorldLayout.astro';
+import { teamLabel } from '@/lib/world';
 import SectionHeader from '@/components/SectionHeader.astro';
 import TitleBlock from '@/components/TitleBlock.astro';
 import EvidenceChip from '@/components/EvidenceChip.astro';
@@ -54,7 +55,7 @@ const live = d.liveDemo?.url;
 const rows = [
   { label: 'Project', value: d.name },
   { label: 'Role', value: d.role },
-  { label: 'Team', value: d.team.kind === 'solo' ? 'Solo' : `Team of ${d.team.size}` },
+  { label: 'Team', value: teamLabel(d.team) },
   { label: 'Stack', value: d.stack.slice(0, 5).join(' · ') },
   { label: 'Year', value: String(d.year) },
   { label: 'Status', value: STATUS_LABEL[d.status] },

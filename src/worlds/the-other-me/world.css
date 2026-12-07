@@ -649,7 +649,7 @@
   letter-spacing: 0.06em;
 }
 
-.om-causality__tab[aria-selected='true'] {
+.om-causality__tab[aria-pressed='true'] {
   border-color: var(--om-blend-accent);
   background: color-mix(in srgb, var(--om-blend-accent) 20%, var(--om-blend-bg));
 }
