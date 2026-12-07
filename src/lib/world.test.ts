@@ -9,7 +9,7 @@ describe('world theming', () => {
     expect(themeDeclarations({ bg: 'red;}</style><script>' })).toBe('');
   });
   it('scopes to the world slug', () => {
-    expect(worldCss('grid-dominion', { fg: '#ffffff' })).toBe(':root[data-world="grid-dominion"]{--w-fg:#ffffff;}');
+    expect(worldCss('grid-dominion', { fg: '#ffffff' })).toBe('[data-world="grid-dominion"]{--w-fg:#ffffff;}');
     expect(worldCss('x', {})).toBe('');
   });
 });
