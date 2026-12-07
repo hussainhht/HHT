@@ -1,0 +1,110 @@
+---
+name: Lem-in 3D
+tier: 2
+order: 12
+tagline: A Go ant-colony routing solver with a 3D replay, compiled to WebAssembly so it runs in your browser.
+summary: >-
+  A team of three built a Go solver for the lem-in routing problem: move every ant from start to end in the
+  fewest turns, with one ant per room and per tunnel at a time. It ships a CLI, a native 3D visualiser and,
+  from my work, a browser playground that runs the real Go solver as WebAssembly in a Web Worker.
+status: complete
+year: 2026
+dates:
+  start: 2025-08
+  end: 2026-10
+role: Developer (parser, native 3D, browser playground)
+team:
+  kind: team
+  size: 3
+  status: verified
+contribution:
+  personal:
+    - text: Wrote most of the map parser, models and export layer, and contributed the native raylib 3D visualiser.
+      status: verified
+      source: "repo: handles parser/export 54 + 24 file touches; 3D/ 11 touches"
+    - text: Built the whole browser playground on the livedemo branch - the Go-to-WebAssembly bridge, the Web Worker, the React Three Fiber playback and the docs.
+      status: verified
+      source: "repo: origin/livedemo wasm/main.go, handles/browser.go, web/; 100% of its commits"
+    - text: 47 of the 86 commits on main are under my git author name.
+      status: user-reported
+      source: "git shortlog; Coder1002 account pending owner confirmation"
+  team:
+    - text: Teammates basayed and Bader Alafoo wrote the rest of the solver, the tests and the result handling.
+      status: verified
+      source: "repo: file-touch counts in RESEARCH/projects/lem-in-3d.md §6"
+  ai: []
+domain: algorithms
+stack: [Go, WebAssembly, React, Three.js, React Three Fiber, Vite, raylib]
+languages: [Go, TypeScript]
+categories: [Algorithms, 3D, Reboot01, WebAssembly]
+repo:
+  url: https://github.com/hussainhht/3d-lim-in-solver
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainhht.github.io/3d-lim-in-solver/
+  kind: original
+  verifiedAt: "2026-12-06"
+recognition: []
+metrics:
+  - label: Go subtests passing
+    value: "32"
+    unit: of 32 at 630309b
+    status: verified
+    source: "go test -v ./handles/..."
+  - label: Ants in the largest visualised map
+    value: "1,000"
+    status: verified
+    source: "repo: test/example07.txt; docs/images/3d-1000-ants.png"
+world:
+  prefix: LM
+  theme:
+    bg: "#080f19"
+    surface: "#0e1824"
+    fg: "#c8d4df"
+    muted: "#7e92a5"
+    accent: "#6bdfc3"
+    accent2: "#e9b666"
+    line: "#21303e"
+    fontDisplay: "Manrope"
+    fontMono: "IBM Plex Mono"
+  hasDemo: true
+  demoLabel: Live WebAssembly playground (link) and SVG path and turn visual
+  demoKind: live
+sources:
+  - .project-memory/RESEARCH/projects/lem-in-3d.md
+  - .project-memory/HANDOFFS/R6.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/LIVE_DEMOS.md
+draft: false
+---
+
+## Overview
+
+The live playground at the link above runs the real Go solver in your browser as WebAssembly. Edit a map, solve it, and watch the ants move in 3D. It grew out of a Reboot01 group project, a team of three, and the browser version is the part I built on my own.
+
+Lem-in is a routing puzzle. A colony of ants starts in one room and must reach another through a graph of rooms and tunnels. A middle room holds one ant, a tunnel carries one ant per turn, and the goal is the fewest turns.
+
+## What I built
+
+On the shared solver I wrote most of the map parser and export layer and contributed the native 3D visualiser, written with raylib-go. The solver itself was a team effort: basayed and Bader Alafoo wrote the rest, plus the tests and the result handling.
+
+The browser playground is mine. A `wasm/main.go` file exposes the solver to JavaScript. A module Web Worker runs it, and a React Three Fiber scene plays back the turns, with an SVG and text fallback. Inputs are capped at 128 KiB, 80 rooms, 160 tunnels and 1,000 ants.
+
+## Engineering challenges
+
+Go's `log.Fatal` is fine in a command-line program and fatal inside WebAssembly. The command-line path calls it when no route exists. The browser entry point checks reachability first and returns a structured error instead.
+
+Path search can explode. Enumerating simple paths and then choosing disjoint subsets by backtracking grows quickly on dense graphs. A search budget panics with a typed value that `recover()` catches, and the page can terminate the worker on a timeout or a cancel.
+
+Go's `wasm_exec.js` expects `importScripts`, which module workers do not have. The worker fetches the script and imports it through a temporary Blob URL.
+
+The solver is not Edmonds-Karp or Suurballe. It finds simple paths with a breadth-first search, picks the room-disjoint subset that minimises the number of rounds using a binary search on the turn count, and distributes ants greedily. The visual on this page draws that choice. The turn counts come from one result structure that the CLI, the verifier, the 3D replay and the WebAssembly build share, so the visualiser cannot drift from the solver.
+
+## Outcome
+
+The Go tests pass, 32 of 32 subtests at the last commit on main. A 1,000-ant map plays back in the 3D view. The live playground loads on desktop and phone width.
+
+## Lessons
+
+Give one structure the job of recording turns and let every front end read it. Budget any search that can grow exponentially, and fail with a message. The repository has no licence, so I would confirm terms with my teammates before embedding their Go code in another page.

@@ -1,0 +1,21 @@
+{
+  "section": "journey",
+  "milestones": [
+    { "date": "2024", "title": "Begins B.Sc. Computer Science at the University of Bahrain", "kind": "education", "summary": "Four-year degree, expected June 2029.", "status": "user-reported" },
+    { "date": "2025-02", "title": "First repository on GitHub", "kind": "project", "summary": "A first script, pushed in February 2025.", "status": "verified" },
+    { "date": "2025-06", "title": "Early experiment with coding agents", "kind": "project", "summary": "AI-Gaming: a no-code game maker whose pull requests came from Codex branches.", "project": "ai-gaming", "status": "verified" },
+    { "date": "2025-08", "title": "Starts Reboot01 training and writes first Go projects", "kind": "education", "summary": "A TCP chat server and a programming forum, both in Go, both in teams.", "project": "net-cat", "status": "user-reported" },
+    { "date": "2025-09", "title": "First Go web app", "kind": "project", "summary": "ascii-art-web: text to ASCII art in four banner fonts, built with two teammates.", "project": "ascii-art-web", "status": "verified" },
+    { "date": "2025-10", "title": "NASA Space Apps Challenge 2025, Bahrain", "kind": "competition", "summary": "Participant. A team classifier on NASA Kepler data, 3 to 5 October.", "project": "finding-exoplanets", "status": "user-reported" },
+    { "date": "2025-10", "title": "LinearLab begins", "kind": "project", "summary": "Linear algebra lessons and a step-by-step solver, first as a browser app.", "project": "linearlab", "status": "verified" },
+    { "date": "2026-02", "title": "Backtracking in Go", "kind": "project", "summary": "Tetris Optimizer: validate pieces, then search for the smallest square.", "project": "tetris-optimizer", "status": "verified" },
+    { "date": "2026-06", "title": "Real-time chat with a teammate", "kind": "project", "summary": "Real-Time Forum: WebSocket presence, unread markers and cursor-paged history, built with NawraaSayed.", "project": "real-time-forum", "status": "verified" },
+    { "date": "2026-08", "title": "Leads a four-person team on Spatial Network", "kind": "leadership", "summary": "Four weeks, domain-owned slices, 53 of the team's 58 pull requests merged by me.", "project": "spatial-network", "status": "user-reported" },
+    { "date": "2026-09", "title": "A UI framework with no dependencies", "kind": "project", "summary": "HHT.js: virtual DOM, keyed diffing, state and a router in 598 lines.", "project": "hht-js", "status": "verified" },
+    { "date": "2026-10", "title": "A Filler bot in Rust", "kind": "project", "summary": "GridDominion: territory scoring by breadth-first fill, with an SDL2 replay viewer.", "project": "grid-dominion", "status": "verified" },
+    { "date": "2026-10", "title": "Reboot CHECKPOINT Game Jam 2026", "kind": "competition", "summary": "Co-developed The Other Me, an asymmetric co-op puzzle game in Godot.", "project": "the-other-me", "status": "verified" },
+    { "date": "2026-10", "title": "A Go solver runs in the browser", "kind": "project", "summary": "Lem-in 3D: the Go solver compiled to WebAssembly and run in a Web Worker.", "project": "lem-in-3d", "status": "verified" },
+    { "date": "2026-10", "title": "FilsPay FinTech hackathon", "kind": "competition", "summary": "Participant. Added TOTP, webhook retries and capacity tests to a payments base.", "project": "fils-pay", "status": "user-reported" },
+    { "date": "2026-12", "title": "Designs a multi-agent AI development experiment", "kind": "project", "summary": "Devil Patrick: one specification, a lead agent and five models, playable in 55 minutes.", "project": "devil-patrick", "status": "verified" }
+  ]
+}

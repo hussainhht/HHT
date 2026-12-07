@@ -1,0 +1,83 @@
+{
+  "section": "skills",
+  "groups": [
+    {
+      "name": "Languages",
+      "skills": [
+        { "name": "Go", "projects": ["spatial-network", "null-pointer-forum", "real-time-forum", "lem-in-3d", "net-cat", "tetris-optimizer", "ascii-art-web"], "status": "verified" },
+        { "name": "TypeScript", "projects": ["spatial-network", "linearlab", "ai-founder"], "status": "verified" },
+        { "name": "JavaScript", "projects": ["hht-js", "reboot-guild-hall", "real-time-forum", "null-pointer-forum"], "status": "verified" },
+        { "name": "SQL", "projects": ["spatial-network", "null-pointer-forum", "real-time-forum", "database-management-systems-05", "shot-share"], "status": "verified" },
+        { "name": "Rust", "projects": ["grid-dominion"], "status": "verified" },
+        { "name": "Python", "projects": ["guidely", "finding-exoplanets"], "status": "user-reported" },
+        { "name": "C", "projects": ["atm-management-system"], "status": "verified" },
+        { "name": "Java", "projects": ["itcs214-projet"], "status": "user-reported" },
+        { "name": "PHP", "projects": ["shot-share"], "status": "verified" },
+        { "name": "GDScript", "projects": ["the-other-me"], "status": "verified" }
+      ]
+    },
+    {
+      "name": "Frontend & interaction",
+      "skills": [
+        { "name": "React", "projects": ["spatial-network", "reboot-guild-hall", "lem-in-3d", "linearlab"], "status": "verified" },
+        { "name": "Next.js", "projects": ["spatial-network", "linearlab", "ai-founder"], "status": "verified" },
+        { "name": "HTML & CSS", "projects": ["null-pointer-forum", "ascii-art-web", "hht-js"], "status": "verified" },
+        { "name": "Vite", "projects": ["reboot-guild-hall", "lem-in-3d", "hht-js"], "status": "verified" },
+        { "name": "Three.js & React Three Fiber", "projects": ["spatial-network", "lem-in-3d"], "status": "verified" },
+        { "name": "GSAP", "projects": ["learn-gsap"], "status": "user-reported" },
+        { "name": "SVG data visualisation", "projects": ["reboot-guild-hall", "linearlab"], "status": "verified" },
+        { "name": "Godot", "projects": ["the-other-me"], "status": "verified" }
+      ]
+    },
+    {
+      "name": "Backend & data",
+      "skills": [
+        { "name": "REST / HTTP APIs", "projects": ["spatial-network", "null-pointer-forum", "real-time-forum"], "status": "verified" },
+        { "name": "WebSockets", "projects": ["spatial-network", "real-time-forum"], "status": "verified" },
+        { "name": "GraphQL", "projects": ["reboot-guild-hall"], "status": "verified" },
+        { "name": "SQLite", "projects": ["spatial-network", "null-pointer-forum", "real-time-forum"], "status": "verified" },
+        { "name": "MySQL", "projects": ["shot-share"], "status": "verified" },
+        { "name": "SQL migrations", "projects": ["spatial-network"], "status": "verified" },
+        { "name": "TCP sockets", "projects": ["net-cat"], "status": "verified" },
+        { "name": "Session auth, JWT & bcrypt", "projects": ["null-pointer-forum", "real-time-forum", "spatial-network", "reboot-guild-hall"], "status": "verified" }
+      ]
+    },
+    {
+      "name": "Algorithms & systems",
+      "skills": [
+        { "name": "Algorithms & data structures", "projects": ["grid-dominion", "tetris-optimizer", "lem-in-3d", "linearlab"], "status": "verified" },
+        { "name": "Exact rational arithmetic", "projects": ["linearlab"], "status": "verified" },
+        { "name": "WebAssembly", "projects": ["lem-in-3d"], "status": "verified" },
+        { "name": "Concurrency in Go", "projects": ["net-cat", "real-time-forum", "spatial-network"], "status": "verified" }
+      ]
+    },
+    {
+      "name": "Quality & delivery",
+      "skills": [
+        { "name": "Go testing", "projects": ["lem-in-3d", "spatial-network"], "status": "verified" },
+        { "name": "Vitest", "projects": ["linearlab"], "status": "user-reported" },
+        { "name": "Docker", "projects": ["spatial-network", "null-pointer-forum", "grid-dominion"], "status": "verified" },
+        { "name": "Git", "projects": ["spatial-network"], "status": "verified" },
+        { "name": "Linux & WSL", "projects": [], "status": "user-reported" }
+      ]
+    },
+    {
+      "name": "AI engineering",
+      "skills": [
+        { "name": "Multi-agent workflow design", "projects": ["devil-patrick", "spatial-network"], "status": "verified" },
+        { "name": "Prompt engineering", "projects": ["devil-patrick"], "status": "user-reported" },
+        { "name": "AI-assisted debugging", "projects": [], "status": "user-reported" },
+        { "name": "Retrieval-augmented generation (learning)", "projects": ["guidely"], "status": "user-reported" }
+      ]
+    },
+    {
+      "name": "Leadership & communication",
+      "skills": [
+        { "name": "Team leadership", "projects": ["spatial-network"], "status": "user-reported" },
+        { "name": "Integration & code review", "projects": ["spatial-network"], "status": "verified" },
+        { "name": "Technical writing", "projects": ["spatial-network", "hht-js", "devil-patrick"], "status": "verified" },
+        { "name": "Public speaking", "projects": [], "status": "user-reported" }
+      ]
+    }
+  ]
+}

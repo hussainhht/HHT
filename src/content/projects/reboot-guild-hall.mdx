@@ -1,0 +1,98 @@
+---
+name: Reboot Guild Hall
+tier: 2
+order: 17
+tagline: A Reboot01 profile dashboard rendered as a guild hall, with every chart drawn in hand-built SVG.
+summary: >-
+  A React and Vite app that signs in to Reboot01, reads a learner's records over GraphQL with a JWT, and
+  shows XP, level, audits and skills as a character sheet. The charts are custom SVG with no charting
+  library. Solo. The live app needs a Reboot01 sign-in, so the demo on this site uses synthetic data.
+status: complete
+year: 2026
+dates:
+  start: 2026-08
+  end: 2026-09
+role: Developer
+team:
+  kind: solo
+  status: verified
+contribution:
+  personal:
+    - text: Built the sign-in, the GraphQL data layer, the data hook and the SVG charts. All 50 commits in the visible history are under my identities.
+      status: verified
+      source: "repo: 8d50c50 (login and user query), bfbb180 (audit ratio), 6e2d1a3 (progression); git shortlog 47 + 3"
+    - text: Split a 4,248-line file into modules.
+      status: verified
+      source: "repo: f9b6cec"
+  team: []
+  ai: []
+domain: web-realtime
+stack: [React, Vite, GraphQL, JWT, SVG, Motion]
+languages: [JavaScript, CSS]
+categories: [Web, Data visualisation, Reboot01]
+repo:
+  url: https://github.com/hussainhht/Reboot-Guild-Hall
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainali7.netlify.app/
+  kind: original
+  verifiedAt: "2026-12-06"
+recognition: []
+metrics:
+  - label: Parallel GraphQL reads after identifying the user
+    value: "6"
+    status: verified
+    source: "repo: src/hooks/useProfileData.js:13-99"
+  - label: Commits under my identities
+    value: "50"
+    unit: of 50
+    status: verified
+    source: "git shortlog"
+world:
+  prefix: GH
+  theme:
+    bg: "#090806"
+    fg: "#eee7d8"
+    muted: "#80643a"
+    accent: "#c6a35d"
+    accent2: "#9b6cff"
+    line: "#80643a"
+    fontDisplay: "Cinzel"
+  hasDemo: true
+  demoLabel: Guild Hall charts on synthetic data (live app needs Reboot01 sign-in)
+  demoKind: simulation
+sources:
+  - .project-memory/RESEARCH/projects/reboot-guild-hall.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/LIVE_DEMOS.md
+draft: false
+---
+
+## Overview
+
+Reboot Guild Hall turns a learner's Reboot01 records into a themed dashboard: experience as XP, progress as a path of quests, skills as a radar and audits as a ring. I built it alone between 18 August and 30 September 2026. The charts are hand-built SVG with no charting dependency. The live app, linked above as "Live app (Reboot01 sign-in required)", needs a Reboot01 account, so the demo on this page runs on synthetic data.
+
+## What I built
+
+Sign-in posts Basic authentication to Reboot01 and stores the returned JWT. A data hook then asks for the current user and starts six bearer-authenticated GraphQL reads in parallel: XP transactions, audits given and received, project groups as captain and as member, skill transactions, the current level and the audit ratio. Pure helpers shape the results for the charts.
+
+The charts carry the project. The overview plots cumulative XP over time with a smooth path between adjacent midpoints and a fill to the baseline. Monthly activity buckets fill gaps with zero. The skill radar places each family at an angle around a circle. An audit ring draws the share of audits given against received. A quest-path view places projects along a curve with sine offsets.
+
+The look comes from the project's own palette: near-black, old gold and a violet accent, in Cinzel.
+
+## Engineering challenges
+
+The reads that need the user id wait for it, and the rest run at once. The hook ignores stale responses after a token change or retry, so an old request cannot overwrite newer state.
+
+Without a library, every chart owns its scale, its hit areas and its labels. That was more work than importing one, and it means I understand the geometry.
+
+The original uses third-party audio and artwork whose reuse I have not cleared. The demo uses original assets and a fixture instead, and is labelled as synthetic data.
+
+## Outcome
+
+The app is deployed on Netlify behind the Reboot01 sign-in, and the repository has a documented structure. It is a finished solo project that shows the data layer and the charts. I cannot show real records on a public page.
+
+## Lessons
+
+Splitting a 4,248-line file into modules gave a clean boundary at the data hook, and that boundary is what lets a fixture replace the network. One flaw: the sign-in service logs its response to the console. The static demo has no authentication, and so no such log.

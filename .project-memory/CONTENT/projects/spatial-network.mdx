@@ -1,0 +1,164 @@
+---
+name: Spatial Network
+tier: 1
+order: 1
+tagline: A privacy-aware social network under a live solar system, built in four weeks by a team I led.
+summary: >-
+  A full-stack social platform with groups, events, private and group chat and realtime notifications,
+  wrapped in an ambient WebGL solar system whose eight planets recolour the interface. Four people built
+  it in about four weeks. I led the team, merged 53 of its 58 Gitea-era pull requests, and built the
+  groups and events domain and the planet layer.
+status: complete
+year: 2026
+dates:
+  start: 2026-08
+  end: 2026-11
+role: Team Lead & Full-Stack Developer
+team:
+  kind: team
+  size: 4
+  status: verified
+contribution:
+  personal:
+    - text: Built groups, invitations, join requests and events end to end - schema, Go services, REST API and React UI.
+      status: verified
+      source: "repo: backend/internal/groups 117 of 125 file touches; frontend/features/groups 333 of 357; groups/transactions.go 188 of 188 blame lines"
+    - text: Wrote the transactional membership logic. Accept and decline run in one transaction, re-check state, and use a pending-status guard with a rows-affected check, so a racing second response fails with a conflict.
+      status: verified
+      source: "repo: groups/transactions.go:5-188"
+    - text: Enforced authorization on the server. Only the creator reviews, invites or removes, and private groups return 404 to outsiders so their existence does not leak.
+      status: verified
+      source: "repo: groups/service.go:91-109, 241, 298, 336"
+    - text: Built the Three.js space layer and the eight-planet theming system with React Three Fiber, with contributions from Bader Alafoo.
+      status: verified
+      source: "repo: modelsRegistry.ts 351 of 354 lines; PlanetPreferenceProvider.tsx 278 of 278; PlanetBackground.tsx 270 of 356"
+    - text: Added the backend-free demo mode with seeded fictional data and its GitHub Pages deployment (pull requests 1 and 2).
+      status: verified
+      source: "repo: PRs #1 and #2, merged 2026-10-27"
+  team:
+    - text: Teammates owned other slices. Bader Alafoo worked mostly on chat and the WebSocket layer, ahmedhasan1 on posts, comments and likes, and sayedssharaf on followers and users.
+      status: verified
+      source: "RESEARCH/projects/spatial-network.md §6 (file-touch counts)"
+    - text: Planned the work in four domain checklists (28 Aug 2026), a three-week timeline with dependency gates and weekly meeting-plus-pull-request checkpoints, a Git workflow deck and a branching strategy.
+      status: verified
+      source: "repo: docs/TODO/01-04, docs/social_network_master_timeline.csv, docs/meeting/Git_workflow_documentation_deck.pptx, docs/git-docs"
+    - text: Merged 53 of the team's 58 pull requests on the Reboot01 Gitea. Authorship is not stored for those, so this counts integration, not authorship.
+      status: verified
+      source: "assets/spatial-network/pr-timeline.json; r2b/merges.json"
+    - text: Ran meetings and set priorities.
+      status: user-reported
+      source: "cv-2026; plan and deck support it, no meeting minutes in the repo"
+  ai:
+    - text: A four-agent prompt package (3D scene through integration and UX) produced a route-intercepting 3D prototype of more than 60 files. It broke deep links and mobile, and was removed on 13 Sep 2026.
+      status: verified
+      source: "repo: b5cbc24, 92e9787"
+    - text: The audit, review and handoff documents under docs (ai-handoff, project-review, runtime-review, final-state) are AI-generated.
+      status: verified
+      source: "repo: docs/ai-handoff, docs/project-review"
+    - text: The ambient planet layer that replaced the prototype was written afterwards. The human and AI split inside individual files is not recorded.
+      status: unverified
+      source: "RESEARCH/projects/spatial-network.md §6"
+domain: web-realtime
+stack: [Go, Next.js, React, TypeScript, SQLite, WebSockets, Three.js, React Three Fiber, Docker]
+languages: [Go, TypeScript]
+categories: [Web, Real-time, 3D, Leadership, AI-assisted]
+repo:
+  url: https://github.com/hussainhht/Spacial-Network
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainhht.github.io/Spacial-Network/
+  kind: original
+  verifiedAt: "2026-12-06"
+recognition:
+  - text: Shortlisted for Reboot01 Project of the Month.
+    status: user-reported
+    source: "cv-2026, master prompt; not recorded in the repository"
+metrics:
+  - label: Pull requests merged by me
+    value: "53"
+    unit: of 58 (Gitea era)
+    status: verified
+    source: "assets/spatial-network/pr-timeline.json"
+  - label: Commits across my three git identities
+    value: "291"
+    unit: of 545, including 78 merge commits
+    status: verified
+    source: "git shortlog, RESEARCH/projects/spatial-network.md §6"
+  - label: Planet themes recolouring the interface
+    value: "8"
+    status: verified
+    source: "repo: modelsRegistry.ts"
+  - label: Working window
+    value: "4"
+    unit: weeks (24 Aug to 20 Sep 2026)
+    status: verified
+    source: "git history, ISO weeks W35 to W38"
+  - label: Go test functions in backend/tests (team)
+    value: "179"
+    status: verified
+    source: "repo: backend/tests"
+world:
+  prefix: SN
+  theme:
+    bg: "#050816"
+    surface: "#10152f"
+    fg: "#f8fafc"
+    muted: "#94a3b8"
+    accent: "#69aef0"
+    accent2: "#e5a13c"
+    line: "rgba(148,163,184,0.2)"
+    fontDisplay: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial"
+  hasDemo: true
+  demoLabel: Planet theme switcher (original procedural planets)
+  demoKind: simulation
+sources:
+  - .project-memory/RESEARCH/projects/spatial-network.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/RESEARCH/discrepancies.md
+  - .project-memory/LIVE_DEMOS.md
+  - .project-memory/RESEARCH/cv-extraction.md
+draft: false
+---
+
+## Overview
+
+Four of us built a working social network in a four-week window, 24 August to 20 September 2026, and it was shortlisted for Reboot01's Project of the Month. I led the team. The product has profiles, follows, posts with three visibility levels, public and private groups with events, private and group chat, and realtime notifications. A WebGL solar system sits behind the interface, and eight planets recolour it.
+
+The repository is Spacial-Network, spelled that way on GitHub. The product is Spatial Network.
+
+## What I built
+
+My own domain was groups. A group has a creator, a privacy setting, members, invitations, join requests and events. I wrote the schema, the Go services, the REST handlers and the React screens: the directory, the tabs, an invite modal with live search over the WebSocket, and events with a countdown and calendar export. The membership rules live in `transactions.go`, where every line is mine.
+
+I also built the space layer with Bader Alafoo. One persistent React Three Fiber canvas renders one planet at a time. Each planet sets nine CSS variables on the app shell, so accent, borders, glow, tint and focus ring change together. I wrote the planet registry and the preference provider. Bader Alafoo and I split the background and the appearance settings.
+
+Late in October I added a demo mode that swaps the API for seeded, fictional browser data. That is what the Pages link opens: no backend, invented users. The production deployment needs a sign-in and is hosted on a teammate's domain.
+
+The planets on this page are original procedural renderings. The app's own models are third-party assets under a CC-BY licence, so I did not reuse them here.
+
+## Engineering challenges
+
+Join requests and invitations can race. If a creator and an invitee both respond, only one response may win. Each response runs in a single transaction, re-reads the status, updates with a pending-status condition and checks that exactly one row changed. The loser gets a conflict error. Accepting also resolves any overlapping pending request or invitation for the same pair. Partial unique indexes allow a history of attempts but only one pending one.
+
+Authorization is decided in the service layer. Private groups answer 404 to outsiders, and WebSocket permissions are re-derived on every send, history read and broadcast instead of being cached on the socket.
+
+Four branches added migrations at once. Timestamped, embedded migrations, one transaction each, let them merge without ordering fights.
+
+The 3D layer was the other lesson. A four-agent prompt package produced a cinematic prototype that took over routing. It broke deep links and mobile, and we deleted it. The replacement is an ambient layer that renders on demand, caps its frame rate, stops when the tab is hidden and draws a single frame under reduced motion.
+
+## Process & leadership
+
+I split the product into four domain-owned slices and wrote one checklist per person on 28 August. The timeline had three weeks of planned work, dependency gates (profiles before privacy and chat, groups before group posts and chat) and weekly meeting-plus-pull-request checkpoints. I also wrote the Git workflow deck and the branching strategy.
+
+Pull request authorship is not stored in the Gitea history, so the honest number is about merging. I merged 53 of the 58 pull requests. Weekly merges ran 5, 11, 13, 28 and 1, which shows the integration load peaking in the last full week. By a dominant-committer count I authored about 23 of those branches. I say I ran meetings and set priorities because the plan and the deck exist, but the repository holds no minutes.
+
+AI was part of this project. I ran the four-agent package, and several handoff and audit documents in the repository are AI-generated. I cannot split human and AI work inside any single file.
+
+## Outcome
+
+It was shortlisted for Project of the Month. That is my report: the notice is not in the repository, and I describe it as a shortlist only. The Pages demo is live, the production deployment sits behind a sign-in, and the final pushes came on 9 November.
+
+## Lessons
+
+The 3D layer must support navigation and never own it. One posts table with a nullable group id was simpler than four parallel tables. Permissions belong at the door of every send. A rate limiter should weight requests so that scrolling a feed stays cheap. And merge counts say something about integration, so I report them as integration.

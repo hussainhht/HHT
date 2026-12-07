@@ -1,0 +1,19 @@
+{
+  "section": "identity",
+  "name": "Hussain Ali Hassan",
+  "shortName": "HHT",
+  "identity": "The Crimson Architect",
+  "headline": "Full-Stack Developer",
+  "location": "Bahrain",
+  "slogan": "Always building. Always evolving.",
+  "values": ["Engineering", "Leadership", "Innovation"],
+  "email": "h.anwdry@gmail.com",
+  "links": {
+    "github": "https://github.com/hussainhht",
+    "linkedin": "https://www.linkedin.com/in/hussainhht/"
+  },
+  "languages": [
+    { "name": "Arabic", "level": "Native", "status": "user-reported" },
+    { "name": "English", "level": "Working proficiency", "status": "unverified" }
+  ]
+}

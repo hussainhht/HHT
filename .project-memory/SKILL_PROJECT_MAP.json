@@ -1,0 +1,513 @@
+{
+  "_meta": {
+    "task": "C1",
+    "generated": "2026-12-07",
+    "statusVocabulary": "VERIFIED | USER-REPORTED | CONFLICT | UNVERIFIED (same as PROFILE_MASTER.json)",
+    "evidenceRefs": "Paths are relative to .project-memory/. 'repo:' refs name files or commits inside the project's repository as recorded in the research dossier.",
+    "rule": "A skill is listed only with projects that evidence it. No percentages, no 'expert'."
+  },
+  "skills": [
+    {
+      "skill": "Go",
+      "category": "Backend & systems",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Groups, invitations, join requests and events: Go services, REST handlers, transactional membership updates and the WebSocket event for RSVP changes.",
+          "problemSolved": "Two people answering the same join request at once must not both succeed; private groups must not leak their existence.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §6-7", "repo: backend/internal/groups (117 of 125 file touches), groups/transactions.go 188 of 188 blame lines"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "null-pointer-forum",
+          "whatImplemented": "A layered Go monolith (handlers, service, query, SQLite) with server-rendered templates, language boards and a code playground; most of the commits on main.",
+          "problemSolved": "Per-language theming without duplicating templates; a bounded discovery feed with filters and sorting.",
+          "evidence": ["RESEARCH/projects/null-pointer-forum.md §5-7", "repo: 195 of 304 commits on main under his identities"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "real-time-forum",
+          "whatImplemented": "Conversation history queries, the initial messaging flow and the first WebSocket endpoint; teammate wrote the current hub.",
+          "problemSolved": "Older messages load by cursor so new messages do not shift pages.",
+          "evidence": ["RESEARCH/projects/real-time-forum.md §6-7", "repo: 35395fd, 1647b00, 46d5147, d41b03f"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "net-cat",
+          "whatImplemented": "Concurrent TCP chat server with rooms, history and an admin terminal UI (team of 3).",
+          "problemSolved": "Serving up to ten clients at once with shared history.",
+          "evidence": ["PROJECT_INVENTORY.json net-cat", "repo: 44 of 77 commits"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "Map parser and export layer, plus the Go-to-WebAssembly bridge with resource caps and a cancellable worker.",
+          "problemSolved": "A solver that calls log.Fatal cannot run inside WebAssembly; the bridge pre-checks reachability and recovers from search-budget panics.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §5-7", "repo: livedemo branch handles/browser.go"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "tetris-optimizer",
+          "whatImplemented": "Parser and backtracking solver in Go with a standard-library-only build.",
+          "problemSolved": "Smallest square that holds all pieces, undoing exactly the cells a failed branch touched.",
+          "evidence": ["RESEARCH/projects/tetris-optimizer.md §5-7", "repo: fcb4564, 1ba7cd7"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Keep authorization and state transitions in the service layer, inside one transaction, and treat the client as untrusted.",
+      "siteDemonstration": "Spatial Network membership state machine (race two clients, watch the pending-status guard) and the Real-Time Forum chat simulation."
+    },
+    {
+      "skill": "TypeScript",
+      "category": "Frontend",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "The groups feature in the Next.js frontend: create, directory, tabs, invite modal with live search over WebSocket, events with countdown and calendar export.",
+          "problemSolved": "Keeping many feature screens consistent with typed WebSocket events.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §5-6", "repo: frontend/src/features/groups 333 of 357 file touches"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "linearlab",
+          "whatImplemented": "A typed, pure math engine with immutable BigInt rationals and a step trace, mounted in a Next.js workspace (AI-assisted rebuild).",
+          "problemSolved": "Exact answers even from decimal input; BigInt does not serialise to JSON, so fractions stay strings at the component boundary.",
+          "evidence": ["RESEARCH/projects/linearlab.md §3-8", "repo: 6ea6124"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Put the maths in pure modules with tests, then let the UI render traces.",
+      "siteDemonstration": "The portfolio's own typed algorithm modules (src/lib/algorithms) behind the Playground demos."
+    },
+    {
+      "skill": "React / Next.js",
+      "category": "Frontend",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Features and pages in a Next.js 16 App Router app with React 19; the static demo mode and Pages deployment (PRs 1 and 2).",
+          "problemSolved": "Shipping a backend-free demo of a backend-dependent app by swapping the API layer for seeded browser data.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §1", "repo: PRs #1 and #2, frontend/src/demo"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "reboot-guild-hall",
+          "whatImplemented": "React and Vite single-page app with sign-in, GraphQL data hook and hand-built SVG charts.",
+          "problemSolved": "Stale updates after a token change or retry are ignored.",
+          "evidence": ["RESEARCH/projects/reboot-guild-hall.md §3-7", "repo: 50 of 50 commits; f9b6cec"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "The whole browser playground: React, React Three Fiber playback, worker wiring and a text fallback.",
+          "problemSolved": "Running a Go solver off the main thread with a timeout and cancel.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §6", "repo: 100% of livedemo branch commits"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Hold server state in one hook with cancellation guards; keep presentation components dumb.",
+      "siteDemonstration": "Reboot Guild Hall chart dashboard (synthetic data) and Lem-in 3D path visual."
+    },
+    {
+      "skill": "SQL / SQLite",
+      "category": "Backend & data",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Group, membership, invitation, join-request, event and RSVP schema with CHECK constraints and partial unique indexes that allow history but only one pending attempt.",
+          "problemSolved": "Four branches adding schema in parallel without migration-order collisions (timestamped, embedded, one transaction each).",
+          "evidence": ["RESEARCH/projects/spatial-network.md §7-8", "repo: migration d9cbcca; the pending-group-attempts migration"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "null-pointer-forum",
+          "whatImplemented": "Eight-table SQLite schema, parameterised queries, engagement-based featured posts.",
+          "problemSolved": "Ranking recent engagement with a single query.",
+          "evidence": ["RESEARCH/projects/null-pointer-forum.md §8", "repo: Internal/query/post.go:260-271"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "database-management-systems-05",
+          "whatImplemented": "Schema, report and Go code for a research-publication tracker (University of Bahrain, team of 2).",
+          "problemSolved": "Course final project on relational design.",
+          "evidence": ["PROJECT_INVENTORY.json database-management-systems-05"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "shot-share",
+          "whatImplemented": "PHP with PDO and MySQL for posts, likes, comments and search (team of 3, 19 of 41 commits).",
+          "problemSolved": "A community photo-sharing site on a classic LAMP-style stack.",
+          "evidence": ["PROJECT_INVENTORY.json shot-share"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Let constraints and indexes enforce the rules the code also checks.",
+      "siteDemonstration": "Spatial Network membership state machine shows the schema constraints that back each transition."
+    },
+    {
+      "skill": "WebSockets / real-time",
+      "category": "Backend & data",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "The event WebSocket path for group event RSVPs and the invite live-search over the socket.",
+          "problemSolved": "Permissions are re-derived on every send, history read and broadcast, not cached on the socket.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §7-8", "repo: backend/internal/groups/event_ws.go"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "real-time-forum",
+          "whatImplemented": "Initial WebSocket endpoint and client, presence and unread indicators on the chat UI (co-built; teammate owns the current hub).",
+          "problemSolved": "A superseded socket must not delete its replacement on unregister.",
+          "evidence": ["RESEARCH/projects/real-time-forum.md §5-7", "repo: d41b03f; hub.go:39-56 (teammate)"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Persist before pushing, and compare connection identity before removing one.",
+      "siteDemonstration": "Real-Time Forum two-pane chat simulation: presence, unread markers, cursor paging (labelled simulation)."
+    },
+    {
+      "skill": "Three.js / R3F / WebGL",
+      "category": "Frontend",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "The Three.js space layer and eight-planet theming system with React Three Fiber, with contributions from Bader Alafoo: demand-rendered canvas, cached model loading, reduced-motion single frame, WebGL fallback.",
+          "problemSolved": "A route-intercepting 3D prototype broke deep links and mobile; the replacement is an ambient layer that never owns navigation.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §6, 8, 14", "repo: modelsRegistry.ts 351 of 354 lines, PlanetPreferenceProvider.tsx 278 of 278, PlanetBackground.tsx 270 of 356"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "React Three Fiber colony playback in the browser playground.",
+          "problemSolved": "Showing a thousand-ant solution without freezing the page.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §5, 12"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "devil-patrick",
+          "whatImplemented": "Experiment design only. The Three.js game was generated by AI agents.",
+          "problemSolved": "Whether agents can deliver a performant 3D game from one specification.",
+          "evidence": ["RESEARCH/projects/devil-patrick.md §6"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "3D must support navigation, not own it. Cap frame rate, pause when hidden, and dispose what you create.",
+      "siteDemonstration": "Spatial Network planetary world: original procedural planets whose real nine-token palettes recolour the whole page."
+    },
+    {
+      "skill": "GSAP / motion",
+      "category": "Frontend",
+      "projects": [
+        {
+          "slug": "learn-gsap",
+          "whatImplemented": "Course-informed study: SplitText entrances, scroll-scrubbed video time, parallax leaves, a pinned mask reveal. Commits sit under his git author name; the course shell and artwork are not his.",
+          "problemSolved": "Waiting for fonts before splitting text; mapping scroll progress to video time after metadata loads.",
+          "evidence": ["RESEARCH/projects/gsap-studies.md §5-7", "repo: ca689ca, 17beb16, a7fd1c6, 9b89f95, 4a3d112, c90c5bb"],
+          "status": "USER-REPORTED"
+        },
+        {
+          "slug": "reboot-guild-hall",
+          "whatImplemented": "Animated chart wipes and rings using the Motion library.",
+          "problemSolved": "Drawing data in without a charting dependency.",
+          "evidence": ["RESEARCH/projects/reboot-guild-hall.md §4, 9"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "One signature motion per section, and everything instant under prefers-reduced-motion.",
+      "siteDemonstration": "The site's own motion system: draft-in lines, masked heading reveals and one scroll-scrubbed moment, with a reduced-motion path."
+    },
+    {
+      "skill": "SVG data visualisation",
+      "category": "Frontend",
+      "projects": [
+        {
+          "slug": "reboot-guild-hall",
+          "whatImplemented": "XP progression, activity bars, rankings, skill radar, audit-ratio ring and a journey path, all hand-built in SVG with their own scales and hit areas.",
+          "problemSolved": "Charts with labels and hover targets and no charting library.",
+          "evidence": ["RESEARCH/projects/reboot-guild-hall.md §7-8", "repo: OverviewXPChart.jsx, RadarChart.jsx, AuditRatioCard.jsx"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "linearlab",
+          "whatImplemented": "Lazy two-variable line plot for linear systems (AI-assisted rebuild).",
+          "problemSolved": "Showing the intersection a unique solution implies.",
+          "evidence": ["RESEARCH/projects/linearlab.md §5", "repo: components/visual/LinePlot.tsx"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Chart geometry is small maths: scale, midpoint Bezier, arc length for rings.",
+      "siteDemonstration": "Guild Hall charts on synthetic data, the Spatial Network pull-request timeline and the architecture diagrams on every case study."
+    },
+    {
+      "skill": "Algorithms & data structures",
+      "category": "Algorithms",
+      "projects": [
+        {
+          "slug": "grid-dominion",
+          "whatImplemented": "Legal-move enumeration, a Manhattan distance field, multi-source BFS territory scoring with tied frontiers and a distance tie-break, under a deadline.",
+          "problemSolved": "Ranking every legal placement within a per-turn time budget.",
+          "evidence": ["RESEARCH/projects/grid-dominion.md §5-8", "repo: src/strategy.rs:22-268, src/game.rs:42-90"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "tetris-optimizer",
+          "whatImplemented": "Four-cell connectivity validation, offset normalisation and backtracking over square sizes from the area lower bound.",
+          "problemSolved": "Smallest square for fixed-orientation pieces.",
+          "evidence": ["RESEARCH/projects/tetris-optimizer.md §5, 8"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "Team solver: BFS simple-path enumeration, room-disjoint subset search by backtracking, binary-searched round estimate, greedy ant distribution. He contributed the parser and export layer.",
+          "problemSolved": "Fewest turns with one ant per tunnel per turn.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §8"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "linearlab",
+          "whatImplemented": "Gauss-Jordan elimination over exact rationals with pivot and free-column tracking (AI-assisted rebuild).",
+          "problemSolved": "Contradiction, unique and free-variable solutions classified without rounding.",
+          "evidence": ["RESEARCH/projects/linearlab.md §8"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "State the invariant, bound the search, and keep a trace so the result can be shown step by step.",
+      "siteDemonstration": "GridDominion Filler visualiser (TypeScript port), Tetris backtracking visualiser and the LinearLab exact-fraction lab."
+    },
+    {
+      "skill": "Rust",
+      "category": "Algorithms",
+      "projects": [
+        {
+          "slug": "grid-dominion",
+          "whatImplemented": "Standard-library-only Filler bot, parser, strategy, and an SDL2 replay and analysis viewer; 71 core unit tests (92 with the viewer). Single author, 14 commits.",
+          "problemSolved": "Reading a stateful text protocol from stdin, scoring placements and always answering before the deadline.",
+          "evidence": ["RESEARCH/projects/grid-dominion.md §6, 12", "repo: f362bc8 (parser), bdc5c6b and 7fa3213 (legality), 5f5fb4d (strategy), 54d85f3 (turn loop), 3b54b5d (SDL2 replay)"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Parse each turn independently, keep diagnostics on stderr, and separate playback from analysis.",
+      "siteDemonstration": "GridDominion world, labelled as a browser TypeScript port of the original Rust bot."
+    },
+    {
+      "skill": "Python / RAG",
+      "category": "AI engineering",
+      "projects": [
+        {
+          "slug": "guidely",
+          "whatImplemented": "Reported: a retrieval-augmented assistant that answers staff questions from internal documents with cited sources (Python, FastAPI, React, Vite), in development at Reboot01. Prepared an evaluation dataset of 395 knowledge-base documents, 120 employee profiles and 200 test questions.",
+          "problemSolved": "Answers that name the document they came from.",
+          "evidence": ["RESEARCH/cv-extraction.md", "RESEARCH/projects/guidely.md"],
+          "status": "USER-REPORTED"
+        },
+        {
+          "slug": "finding-exoplanets",
+          "whatImplemented": "Fork of a team repository: two-stage exoplanet classifier on NASA Kepler data (scikit-learn, Flask). Three commits by him.",
+          "problemSolved": "Anomaly detection, then classification.",
+          "evidence": ["PROJECT_INVENTORY.json finding-exoplanets"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Still learning RAG; the CV says so and the site repeats it. Lexical retrieval matches words, not meaning.",
+      "siteDemonstration": "Guidely RAG explorer on the site's own retrieval code (hashed TF-IDF and BM25, PCA map, extractive cited answers) over a fictional corpus, labelled as a simplified browser model with no LLM."
+    },
+    {
+      "skill": "Systems / TCP",
+      "category": "Backend & systems",
+      "projects": [
+        {
+          "slug": "net-cat",
+          "whatImplemented": "TCP chat server with up to ten concurrent clients, message history and an admin TUI that can remove users (team of 3).",
+          "problemSolved": "Many connections sharing one history.",
+          "evidence": ["PROJECT_INVENTORY.json net-cat"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "grid-dominion",
+          "whatImplemented": "A stdin/stdout game protocol with exact output formatting and flushing.",
+          "problemSolved": "A malformed or unscorable turn still gets a defined answer.",
+          "evidence": ["RESEARCH/projects/grid-dominion.md §8"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "atm-management-system",
+          "whatImplemented": "Console ATM in C with registration, login, several accounts, deposits, withdrawals, interest and text-file persistence. Solo, 26 of 27 commits.",
+          "problemSolved": "Persisting state in plain files.",
+          "evidence": ["PROJECT_INVENTORY.json atm-management-system"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Define the wire format first, then the failure answers.",
+      "siteDemonstration": "GridDominion board protocol panel in the visualiser; Lem-in 3D map format view."
+    },
+    {
+      "skill": "Testing (Go tests, Vitest, Playwright)",
+      "category": "Quality & delivery",
+      "projects": [
+        {
+          "slug": "grid-dominion",
+          "whatImplemented": "71 core unit tests across parsing, move generation and strategy (92 with the visualiser).",
+          "problemSolved": "Regression safety for a scoring function with many tie-break cases.",
+          "evidence": ["RESEARCH/projects/grid-dominion.md §12"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "Team Go tests including a rule verifier that rejects illegal results; 32 of 32 subtests pass at 630309b.",
+          "problemSolved": "One verifier shared by CLI, 3D replay and WebAssembly.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §12", "R6 handoff: go test passed"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "linearlab",
+          "whatImplemented": "Vitest unit tests for the exact engine and Playwright for the static export (AI-assisted rebuild; the split of authorship is not recorded).",
+          "problemSolved": "Pages sub-path handling is tested in CI.",
+          "evidence": ["RESEARCH/projects/linearlab.md §4, 6", "repo: 781a13e, 5ef5755"],
+          "status": "UNVERIFIED"
+        },
+        {
+          "slug": "hht-js",
+          "whatImplemented": "Node test-runner suite for the framework: 157 of 159 pass at fa2bcf3; two failures are recorded, not hidden.",
+          "problemSolved": "Keeping reconciliation behaviour fixed while refactoring.",
+          "evidence": ["RESEARCH/projects/hht-js.md §12"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Report measured results. A documented 153/153 that measures 157/159 is worth fixing and saying so.",
+      "siteDemonstration": "This portfolio's own unit tests (Vitest) and end-to-end checks (Playwright)."
+    },
+    {
+      "skill": "Docker / deployment",
+      "category": "Quality & delivery",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Compose, Nginx, GHCR publishing and Cloudflare Tunnel production setup by the team and the l3acler deployment account; he added the backend-free demo build and the GitHub Pages workflow (PRs 1 and 2).",
+          "problemSolved": "A preview that needs no server to stay alive.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §1, 4"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "null-pointer-forum",
+          "whatImplemented": "Multi-stage Docker build (CGO SQLite into a small runtime image) and a live-demo branch that publishes a static preview to GitHub Pages.",
+          "problemSolved": "Hosting a server-rendered Go app as a static page.",
+          "evidence": ["RESEARCH/projects/null-pointer-forum.md §4, 7"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "If a project cannot stay online, ship a labelled static preview with seeded data.",
+      "siteDemonstration": "This site's own static build with a GitHub Pages sub-path variant (BASE_PATH=/HHT) and no backend."
+    },
+    {
+      "skill": "WebAssembly",
+      "category": "Algorithms",
+      "projects": [
+        {
+          "slug": "lem-in-3d",
+          "whatImplemented": "The Go solver compiled to WebAssembly (syscall/js) and run in a module Web Worker, with input caps (128 KiB, 80 rooms, 160 tunnels, 1,000 ants), a search budget and cancel.",
+          "problemSolved": "Exponential path enumeration must not hang the tab; Go's wasm_exec.js cannot be loaded with importScripts in an ES-module worker.",
+          "evidence": ["RESEARCH/projects/lem-in-3d.md §5, 7", "repo: livedemo branch wasm/main.go, web/src/workers/solver.worker.ts"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Budget the work, recover from the panic, and return a structured error.",
+      "siteDemonstration": "Lem-in 3D: link to the live WebAssembly playground plus an SVG path and turn visual on the case-study page."
+    },
+    {
+      "skill": "Team leadership & integration",
+      "category": "Leadership",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Led four people. Wrote the four domain checklists, a three-week timeline with dependency gates and weekly checkpoints, a Git workflow deck and a branching strategy; merged 53 of the team's 58 Gitea-era pull requests.",
+          "problemSolved": "Four people shipping in parallel on one codebase in about four weeks, with the heaviest merge load in the final week (28 merges).",
+          "evidence": ["RESEARCH/projects/spatial-network.md §6", "assets/spatial-network/pr-timeline.json (research cache)"],
+          "status": "USER-REPORTED"
+        }
+      ],
+      "learned": "Plan in vertical slices, make dependency gates visible, and count integration separately from authorship.",
+      "siteDemonstration": "Spatial Network pull-request timeline chart (weekly merges by branch author versus merger) with the PR-number caveat."
+    },
+    {
+      "skill": "AI workflow design / multi-agent orchestration",
+      "category": "AI engineering",
+      "projects": [
+        {
+          "slug": "devil-patrick",
+          "whatImplemented": "Designed the experiment and wrote the single specification for a lead agent coordinating five other models from three providers; made the stop decision. The agents produced the audit gates, evidence tables and code.",
+          "problemSolved": "Whether an agent team can plan, build, test and document a 3D browser game, and who finds the bugs.",
+          "evidence": ["RESEARCH/projects/devil-patrick.md §2, 6, 12"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Ran a four-agent prompt package for a cinematic 3D prototype, judged it against deep links and mobile, and removed it.",
+          "problemSolved": "Deciding when generated output is not good enough.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §6", "repo: b5cbc24, 92e9787"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "the-other-me",
+          "whatImplemented": "AI-assisted co-development: some features were authored by Claude on branches he merged.",
+          "problemSolved": "Fitting AI output into a two-person jam project.",
+          "evidence": ["RESEARCH/projects/the-other-me.md §6"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "local-beat",
+          "whatImplemented": "Directed an Android app that its README says is 100% AI vibe-coded.",
+          "problemSolved": "Testing how far direction alone goes.",
+          "evidence": ["PROJECT_INVENTORY.json localbeat"],
+          "status": "USER-REPORTED"
+        }
+      ],
+      "learned": "Independent review finds what the author misses (26 of 35 bugs in Devil Patrick came from a different model), and intermediate gates still miss weak tests.",
+      "siteDemonstration": "Devil Patrick research world: experiment timeline scrubber, agent roster and bug-discovery chart."
+    },
+    {
+      "skill": "Technical communication",
+      "category": "Leadership",
+      "projects": [
+        {
+          "slug": "spatial-network",
+          "whatImplemented": "Workflow documentation deck, branching strategy and conventional-commit guide for the team.",
+          "problemSolved": "Common rules for four contributors.",
+          "evidence": ["RESEARCH/projects/spatial-network.md §6"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "hht-js",
+          "whatImplemented": "A documentation portal and an audit file for the framework; the README still references a removed file.",
+          "problemSolved": "Explaining a framework to the person who must review it.",
+          "evidence": ["RESEARCH/projects/hht-js.md §5, 14"],
+          "status": "VERIFIED"
+        },
+        {
+          "slug": "devil-patrick",
+          "whatImplemented": "Course research report on generative AI and indie game development.",
+          "problemSolved": "Reporting an experiment with its limits stated.",
+          "evidence": ["RESEARCH/cv-extraction.md", "RESEARCH/projects/devil-patrick.md §2"],
+          "status": "USER-REPORTED"
+        }
+      ],
+      "learned": "Say what was measured, what was not, and who did which part.",
+      "siteDemonstration": "Every case study states provenance with evidence chips; the About page and Toastmasters membership (user-reported) cover speaking."
+    },
+    {
+      "skill": "Game development & multiplayer (Godot)",
+      "category": "Games",
+      "projects": [
+        {
+          "slug": "the-other-me",
+          "whatImplemented": "Finale integration, gameplay integration tests, audio event tracking and a recording harness in a Godot 4 asymmetric co-op game, co-developed with Bader Alafoo for Reboot CHECKPOINT Game Jam 2026; AI-assisted.",
+          "problemSolved": "Both players must see consistent puzzle state while their views differ.",
+          "evidence": ["RESEARCH/projects/the-other-me.md §6-7", "repo: f92ccbb, 18079fa, f8f302f, 386530f, d54d883"],
+          "status": "VERIFIED"
+        }
+      ],
+      "learned": "Host-authoritative state with revisions, and a solo mode that exercises the multiplayer logic.",
+      "siteDemonstration": "The Other Me split-screen vignette: draggable Past and Future divider with a shared puzzle reducer (original geometry, labelled simulation)."
+    }
+  ]
+}

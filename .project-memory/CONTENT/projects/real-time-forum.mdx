@@ -1,0 +1,99 @@
+---
+name: Real-Time Forum
+tier: 2
+order: 14
+tagline: A Go and WebSocket forum with private messages, presence and cursor-paged chat history, built with NawraaSayed.
+summary: >-
+  A single-page forum served by one Go process: sessions, posts and comments, and private messages with
+  online presence and unread markers over WebSockets. A team of two built it. I led chat history and the
+  messaging UI and co-built the WebSocket layer; my teammate wrote the current hub. The demo here is a
+  simulation with synthetic users.
+status: complete
+year: 2026
+dates:
+  start: 2026-06
+  end: 2026-10
+role: Developer (chat history, messaging UI, WebSocket path)
+team:
+  kind: team
+  size: 2
+  status: verified
+contribution:
+  personal:
+    - text: Led chat history and the messaging UI. Wrote the conversation query and the initial messaging flow, the chat view and the first WebSocket endpoint and client.
+      status: verified
+      source: "repo: 35395fd, 1647b00, 46d5147 (queries and flow); 4cf5258 (chat view); d41b03f (WebSocket); message_queries.go 114 of 114 blame lines; message.js 241 of 285"
+    - text: Made 51 of the 87 commits.
+      status: verified
+      source: "git shortlog"
+  team:
+    - text: My teammate NawraaSayed owns the current WebSocket hub, request limits and registration events. In the current message handler I own 57 lines and my teammate 85.
+      status: verified
+      source: "repo: hub.go (104 of 104 lines), a9b1b57, 93b0be1"
+  ai: []
+domain: web-realtime
+stack: [Go, SQLite, Gorilla WebSocket, JavaScript, bcrypt]
+languages: [Go, JavaScript]
+categories: [Web, Real-time, Backend]
+repo:
+  url: https://github.com/hussainhht/real-time-forum
+  visibility: public
+  status: verified
+recognition: []
+metrics:
+  - label: Messages per history page
+    value: "10"
+    status: verified
+    source: "repo: message_queries.go"
+  - label: Scroll handler throttle
+    value: "200"
+    unit: ms, leading edge
+    status: verified
+    source: "repo: message.js:250-284"
+world:
+  prefix: RT
+  theme:
+    bg: "#fbf4e4"
+    surface: "#feecc0"
+    fg: "#1f2020"
+    muted: "#7a6c9d"
+    accent: "#556890"
+    accent2: "#f4b9b8"
+    line: "#f4b9b8"
+    fontDisplay: "'Segoe UI', system-ui, sans-serif"
+    fontMono: "monospace"
+  hasDemo: true
+  demoLabel: Two-pane chat simulation with synthetic users
+  demoKind: simulation
+sources:
+  - .project-memory/RESEARCH/projects/real-time-forum.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/RESEARCH/discrepancies.md
+draft: false
+---
+
+## Overview
+
+Real-Time Forum lets registered users post, comment and exchange private messages while seeing who is online. I worked on it with NawraaSayed, a team of two. I led chat history and the messaging interface and co-built the WebSocket layer. My teammate wrote the current hub. The app needs a Go and SQLite server and is not hosted, so the demo on this page is a simulation that replays synthetic events.
+
+## What I built
+
+I wrote the query that reads a conversation in both directions, the first messaging flow and the first WebSocket endpoint and client. I also built the chat view: the conversation pane, the older-message loading and the unread markers. I own all 114 lines of the message queries and 241 of the 285 lines in the chat script.
+
+I do not claim the whole messaging backend. In the current handler I own 57 lines and my teammate 85. My teammate also owns the current hub, the request limits and the registration events. I also do not claim typing indicators. The README lists them as future work and the server has no event for them.
+
+## Engineering challenges
+
+Order matters in chat. The backend saves a message first and then pushes it, and it returns the saved record to the sender. The sender and the recipient see the same stored message.
+
+History loads by cursor. The endpoint takes `before_id`, returns the ten newest messages below it and reports the smallest id it returned. New messages cannot shift older pages. When the client prepends a page it adds the change in scroll height to `scrollTop`, so the reader stays where they were. A scroll handler throttled to 200 ms on the leading edge fetches more when the reader is within 50 pixels of the top.
+
+The hub had to survive reconnects. It keeps one socket per user and closes the superseded one. When a socket unregisters, it compares the connection instance before removing it, so an old socket cannot delete its replacement.
+
+## Outcome
+
+The app does what its README lists: sessions with bcrypt and a 24-hour cookie, posts and comments, private messages to online users, presence, unread counts and cursor-paged history. The README dates team development from 28 June to 17 August 2026, and the last push was on 1 October. There is no hosted version.
+
+## Lessons
+
+Persist before you push. Compare connection identity before you unregister one. Treat the transport and the stored message as separate things, so a reconnect can never lose a message. For this page I model presence as independent events and describe typing as a possible extension, since the real app does not ship it.

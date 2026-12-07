@@ -1,27 +1,37 @@
 ---
-# SEED (F0): minimal, factual. The content agent replaces this file with the full case study.
 name: GridDominion
 tier: 1
-order: 2
-tagline: A Rust robot for the Filler game that claims territory one placement at a time.
+order: 3
+tagline: A Rust Filler bot that scores every legal placement by territory, with a browser port you can step through.
 summary: >-
-  An automated Filler player written in Rust. Each turn it parses the board and the incoming piece,
-  generates legal placements, scores the candidates by territory and commits to one move.
-status: complete # TODO(content): confirm against the repo
+  A standard-library Rust robot for the Filler game. Each turn it reads the board and piece from stdin,
+  enumerates every legal placement, ranks them by the territory they leave reachable and answers within a
+  five-second budget. It has 71 core unit tests and an SDL2 replay viewer. The demo on this site is a
+  TypeScript port of the evaluator.
+status: complete
 year: 2026
+dates:
+  start: 2026-10
+  end: 2026-10
 role: Developer
 team:
-  kind: solo # TODO(content): confirm solo vs pair from repo history
-  status: unverified
+  kind: solo
+  status: verified
 contribution:
   personal:
-    - text: Board parsing, legal move generation and territory-based candidate evaluation in Rust.
-      status: user-reported
-      source: master-prompt §16
+    - text: Wrote the turn parser, the legal-origin check and the strategy that ranks placements by territory with a distance tie-break.
+      status: verified
+      source: "repo: f362bc8 (parser), bdc5c6b and 7fa3213 (legality), 5f5fb4d (strategy), 54d85f3 (turn loop)"
+    - text: Built the SDL2 replay and analysis viewer, with a recorder that keeps the bot's actual output apart from recomputed analysis.
+      status: verified
+      source: "repo: 3b54b5d; scripts/record_match.py; docs/VISUALIZER.md:68"
+    - text: All 14 commits in the tracked history are under my git author name.
+      status: verified
+      source: "git shortlog, RESEARCH/projects/grid-dominion.md §6"
   team: []
   ai: []
 domain: algorithms
-stack: [Rust, Docker]
+stack: [Rust, SDL2, Python, Docker]
 languages: [Rust, Python]
 categories: [Algorithms, Games]
 repo:
@@ -29,19 +39,64 @@ repo:
   visibility: public
   status: verified
 recognition: []
-metrics: []
+metrics:
+  - label: Rust unit tests
+    value: "71"
+    unit: core tests (92 including the visualiser)
+    status: verified
+    source: "repo: 28 game + 12 main + 17 strategy + 14 parser; SDL2 adds 21 at b2323b8"
+  - label: Per-turn time budget
+    value: "5"
+    unit: seconds, checked between candidate evaluations
+    status: verified
+    source: "repo: src/strategy.rs:22,66"
 world:
   prefix: GD
+  theme:
+    bg: "#0D121C"
+    surface: "#161D2A"
+    fg: "#E3EBF6"
+    muted: "#8D9DB4"
+    accent: "#40A0EE"
+    accent2: "#EB6783"
+    line: "#2F3C4F"
   hasDemo: true
-  demoLabel: Grid visualiser
+  demoLabel: Browser TypeScript port of the original Rust bot
   demoKind: port
 sources:
-  - .project-memory/MASTER_PROMPT.md §16
-  - gh api repos/hussainhht/GridDominion (public, Rust, created 2026-10-10)
+  - .project-memory/RESEARCH/projects/grid-dominion.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/RESEARCH/discrepancies.md
+  - .project-memory/RESEARCH/cv-extraction.md
 draft: false
 ---
 
-GridDominion plays Filler against another robot: read the board, find every legal placement, score
-each one, place a piece, repeat until no move remains.
+## Overview
 
-{/* CONTENT: full case study + browser port of the move evaluator (labelled as a TypeScript port) */}
+GridDominion plays Filler against another robot. Each turn the engine sends a board and a piece, and the bot answers with a column and a row. The bot reads the turn from stdin, finds every legal placement, scores each by the territory it leaves reachable, and replies before a five-second deadline. It uses only the Rust standard library and has 71 core unit tests, 92 with the replay viewer. All 14 commits in its history are mine, made between 7 and 10 October 2026.
+
+The demo on this page is a TypeScript port of the evaluator. The Rust binary does not run in a browser. The port runs on boards the site supplies.
+
+## What I built
+
+The bot has four parts. The parser reads one complete turn at a time: an Anfield header, a column index line, board rows, then a Piece header and its rows. A legal origin is any position where the piece stays in bounds, overlaps no opponent cell and overlaps exactly one of my own. The strategy ranks those origins. The turn loop writes `column row` to stdout, or `0 0` when no move can be scored.
+
+I also built a viewer on SDL2. It has a replay mode for recorded matches and a demo mode that runs the same Rust strategy. It shows the board and the piece, steps turn by turn or plays on its own, marks the move that was played and the candidates that were considered, and can overlay the strategy's analysis. A small Python proxy records what the engine sent and what the bot actually answered.
+
+## Engineering challenges
+
+The scoring is a small race. For every candidate I compute a Manhattan distance field from the opponent's cells, then run one multi-source breadth-first fill. It starts from the fresh cells the piece would claim and my boundary on one side and the opponent's boundary on the other. A cell reached first by one side belongs to that side. A cell reached at the same time by both is tied and counts for neither. The score is my cells minus theirs. Ties on that score go to the candidate closer to the opponent, then to the earlier row-major origin.
+
+Time is the second constraint. Candidates are sorted by distance and evaluated closest first, so the best likely moves are scored before the deadline. The deadline is checked between evaluations after the first score. That means legal-move enumeration and the initial sort run before any check, which I note because it is a real limit.
+
+The parser needed one detail. The engine's first line includes the bot's path, and a path can contain text that looks like a player marker. The parser reads the third header token to find the player.
+
+The viewer had a design question of its own. A recorded match must show what the bot actually did, even if today's analysis would choose differently. The recorder stores the bot's real output and the recomputed analysis separately.
+
+## Outcome
+
+The repository holds 71 core unit tests and a viewer that replays recorded matches. There is no public browser build of the Rust program, so the page offers the port. I have not measured the port against the Rust code and make no speed claim for it.
+
+## Lessons
+
+Parsing each complete turn on its own, instead of keeping state across turns, made the bot easier to test. Diagnostics go to stderr so they cannot corrupt the protocol on stdout. Keeping playback apart from analysis protects the historical record. The weakest part is the unbounded work before the first deadline check, and a stronger version would bound enumeration too.

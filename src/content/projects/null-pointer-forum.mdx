@@ -1,0 +1,102 @@
+---
+name: Null Pointer
+tier: 2
+order: 13
+tagline: A Go and SQLite programming forum with language boards, a block post composer and a code playground, built by a team of four.
+summary: >-
+  Null Pointer is a server-rendered forum in Go with SQLite, bcrypt sessions, eight language boards that each
+  carry their own theme, a block-based post composer and a syntax-highlighted code playground. A team of four
+  built it; I made 195 of the 304 commits on main. A static browser preview replays the real templates.
+status: complete
+year: 2026
+dates:
+  start: 2025-08
+  end: 2026-10
+role: Developer
+team:
+  kind: team
+  size: 4
+  status: verified
+contribution:
+  personal:
+    - text: Made 195 of the 304 commits on main under my identities, and most of the changes to the web templates, the Internal Go packages and the database schema.
+      status: verified
+      source: "repo: git shortlog; file-touch counts, RESEARCH/projects/null-pointer-forum.md §6"
+    - text: Built the static browser preview on the live-demo branch, including the JavaScript interpreter for the Go templates. All commits on that branch are mine.
+      status: verified
+      source: "repo: origin/live-demo 71a9d46, 10a8fe9"
+  team:
+    - text: Teammates basayed, shalkaabi and Bader Alafoo contributed across the Internal packages, templates and migrations.
+      status: verified
+      source: "repo: l3acler/Forum contributor list"
+  ai: []
+domain: systems-backend
+stack: [Go, SQLite, HTML, CSS, JavaScript, Docker]
+languages: [Go, JavaScript]
+categories: [Web, Backend, Reboot01]
+repo:
+  url: https://github.com/hussainhht/Forum---A-Programming-Community-Platform
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainhht.github.io/Forum---A-Programming-Community-Platform/
+  kind: original
+  verifiedAt: "2026-12-06"
+recognition: []
+metrics:
+  - label: Commits on main under my identities
+    value: "195"
+    unit: of 304
+    status: verified
+    source: "git shortlog"
+  - label: Language boards
+    value: "8"
+    status: verified
+    source: "repo: database/db.sql:76-86"
+world:
+  prefix: NP
+  theme:
+    bg: "#140a1a"
+    surface: "#15001f"
+    fg: "#ffffff"
+    accent: "#c042ff"
+    accent2: "#00d4ff"
+    line: "#2e0043"
+    fontDisplay: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
+    fontMono: "monospace"
+  hasDemo: true
+  demoLabel: Retro window cards and language-theme switcher
+  demoKind: interactive
+sources:
+  - .project-memory/RESEARCH/projects/null-pointer-forum.md
+  - .project-memory/HANDOFFS/R6.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/LIVE_DEMOS.md
+draft: false
+---
+
+## Overview
+
+Null Pointer is a working programming forum in Go, built by a team of four between August 2025 and October 2026. Visitors register, post, comment and react, filter by language, and paste code into a playground that highlights it. The static preview linked above lets you try it without a server. I made 195 of the 304 commits on main.
+
+## What I built
+
+Most of the web templates, much of the Go code under `Internal/` and the SQLite schema came from my commits. The forum has eight language boards, a post composer that stores text, code and link blocks as JSON, likes and dislikes, comments, profile photos, a discovery feed with search and sort, and a code playground that highlights with Chroma and downloads the file.
+
+The preview is mine alone. The forum renders Go `html/template` files on a server, and GitHub Pages has no server. I wrote a small JavaScript interpreter for the template directives the forum uses, so the preview renders the unmodified templates and stylesheets against sample data kept in `localStorage`.
+
+## Engineering challenges
+
+Each board has its own look, and duplicating templates per language would not scale. A handler builds a theme struct and injects it into a style element in the root template, so one base stylesheet reads the colours for Go, Python, JavaScript and the other boards.
+
+The preview avoids a rewrite. A React copy of the UI would drift from the real one. The interpreter handles `if`, `range`, `eq` and `contains`, escapes dynamic text and never calls `eval`. The preview turns password inputs off and swaps avatars for local images.
+
+A flaw I know of: the repository still commits a built `forum` binary and a `forum.db` file, and the Docker image copies the database in.
+
+## Outcome
+
+The forum is packaged as a Docker image with a multi-stage build that compiles SQLite support and ships a small runtime. There is no moderation or admin dashboard. The README leaves it unchecked and no handler exists. The preview is hosted on GitHub Pages and loads in a browser.
+
+## Lessons
+
+Rendering the real templates in the browser kept the preview faithful with far less code than a rewrite. The Go server was not run again for this page, and no Go tests were found on main. The only tests sit with the preview adapter.

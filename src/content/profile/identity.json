@@ -12,5 +12,8 @@
     "github": "https://github.com/hussainhht",
     "linkedin": "https://www.linkedin.com/in/hussainhht/"
   },
-  "languages": []
+  "languages": [
+    { "name": "Arabic", "level": "Native", "status": "user-reported" },
+    { "name": "English", "level": "Working proficiency", "status": "unverified" }
+  ]
 }

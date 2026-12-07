@@ -1,0 +1,109 @@
+---
+name: The Other Me
+tier: 2
+order: 10
+tagline: A two-player co-op puzzle game where a Student and an older Professor explore the same lab 31 years apart.
+summary: >-
+  A Godot 4 asymmetric co-op 3D puzzle game made for the Reboot CHECKPOINT Game Jam 2026 (theme TWO).
+  One player is a Student in the Past, the other a Professor in the Future, and actions in the Past change
+  what the Future can reach. Co-developed with Bader Alafoo and AI-assisted. A playable prototype with
+  three levels.
+status: prototype
+year: 2026
+dates:
+  start: 2026-10
+  end: 2026-10
+role: Co-developer
+team:
+  kind: team
+  size: 2
+  status: verified
+contribution:
+  personal:
+    - text: Integrated the reactor finale and wrote the gameplay integration tests.
+      status: verified
+      source: "repo: f92ccbb, 18079fa (finale), f8f302f (integration tests)"
+    - text: Added audio event tracking and a recording harness.
+      status: verified
+      source: "repo: 386530f, d54d883"
+    - text: Merged all nine pull requests under my account, including asset pipeline, level flow, journal, tutorial, objectives and cleanup. Pull request ownership alone does not show who wrote the code.
+      status: verified
+      source: "repo: PRs #1 to #9"
+  team:
+    - text: Co-developed with Bader Alafoo, credited in the README. His commits cover device inspection, the Maintenance Corridor, storage and the ghost and tuning work.
+      status: verified
+      source: "repo: 4f96961, 1154675, 9234df1, 44644b6; README credits"
+  ai:
+    - text: Claude authored commits and branches for dialogue, scene transitions, the journal and objectives, and a handover document and a Codex finale prompt sit in the repository. Commits split 44 under my identities, 25 under Bader Alafoo's and 23 under Claude.
+      status: verified
+      source: "repo: 52ad93d, a1586cd, a21e161, 34e3b37; git shortlog; docs/internal/project_context/13_AI_HANDOVER.md"
+domain: games-3d
+stack: [Godot 4, GDScript, Jolt Physics, ENet]
+languages: [GDScript, Python]
+categories: [Games, 3D, Hackathon, AI-assisted]
+repo:
+  url: https://github.com/hussainhht/Past-Future
+  visibility: public
+  status: verified
+recognition: []
+metrics:
+  - label: Levels in the prototype
+    value: "3"
+    status: verified
+    source: "repo: README.md:83-135"
+  - label: Reactor finale timer
+    value: "150"
+    unit: seconds
+    status: verified
+    source: "repo: scripts/level3/core_rules.gd:5-10"
+world:
+  prefix: OM
+  theme:
+    bg: "#1A1712"
+    surface: "#192F36"
+    fg: "#E3DBB6"
+    muted: "#889181"
+    accent: "#E4BF7F"
+    accent2: "#86C9D1"
+    line: "#4B5B55"
+    fontDisplay: "Oxanium"
+    fontMono: "DSEG14, monospace"
+  hasDemo: true
+  demoLabel: Past and Future split-screen vignette (original geometry)
+  demoKind: simulation
+sources:
+  - .project-memory/RESEARCH/projects/the-other-me.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/RESEARCH/discrepancies.md
+draft: false
+---
+
+## Overview
+
+The Other Me is a playable three-level prototype that Bader Alafoo and I co-developed for the Reboot CHECKPOINT Game Jam 2026, theme TWO. The repository's history runs from 19 to 22 October 2026. We did not release it, and no placement is claimed. Claude wrote a share of the code, and I say so on the project's chip.
+
+A Student explores a facility in the Past. A Professor, his older self, explores the same facility 31 years later. Each sees different clues and carries different equipment, and what the Student does can change what the Professor can reach.
+
+## What I built
+
+My commits cover the end of the game and the checks around it. I integrated the reactor finale, where each player runs role-specific stations against a 150-second timer and four possible outcomes. I wrote gameplay integration tests, audio event tracking and a harness for recording runs. I also merged the nine pull requests, which brought in the asset pipeline, level flow, journal, tutorial, objectives and cleanup.
+
+Bader Alafoo's commits cover device inspection, the Maintenance Corridor, storage and the ghost and tuning work. Claude authored dialogue, transitions, the journal and objectives on branches.
+
+The demo here is a split-screen vignette with a draggable divider between Past and Future. It uses original simplified geometry and the game's real palettes. It is a simulation of the puzzle idea. It is not footage of the game.
+
+## Engineering challenges
+
+Two players with different views still need one truth. The host assigns roles and holds the authoritative puzzle state. It keeps revisions and broadcasts snapshots, and a session id keeps one run's state from leaking into the next. A completed puzzle is not replayed when a room is recreated.
+
+Each character sees the same layout with different materials, object condition, props and clues. The first puzzle shows the split: the Past operates two radio dials, while the Future sees the current and target waveforms. When both radios are collected and the dials match the target, the receiver locks.
+
+Testing a two-player puzzle needs two players. Solo mode adds temporal ghosts and physical-dial inspection, so the multiplayer logic runs on one computer.
+
+## Outcome
+
+The prototype has three levels: the Signal Laboratory, the Maintenance Corridor and the reactor finale. LAN play is implemented over ENet. Physical two-machine testing and remote play remain unverified, and the normal path from corridor to finale is a documented gap. I treat it as a game-jam prototype.
+
+## Lessons
+
+Keep one canonical puzzle state and drive both views from it. Check peer and session identity on every action. Give a solo player a way to see the other side, because an asymmetric game is hard to test without one.

@@ -23,7 +23,7 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | R1 | Claude Sonnet 5.5 (high) | done — 46 repos, 11 live demos verified, excellent attribution caveats |
 | R6 | Antigravity Gemini 4 Hydrogen (high) | done — 3 deep dives, ran original Go/node tests; good quality → eligible |
 | C1 | Claude Sonnet 5.5 (high) | running (profile synthesis + all site copy) |
-| A1 | OpenCode Big Pickle | running (asset curation, deterministic) |
+| A1 | OpenCode Big Pickle | done — 36 images / 2.86 MB from 14 MB, manifest with alt text; leader spot-checked visuals |
 | R2, R3 | Codex GPT-6.2 Sol (high) | both failed with API 400 Bad Request near the end (9 of 11 files written, good quality) |
 | R2b | Claude Sonnet 5.5 (high) | done — flagship spatial-network.md (291/545 commits, 53/58 PRs merged), REBOOT content risk found |
 | R4 | Claude Sonnet 5.5 (medium) | done — LinkedIn blocked (HTTP 999) |

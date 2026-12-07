@@ -1,0 +1,93 @@
+---
+name: LinearLab
+tier: 2
+order: 11
+tagline: Linear algebra lessons with a solver that stays in exact fractions and shows every row operation.
+summary: >-
+  A browser course and workspace for linear algebra. The system solver parses matrix cells into exact
+  rationals, reduces the augmented matrix with Gauss-Jordan elimination, explains each row operation, plays
+  the sequence forward and back, and classifies the solution. English and Arabic interface. Solo repository,
+  AI-assisted rebuild.
+status: complete
+year: 2026
+dates:
+  start: 2025-10
+  end: 2026-10
+role: Developer
+team:
+  kind: solo
+  status: user-reported
+contribution:
+  personal:
+    - text: Directed and merged the exact-engine rebuild in Next.js and TypeScript, the notes and search tests, and the static GitHub Pages export (pull requests 1 to 6, all under my account).
+      status: verified
+      source: "repo: 6ea6124, 781a13e, 5ef5755, 500f272"
+    - text: Commits sit under my git author name. The earlier browser app and the rebuild are my repository's history.
+      status: user-reported
+      source: "git shortlog; Coder1002 account pending owner confirmation"
+  team: []
+  ai:
+    - text: Agent instruction files (AGENTS.md and CLAUDE.md) enter the repository with the rebuild. I treat the rebuild as AI-assisted. The split between written and generated code is not recorded.
+      status: unverified
+      source: "repo: 6ea6124; RESEARCH/projects/linearlab.md §6"
+domain: algorithms
+stack: [Next.js, React, TypeScript, KaTeX, MDX, Vitest, Playwright, GitHub Pages]
+languages: [TypeScript, JavaScript]
+categories: [Algorithms, Education, Math, AI-assisted]
+repo:
+  url: https://github.com/hussainhht/LinearLab_
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainhht.github.io/LinearLab_/
+  kind: original
+  verifiedAt: "2026-12-07"
+recognition: []
+metrics: []
+world:
+  prefix: LL
+  theme:
+    bg: "#f3f6f5"
+    surface: "#dde6e3"
+    fg: "#16253a"
+    accent: "#1f4fb2"
+    accent2: "#ffe066"
+    line: "#dde6e3"
+    fontDisplay: "STIX Two Text"
+  hasDemo: true
+  demoLabel: Exact-fraction row-reduction lab
+  demoKind: port
+sources:
+  - .project-memory/RESEARCH/projects/linearlab.md
+  - .project-memory/CATALOG_DECISIONS.md
+  - .project-memory/LIVE_DEMOS.md
+draft: false
+---
+
+## Overview
+
+LinearLab pairs linear algebra lessons with workspaces that compute exactly. Type a system into the matrix editor and the solver reduces it row by row, explains each operation, and tells you whether the system has one solution, a family of solutions or none. The live site is on GitHub Pages and works in English and Arabic. It is a solo repository, and the rebuild was AI-assisted.
+
+## What I built
+
+The first version was a plain browser app. In October 2026 I rebuilt it as a typed Next.js project with the maths in pure TypeScript modules. Cell strings parse into immutable rationals built on BigInt. Elimination returns a trace of numbered steps, each with the before and after matrices. The workspace plays that trace forward and back and marks the pivot row, the target row and the source row. For two-variable systems a lazy SVG plot draws the lines and their intersection.
+
+The repository also has determinant methods, inversion, Cramer's rule, spaces and practice hints, and a static export that CI checks, including the Pages sub-path.
+
+The lab on this page is a port of the exact solver. It starts from a preset system, lets you edit cells and steps through the reduction.
+
+## Engineering challenges
+
+Floating point would have made the demonstration unreliable, because a row operation that should give zero gives a tiny number instead. Everything is a rational reduced to lowest terms with the sign on the numerator, and zero is canonical. Decimal input converts exactly: `0.75` becomes three quarters, and an exponent of up to 30 is accepted.
+
+The solver separates the variable columns from the right-hand side. That makes a contradiction explicit: a row with zeros on the left and a nonzero value on the right means no solution. It also records pivot and free columns, so a family of solutions can be written in terms of the free variables.
+
+BigInt does not serialise to JSON. Fractions therefore cross the component boundary as strings and become rationals only inside the maths layer.
+
+## Outcome
+
+The site is live and the solver runs on exact values. An agent-assisted rebuild turned a browser app into modules that can be unit tested. I cannot say how much of the code an agent wrote, and the page does not claim it.
+
+## Lessons
+
+Move the maths out of the interface before adding features. A trace, rather than a final answer, is the unit of explanation. Check reuse terms before importing code or fonts: the repository carries no top-level licence.

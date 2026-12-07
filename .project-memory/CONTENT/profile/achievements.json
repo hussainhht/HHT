@@ -1,0 +1,81 @@
+{
+  "section": "achievements",
+  "items": [
+    {
+      "title": "Spatial Network, Project of the Month shortlist",
+      "kind": "recognition",
+      "org": "Reboot01",
+      "outcome": "Shortlisted",
+      "summary": "A team of four, led by me. A shortlist only. The notice is not in the repository, so this is my report.",
+      "team": { "kind": "team", "size": 4 },
+      "project": "spatial-network",
+      "status": "user-reported"
+    },
+    {
+      "title": "Capture the Flag competition",
+      "kind": "competition",
+      "outcome": "4th place (team)",
+      "summary": "Cybersecurity challenges solved as part of a team. Organiser, date and team size are not recorded.",
+      "team": { "kind": "team" },
+      "status": "user-reported"
+    },
+    {
+      "title": "BHASH bug-fixing competition",
+      "kind": "competition",
+      "org": "Reboot01",
+      "outcome": "Participant",
+      "summary": "Found and fixed software bugs under time limits using AI-assisted debugging. No placement claimed.",
+      "status": "user-reported"
+    },
+    {
+      "title": "Reboot CHECKPOINT Game Jam 2026",
+      "kind": "hackathon",
+      "date": "2026-10",
+      "org": "Reboot01",
+      "outcome": "Participant",
+      "summary": "Co-developed The Other Me, a two-player co-op puzzle game (theme TWO), with Bader Alafoo. AI-assisted. No placement claimed.",
+      "team": { "kind": "team", "size": 2 },
+      "project": "the-other-me",
+      "status": "verified"
+    },
+    {
+      "title": "NASA Space Apps Challenge 2025, Bahrain",
+      "kind": "hackathon",
+      "date": "2025-10",
+      "org": "NASA Space Apps Challenge",
+      "outcome": "Participant",
+      "summary": "Event held 4 to 5 October 2025. My part is shown by commits to a team repository on 3 to 5 October. No ranking claimed.",
+      "project": "finding-exoplanets",
+      "status": "user-reported"
+    },
+    {
+      "title": "FilsPay FinTech hackathon",
+      "kind": "hackathon",
+      "date": "2026-10",
+      "outcome": "Participant",
+      "summary": "Extended a hackathon payments base with TOTP, webhook retries and capacity tests as team Cherry Pickers. Dates come from repository activity. No ranking claimed.",
+      "team": { "kind": "team" },
+      "project": "fils-pay",
+      "status": "user-reported"
+    },
+    {
+      "title": "Team lead, Spatial Network",
+      "kind": "leadership",
+      "date": "2026-08",
+      "org": "Reboot01",
+      "outcome": "Led a four-person team through a four-week build",
+      "summary": "Planned the work as domain-owned slices and merged 53 of the team's 58 pull requests. The role is my own report; the plan, deck and merge history are in the repository.",
+      "team": { "kind": "team", "size": 4 },
+      "project": "spatial-network",
+      "status": "user-reported"
+    },
+    {
+      "title": "Toastmasters",
+      "kind": "community",
+      "org": "Toastmasters",
+      "outcome": "Member",
+      "summary": "Practising public speaking and presenting. Club, office and dates are not stated.",
+      "status": "user-reported"
+    }
+  ]
+}

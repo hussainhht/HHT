@@ -1,28 +1,32 @@
 ---
-# SEED (F0): minimal, factual (RESEARCH/projects/tetris-optimizer.md). Content agent replaces.
 name: Tetris Optimizer
 tier: 2
-order: 3
+order: 15
 tagline: Packs fixed tetrominoes into the smallest square a backtracking search can find.
 summary: >-
   A Go command-line tool that validates tetromino input, normalises each piece to fixed offsets and
-  backtracks through square boards from the area lower bound upward until every piece fits.
+  backtracks through square boards, starting at the area lower bound, until every piece fits. Standard
+  library only. The demo on this site is a visualiser built on a TypeScript port of the solver.
 status: complete
 year: 2026
 dates:
-  start: 2026-05
+  start: 2026-02
+  end: 2026-05
 role: Developer
 team:
   kind: solo
   status: verified
 contribution:
   personal:
-    - text: Parser that validates block syntax and four-cell connectivity, then normalises offsets.
+    - text: Wrote the parser that validates block syntax and four-cell connectivity, then normalises offsets.
       status: verified
-      source: repo:fcb4564 tetris/parser.go
-    - text: Backtracking solver that grows the square from the area lower bound.
+      source: "repo: 93649cf, fcb4564 tetris/parser.go"
+    - text: Wrote the backtracking solver that grows the square from the area lower bound, and the fixtures and example runner.
       status: verified
-      source: repo:1ba7cd7 tetris/solver.go
+      source: "repo: fcb4564, be5ceb8 tetris/solver.go"
+    - text: Replaced generic parser errors with specific failure reasons.
+      status: verified
+      source: "repo: 1ba7cd7"
   team: []
   ai: []
 domain: algorithms
@@ -34,18 +38,44 @@ repo:
   visibility: public
   status: verified
 recognition: []
-metrics: []
+metrics:
+  - label: Largest board side the solver tries
+    value: "26"
+    status: verified
+    source: "repo: tetris/solver.go:9"
 world:
   prefix: TO
   hasDemo: true
-  demoLabel: Backtracking visualiser
+  demoLabel: Backtracking visualiser (browser port of the Go solver)
   demoKind: port
 sources:
   - .project-memory/RESEARCH/projects/tetris-optimizer.md
+  - .project-memory/CATALOG_DECISIONS.md
 draft: false
 ---
 
-The solver starts at the smallest square that could hold every piece, scans row by row in input order,
-and undoes a placement the moment a branch fails.
+## Overview
 
-{/* CONTENT: T2 page — demo (TypeScript port of the Go solver), contribution, 1–2 challenges */}
+Tetris Optimizer reads tetrominoes from a text file and prints the smallest square it can pack them into, each piece labelled A, B, C in input order. It is a solo Go command-line tool with no dependencies beyond the standard library. The solver tries each square size from the area lower bound upward and backtracks on every failed placement.
+
+## What I built
+
+Input is blocks of four rows of four characters, separated by a blank line. The parser rejects bad characters, wrong widths, any count of cells other than four, and pieces whose cells are not connected. It checks connectivity by summing each cell's four-neighbour count, which must be 6 or 8 for a valid tetromino. It then shifts each piece to the origin and stores the offsets. Pieces keep their input orientation. Nothing rotates.
+
+The solver starts at the square whose area could hold every piece, scans positions row by row, places the next piece wherever all four cells are free and in bounds, and recurses. If the recursion fails it clears exactly the cells it set and tries the next position.
+
+## Engineering challenges
+
+Offsets make the search simple, because whitespace and position in the input stop mattering. The area bound removes board sizes that cannot work. Because each placement checks all four cells before writing any, undoing a failed branch is a matter of clearing four cells.
+
+The solver prunes only by bounds and occupancy. It does not reorder pieces, rotate them or memoise, and I do not claim it does. On large inputs the branching grows quickly.
+
+The demo shows this directly. The command-line tool prints only the final board, so the place and undo events in the visualiser come from the browser port. A step-through makes each failed branch visible, and a cap on piece count keeps it responsive.
+
+## Outcome
+
+The repository ships fixtures: good and bad examples, a harder input and invalid cases for each parser rule. It has no Go tests. The example runner prints outputs and asserts nothing.
+
+## Lessons
+
+Fixtures are not tests. A table of inputs with expected boards would turn this repository from a demonstration into a regression suite. The solver also stops at side 26, while the parser accepts more than 26 pieces, so labels can run past Z. The demo keeps examples within A to Z.
