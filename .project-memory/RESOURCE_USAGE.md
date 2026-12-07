@@ -30,7 +30,7 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | R2b | Claude Sonnet 5.5 (high) | done — flagship spatial-network.md (291/545 commits, 53/58 PRs merged), REBOOT content risk found |
 | R4 | Claude Sonnet 5.5 (medium) | done — LinkedIn blocked (HTTP 999) |
 | R5 | Claude Sonnet 5.5 (medium) | done — verified |
-| F0 | Claude Opus 5.5 (high), worktree | hit Claude Pro 5-h limit, resumed via thread send; foundation merged (9bb909e→rewritten 9aae4ce); finishing e2e/CI/deploy |
+| F0 | Claude Opus 5.5 (high), worktree | done after one Claude Pro 5-h limit stop (resumed); e2e 94 pass/22 skip, /HHT 29 pass; leader fixed link checker same-host bug + CI triggers |
 | OC1 | OpenCode DeepSeek V4.1 Flash Free (high) | **probe passed** — 46/46 tests (leader re-ran), goldens generated from the real Go binary; slow case gated behind SLOW=1 by leader → eligible |
 | OC2 | OpenCode Big Pickle | **probe passed** — 21/21 tests (leader re-ran), strict tsc clean, parity comments with original file:line; good code quality → eligible for routine + moderate logic tasks |
 | AG1 | Antigravity Claude Opus 5.5 (high) | **quota exhausted** (Antigravity third-party quota; resets ~4h50m from 02:22) after writing full module — 87/89 tests, 2 timeouts → AG1b |
@@ -38,11 +38,12 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | AG2 | Antigravity Gemini 4 Neon (high) | done — 13/13 tests (leader re-ran), recall@4 0.95, 20-doc original corpus |
 | C1b | Claude Sonnet 5.5 (medium), worktree | done — 30 files polished, no numbers added, key frontmatter unchanged (leader scripted diff check), build OK; merged d67b6f7 |
 | H1 | Antigravity Gemini 4 Neon (high), worktree | running — home/orrery/catalog/core pages |
-| W-SN | Codex GPT-6.2 Sol (high), worktree | running — Spatial Network 3D world |
+| W-SN | Codex GPT-6.2 Sol (high), worktree | done — excellent; 61.2 KB gz route JS excl. three; 8/8 e2e, axe clean (agent); leader reviewed folds |
 | W-GD | Antigravity Gemini 4 Hydrogen (high), worktree | done — both worlds, 8/8 e2e (agent), leader re-ran check/test/build; Match Lab 8.7 KB gz, visualiser 5.6 KB gz |
 | W-GU | Antigravity Claude Sonnet 5.5 (high), worktree | **failed: Antigravity third-party (Claude) weekly quota exhausted (resets in ~159 h)** after ~4.5k uncommitted lines; leader committed WIP 53033f8 and handed over to W-GU2 |
 | W-GU2 | Claude Sonnet 5.5 (high), worktree | running — audit + finish Guidely, build LinearLab |
-| W-DP | Codex GPT-6.2 Sol (high), worktree | running — Devil Patrick world |
+| W-DP | Codex GPT-6.2 Sol (high), worktree | done — strong; 10/10 e2e (agent); surfaced flaky RAG timing test (leader fixed) |
 | W-T2a | OpenCode Big Pickle, worktree | running — Guild Hall + Real-Time Forum worlds |
 | OC3 | OpenCode DeepSeek V4.1 Flash Free, worktree | running — Lem-in TS port (first attempt rejected: option `reasoning_effort` unsupported; OpenCode accepts only `variant`) |
 | W-T2b1 | Antigravity Gemini 4 Hydrogen (high), worktree | running — The Other Me + HHT.js worlds |
+| W-NP | Codex GPT-6.2 Sol (high), worktree | running — Null Pointer world |

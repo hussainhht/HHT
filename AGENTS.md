@@ -29,7 +29,10 @@ npm run test           # vitest (unit)
 npm run build          # static build -> dist/
 npm run build:subpath  # build with BASE_PATH=/HHT (GitHub Pages)
 npm run preview
-npm run test:e2e       # Playwright (builds + previews)
+npm run test:e2e       # Playwright (builds + previews); set E2E_PORT=<free port> when agents run in parallel
+npm run check:links    # broken-link check of dist/ (check:links:subpath for /HHT)
+npm run test:e2e:subpath  # e2e under /HHT (Git Bash rewrites BASE_PATH=/HHT; use this script)
+npm run test:all       # every gate, both bases
 ```
 
 ## Handoff (every task)
