@@ -1,0 +1,201 @@
+---
+/**
+ * Causality SVG diagram for The Other Me: maps Past actions (Student) through
+ * PuzzleManager host rules to Future states unlocked 31 years later (Professor).
+ * Keyboard-focusable SVG rows + accessible tab mirror and live explanation readout.
+ */
+import { OM_CAUSALITY_LINKS } from '@/lib/data/the-other-me/seam';
+
+const ROW_H = 88;
+const TOP_PAD = 42;
+const SVG_W = 860;
+const SVG_H = TOP_PAD + OM_CAUSALITY_LINKS.length * ROW_H + 16;
+const defaultLink = OM_CAUSALITY_LINKS[0]!;
+---
+
+<div class="om-causality" data-om-causality>
+  <div class="om-causality__svg-wrap">
+    <svg
+      class="om-causality__svg"
+      viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+      width={SVG_W}
+      height={SVG_H}
+      role="group"
+      aria-label="Past to Future causality links across the three prototype levels"
+    >
+      <defs>
+        <marker id="om-arrow-past" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0.5 L7.5 4 L0 7.5 Z" fill="#E4BF7F" />
+        </marker>
+        <marker id="om-arrow-future" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0.5 L7.5 4 L0 7.5 Z" fill="#86C9D1" />
+        </marker>
+      </defs>
+
+      <text x="16" y="22" class="om-causality__col-head" fill="#E4BF7F">
+        I / PAST · THE STUDENT
+      </text>
+      <text x="340" y="22" class="om-causality__col-head" fill="#C0DDBB">
+        PUZZLEMANAGER RULE
+      </text>
+      <text x="580" y="22" class="om-causality__col-head" fill="#86C9D1">
+        II / FUTURE (+31 YRS) · THE PROFESSOR
+      </text>
+
+      {
+        OM_CAUSALITY_LINKS.map((link, idx) => {
+          const y = TOP_PAD + idx * ROW_H;
+          const midY = y + 36;
+          return (
+            <g
+              class:list={['om-causality__row', { 'is-active': idx === 0 }]}
+              tabindex="0"
+              role="button"
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              aria-label={`${link.code} ${link.title}: ${link.pastAction} unlocks ${link.futureEffect}`}
+              data-om-link-id={link.id}
+            >
+              <path class="om-causality__wire" d={`M 294 ${midY} L 336 ${midY}`} marker-end="url(#om-arrow-past)" />
+              <path class="om-causality__wire" d={`M 534 ${midY} L 576 ${midY}`} marker-end="url(#om-arrow-future)" />
+
+              <rect class="om-causality__box om-causality__box--past" x="16" y={y} width="278" height="72" />
+              <text class="om-causality__code" x="28" y={y + 18}>
+                {link.code}
+              </text>
+              <text class="om-causality__sub" x="78" y={y + 18}>
+                {link.level.toUpperCase()}
+              </text>
+              <text class="om-causality__label" x="28" y={y + 40}>
+                {link.pastRole}
+              </text>
+              <text class="om-causality__sub" x="28" y={y + 58}>
+                {link.pastAction.length > 40 ? `${link.pastAction.slice(0, 39)}…` : link.pastAction}
+              </text>
+
+              <rect class="om-causality__box om-causality__box--rule" x="340" y={y + 10} width="194" height="52" />
+              <text class="om-causality__sub" x="352" y={y + 30}>
+                HOST VALIDATION
+              </text>
+              <text class="om-causality__label" x="352" y={y + 49}>
+                {link.stateRule}
+              </text>
+
+              <rect class="om-causality__box om-causality__box--future" x="580" y={y} width="264" height="72" />
+              <text class="om-causality__sub" x="592" y={y + 20}>
+                UNLOCKED STATE
+              </text>
+              <text class="om-causality__label om-causality__label--future" x="592" y={y + 42}>
+                {link.title}
+              </text>
+              <text class="om-causality__sub" x="592" y={y + 58}>
+                {link.futureEffect.length > 38 ? `${link.futureEffect.slice(0, 37)}…` : link.futureEffect}
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+
+  <div class="om-causality__tabs" role="tablist" aria-label="Select a causality link">
+    {
+      OM_CAUSALITY_LINKS.map((link, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class="om-causality__tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-om-tab={link.id}
+        >
+          {link.code} · {link.level}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="om-causality__readout" aria-live="polite" data-om-causality-readout>
+    <div class="om-causality__readout-head">
+      <strong class="t-lg" data-om-c-title>
+        {defaultLink.code} — {defaultLink.title}
+      </strong>
+      <span class="t-mono t-muted" data-om-c-source>
+        Source: {defaultLink.source}
+      </span>
+    </div>
+    <p data-om-c-detail>{defaultLink.detail}</p>
+    <div class="om-causality__readout-grid">
+      <div class="om-causality__cell">
+        <span class="t-label" style="color: var(--om-past-accent);">Past action</span>
+        <span data-om-c-past>{defaultLink.pastAction}</span>
+      </div>
+      <div class="om-causality__cell">
+        <span class="t-label" style="color: var(--om-blend-signal);">Authoritative rule</span>
+        <code data-om-c-rule>{defaultLink.stateRule}</code>
+      </div>
+      <div class="om-causality__cell">
+        <span class="t-label" style="color: var(--om-future-accent);">Future state unlocked</span>
+        <span data-om-c-future>{defaultLink.futureEffect}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { OM_CAUSALITY_LINKS } from '@/lib/data/the-other-me/seam';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-om-causality]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+
+    const rows = Array.from(root.querySelectorAll<SVGGElement>('[data-om-link-id]'));
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-om-tab]'));
+    const titleEl = root.querySelector<HTMLElement>('[data-om-c-title]');
+    const sourceEl = root.querySelector<HTMLElement>('[data-om-c-source]');
+    const detailEl = root.querySelector<HTMLElement>('[data-om-c-detail]');
+    const pastEl = root.querySelector<HTMLElement>('[data-om-c-past]');
+    const ruleEl = root.querySelector<HTMLElement>('[data-om-c-rule]');
+    const futureEl = root.querySelector<HTMLElement>('[data-om-c-future]');
+
+    const byId = new Map(OM_CAUSALITY_LINKS.map((l) => [l.id, l]));
+
+    const select = (id: string): void => {
+      const link = byId.get(id);
+      if (!link) return;
+
+      for (const r of rows) {
+        const active = r.dataset.omLinkId === id;
+        r.classList.toggle('is-active', active);
+        r.setAttribute('aria-pressed', String(active));
+      }
+      for (const t of tabs) {
+        t.setAttribute('aria-selected', String(t.dataset.omTab === id));
+      }
+
+      if (titleEl) titleEl.textContent = `${link.code} — ${link.title}`;
+      if (sourceEl) sourceEl.textContent = `Source: ${link.source}`;
+      if (detailEl) detailEl.textContent = link.detail;
+      if (pastEl) pastEl.textContent = link.pastAction;
+      if (ruleEl) ruleEl.textContent = link.stateRule;
+      if (futureEl) futureEl.textContent = link.futureEffect;
+    };
+
+    for (const r of rows) {
+      const id = r.dataset.omLinkId;
+      if (!id) continue;
+      r.addEventListener('focus', () => select(id));
+      r.addEventListener('click', () => select(id));
+      r.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          select(id);
+        }
+      });
+    }
+
+    for (const t of tabs) {
+      const id = t.dataset.omTab;
+      if (!id) continue;
+      t.addEventListener('click', () => select(id));
+    }
+  }
+</script>
