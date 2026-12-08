@@ -1,3 +1,6 @@
+/* The fullscreen scene tears down before navigation to the classic site. */
+@view-transition { navigation: none; }
+
 .room {
   --room-panel: #151518;
   --room-line: #55555f;
@@ -149,7 +152,7 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 .room-walk-notice { top: max(3.5rem, calc(env(safe-area-inset-top) + 3rem)); }
 .room-message { top: max(3.5rem, calc(env(safe-area-inset-top) + 3rem)); }
 .room[data-room-state="loading"] .room-message { display: none; }
-.room[data-room-walk="active"] .room-render:focus { outline: none; }
+.room[data-room-walk="active"] .room-render:focus { outline: none; z-index: auto; }
 .room-message:empty { display: none; }
 .room-classic {
   display: inline-flex;
