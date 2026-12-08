@@ -1,0 +1,57 @@
+---
+import { getProfileSection, getProjects, projectHref, getAiProvenance } from '@/lib/projects';
+import { SITE } from '@/lib/site';
+import { withBase } from '@/lib/url';
+
+const [identity, education, achievements, projects] = await Promise.all([
+  getProfileSection('identity'), getProfileSection('education'), getProfileSection('achievements'), getProjects(),
+]);
+---
+
+<div class="room-content" aria-label="Portfolio at a glance">
+  <section data-room-content="notebook" aria-labelledby="room-about">
+    <h2 id="room-about">About</h2>
+    <p>{identity?.name ?? SITE.name} · {identity?.headline ?? SITE.jobTitle} · {identity?.location ?? SITE.location}</p>
+    <p>{identity?.slogan ?? SITE.slogan}</p>
+    <a href={withBase('/about/')}>Read the full story</a>
+  </section>
+  <section data-room-content="bookshelf" aria-labelledby="room-education">
+    <h2 id="room-education">Education</h2>
+    {education?.items.map((item) => (
+      <div>
+        <h3>{item.institution}</h3>
+        <p>{item.program}</p>
+        {item.notes && <p>{item.notes}</p>}
+      </div>
+    ))}
+    <a href={withBase('/about/')}>Explore education and skills</a>
+  </section>
+  <section data-room-content="posters" aria-labelledby="room-work">
+    <h2 id="room-work">Projects and achievements</h2>
+    <ul>
+      {projects.filter(({ data }) => data.tier === 1).map((project) => {
+        const provenance = getAiProvenance(project);
+        return <li><a href={withBase(projectHref(project))}>{project.data.name}</a> · {project.data.team.kind === 'team' ? 'Team' : 'Solo'}{provenance === 'ai' ? ' · AI-generated code' : provenance === 'ai-assisted' ? ' · AI-assisted' : ''}</li>;
+      })}
+    </ul>
+    <p><a href={withBase('/work/')}>All projects</a></p>
+    <ul>
+      {achievements?.items.filter((item) => item.outcome).slice(0, 4).map((item) => (
+        <li>{item.title} · {item.outcome}</li>
+      ))}
+    </ul>
+    <a href={withBase('/achievements/')}>All achievements</a>
+  </section>
+  <section data-room-content="laptop" aria-labelledby="room-github">
+    <h2 id="room-github">GitHub</h2>
+    <p><a href={SITE.github}>View Hussain’s GitHub profile</a></p>
+  </section>
+  <section data-room-content="contact" aria-labelledby="room-contact">
+    <h2 id="room-contact">Contact and résumé</h2>
+    <ul>
+      <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li><a href={SITE.linkedin}>LinkedIn</a></li>
+      <li><a href={withBase(SITE.cvPath)} download data-room-cv>Download résumé (PDF)</a></li>
+    </ul>
+  </section>
+</div>

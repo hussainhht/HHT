@@ -1,0 +1,536 @@
+import {
+  Box3, Box3Helper, Color, Raycaster, Scene, Vector2, type LineBasicMaterial, type Mesh,
+} from 'three';
+import { Lighting, loadAssets, readManifest, visibleInRoom, type Progress, type RoomAssets } from './assets';
+import { RoomAudio } from './audio';
+import { RoomCamera } from './camera';
+import { roomElement, SettingsForm } from './interface';
+import { interactionLabels, type InteractionId, type RoomManifest } from './manifest';
+import { Monitor, screenCorners } from './monitor';
+import { Pipeline } from './pipeline';
+import { AdaptiveResolution, fields, loadSettings, presetSettings, saveSettings, tiers, type Settings, type Tier } from './settings';
+
+const coreObjects: InteractionId[] = ['monitor', 'laptop', 'bookshelf', 'notebook', 'resume', 'posters', 'remote', 'headphones'];
+
+class RoomSession {
+  private readonly abort = new AbortController();
+  private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly scene = new Scene();
+  private readonly stage: HTMLElement;
+  private readonly renderHost: HTMLElement;
+  private readonly enter: HTMLButtonElement;
+  private readonly hint: HTMLElement;
+  private readonly message: HTMLElement;
+  private readonly performance: HTMLElement;
+  private readonly controls: HTMLElement;
+  private readonly monitorActions: HTMLElement;
+  private readonly skip: HTMLButtonElement;
+  private readonly objects: HTMLDialogElement;
+  private readonly panel: HTMLDialogElement;
+  private readonly monitor: Monitor;
+  private readonly ray = new Raycaster();
+  private readonly pointer = new Vector2();
+  private readonly highlight = new Box3Helper(new Box3(), new Color('#ff8390'));
+  private readonly hits = new Map<Mesh, InteractionId>();
+  private readonly pickable: Mesh[] = [];
+  private readonly labels = new Map<InteractionId, string>();
+  private manifest!: RoomManifest;
+  private camera?: RoomCamera;
+  private pipeline?: Pipeline;
+  private assets?: RoomAssets;
+  private lighting!: Lighting;
+  private audio?: RoomAudio;
+  private settings!: Settings;
+  private tier: Tier = 'low';
+  private adaptive = new AdaptiveResolution();
+  private width = 1;
+  private height = 1;
+  private raf = 0;
+  private lastDraw = 0;
+  private windowStart = 0;
+  private frames = 0;
+  private visible = true;
+  private contextLost = false;
+  private changing = false;
+  private pointerStart = new Vector2();
+  private resizeObserver?: ResizeObserver;
+  private intersection?: IntersectionObserver;
+
+  constructor(private readonly root: HTMLElement) {
+    this.stage = roomElement(root, 'stage');
+    this.renderHost = roomElement(root, 'render');
+    this.enter = roomElement(root, 'enter');
+    this.hint = roomElement(root, 'hint');
+    this.message = roomElement(root, 'message');
+    this.performance = roomElement(root, 'performance');
+    this.controls = roomElement(root, 'controls');
+    this.monitorActions = roomElement(root, 'monitor-actions');
+    this.skip = roomElement(root, 'skip');
+    this.objects = roomElement(root, 'objects');
+    this.panel = roomElement(root, 'panel');
+    this.monitor = new Monitor(roomElement(root, 'screen'), this.stage);
+  }
+
+  private state(value: string): void {
+    this.root.dataset.roomState = value;
+    this.stage.toggleAttribute('data-camera-active', value === 'ready');
+  }
+
+  private announce(text: string): void { roomElement(this.root, 'announcement').textContent = text; }
+
+  private progress: Progress = (label, value) => {
+    if (this.abort.signal.aborted) return;
+    const bar = roomElement<HTMLProgressElement>(this.root, 'progress');
+    roomElement(this.root, 'progress-label').textContent = label;
+    if (value === undefined) bar.removeAttribute('value');
+    else bar.value = value;
+  };
+
+  async start(): Promise<void> {
+    const { signal } = this.abort;
+    window.addEventListener('pagehide', () => this.exit(false), { signal });
+    this.progress('Loading the room index', 0.03);
+    this.manifest = await readManifest(signal);
+    signal.throwIfAborted();
+    this.camera = new RoomCamera(this.manifest, this.renderHost);
+    this.pipeline = new Pipeline(this.scene, this.camera.camera, this.renderHost);
+    this.tier = this.pipeline.detected;
+    this.settings = loadSettings(this.tier);
+    this.audio = new RoomAudio(this.settings.volume);
+    this.lighting = new Lighting(this.manifest.leds.color);
+    for (const [id, label] of Object.entries(interactionLabels)) this.labels.set(id as InteractionId, label);
+    for (const { id, label } of this.manifest.interactions) this.labels.set(id, label);
+    const line = this.highlight.material as LineBasicMaterial;
+    line.transparent = true;
+    line.opacity = 0.37;
+    this.highlight.visible = false;
+    this.scene.add(this.highlight);
+    this.wireContext();
+    await this.apply(this.settings, false, this.progress);
+    signal.throwIfAborted();
+    this.wireInterface();
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(this.stage);
+    this.intersection = new IntersectionObserver(([entry]) => {
+      this.visible = !!entry?.isIntersecting;
+      this.visibility();
+    });
+    this.intersection.observe(this.stage);
+    document.addEventListener('visibilitychange', () => this.visibility(), { signal });
+    roomElement(this.root, 'loading').hidden = true;
+    this.controls.hidden = false;
+    roomElement(this.root, 'instructions').hidden = false;
+    this.enter.hidden = true;
+    this.stage.scrollIntoView({ block: 'nearest' });
+
+    const intro = this.settings.motion && !this.isReduced;
+    const ready = () => {
+      this.skip.hidden = true;
+      this.state('ready');
+      this.announce('Room ready. Use Objects to explore.');
+      if (document.activeElement === document.body || document.activeElement === this.skip) {
+        roomElement(this.root, 'open-objects').focus({ preventScroll: true });
+      }
+    };
+    if (intro) {
+      this.state('intro');
+      this.skip.hidden = false;
+      this.camera.to(this.camera.pose('cam_overview'), 0);
+      this.camera.to(this.camera.pose('cam_hero'), 1.75, ready);
+      this.skip.focus({ preventScroll: true });
+    } else {
+      this.camera.to(this.camera.pose('cam_hero'), 0, ready);
+    }
+    this.resize();
+    this.pipeline.render(false);
+    this.visibility();
+  }
+
+  private get isReduced(): boolean { return this.reduced.matches || this.settings.reduced === 'on'; }
+
+  private async apply(settings: Settings, persist: boolean, progress: Progress = () => {}): Promise<void> {
+    const pipeline = this.pipeline!;
+    const camera = this.camera!;
+    const { signal } = this.abort;
+    const previous = this.settings;
+    const oldAssets = this.assets;
+    const needsAssets = !oldAssets || previous.lod !== settings.lod || previous.texture !== settings.texture ||
+      (previous.preset === 'low') !== (settings.preset === 'low');
+    let newAssets: RoomAssets | undefined;
+    this.changing = true;
+    try {
+      if (needsAssets) {
+        newAssets = await loadAssets(this.manifest, settings, this.lighting, pipeline.renderer.capabilities.maxTextureSize, signal, progress);
+      }
+      signal.throwIfAborted();
+      if (newAssets) {
+        if (this.monitor.open) this.closeMonitor();
+        oldAssets?.model.removeFromParent();
+        this.scene.add(newAssets.model);
+        camera.setModel(newAssets.model);
+      }
+      const assets = newAssets ?? oldAssets!;
+      const hidden = assets.detail(settings.detail);
+      this.highlight.visible = false;
+      if (newAssets || previous.reflections !== settings.reflections || previous.detail !== settings.detail) pipeline.capture(settings.reflections);
+      pipeline.configure(settings);
+      this.assets = assets;
+      this.settings = settings;
+      if (newAssets) {
+        oldAssets?.dispose();
+        this.updateObjects(assets);
+      }
+      this.audio?.volume(settings.volume);
+      roomElement<HTMLInputElement>(this.root, 'audio-volume').value = String(settings.volume);
+      camera.configure(this.isReduced, settings.motion, settings.sensitivity);
+      this.performance.hidden = !settings.overlay;
+      this.adaptive = new AdaptiveResolution();
+      this.resize();
+      for (const [name] of fields) this.attribute(name, settings[name]);
+      this.attribute('tier', settings.preset === 'auto' ? this.tier : settings.preset);
+      this.attribute('tex', assets.textureSize);
+      this.attribute('model', this.manifest.lods[settings.lod].file);
+      this.attribute('lighting-mode', assets.baked ? 'baked' : 'unbaked');
+      this.attribute('hidden-detail', hidden);
+      this.attribute('aa-active', settings.post === 'off' ? 'off' : settings.aa);
+      this.attribute('ao-active', settings.post === 'off' ? 'off' : settings.ao);
+      this.attribute('bloom-active', settings.post === 'off' ? 0 : settings.bloom);
+      this.attribute('reduced-active', this.isReduced);
+      const notices = [];
+      if (assets.degraded) notices.push('Some textures could not load. The room uses its available materials.');
+      if (this.pipeline?.detected === 'low') notices.push('This device may run best on LOW or in the classic portfolio.');
+      this.message.textContent = notices.join(' ');
+      if (persist) saveSettings(settings);
+    } catch (error) {
+      newAssets?.dispose();
+      if (oldAssets && !signal.aborted && !this.contextLost) {
+        this.scene.add(oldAssets.model);
+        camera.setModel(oldAssets.model);
+        oldAssets.detail(previous.detail);
+        pipeline.configure(previous);
+        pipeline.capture(previous.reflections);
+      }
+      throw error;
+    } finally {
+      this.changing = false;
+      this.windowStart = 0;
+    }
+  }
+
+  private attribute(key: string, value: string | number | boolean): void {
+    this.root.setAttribute(`data-room-${key}`, String(value));
+  }
+
+  private updateObjects(assets: RoomAssets): void {
+    this.hits.clear();
+    for (const [id, meshes] of assets.interactions) for (const mesh of meshes) this.hits.set(mesh, id);
+    const list = roomElement(this.root, 'object-list');
+    const ids = new Set([...coreObjects, ...assets.interactions.keys()]);
+    list.replaceChildren(...[...ids].map((id) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = this.label(id);
+      button.dataset.object = id;
+      item.append(button);
+      return item;
+    }));
+  }
+
+  private label(id: InteractionId): string { return this.labels.get(id) ?? interactionLabels[id]; }
+
+  private point(event: PointerEvent): InteractionId | undefined {
+    if (!this.assets || !this.camera) return;
+    const bounds = this.stage.getBoundingClientRect();
+    this.pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
+    this.ray.setFromCamera(this.pointer, this.camera.camera);
+    this.pickable.length = 0;
+    for (const mesh of this.assets.raycast) if (visibleInRoom(mesh)) this.pickable.push(mesh);
+    const first = this.ray.intersectObjects(this.pickable, false)[0];
+    return first ? this.hits.get(first.object as Mesh) : undefined;
+  }
+
+  private hover(id?: InteractionId): void {
+    this.stage.toggleAttribute('data-hit', !!id);
+    this.hint.hidden = !id;
+    this.highlight.visible = false;
+    if (!id || !this.assets) return;
+    this.hint.textContent = this.label(id);
+    this.highlight.box.makeEmpty();
+    for (const mesh of this.assets.interactions.get(id) ?? []) {
+      if (visibleInRoom(mesh)) this.highlight.box.expandByObject(mesh);
+    }
+    this.highlight.visible = !this.highlight.box.isEmpty();
+  }
+
+  private choose(id: InteractionId): void {
+    const camera = this.camera!;
+    this.hover();
+    this.announce(this.label(id));
+    if (id === 'monitor') {
+      const mesh = this.assets?.monitor;
+      const corners = mesh ? screenCorners(mesh) : undefined;
+      const [a, b, c, d] = corners ?? [];
+      const frame = a && b && d ? { width: a.distanceTo(b), height: a.distanceTo(d) } : undefined;
+      const pose = camera.pose('cam_monitor');
+      const target = a && c ? a.clone().lerp(c, 0.5).toArray() : pose.target;
+      this.state('focus');
+      camera.to({ ...pose, target }, 0.74, () => {
+        this.monitor.show(mesh, corners);
+        this.monitorActions.hidden = false;
+        roomElement(this.root, 'fullscreen').textContent = this.monitor.full ? 'Fit to monitor' : 'Open full screen';
+        this.state('monitor');
+        this.monitor.update(camera.camera, this.width, this.height);
+        roomElement(this.root, 'back').focus({ preventScroll: true });
+        this.announce('Portfolio monitor open. Escape returns to the room.');
+      }, frame);
+      return;
+    }
+    if (id === 'resume') {
+      roomElement<HTMLAnchorElement>(this.root, 'cv').click();
+      return;
+    }
+
+    const meshes = (this.assets?.interactions.get(id) ?? []).filter(visibleInRoom);
+    if (meshes.length) {
+      const pose = id === 'bookshelf' ? camera.pose('cam_shelf') : camera.target(meshes);
+      if (pose) camera.to(pose, 0.48);
+    }
+    if (id === 'remote' || id === 'headphones') {
+      roomElement<HTMLDialogElement>(this.root, id === 'remote' ? 'lighting' : 'audio').showModal();
+      return;
+    }
+    const content = this.root.querySelector(`[data-room-content="${id}"]`);
+    const title = roomElement(this.root, 'panel-title');
+    const body = roomElement(this.root, 'panel-body');
+    title.textContent = content?.querySelector('h2')?.textContent ?? this.label(id);
+    body.replaceChildren(...Array.from(content?.children ?? []).filter((child) => child.tagName !== 'H2').map((child) => child.cloneNode(true)));
+    if (!content) body.textContent = id === 'neon' ? 'The Crimson Architect' : 'HHT';
+    this.panel.showModal();
+  }
+
+  private closeMonitor(): void {
+    if (!this.monitor.open && this.root.dataset.roomState !== 'focus') return;
+    this.monitor.close();
+    this.monitorActions.hidden = true;
+    roomElement(this.root, 'fullscreen').textContent = 'Open full screen';
+    this.state('ready');
+    this.camera?.to(this.camera.pose('cam_hero'), 0.55);
+    roomElement(this.root, 'open-objects').focus({ preventScroll: true });
+    this.announce('Returned to the room.');
+  }
+
+  private wireInterface(): void {
+    const { signal } = this.abort;
+    const listen = { signal };
+    const state = () => this.root.dataset.roomState;
+    const button = (part: string, action: () => void) => roomElement(this.root, part).addEventListener('click', action, listen);
+    button('skip', () => this.camera?.finish());
+    button('exit', () => this.exit());
+    button('overview', () => {
+      this.closeMonitor();
+      this.camera?.to(this.camera.pose('cam_overview'), 0.6);
+      this.announce('Overview camera.');
+    });
+    button('back', () => this.closeMonitor());
+    button('fullscreen', () => {
+      this.monitor.fullscreen(!this.monitor.full);
+      roomElement(this.root, 'fullscreen').textContent = this.monitor.full ? 'Fit to monitor' : 'Open full screen';
+      this.monitor.update(this.camera!.camera, this.width, this.height);
+    });
+    button('open-objects', () => {
+      this.closeMonitor();
+      this.objects.showModal();
+    });
+    roomElement(this.root, 'object-list').addEventListener('click', (event) => {
+      const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-object]');
+      if (!target) return;
+      this.objects.close();
+      this.choose(target.dataset.object as InteractionId);
+    }, listen);
+    this.renderHost.addEventListener('pointerdown', (event) => {
+      this.pointerStart.set(event.clientX, event.clientY);
+      if (state() === 'intro') this.camera?.finish();
+    }, listen);
+    this.renderHost.addEventListener('pointerup', (event) => {
+      if (state() !== 'ready' || event.button !== 0 || this.pointerStart.distanceToSquared(this.pointer.set(event.clientX, event.clientY)) > 36) return;
+      const id = this.point(event);
+      if (id) this.choose(id);
+    }, listen);
+    this.renderHost.addEventListener('pointermove', (event) => {
+      if (state() === 'ready' && event.pointerType !== 'touch') this.hover(event.buttons ? undefined : this.point(event));
+    }, listen);
+    this.renderHost.addEventListener('pointerleave', () => this.hover(), listen);
+    window.addEventListener('message', (event) => {
+      if (this.monitor.receives(event)) this.closeMonitor();
+    }, listen);
+    window.addEventListener('keydown', (event) => {
+      if (this.root.querySelector('dialog[open]')) return;
+      if (state() === 'intro' && (event.code === 'Space' || event.key === 'Escape')) {
+        event.preventDefault();
+        this.camera?.finish();
+      } else if (event.key === 'Escape') {
+        this.closeMonitor();
+      }
+    }, listen);
+    this.reduced.addEventListener('change', () => {
+      this.camera?.configure(this.isReduced, this.settings.motion, this.settings.sensitivity);
+      this.attribute('reduced-active', this.isReduced);
+    }, listen);
+
+    const color = roomElement<HTMLSelectElement>(this.root, 'led');
+    const level = roomElement<HTMLInputElement>(this.root, 'led-level');
+    const ambient = roomElement<HTMLInputElement>(this.root, 'ambient');
+    const light = () => {
+      this.lighting.update(color.value, Number(level.value), Number(ambient.value));
+      if (this.assets) this.lighting.apply(this.assets);
+      if (this.scene.environment) this.scene.environmentIntensity = 0.5 * Math.max(Number(ambient.value), color.value === 'off' ? 0 : Number(level.value));
+      this.attribute('led', color.value);
+      this.attribute('led-level', level.value);
+      this.attribute('ambient', ambient.value);
+    };
+    for (const element of [color, level, ambient]) element.addEventListener('input', light, listen);
+    button('lights-off', () => {
+      color.value = 'off';
+      level.value = ambient.value = '0';
+      light();
+    });
+    light();
+    const volume = roomElement<HTMLInputElement>(this.root, 'audio-volume');
+    volume.addEventListener('input', () => {
+      this.settings = { ...this.settings, volume: Number(volume.value) as Settings['volume'] };
+      this.audio?.volume(this.settings.volume);
+      this.attribute('volume', this.settings.volume);
+      saveSettings(this.settings);
+    }, listen);
+    const audioButton = roomElement(this.root, 'audio-toggle');
+    const audioStatus = roomElement(this.root, 'audio-status');
+    audioButton.addEventListener('click', () => {
+      void this.audio?.toggle().then(() => {
+        const playing = this.audio?.playing ?? false;
+        audioButton.setAttribute('aria-pressed', String(playing));
+        audioStatus.textContent = playing ? 'Playing' : 'Off';
+        this.attribute('audio-playing', playing);
+      }).catch(() => { audioStatus.textContent = 'Audio is unavailable in this browser.'; });
+    }, listen);
+    this.attribute('audio-playing', false);
+    new SettingsForm(this.root, signal, () => this.settings, () => this.tier, async (settings, detect) => {
+      if (detect) {
+        this.tier = this.pipeline!.detected;
+        settings = presetSettings('auto', this.tier, settings);
+      }
+      await this.apply(settings, true);
+    });
+  }
+
+  private resize(): void {
+    if (!this.pipeline || !this.camera) return;
+    this.width = Math.max(1, this.stage.clientWidth);
+    this.height = Math.max(1, this.stage.clientHeight);
+    this.camera.size(this.width, this.height);
+    const ratio = this.pipeline.ratio(this.settings.resolution, this.settings.adaptive ? this.adaptive.scale : 1);
+    this.pipeline.resize(this.width, this.height, ratio);
+    this.attribute('pr', ratio.toFixed(2));
+    this.monitor.update(this.camera.camera, this.width, this.height);
+  }
+
+  private visibility(): void {
+    const paused = !this.visible || document.hidden || this.contextLost || this.abort.signal.aborted;
+    this.camera?.pause(paused);
+    if (paused) {
+      cancelAnimationFrame(this.raf);
+      this.raf = this.windowStart = this.lastDraw = 0;
+      return;
+    }
+    if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private frame = (now: number): void => {
+    this.raf = requestAnimationFrame(this.frame);
+    const { fps, overlay, adaptive, preset } = this.settings;
+    if (fps && now - this.lastDraw < 1000 / fps - 1.5) return;
+    if (!this.windowStart) {
+      this.windowStart = now;
+      this.frames = 0;
+    }
+    this.lastDraw = now;
+    this.frames += 1;
+    this.camera?.update();
+    if (!this.monitor.full) this.pipeline?.render(this.monitor.open);
+    const elapsed = now - this.windowStart;
+    if (elapsed < 1200 || !this.pipeline) return;
+    const ms = elapsed / this.frames;
+    const info = this.pipeline.renderer.info;
+    if (overlay) {
+      this.performance.textContent = `${(1000 / ms).toFixed(0)} fps · ${ms.toFixed(1)} ms\n${info.render.calls} draws · ${info.render.triangles.toLocaleString()} tris\n${info.memory.textures} textures · ${info.memory.geometries} geometries\nDPR ${this.root.dataset.roomPr} · ${(preset === 'auto' ? `AUTO / ${this.tier}` : preset).toUpperCase()}`;
+    }
+    this.windowStart = 0;
+    if (!adaptive || this.changing || this.root.dataset.roomState !== 'ready' || this.root.querySelector('dialog[open]')) return;
+    const scale = this.adaptive.scale;
+    const decision = this.adaptive.sample(ms, fps);
+    if (scale !== this.adaptive.scale) this.resize();
+    if (decision !== 'down' || preset !== 'auto' || this.tier === 'low') return;
+    const lower = tiers[tiers.indexOf(this.tier) - 1];
+    if (lower) {
+      this.tier = lower;
+      void this.apply(presetSettings('auto', lower, this.settings), false).catch(() => {
+        if (!this.abort.signal.aborted) this.announce('Automatic quality adjustment could not load.');
+      });
+    }
+  };
+
+  private wireContext(): void {
+    const { signal } = this.abort;
+    const canvas = this.pipeline!.renderer.domElement;
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      this.contextLost = true;
+      this.closeMonitor();
+      this.state('context-lost');
+      this.visibility();
+      this.message.textContent = 'The graphics context was interrupted. Exit 3D to retry, or use the classic portfolio.';
+    }, { signal });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      this.exit(false);
+      this.enter.click();
+    }, { signal, once: true });
+  }
+
+  exit(focus = true): void {
+    if (this.abort.signal.aborted) return;
+    this.abort.abort();
+    cancelAnimationFrame(this.raf);
+    this.resizeObserver?.disconnect();
+    this.intersection?.disconnect();
+    this.monitor.dispose();
+    this.audio?.dispose();
+    this.camera?.dispose();
+    this.assets?.dispose();
+    this.pipeline?.dispose();
+    this.highlight.dispose();
+    for (const dialog of this.root.querySelectorAll('dialog[open]')) (dialog as HTMLDialogElement).close();
+    for (const part of ['controls', 'instructions', 'monitor-actions', 'hint', 'skip', 'performance', 'loading']) {
+      roomElement(this.root, part).hidden = true;
+    }
+    roomElement(this.root, 'fullscreen').textContent = 'Open full screen';
+    this.stage.removeAttribute('data-hit');
+    this.state('idle');
+    this.message.textContent = '';
+    this.enter.hidden = false;
+    this.enter.disabled = false;
+    if (focus) this.enter.focus();
+  }
+}
+
+export async function startRoom(root: HTMLElement): Promise<void> {
+  const session = new RoomSession(root);
+  try {
+    await session.start();
+  } catch (error) {
+    session.exit(false);
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    if (error instanceof Error && /\b(WebGL|Try again)\b/.test(error.message)) throw error;
+    throw new Error('The room could not start. Try again or use the classic portfolio.', { cause: error });
+  }
+}

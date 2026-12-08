@@ -1,0 +1,62 @@
+---
+import { fields } from '@/lib/room/settings';
+---
+
+<dialog class="room-dialog" data-room-objects aria-labelledby="room-objects-title">
+  <h2 id="room-objects-title">Objects</h2>
+  <ul data-room-object-list></ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog class="room-dialog" data-room-panel aria-labelledby="room-panel-title">
+  <h2 id="room-panel-title" data-room-panel-title></h2>
+  <div data-room-panel-body></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog class="room-dialog" data-room-lighting aria-labelledby="room-lighting-title">
+  <h2 id="room-lighting-title">Lighting</h2>
+  <label>LED colour
+    <select data-room-led>
+      <option value="crimson">Crimson</option>
+      <option value="#6ba5ff">Blue</option>
+      <option value="#eea450">Amber</option>
+      <option value="#e9edff">White</option>
+      <option value="off">Off</option>
+    </select>
+  </label>
+  <label>LED brightness <input data-room-led-level type="range" min="0" max="1" step="0.05" value="1" /></label>
+  <label>Warm and ambient light <input data-room-ambient type="range" min="0" max="1" step="0.05" value="1" /></label>
+  <button type="button" data-room-lights-off>All lights off</button>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog class="room-dialog" data-room-audio aria-labelledby="room-audio-title">
+  <h2 id="room-audio-title">Ambient audio</h2>
+  <label>Volume <input data-room-audio-volume type="range" min="0" max="1" step="0.25" value="0.25" /></label>
+  <button type="button" data-room-audio-toggle aria-pressed="false">Ambient audio</button>
+  <p data-room-audio-status aria-live="polite">Off</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog class="room-dialog room-dialog--settings" data-room-settings aria-labelledby="room-settings-title">
+  <h2 id="room-settings-title">Graphics settings</h2>
+  <form data-room-settings-form>
+    <div class="room-settings-grid">
+      {fields.map(([key, label, values, labels]) => (
+        <label>{label}
+          <select name={key}>
+            {values.map((value, index) => <option value={String(value)}>{labels[index]}</option>)}
+          </select>
+        </label>
+      ))}
+    </div>
+    <p data-room-settings-status aria-live="polite"></p>
+    <div class="room-actions">
+      <button type="submit">Apply</button>
+      <button type="button" data-room-reset-settings>Reset</button>
+      <button type="button" data-room-detect>Auto-detect</button>
+      <button type="button" data-room-close-settings>Close</button>
+    </div>
+  </form>
+</dialog>

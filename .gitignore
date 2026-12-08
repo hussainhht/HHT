@@ -29,3 +29,4 @@ Thumbs.db
 3d-source/renders/scratch/
 __pycache__/
 *.pyc
+/public/draco/draco_*
