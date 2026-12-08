@@ -50,6 +50,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   } finally {
     await page.keyboard.up('KeyW');
   }
+  await expect(room.locator('[data-room-hint]')).toHaveText('E · Portfolio monitor');
   await page.screenshot({ path: info.outputPath('walk-monitor-aim.png') });
   await page.keyboard.press('KeyE');
   await expect.poll(() => pointerLocked(page)).toBe(false);

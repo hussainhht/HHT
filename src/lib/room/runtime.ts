@@ -343,6 +343,10 @@ class RoomSession {
 
   private walkState(state: FirstPersonController['state']): void {
     if (this.abort.signal.aborted) return;
+    if (state === 'active' && (this.root.dataset.roomState !== 'ready' || this.root.querySelector('dialog[open]') || document.hidden)) {
+      this.walk?.stop();
+      return;
+    }
     const wasWalking = this.walking;
     this.walking = state === 'active';
     this.attribute('walk', state);
@@ -458,6 +462,7 @@ class RoomSession {
     button('skip', () => this.camera?.finish());
     button('exit', () => this.exit());
     button('overview', () => {
+      this.leaveWalk();
       this.closeMonitor();
       this.walk?.resetView();
       this.camera?.to(this.camera.pose('cam_hero'), 0.6);
@@ -472,6 +477,7 @@ class RoomSession {
     const fullscreenRoom = roomElement<HTMLButtonElement>(this.root, 'fullscreen-room');
     fullscreenRoom.hidden = !document.fullscreenEnabled || !this.root.requestFullscreen;
     button('fullscreen-room', () => {
+      this.leaveWalk();
       const request = document.fullscreenElement === this.root ? document.exitFullscreen() : this.root.requestFullscreen();
       void request.catch(() => this.announce('Fullscreen is unavailable in this browser.'));
     });
@@ -480,9 +486,11 @@ class RoomSession {
       this.resize();
     }, listen);
     button('open-objects', () => {
+      this.leaveWalk();
       this.closeMonitor();
       this.objects.showModal();
     });
+    button('open-settings', () => this.leaveWalk());
     roomElement(this.root, 'object-list').addEventListener('click', (event) => {
       const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-object]');
       if (!target) return;
