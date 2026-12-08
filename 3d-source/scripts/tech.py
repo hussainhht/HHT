@@ -132,7 +132,7 @@ def build_materials():
     M_["leather"] = cells(P("tech_leather", "#131215", rough=0.4, spec=0.45), 520, 0.55, 0.0007)
     M_["cloth"] = weave(P("tech_deskmat_cloth", "#101014", rough=0.88, spec=0.22), 0.0016, 0.5, 0.0004)
     M_["stitch"] = weave(P("tech_deskmat_stitch", "#1a1a1f", rough=0.7, spec=0.3), 0.0022, 0.8, 0.0008)
-    M_["tone"] = P("tech_mono_tone", "#36363d", rough=0.34, spec=0.5)
+    M_["tone"] = P("tech_mono_tone", "#1b1b21", rough=0.68, spec=0.2)
     M_["coaster"] = grain(P("tech_coaster_leather", "#0b0b0d", rough=0.78, spec=0.18), 500, 0.35)
     M_["mono_silver"] = P("tech_mono_silver", "#8f9096", rough=0.35, metal=0.6)
     M_["mono_red"] = P("tech_mono_red", "#8e1420", rough=0.4)
