@@ -1,0 +1,165 @@
+.room {
+  --room-panel: #151518;
+  --room-line: #55555f;
+  --room-text: #f5f5f5;
+  padding-block: clamp(2rem, 6vw, 5.5rem);
+}
+
+.room-intro {
+  display: grid;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.room-intro h1 {
+  font-size: clamp(2.8rem, 8vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.room-intro h1 span { color: #fb7478; }
+.room-intro p { max-width: 60ch; }
+
+.room-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--room-line);
+  background: #0c0a0d;
+}
+
+.room-poster, .room-render, .room-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.room-poster { object-fit: cover; }
+.room-poster--drawn {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgb(185 28 28 / 28%) 0 2px, transparent 2px 100%), radial-gradient(120% 90% at 70% 0%, rgb(185 28 28 / 24%), transparent 60%), #0b0b0d;
+  color: #a1a1aa;
+  font: 600 clamp(2rem, 8vw, 5rem) / 1 var(--font-mono, monospace);
+  letter-spacing: 0.3em;
+}
+.room:is([data-room-state="ready"], [data-room-state="intro"], [data-room-state="focus"], [data-room-state="monitor"]) .room-poster { visibility: hidden; }
+.room-stage[data-camera-active] .room-render { cursor: grab; touch-action: none; }
+.room-stage[data-camera-active] .room-render:active { cursor: grabbing; }
+.room-stage[data-hit] .room-render { cursor: pointer; }
+.room[data-room-state="monitor"] .room-render, .room-screen { pointer-events: none; }
+.room-render canvas { display: block; }
+
+.room-screen iframe {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  border: 0;
+  background: #0b0b0d;
+  pointer-events: auto;
+}
+
+.room-screen[data-fullscreen] { position: fixed; z-index: 1000; background: #0b0b0d; }
+.room-screen[data-fullscreen] iframe { inset: 3.8rem 0 0; width: 100% !important; height: calc(100% - 3.8rem) !important; transform: none !important; }
+/* The stage's stacking context would trap the overlay under the site header. */
+.room-stage[data-fullscreen] { isolation: auto; overflow: visible; }
+.room-stage[data-fullscreen] .room-monitor-actions { position: fixed; inset: 0 0 auto; z-index: 1001; }
+body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
+
+.room-loading, .room-hint, .room-performance, .room-monitor-actions, .room-skip {
+  position: absolute;
+  margin: 0;
+}
+
+.room-loading, .room-hint, .room-performance, .room-monitor-actions {
+  background: #151518;
+  color: var(--room-text);
+  border: 1px solid var(--room-line);
+  padding: 0.5rem 0.75rem;
+}
+
+.room-loading { inset: auto 1rem 1rem; }
+.room-loading { z-index: 1; }
+.room-loading progress { width: 100%; accent-color: #ef4444; }
+.room-skip { z-index: 1; }
+.room-hint, .room-skip { inset: auto auto 0.75rem 0.75rem; }
+.room-monitor-actions { inset: auto 0 0; z-index: 1; justify-content: center; }
+.room-render:focus-visible { outline: 2px solid #fb7478; outline-offset: -4px; z-index: 1; }
+.room-performance {
+  inset: 0.5rem 0.5rem auto auto;
+  font: 0.75rem/1.5 var(--font-mono, monospace);
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.room [hidden] { display: none !important; }
+.room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.room-controls { margin-block: 0.75rem; }
+.room-message, .room-instructions { color: #ceccd2; }
+.room-message:empty { margin: 0; }
+
+.room-experience button, .room-dialog select {
+  min-height: 2.65rem;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--room-line);
+  border-radius: 0.25rem;
+  background: var(--room-panel);
+  color: var(--room-text);
+  font: inherit;
+}
+
+.room-experience button:hover { border-color: #fb7478; }
+.room-experience button:disabled { opacity: 0.65; cursor: wait; }
+.room-experience button[aria-pressed="true"] { border-color: #fb7478; }
+
+.room-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+
+.room-content section {
+  padding: 1.15rem;
+  border: 1px solid var(--room-line);
+  background: var(--room-panel);
+}
+
+.room-content h2, .room-dialog h2 { margin-block-end: 0.75rem; }
+.room-content h3, .room-dialog h3 { font-size: 1rem; }
+.room-content a, .room-dialog a, .room-intro p a { color: #ffa2a4; text-decoration: underline; }
+.room-content ul, .room-dialog ul { padding-inline-start: 1.25rem; list-style: disc; }
+.room-content li + li, .room-dialog li + li { margin-block-start: 0.25rem; }
+.room-content section > * + *, .room-dialog [data-room-panel-body] > * + * { margin-block-start: 0.75rem; }
+
+.room-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(34rem, calc(100% - 1.5rem));
+  max-height: 85dvh;
+  margin: auto;
+  padding: 1.2rem;
+  overflow: auto;
+  color: var(--room-text);
+  background: var(--room-panel);
+  border: 1px solid var(--room-line);
+  border-radius: 0.4rem;
+}
+
+.room-dialog::backdrop { background: rgb(8 8 10 / 78%); }
+.room-dialog form[method="dialog"] { margin-block-start: 1rem; }
+.room-dialog label { display: grid; gap: 0.35rem; margin-block-end: 0.85rem; }
+.room-dialog input[type="range"] { width: 100%; accent-color: #ef4444; }
+.room-dialog--settings { width: min(47rem, calc(100% - 1.5rem)); }
+.room-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 0.8rem; }
+.room-dialog [data-room-object-list] { padding: 0; list-style: none; }
+.room-dialog [data-room-object-list] button { width: 100%; text-align: start; }
+
+@media (max-width: 44rem) {
+  .room-stage { aspect-ratio: 6 / 7; }
+  .room-monitor-actions { padding-inline: 0.25rem; }
+}

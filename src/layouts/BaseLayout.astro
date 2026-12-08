@@ -110,6 +110,25 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <script is:inline>
+      if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') {
+        document.documentElement.dataset.embed = '';
+        if (window.self !== window.top) {
+          window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') window.parent.postMessage('hht:room-escape', location.origin);
+          });
+          // Other sites refuse to be framed, so their links leave the room monitor in a new tab.
+          document.addEventListener('click', (event) => {
+            const link = event.target instanceof Element && event.target.closest('a[href]');
+            if (link && new URL(link.href, location.href).origin !== location.origin) {
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            }
+          }, true);
+        }
+      }
+    </script>
+
+    <script is:inline>
       // Motion-ready flag before first paint. Reveals start hidden only when JS runs and motion
       // is allowed; a failsafe shows everything if the motion module never initialises.
       (function () {
@@ -145,6 +164,10 @@ const jsonLd = {
 </html>
 
 <style is:global>
+  html[data-embed] [data-room-entry] {
+    display: none !important;
+  }
+
   /* Blueprint grid — 1px lines every 8rem at ~3% alpha, fading out downward and at the edges. */
   .blueprint {
     position: absolute;

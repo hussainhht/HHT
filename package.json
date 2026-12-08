@@ -8,8 +8,11 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "predev": "node scripts/copy-room-draco.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/copy-room-draco.mjs",
     "build": "astro build",
+    "prebuild:subpath": "node scripts/copy-room-draco.mjs",
     "build:subpath": "node scripts/build-subpath.mjs",
     "preview": "astro preview",
     "check": "astro check",

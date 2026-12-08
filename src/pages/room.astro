@@ -1,0 +1,99 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import PortfolioSections from '@/components/room/PortfolioSections.astro';
+import RoomDialogs from '@/components/room/RoomDialogs.astro';
+import { withBase } from '@/lib/url';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import '@/components/room/room.css';
+
+const description = 'Explore Hussain Ali Hassan’s workspace in 3D and open his full-stack developer portfolio on the room’s monitor.';
+// The poster ships with the room assets. Until it exists, a drawn placeholder stands in.
+const posterPath = '/previews/room/poster-1280.webp';
+const hasPoster = existsSync(join(process.cwd(), 'public', posterPath));
+const poster = hasPoster ? withBase(posterPath) : undefined;
+---
+
+<BaseLayout title="The Crimson Room" description={description} compactFooter
+  {...hasPoster ? { image: posterPath, imageAlt: 'Blender preview of the Crimson Room workspace' } : {}}>
+  <div class="room container" data-room data-room-state="idle">
+    <header class="room-intro">
+      <h1>The Crimson <span class="serif">Room</span></h1>
+      <p>{description}</p>
+      <div class="room-actions">
+        <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
+        <Button href="/" variant="secondary">View Classic Portfolio</Button>
+      </div>
+      <noscript><p>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p></noscript>
+      <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
+    </header>
+
+    <section class="room-experience" aria-label="3D room" data-room-experience>
+      <div class="room-stage" data-room-stage>
+        {poster
+          ? <img class="room-poster" src={poster} width="1280" height="720" alt="Blender preview of the Crimson Room" />
+          : <div class="room-poster room-poster--drawn" aria-hidden="true"><span>HHT</span></div>}
+        <div class="room-monitor-actions room-actions" data-room-monitor-actions hidden>
+          <button type="button" data-room-back>Back to room</button>
+          <button type="button" data-room-fullscreen>Open full screen</button>
+        </div>
+        <div class="room-screen" data-room-screen hidden></div>
+        <div class="room-render" data-room-render></div>
+        <div class="room-loading" data-room-loading hidden>
+          <p data-room-progress-label>Preparing the room</p>
+          <progress data-room-progress aria-label="Room loading progress"></progress>
+        </div>
+        <p class="room-hint" data-room-hint hidden aria-hidden="true"></p>
+        <button class="room-skip" type="button" data-room-skip hidden>Skip intro</button>
+        <p class="room-performance" data-room-performance hidden></p>
+      </div>
+      <div class="room-controls room-actions" data-room-controls hidden>
+        <button type="button" data-room-open-objects>Objects</button>
+        <button type="button" data-room-overview>Reset view</button>
+        <button type="button" data-room-open-settings>Graphics settings</button>
+        <button type="button" data-room-exit>Exit 3D</button>
+      </div>
+      <p class="room-instructions" data-room-instructions hidden>Drag to look around, and scroll or pinch to zoom. Use Objects to explore with the keyboard.</p>
+      <p class="room-message" role="status" data-room-message></p>
+      <p class="visually-hidden" aria-live="polite" data-room-announcement></p>
+      <RoomDialogs />
+    </section>
+
+    <PortfolioSections />
+  </div>
+</BaseLayout>
+
+<script>
+  import { hasWebGL } from '@/lib/three/webgl';
+
+  const room = document.querySelector<HTMLElement>('[data-room]');
+  const enter = room?.querySelector<HTMLButtonElement>('[data-room-enter]');
+  const framed = room?.querySelector<HTMLElement>('[data-room-framed]');
+  if (room && enter) {
+    if (window.self !== window.top || document.documentElement.hasAttribute('data-embed')) {
+      if (framed) framed.hidden = false;
+    } else {
+      enter.hidden = false;
+      enter.addEventListener('click', async () => {
+        const loading = room.querySelector<HTMLElement>('[data-room-loading]')!;
+        const message = room.querySelector<HTMLElement>('[data-room-message]')!;
+        enter.disabled = true;
+        room.dataset.roomState = 'loading';
+        loading.hidden = false;
+        message.textContent = 'Preparing the room…';
+        try {
+          if (!hasWebGL()) throw new Error('WebGL is unavailable. The classic portfolio and links below are available.');
+          const { startRoom } = await import('@/lib/room/runtime');
+          await startRoom(room);
+        } catch (error) {
+          loading.hidden = true;
+          room.dataset.roomState = 'fallback';
+          enter.disabled = false;
+          enter.querySelector('.btn__label')!.textContent = 'Retry 3D Experience';
+          message.textContent = error instanceof Error ? error.message : '3D could not start. Try again or use the classic portfolio.';
+        }
+      });
+    }
+  }
+</script>
