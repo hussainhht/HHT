@@ -1,0 +1,590 @@
+{
+  "base": "http://localhost:4580/",
+  "chromium": "C:\\Users\\hanwd\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe",
+  "rows": [
+    {
+      "route": "/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 71,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1584,
+      "fcpMs": 1584,
+      "tbtMs": 1565,
+      "cls": 0,
+      "speedIndexMs": 4214,
+      "transferKB": 313,
+      "failing": [
+        "speed-index",
+        "total-blocking-time",
+        "max-potential-fid",
+        "interactive",
+        "mainthread-work-breakdown",
+        "bootup-time",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "image-delivery-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:35:38.697Z"
+    },
+    {
+      "route": "/work/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 84,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2931,
+      "fcpMs": 1206,
+      "tbtMs": 431,
+      "cls": 0,
+      "speedIndexMs": 1763,
+      "transferKB": 279,
+      "failing": [
+        "largest-contentful-paint",
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "lcp-discovery-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:36:14.818Z"
+    },
+    {
+      "route": "/about/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 80,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2341,
+      "fcpMs": 779,
+      "tbtMs": 718,
+      "cls": 0,
+      "speedIndexMs": 1540,
+      "transferKB": 224,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:36:35.927Z"
+    },
+    {
+      "route": "/achievements/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 88,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 773,
+      "fcpMs": 773,
+      "tbtMs": 490,
+      "cls": 0,
+      "speedIndexMs": 2444,
+      "transferKB": 218,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:36:50.320Z"
+    },
+    {
+      "route": "/contact/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 88,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 770,
+      "fcpMs": 770,
+      "tbtMs": 492,
+      "cls": 0.015,
+      "speedIndexMs": 1226,
+      "transferKB": 217,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:37:06.958Z"
+    },
+    {
+      "route": "/playground/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 93,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 802,
+      "fcpMs": 802,
+      "tbtMs": 307,
+      "cls": 0,
+      "speedIndexMs": 1121,
+      "transferKB": 218,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:37:20.056Z"
+    },
+    {
+      "route": "/work/spatial-network/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 69,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1553,
+      "fcpMs": 1553,
+      "tbtMs": 6193,
+      "cls": 0,
+      "speedIndexMs": 1858,
+      "transferKB": 426,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "interactive",
+        "mainthread-work-breakdown",
+        "bootup-time",
+        "valid-source-maps",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:37:32.085Z"
+    },
+    {
+      "route": "/work/grid-dominion/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 95,
+        "accessibility": 97,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1562,
+      "fcpMs": 1562,
+      "tbtMs": 242,
+      "cls": 0,
+      "speedIndexMs": 1734,
+      "transferKB": 290,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "color-contrast",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:37:57.259Z"
+    },
+    {
+      "route": "/work/guidely/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 98,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1567,
+      "fcpMs": 1567,
+      "tbtMs": 138,
+      "cls": 0,
+      "speedIndexMs": 1567,
+      "transferKB": 297,
+      "failing": [
+        "mainthread-work-breakdown",
+        "unused-css-rules",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:38:12.396Z"
+    },
+    {
+      "route": "/work/null-pointer-forum/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 87,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1586,
+      "fcpMs": 1586,
+      "tbtMs": 484,
+      "cls": 0,
+      "speedIndexMs": 2111,
+      "transferKB": 290,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:38:26.082Z"
+    },
+    {
+      "route": "/work/devil-patrick/",
+      "formFactor": "mobile",
+      "scores": {
+        "performance": 86,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2982,
+      "fcpMs": 1599,
+      "tbtMs": 348,
+      "cls": 0,
+      "speedIndexMs": 1748,
+      "transferKB": 293,
+      "failing": [
+        "largest-contentful-paint",
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "unused-css-rules",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:38:43.527Z"
+    },
+    {
+      "route": "/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 733,
+      "fcpMs": 423,
+      "tbtMs": 104,
+      "cls": 0.042,
+      "speedIndexMs": 835,
+      "transferKB": 313,
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "image-delivery-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:38:56.639Z"
+    },
+    {
+      "route": "/work/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 94,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 658,
+      "fcpMs": 351,
+      "tbtMs": 0,
+      "cls": 0.147,
+      "speedIndexMs": 567,
+      "transferKB": 322,
+      "failing": [
+        "cumulative-layout-shift",
+        "layout-shifts",
+        "unused-javascript",
+        "cls-culprits-insight",
+        "image-delivery-insight",
+        "lcp-discovery-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:39:15.023Z"
+    },
+    {
+      "route": "/about/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 654,
+      "fcpMs": 412,
+      "tbtMs": 13,
+      "cls": 0,
+      "speedIndexMs": 644,
+      "transferKB": 224,
+      "failing": [
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:39:28.970Z"
+    },
+    {
+      "route": "/achievements/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 287,
+      "fcpMs": 287,
+      "tbtMs": 5,
+      "cls": 0,
+      "speedIndexMs": 537,
+      "transferKB": 218,
+      "failing": [
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:39:43.954Z"
+    },
+    {
+      "route": "/contact/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 267,
+      "fcpMs": 267,
+      "tbtMs": 0,
+      "cls": 0.005,
+      "speedIndexMs": 414,
+      "transferKB": 217,
+      "failing": [
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:39:57.416Z"
+    },
+    {
+      "route": "/playground/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 272,
+      "fcpMs": 272,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 427,
+      "transferKB": 218,
+      "failing": [
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:40:08.357Z"
+    },
+    {
+      "route": "/work/spatial-network/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 89,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 427,
+      "fcpMs": 427,
+      "tbtMs": 284,
+      "cls": 0,
+      "speedIndexMs": 764,
+      "transferKB": 426,
+      "failing": [
+        "total-blocking-time",
+        "max-potential-fid",
+        "mainthread-work-breakdown",
+        "valid-source-maps",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:40:19.985Z"
+    },
+    {
+      "route": "/work/grid-dominion/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 97,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 723,
+      "fcpMs": 473,
+      "tbtMs": 47,
+      "cls": 0,
+      "speedIndexMs": 801,
+      "transferKB": 290,
+      "failing": [
+        "max-potential-fid",
+        "color-contrast",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:40:46.693Z"
+    },
+    {
+      "route": "/work/guidely/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 419,
+      "fcpMs": 419,
+      "tbtMs": 0,
+      "cls": 0.014,
+      "speedIndexMs": 530,
+      "transferKB": 297,
+      "failing": [
+        "unused-css-rules",
+        "unused-javascript",
+        "forced-reflow-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:41:03.454Z"
+    },
+    {
+      "route": "/work/null-pointer-forum/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 428,
+      "fcpMs": 428,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 659,
+      "transferKB": 290,
+      "failing": [
+        "max-potential-fid",
+        "unused-css-rules",
+        "unused-javascript",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:41:18.808Z"
+    },
+    {
+      "route": "/work/devil-patrick/",
+      "formFactor": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 775,
+      "fcpMs": 445,
+      "tbtMs": 0,
+      "cls": 0,
+      "speedIndexMs": 656,
+      "transferKB": 303,
+      "failing": [
+        "max-potential-fid",
+        "unused-css-rules",
+        "image-delivery-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ],
+      "lighthouseVersion": "13.6.0",
+      "fetchTime": "2026-12-07T09:41:34.053Z"
+    }
+  ]
+}
