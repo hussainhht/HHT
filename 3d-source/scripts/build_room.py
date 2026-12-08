@@ -44,6 +44,8 @@ def parse():
     p.add_argument("--stats")
     p.add_argument("--glb")
     p.add_argument("--keep-going", action="store_true")
+    p.add_argument("--view", default="Khronos PBR Neutral", help="view transform (matches three NeutralToneMapping)")
+    p.add_argument("--exposure", type=float, default=-0.5)
     return p.parse_args(argv)
 
 
@@ -78,11 +80,16 @@ def setup_render(args):
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = "PNG"
-    sc.view_settings.view_transform = "AgX"
     try:
-        sc.view_settings.look = "AgX - Punchy"
+        sc.view_settings.view_transform = args.view
     except TypeError:
-        pass
+        sc.view_settings.view_transform = "AgX"
+    if sc.view_settings.view_transform == "AgX":
+        try:
+            sc.view_settings.look = "AgX - Punchy"
+        except TypeError:
+            pass
+    sc.view_settings.exposure = args.exposure
     if args.device.upper() != "CPU":
         prefs = bpy.context.preferences.addons["cycles"].preferences
         prefs.compute_device_type = args.device.upper()

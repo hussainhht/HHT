@@ -57,10 +57,10 @@ def build(ctx):
     up = (0, 0, 0)  # area lights emit along local -Z; rotate pi on X to face up
     face_up = (math.pi, 0, 0)
     # ceiling cove (four runs) – the main crimson wash on the ceiling and upper walls
-    area("light_cove_back", coll, (W / 2, D - 0.05, cz), face_up, (W - 0.2, 0.03), CRIMSON, 55, "led")
-    area("light_cove_front", coll, (W / 2, 0.05, cz), face_up, (W - 0.2, 0.03), CRIMSON, 35, "led")
-    area("light_cove_left", coll, (0.05, D / 2, cz), face_up, (0.03, D - 0.2), CRIMSON, 40, "led")
-    area("light_cove_right", coll, (W - 0.05, D / 2, cz), face_up, (0.03, D - 0.2), CRIMSON, 45, "led")
+    area("light_cove_back", coll, (W / 2, D - 0.05, cz), face_up, (W - 0.2, 0.03), CRIMSON, 45, "led")
+    area("light_cove_front", coll, (W / 2, 0.05, cz), face_up, (W - 0.2, 0.03), CRIMSON, 18, "led")
+    area("light_cove_left", coll, (0.05, D / 2, cz), face_up, (0.03, D - 0.2), CRIMSON, 30, "led")
+    area("light_cove_right", coll, (W - 0.05, D / 2, cz), face_up, (0.03, D - 0.2), CRIMSON, 22, "led")
     # visible LED strip meshes inside the cove
     for nm, size, loc in (
         ("b", (W - 0.2, 0.012, 0.004), (W / 2, D - 0.045, cz - 0.004)),
@@ -72,7 +72,7 @@ def build(ctx):
         C.finish(o, asset="led_cove", bake_group="shell", lod=False, emissive=True, smooth=None)
 
     # desk back-wash: strip behind the desk, washing the back wall upward (the hero red wall)
-    area("light_desk_wash", coll, (2.72, D - 0.03, C.DESK_Z + 0.01), (math.radians(165), 0, 0), (1.5, 0.02), CRIMSON, 90, "led")
+    area("light_desk_wash", coll, (2.72, D - 0.03, C.DESK_Z + 0.01), (math.radians(165), 0, 0), (1.5, 0.02), CRIMSON, 110, "led")
     strip = C.box("light_desk_strip", (1.5, 0.008, 0.008), (2.72, D - 0.012, C.DESK_Z - 0.01), coll, mat=led_mat)
     C.finish(strip, asset="led_desk", bake_group="desk", lod=False, emissive=True, smooth=None)
     # under-desk glow onto floor
@@ -82,11 +82,15 @@ def build(ctx):
     area("light_shelf_edge", coll, (1.82, 3.12, 1.0), (0, math.radians(-90), 0), (0.02, 1.8), CRIMSON, 12, "led")
 
     # cool moonlight through the window + faint city bounce
-    area("light_moon", coll, (-0.35, 1.55, 1.7), (0, math.radians(-70), 0), (1.1, 1.1), "#9fb4ff", 30, "moon")
+    moon = area("light_moon", coll, (-0.35, 1.55, 1.7), (0, math.radians(-70), 0), (1.1, 1.1), "#9fb4ff", 30, "moon")
+    # the city plane must stay visible through the glass: hide the light emitter itself
+    moon.visible_camera = False
+    moon.visible_glossy = False
+    moon.visible_transmission = False
     # warm practical: small lamp on the window sill
     point("light_sill_lamp", coll, (0.14, 1.05, 1.05), "#ffb36b", 6, "warm", radius=0.04)
     # neutral faint fill from camera side so blacks/whites keep separation (not crimson)
-    area("light_fill", coll, (1.6, 0.3, 2.2), (math.radians(60), 0, 0), (1.2, 0.8), "#c8ccd6", 8, "warm")
+    area("light_fill", coll, (1.6, 0.3, 2.2), (math.radians(60), 0, 0), (1.2, 0.8), "#c8ccd6", 3.5, "warm")
     # monitor + laptop screen glow (cool white UI)
     area("light_monitor_glow", coll, (3.0, 3.20, 1.18), (math.radians(-90), 0, 0), (0.6, 0.35), "#dfe6ff", 6, "screen", spread=120)
     area("light_laptop_glow", coll, (2.36, 3.02, 0.90), (math.radians(-70), 0, math.radians(-8)), (0.28, 0.18), "#dfe6ff", 1.5, "screen", spread=120)

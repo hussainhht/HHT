@@ -216,8 +216,16 @@ def apply_modifiers(obj):
 def apply_transform(obj):
     if obj.type != "MESH":
         return obj
-    mw = obj.matrix_world.copy()
+    # matrix_world is stale until the depsgraph updates; build it from the object's own channels
+    if obj.parent is None:
+        mw = Matrix.LocRotScale(obj.location, obj.rotation_euler.to_quaternion(), obj.scale)
+    else:
+        bpy.context.view_layer.update()
+        mw = obj.matrix_world.copy()
     obj.data.transform(mw)
+    obj.location = (0, 0, 0)
+    obj.rotation_euler = (0, 0, 0)
+    obj.scale = (1, 1, 1)
     obj.matrix_world = Matrix.Identity(4)
     return obj
 
