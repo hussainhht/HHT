@@ -51,7 +51,7 @@ Every exported mesh has glTF `extras` (`object.userData` in three):
   - `base`: every light except the `led` group.
   - The runtime's lighting remote reconstructs `base + (full − base) × ledColor × ledLevel`, so LED colour and brightness change for real without re-baking.
 - `size`: 512 | 1024 | 2048 | 4096, as listed per group in the manifest.
-- Content: Cycles **diffuse** bake (direct + indirect + colour), so albedo × lighting. Scale: `bake.scale` in the manifest. Store `value / scale`, sRGB-encoded 8-bit WebP. The runtime multiplies back by `scale`, then tone-maps with AgX.
+- Content: Cycles **diffuse** bake (direct + indirect + colour), so albedo × lighting. Scale: `bake.scale` in the manifest. Store `value / scale`, sRGB-encoded 8-bit WebP. The runtime multiplies back by `scale`, then tone-maps with `NeutralToneMapping` (Blender renders use Khronos PBR Neutral at −0.5 EV, so the browser matches).
 - Runtime material for baked meshes. On MEDIUM and above: `MeshStandardMaterial` with `color` black, `emissiveMap` = the baked atlas on channel 1, `emissive` white, `emissiveIntensity` = scale, roughness and metalness from glTF, and `envMap` for speculars. On LOW: `MeshBasicMaterial` with `map` = the baked atlas.
 
 ## manifest.json (shape)
@@ -73,6 +73,8 @@ Every exported mesh has glTF `extras` (`object.userData` in three):
   },
   "cameras": { "cam_hero": { "position": [x, y, z], "target": [x, y, z], "fov": 0 }, … },   // three coords, vertical fov in degrees
   "leds": { "color": "#ff1a2e" },
+  "tone": { "mapping": "neutral", "exposure": 0.7071 },   // renderer.toneMapping = NeutralToneMapping; toneMappingExposure
+
   "interactions": [
     { "id": "monitor", "label": "Portfolio monitor", "objects": ["monitor_screen", "…"] }
   ],

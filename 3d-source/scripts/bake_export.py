@@ -514,6 +514,8 @@ def main():
         },
         "cameras": {c.name: camera_entry(c) for c in cams},
         "leds": {"color": "#ff1a2e"},
+        # Blender look = Khronos PBR Neutral at -0.5 EV → three NeutralToneMapping, exposure 2^-0.5
+        "tone": {"mapping": "neutral", "exposure": round(2 ** -0.5, 4)},
         "interactions": [{"id": k, "label": INTERACT_LABELS.get(k, k), "objects": v} for k, v in sorted(interactions.items())],
         "bounds": {"min": [0.2, 0.15, -3.2], "max": [3.4, 2.45, -0.2]},
     }

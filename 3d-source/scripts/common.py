@@ -110,6 +110,7 @@ def plane(name: str, size, loc, coll, *, mat=None, rot=(0, 0, 0)) -> bpy.types.O
     """XY plane of size (x, y), UVs 0..1."""
     sx, sy = size
     bm = bmesh.new()
+    bm.loops.layers.uv.new("UVMap")  # create_grid only fills UVs when a layer exists
     bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5, calc_uvs=True)
     bmesh.ops.scale(bm, vec=Vector((sx, sy, 1)), verts=bm.verts)
     obj = mesh_object(name, bm, coll)
