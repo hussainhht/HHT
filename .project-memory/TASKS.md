@@ -1,4 +1,4 @@
-# Task Graph (updated 2026-12-07 ~12:40 Bahrain)
+# Task Graph (updated 2026-12-08 ~20:10 Bahrain)
 
 | ID | Task | Agent / model | Isolation | Status |
 |---|---|---|---|---|
@@ -15,10 +15,11 @@
 | W-T2b1 | The Other Me (time seam) + HHT.js (Framework Lab running his real source) worlds | Antigravity Gemini 4 Hydrogen (high) | `agent/W-T2b1` | **done**, merged a0cad8b; leader fixed OM diagram a11y + HHT.js overflow in ac36a65 |
 | W-NP | Null Pointer world (request lifecycle stepper, category themes) | Codex (API 400 ×2) → Antigravity Gemini 4 Carbon (quota after finishing; leader verified) | `agent/W-NP2` | **done**, merged 1e33b4e |
 | OC3 | Lem-in TS port | OpenCode DeepSeek V4.1 Flash Free | `agent/OC3` | **done**, merged 2380da6 (exact Go output parity, 8 maps) |
-| W-LM | Lem-in 3D world (colony simulator) + path-search budget | OpenCode DeepSeek (stopped early) → Antigravity Gemini 4 Neon (quota) → **W-LM3 Codex GPT-6.2 Sol (high)** | `agent/W-LM3` | running |
-| P1 | Playground assembly (compact islands, click-to-launch) | Antigravity Gemini 4 Hydrogen (quota, WIP 2746cc2) → **P2 Claude Sonnet 5.5 (high)** | `agent/P2` | running |
-| Q1 | QA: e2e matrix 360–1920, axe, overflow, Lighthouse | TBD | worktree | after merges |
-| V1 | Independent visual + technical review | different provider, fresh context | read-only | after Q1 |
+| W-LM | Lem-in 3D world (colony simulator) + path-search budget | OpenCode DeepSeek (stopped early) → Antigravity Gemini 4 Neon (quota) → **W-LM3 Codex GPT-6.2 Sol (high)** (one API 400, resumed) | `agent/W-LM3` | **done**, merged a00abed |
+| HOME-CLEANUP | **Owner request (2026-12-07):** simplify homepage — no hero tech sentence, no metric blocks / low-value badges, screenshot-led cards | Codex GPT-6.2 Sol in the owner's thread (failed before commit) → leader verified | `agent/HOME-CLEANUP` | **done**, f900f7c (ff to master) |
+| P1 | Playground assembly (compact islands, click-to-launch) | Antigravity Gemini 4 Hydrogen (quota, WIP 2746cc2) → **P2 Claude Sonnet 5.5 (high)** (Claude 5-h limit, WIP 41ec579, resumed 2026-12-08) | `agent/P2` | running |
+| Q1 | QA: e2e matrix 360–1920, axe, overflow, Lighthouse | leader | master | **in progress** — full suite 263/263 on master a00abed; Lighthouse runner added (356de30); home mobile 71→93 after cleanup, SN 70→78 (1ba52f4) |
+| V1 | Independent review: **V1a visual/UX** (Antigravity Gemini 4 Neon) + **V1b technical** (Codex GPT-6.2 Sol) | fresh context, report-only | `agent/V1a`, `agent/V1b` | running |
 | G1 | Fixes, deploy config verification, FINAL_REPORT, scorecard | leader + agents | — | last |
 
 Merge rule after history scrub (D11): agent branches created from old base `81943a3` (wave 1) are replayed with

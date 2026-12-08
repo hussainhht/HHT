@@ -52,5 +52,8 @@ Privacy: unverified providers (OpenCode) receive only public-repo-derived materi
 | W-LM | OpenCode DeepSeek V4.1 Flash Free, worktree | **stopped without a result** after budget + helpers (no world); leader committed WIP ecfd338 → W-LM2. DeepSeek: excellent for pure logic (OC1, OC3), not yet for UI |
 | W-LM2 | Antigravity Gemini 4 Neon (high), worktree | **Antigravity Gemini individual quota reached** mid-task (budget/helpers only, no world); leader committed 5b86725 → W-LM3 |
 | P1 | Antigravity Gemini 4 Hydrogen (high), worktree | **Antigravity Gemini individual quota reached** mid-task (Match Lab extracted to Lab.astro, Motion Lab helpers); leader committed 2746cc2 → P2 |
-| W-LM3 | Codex GPT-6.2 Sol (high), worktree | running — Lem-in 3D world from W-LM2 WIP (Gemini out; Codex has a separate quota) |
-| P2 | Claude Sonnet 5.5 (high), worktree | running — Engineering Playground from P1 WIP (quality-critical page) |
+| W-LM3 | Codex GPT-6.2 Sol (high), worktree | done — excellent: one API 400 mid-task (leader checkpointed cc69df4, resumed same thread); world + spec + handoff; leader verified facts and merged a00abed |
+| HOME-CLEANUP | Codex GPT-6.2 Sol (owner's own thread) | work complete but run failed before commit; leader verified (check 0/0/0, 404 unit, 84 e2e) and committed f900f7c |
+| P2 | Claude Sonnet 5.5 (high), worktree | **Claude 5-hour limit** after ~26 min of work (uncommitted); leader checkpointed 41ec579 and resumed the same thread on 2026-12-08 |
+| V1a | Antigravity Gemini 4 Neon (high), worktree | running — independent visual/UX review (report only) |
+| V1b | Codex GPT-6.2 Sol (high), worktree | running — independent technical review: test:all, Lighthouse, privacy, facts (report only) |
