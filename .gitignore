@@ -27,3 +27,5 @@ Thumbs.db
 3d-source/blender/milestones/
 *.blend1
 3d-source/renders/scratch/
+__pycache__/
+*.pyc
