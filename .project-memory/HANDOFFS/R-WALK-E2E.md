@@ -1,5 +1,7 @@
 # R-WALK-E2E — First-person walk regression spec
 
+**Integration update** · `1b4ec59` turns the child’s two draft cases into one required desktop walkthrough. It uses the authored monitor bearing, native relative mouse movement and a single room load. The walkthrough passed against the `/HHT/` static build. The notes below describe the isolated child branch.
+
 - **Status:** Complete. The spec is wired and type-clean, and it **skips itself** on any build without the walk entry (as at base `1ec3c5f`). It starts asserting the moment `[data-room-walk-button]` exists; set `ROOM_WALK_REQUIRED=1` to turn a missing walk entry into a failure.
 - **Files changed:** `tests/e2e/room-walk.spec.ts` (new); this handoff. No production files, configs, models, or assets touched.
 - **Decisions:**
