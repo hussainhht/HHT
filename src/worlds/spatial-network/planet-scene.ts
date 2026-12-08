@@ -8,7 +8,9 @@ import { getPlanet, isPlanetId, moonOrbit, planetChangeEvent, type Planet, type 
 import { memberCount, memberLinks, orbitRadius, orbitTilt, randomFrom, starSeed } from './orbit';
 import { planetFragment, planetVertex } from './planet-shader';
 
-const frameInterval = 1000 / 50;
+/** Touch devices (phones, tablets) render at 30 fps without MSAA: half the GPU work and battery for a slow-moving scene. */
+const coarsePointer = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+const frameInterval = 1000 / (coarsePointer ? 30 : 50);
 const planetRadius = 1.68;
 const ringInner = 1.25;
 const ringOuter = 1.91;
@@ -152,7 +154,7 @@ function makeSunGlow(): Sprite {
 }
 
 const mount: SceneFactory = ({ host, width, height, dpr, reducedMotion }) => {
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  const renderer = new WebGLRenderer({ alpha: true, antialias: !coarsePointer, powerPreference: 'low-power' });
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.append(renderer.domElement);
 
