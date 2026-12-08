@@ -4,6 +4,7 @@ import {
 import { loadAssets, readManifest, type Progress, type RoomAssets } from './assets';
 import { RoomAudio } from './audio';
 import { RoomCamera } from './camera';
+import { FirstPersonController } from './first-person';
 import { roomElement, SettingsForm } from './interface';
 import { interactionLabels, type InteractionId, type RoomManifest } from './manifest';
 import { Lighting } from './materials';
@@ -36,6 +37,8 @@ class RoomSession {
   private readonly objects: HTMLDialogElement;
   private readonly panel: HTMLDialogElement;
   private readonly monitor: Monitor;
+  private readonly walkButton: HTMLButtonElement;
+  private readonly walkNotice: HTMLElement;
   private readonly ray = new Raycaster();
   private readonly pointer = new Vector2();
   private readonly highlight = new Box3Helper(new Box3(), new Color('#ff8390'));
@@ -44,6 +47,13 @@ class RoomSession {
   private readonly labels = new Map<InteractionId, string>();
   private manifest!: RoomManifest;
   private camera?: RoomCamera;
+  private walk?: FirstPersonController;
+  private walking = false;
+  private walkRestore = true;
+  private walkFrame = 0;
+  private lastAimPose: FirstPersonController['pose'] = null;
+  private aimed: InteractionId | undefined;
+  private monitorFromWalk = false;
   private pipeline?: Pipeline;
   private assets?: RoomAssets;
   private lighting!: Lighting;
@@ -80,11 +90,14 @@ class RoomSession {
     this.objects = roomElement(root, 'objects');
     this.panel = roomElement(root, 'panel');
     this.monitor = new Monitor(roomElement(root, 'screen'), this.stage);
+    this.walkButton = roomElement(root, 'walk-button');
+    this.walkNotice = roomElement(root, 'walk-notice');
   }
 
   private state(value: string): void {
     this.root.dataset.roomState = value;
     this.stage.toggleAttribute('data-camera-active', value === 'ready');
+    this.renderHost.tabIndex = value === 'ready' ? 0 : -1;
   }
 
   private announce(text: string): void { roomElement(this.root, 'announcement').textContent = text; }
@@ -104,6 +117,9 @@ class RoomSession {
     this.manifest = await readManifest(signal);
     signal.throwIfAborted();
     this.camera = new RoomCamera(this.manifest, this.renderHost);
+    this.walk = new FirstPersonController(this.renderHost, this.camera.camera, {
+      onStateChange: (state) => this.walkState(state),
+    });
     this.pipeline = new Pipeline(this.scene, this.camera.camera, this.renderHost, this.manifest.tone);
     this.tier = this.pipeline.detected;
     this.settings = loadSettings(this.tier);
@@ -138,7 +154,7 @@ class RoomSession {
     const ready = () => {
       this.skip.hidden = true;
       this.state('ready');
-      this.announce('Room ready. Use Objects to explore.');
+      this.announce(this.walkButton.hidden ? 'Room ready. Use Objects to explore.' : 'Room ready. Choose Walk around for first-person controls, or use Objects.');
       if (document.activeElement === document.body || document.activeElement === this.skip) {
         roomElement(this.root, 'open-objects').focus({ preventScroll: true });
       }
@@ -195,6 +211,8 @@ class RoomSession {
       const hidden = assets.detail(settings.detail);
       if (newAssets) camera.setModel(newAssets.model);
       this.highlight.visible = false;
+      this.lastAimPose = null;
+      this.aim();
       this.assets = assets;
       this.settings = settings;
       this.unlit = unlit;
@@ -207,13 +225,13 @@ class RoomSession {
       this.audio?.volume(settings.volume);
       roomElement<HTMLInputElement>(this.root, 'audio-volume').value = String(settings.volume);
       camera.configure(this.isReduced, settings.motion, settings.sensitivity);
+      this.walk?.configure(settings.sensitivity);
       this.performance.hidden = !settings.overlay;
       this.adaptive = new AdaptiveResolution();
       this.resize();
       this.report(assets, hidden);
       const notices = [];
       if (assets.degraded) notices.push('Some textures could not load. The room uses real-time lighting instead.');
-      if (pipeline.detected === 'low') notices.push('This device may run best on LOW or in the classic portfolio.');
       this.message.textContent = notices.join(' ');
       if (persist) saveSettings(settings);
     } catch (error) {
@@ -281,10 +299,16 @@ class RoomSession {
     return id === 'contact' ? 'Contact and résumé' : this.labels.get(id) ?? interactionLabels[id];
   }
 
-  private point(event: PointerEvent): InteractionId | undefined {
+  private point(event?: PointerEvent): InteractionId | undefined {
     if (!this.assets || !this.camera) return;
-    const bounds = this.stage.getBoundingClientRect();
-    this.pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
+    if (event) {
+      const bounds = this.stage.getBoundingClientRect();
+      this.pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
+    } else {
+      this.pointer.set(0, 0);
+    }
+    this.camera.camera.updateMatrixWorld();
+    this.ray.far = event ? Infinity : 2.1;
     this.ray.setFromCamera(this.pointer, this.camera.camera);
     this.pickable.length = 0;
     // Plain glass is see-through to the pointer as well as to the eye.
@@ -300,7 +324,7 @@ class RoomSession {
     this.hint.hidden = !id;
     this.highlight.visible = false;
     if (!id || !this.assets) return;
-    this.hint.textContent = this.label(id);
+    this.hint.textContent = this.walking ? `E · ${this.label(id)}` : this.label(id);
     this.highlight.box.makeEmpty();
     for (const mesh of this.assets.interactions.get(id) ?? []) {
       if (visibleInRoom(mesh)) this.highlight.box.expandByObject(mesh);
@@ -308,11 +332,58 @@ class RoomSession {
     this.highlight.visible = !this.highlight.box.isEmpty();
   }
 
+  private aim(id?: InteractionId): void {
+    if (this.aimed === id) return;
+    this.aimed = id;
+    if (id) this.attribute('aim', id);
+    else this.root.removeAttribute('data-room-aim');
+    this.hover(id);
+  }
+
+  private walkState(state: FirstPersonController['state']): void {
+    if (this.abort.signal.aborted) return;
+    const wasWalking = this.walking;
+    this.walking = state === 'active';
+    this.attribute('walk', state);
+    this.walkButton.disabled = state === 'requesting';
+    this.walkNotice.hidden = state !== 'unavailable';
+    this.walkNotice.textContent = state === 'unavailable' ? 'Mouse capture is unavailable. Try Walk around again, or use Objects.' : '';
+    if (this.walking) {
+      this.walkFrame = 0;
+      this.lastAimPose = null;
+      this.hoverEvent = undefined;
+      this.hover();
+      this.camera!.controls.enabled = false;
+      this.renderHost.focus({ preventScroll: true });
+      this.announce('Walking controls active. Use WASD to move, the mouse to look, E to interact, and Escape to release the mouse.');
+    } else if (wasWalking) {
+      this.aim();
+      if (this.walkRestore && this.root.dataset.roomState === 'ready') {
+        this.camera?.to(this.camera.pose('cam_hero'), 0);
+        this.walkButton.focus({ preventScroll: true });
+        this.announce('Mouse released. Choose Walk around to resume.');
+      }
+    }
+    this.walkRestore = true;
+  }
+
+  private leaveWalk(restore = true): void {
+    if (!this.walk || !this.walking && this.walk.state !== 'requesting') return;
+    this.walkRestore = restore;
+    this.walk.stop();
+  }
+
   private choose(id: Target): void {
     const camera = this.camera!;
+    const wasWalking = this.walking;
+    if (wasWalking && id !== 'resume') {
+      camera.camera.getWorldDirection(camera.controls.target).add(camera.camera.position);
+    }
+    this.leaveWalk(id === 'resume');
     this.hover();
     this.announce(this.label(id));
     if (id === 'monitor') {
+      this.monitorFromWalk = wasWalking;
       const mesh = this.assets?.monitor;
       const corners = mesh ? screenCorners(mesh) : undefined;
       const [a, b, c, d] = corners ?? [];
@@ -362,7 +433,8 @@ class RoomSession {
     roomElement(this.root, 'fullscreen').textContent = 'Open full screen';
     this.state('ready');
     this.camera?.to(this.camera.pose('cam_hero'), 0.55);
-    roomElement(this.root, 'open-objects').focus({ preventScroll: true });
+    (this.monitorFromWalk ? this.walkButton : roomElement(this.root, 'open-objects')).focus({ preventScroll: true });
+    this.monitorFromWalk = false;
     this.announce('Returned to the room.');
   }
 
@@ -371,12 +443,22 @@ class RoomSession {
     const listen = { signal };
     const state = () => this.root.dataset.roomState;
     const button = (part: string, action: () => void) => roomElement(this.root, part).addEventListener('click', action, listen);
+    const finePointer = matchMedia('(any-pointer: fine)');
+    const canWalk = () => { this.walkButton.hidden = !this.walk?.supported || !finePointer.matches; };
+    canWalk();
+    finePointer.addEventListener('change', canWalk, listen);
+    button('walk-button', () => {
+      if (state() !== 'ready' || this.root.querySelector('dialog[open]')) return;
+      this.camera?.finish();
+      this.walk?.start();
+    });
     button('skip', () => this.camera?.finish());
     button('exit', () => this.exit());
     button('overview', () => {
       this.closeMonitor();
-      this.camera?.to(this.camera.pose('cam_overview'), 0.6);
-      this.announce('Overview camera.');
+      this.walk?.resetView();
+      this.camera?.to(this.camera.pose('cam_hero'), 0.6);
+      this.announce('View reset to the room entrance.');
     });
     button('back', () => this.closeMonitor());
     button('fullscreen', () => {
@@ -384,6 +466,16 @@ class RoomSession {
       roomElement(this.root, 'fullscreen').textContent = this.monitor.full ? 'Fit to monitor' : 'Open full screen';
       if (!this.monitor.full) this.resize();
     });
+    const fullscreenRoom = roomElement<HTMLButtonElement>(this.root, 'fullscreen-room');
+    fullscreenRoom.hidden = !document.fullscreenEnabled || !this.root.requestFullscreen;
+    button('fullscreen-room', () => {
+      const request = document.fullscreenElement === this.root ? document.exitFullscreen() : this.root.requestFullscreen();
+      void request.catch(() => this.announce('Fullscreen is unavailable in this browser.'));
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenRoom.textContent = document.fullscreenElement === this.root ? 'Exit room fullscreen' : 'Fullscreen room';
+      this.resize();
+    }, listen);
     button('open-objects', () => {
       this.closeMonitor();
       this.objects.showModal();
@@ -399,24 +491,23 @@ class RoomSession {
       if (state() === 'intro') this.camera?.finish();
     }, listen);
     this.renderHost.addEventListener('pointerup', (event) => {
-      if (state() !== 'ready' || event.button !== 0 || this.pointerStart.distanceToSquared(this.pointer.set(event.clientX, event.clientY)) > 36) return;
+      if (this.walking || state() !== 'ready' || event.button !== 0 || this.pointerStart.distanceToSquared(this.pointer.set(event.clientX, event.clientY)) > 36) return;
       const id = this.point(event);
       if (id) this.choose(id);
     }, listen);
     // Raycasts run at most once per drawn frame.
     this.renderHost.addEventListener('pointermove', (event) => {
-      if (state() === 'ready' && event.pointerType !== 'touch') this.hoverEvent = event;
+      if (!this.walking && state() === 'ready' && event.pointerType !== 'touch') this.hoverEvent = event;
     }, listen);
     this.renderHost.addEventListener('pointerleave', () => {
       this.hoverEvent = undefined;
-      this.hover();
+      if (!this.walking) this.hover();
     }, listen);
-    this.renderHost.tabIndex = 0;
     this.renderHost.setAttribute('role', 'group');
     this.renderHost.setAttribute('aria-label', '3D view. Arrow keys look around, plus and minus zoom.');
     this.renderHost.addEventListener('keydown', (event) => {
       const step = orbitKeys[event.key];
-      if (!step || state() !== 'ready' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (this.walking || !step || state() !== 'ready' || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       this.camera?.nudge(...step);
     }, listen);
@@ -425,7 +516,13 @@ class RoomSession {
     }, listen);
     window.addEventListener('keydown', (event) => {
       if (this.root.querySelector('dialog[open]')) return;
-      if (state() === 'intro' && (event.code === 'Space' || event.key === 'Escape')) {
+      if (this.walk?.active && event.code === 'KeyE' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const id = this.point();
+        if (id) {
+          event.preventDefault();
+          this.choose(id);
+        }
+      } else if (state() === 'intro' && (event.code === 'Space' || event.key === 'Escape')) {
         event.preventDefault();
         if (event.code === 'Space') {
           window.addEventListener('keyup', (up) => {
@@ -434,7 +531,8 @@ class RoomSession {
         }
         this.camera?.finish();
       } else if (event.key === 'Escape') {
-        this.closeMonitor();
+        if (this.walking || this.walk?.state === 'requesting') this.leaveWalk();
+        else this.closeMonitor();
       }
     }, listen);
     this.reduced.addEventListener('change', () => {
@@ -508,6 +606,7 @@ class RoomSession {
     const paused = !this.visible || document.hidden || this.contextLost || this.abort.signal.aborted;
     this.camera?.pause(paused);
     if (paused) {
+      this.leaveWalk();
       cancelAnimationFrame(this.raf);
       this.raf = this.windowStart = 0;
       this.limiter.reset();
@@ -520,6 +619,15 @@ class RoomSession {
     this.raf = requestAnimationFrame(this.frame);
     const { fps, overlay, adaptive, preset } = this.settings;
     if (!this.limiter.accept(now, fps)) return;
+    if (this.walking && this.walk?.active) {
+      this.walk.update(this.walkFrame ? (now - this.walkFrame) / 1000 : 0);
+      this.walkFrame = now;
+      const pose = this.walk.pose;
+      if (pose !== this.lastAimPose) {
+        this.lastAimPose = pose;
+        this.aim(this.point());
+      }
+    }
     if (!this.windowStart) {
       this.windowStart = now;
       this.frames = 0;
@@ -536,7 +644,11 @@ class RoomSession {
       this.frames = 0;
       return;
     }
-    if (!this.monitor.full) this.pipeline?.render(this.monitor.open);
+    if (this.monitor.full) {
+      this.windowStart = 0;
+      return;
+    }
+    this.pipeline?.render(this.monitor.open);
     const elapsed = now - this.windowStart;
     if (elapsed < 1200 || !this.frames || !this.pipeline) return;
     const ms = elapsed / this.frames;
@@ -567,6 +679,7 @@ class RoomSession {
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
       this.contextLost = true;
+      this.leaveWalk(false);
       this.closeMonitor();
       this.state('context-lost');
       this.visibility();
@@ -582,6 +695,8 @@ class RoomSession {
   exit(focus = true): void {
     if (this.abort.signal.aborted) return;
     this.abort.abort();
+    this.walk?.dispose();
+    if (document.fullscreenElement === this.root) void document.exitFullscreen().catch(() => {});
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
     this.intersection?.disconnect();
@@ -592,11 +707,13 @@ class RoomSession {
     this.pipeline?.dispose();
     this.highlight.dispose();
     for (const dialog of this.root.querySelectorAll('dialog[open]')) (dialog as HTMLDialogElement).close();
-    for (const part of ['controls', 'instructions', 'monitor-actions', 'hint', 'skip', 'performance', 'loading']) {
+    for (const part of ['controls', 'instructions', 'monitor-actions', 'hint', 'skip', 'performance', 'loading', 'walk-notice']) {
       roomElement(this.root, part).hidden = true;
     }
     roomElement(this.root, 'fullscreen').textContent = 'Open full screen';
     this.stage.removeAttribute('data-hit');
+    this.root.removeAttribute('data-room-walk');
+    this.root.removeAttribute('data-room-aim');
     this.state('idle');
     this.message.textContent = '';
     this.enter.hidden = false;

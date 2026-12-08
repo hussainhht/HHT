@@ -33,7 +33,7 @@ function setup(requestPointerLock: () => Promise<void> | undefined = () => undef
 }
 
 describe('first-person camera', () => {
-  it('spawns when lock resolves and clears movement and pose after losing lock', () => {
+  it('clears held input on unlock and resumes from the previous pose', () => {
     const { camera, controller, states, changeLock, key } = setup();
     expect(controller.start()).toBe(true);
     expect(controller.pose).toBeNull();
@@ -42,6 +42,7 @@ describe('first-person camera', () => {
     expect(camera.position.toArray()).toEqual([WALK_SPAWN.x, WALK_EYE_HEIGHT, WALK_SPAWN.z]);
     expect(key('keydown', 'KeyW').defaultPrevented).toBe(true);
     controller.update(0.05);
+    const walked = controller.pose;
     expect(camera.position.z).toBeLessThan(WALK_SPAWN.z);
     expect(camera.position.y).toBe(WALK_EYE_HEIGHT);
 
@@ -51,8 +52,13 @@ describe('first-person camera', () => {
     controller.start();
     changeLock(true);
     controller.update(0.05);
-    expect(controller.pose).toEqual(WALK_SPAWN);
+    expect(controller.pose).toEqual(walked);
     expect(states).toEqual(['requesting', 'active', 'idle', 'requesting', 'active']);
+    controller.stop();
+    controller.resetView();
+    controller.start();
+    changeLock(true);
+    expect(controller.pose).toEqual(WALK_SPAWN);
     controller.dispose();
   });
 

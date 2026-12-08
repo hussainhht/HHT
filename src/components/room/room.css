@@ -2,17 +2,25 @@
   --room-panel: #151518;
   --room-line: #55555f;
   --room-text: #f5f5f5;
-  padding-block: clamp(2rem, 6vw, 5.5rem);
 }
+html:has(.room) { scrollbar-gutter: auto; scroll-padding-top: 0; }
 
 .room-intro {
+  position: absolute;
+  z-index: 2;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   display: grid;
-  gap: 1rem;
-  margin-block-end: 1.5rem;
+  gap: 0.85rem;
+  max-width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--room-line);
+  background: #101013;
 }
 
 .room-intro h1 {
-  font-size: clamp(2.8rem, 8vw, 7rem);
+  font-size: clamp(2.6rem, 6vw, 5.3rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
@@ -20,12 +28,17 @@
 .room-intro h1 span { color: #fb7478; }
 .room-intro p { max-width: 60ch; }
 
-.room-stage {
+.room-experience {
   position: relative;
+  height: 100svh;
+  height: 100dvh;
+}
+
+.room-stage {
+  position: absolute;
+  inset: 0;
   isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--room-line);
   background: #0c0a0d;
 }
 
@@ -46,10 +59,23 @@
   letter-spacing: 0.3em;
 }
 .room:is([data-room-state="ready"], [data-room-state="intro"], [data-room-state="focus"], [data-room-state="monitor"]) .room-poster { visibility: hidden; }
+.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-intro {
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-intro > :not(h1),
+.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-content {
+  display: none;
+}
 .room-stage[data-camera-active] .room-render { cursor: grab; touch-action: none; }
 .room-stage[data-camera-active] .room-render:active { cursor: grabbing; }
 .room-stage[data-hit] .room-render { cursor: pointer; }
-.room[data-room-state="monitor"] .room-render, .room-screen { pointer-events: none; }
+.room:is([data-room-state="focus"], [data-room-state="monitor"]) .room-render, .room-screen { pointer-events: none; }
 .room-render canvas { display: block; }
 
 .room-screen iframe {
@@ -81,12 +107,12 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
   padding: 0.5rem 0.75rem;
 }
 
-.room-loading { inset: auto 1rem 1rem; }
+.room-loading { inset: max(1rem, env(safe-area-inset-top)) 1rem auto; }
 .room-loading { z-index: 1; }
 .room-loading progress { width: 100%; accent-color: #ef4444; }
 .room-skip { z-index: 1; }
-.room-hint, .room-skip { inset: auto auto 0.75rem 0.75rem; }
-.room-monitor-actions { inset: auto 0 0; z-index: 1; justify-content: center; }
+.room-hint, .room-skip { inset: max(1rem, env(safe-area-inset-top)) auto auto max(1rem, env(safe-area-inset-left)); }
+.room-monitor-actions { inset: 0 0 auto; z-index: 1; justify-content: center; }
 .room-render:focus-visible { outline: 2px solid #fb7478; outline-offset: -4px; z-index: 1; }
 .room-performance {
   inset: 0.5rem 0.5rem auto auto;
@@ -97,9 +123,69 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 
 .room [hidden] { display: none !important; }
 .room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
-.room-controls { margin-block: 0.75rem; }
-.room-message, .room-instructions { color: #ceccd2; }
-.room-message:empty { margin: 0; }
+.room-controls, .room-instructions, .room-walk-notice, .room-message {
+  position: absolute;
+  z-index: 1;
+  inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  margin: 0;
+}
+.room-controls {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  justify-content: center;
+  gap: 0.35rem;
+}
+.room-instructions, .room-walk-notice, .room-message {
+  top: max(0.75rem, env(safe-area-inset-top));
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(32rem, 72%);
+  padding: 0.35rem 0.65rem;
+  background: var(--room-panel);
+  color: #ceccd2;
+  font: 0.8rem/1.4 var(--font-mono, monospace);
+  text-align: center;
+  pointer-events: none;
+}
+.room-walk-notice { top: max(3.5rem, calc(env(safe-area-inset-top) + 3rem)); }
+.room-message { top: max(3.5rem, calc(env(safe-area-inset-top) + 3rem)); }
+.room[data-room-state="loading"] .room-message { display: none; }
+.room[data-room-walk="active"] .room-render:focus { outline: none; }
+.room-message:empty { display: none; }
+.room-classic {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.65rem;
+  padding-inline: 0.65rem;
+  background: var(--room-panel);
+  color: var(--room-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.room:not([data-room-state="ready"]) [data-room-walk-button],
+.room:is([data-room-state="intro"], [data-room-state="focus"], [data-room-state="monitor"]) :is(.room-controls, .room-instructions),
+.room[data-room-walk="active"] :is(.room-controls, [data-room-instructions]),
+.room:not([data-room-walk="active"]) :is(.room-reticle, .room-walk-instructions) {
+  display: none;
+}
+.room-reticle {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 0.36rem;
+  height: 0.36rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0b0b0d;
+  pointer-events: none;
+}
+.room[data-room-aim] .room-reticle { background: #fff; }
+.room[data-room-walk="active"] .room-render { cursor: none; }
+.room[data-room-walk="active"] .room-hint {
+  inset: calc(50% + 1rem) auto auto 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
 
 .room-experience button, .room-dialog select {
   min-height: 2.65rem;
@@ -120,7 +206,8 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1rem;
-  margin-block-start: 2rem;
+  width: min(76rem, calc(100% - 2rem));
+  margin: 2rem auto;
 }
 
 .room-content section {
@@ -160,6 +247,5 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 .room-dialog [data-room-object-list] button { width: 100%; text-align: start; }
 
 @media (max-width: 44rem) {
-  .room-stage { aspect-ratio: 6 / 7; }
   .room-monitor-actions { padding-inline: 0.25rem; }
 }

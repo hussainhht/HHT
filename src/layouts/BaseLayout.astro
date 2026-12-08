@@ -33,6 +33,7 @@ interface Props {
   dataWorld?: string | undefined;
   bodyClass?: string | undefined;
   compactFooter?: boolean;
+  immersive?: boolean;
   type?: 'website' | 'article' | 'profile';
 }
 
@@ -47,6 +48,7 @@ const {
   dataWorld,
   bodyClass,
   compactFooter = false,
+  immersive = false,
   type = 'website',
 } = Astro.props;
 
@@ -146,13 +148,13 @@ const jsonLd = {
   </head>
   <body class={bodyClass}>
     <SkipLink />
-    <div class="blueprint" aria-hidden="true"></div>
-    <SiteHeader world={world} />
+    {!immersive && <div class="blueprint" aria-hidden="true"></div>}
+    {!immersive && <SiteHeader world={world} />}
     <slot name="before-main" />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter compact={compactFooter} />
+    {!immersive && <SiteFooter compact={compactFooter} />}
 
     <script>
       // Load the motion runtime only on pages that declare reveals or counters.

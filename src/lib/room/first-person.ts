@@ -21,6 +21,7 @@ export class FirstPersonController {
   private readonly keys = new Set<string>();
   private currentState: FirstPersonState = 'idle';
   private currentPose: WalkPose | null = null;
+  private lastPose = WALK_SPAWN;
   private request: LockRequest | undefined;
   private disposed = false;
   private sensitivity = 1;
@@ -86,12 +87,17 @@ export class FirstPersonController {
 
   stop = (): void => {
     this.keys.clear();
+    if (this.currentPose) this.lastPose = this.currentPose;
     this.currentPose = null;
     if (this.document.pointerLockElement === this.element && this.state === 'active') {
       this.document.exitPointerLock();
     }
     this.transition('idle');
   };
+
+  resetView(): void {
+    this.lastPose = WALK_SPAWN;
+  }
 
   update(seconds: number): void {
     let pose = this.pose;
@@ -141,7 +147,7 @@ export class FirstPersonController {
     if (!this.request) return;
     this.finishRequest();
     if (this.state === 'requesting') {
-      this.currentPose = WALK_SPAWN;
+      this.currentPose = this.lastPose;
       this.applyPose(this.currentPose);
       this.transition('active');
     } else {

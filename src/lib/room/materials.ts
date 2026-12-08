@@ -143,15 +143,17 @@ export function bakedMaterial(source: MeshStandardMaterial, atlas: Atlas, scale:
 /** Thin transparent surface; the environment map supplies its reflections. */
 export function glassMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
   const isClear = !source.transparent || source.opacity <= 0.25;
+  const isWindow = source.name.endsWith('room_window_glass');
+  const isAcrylic = source.name.endsWith('tech_acrylic_frost');
   return new MeshStandardMaterial({
     name: `glass:${source.name}`,
     color: source.color.clone(),
-    roughness: Math.min(source.roughness, 0.08),
+    roughness: isAcrylic ? 0.29 : Math.min(source.roughness, 0.1),
     metalness: 0,
     transparent: true,
-    opacity: isClear ? 0.10 : source.opacity,
+    opacity: isWindow ? 0.045 : isAcrylic ? 0.42 : isClear ? 0.16 : source.opacity,
     depthWrite: false,
-    envMapIntensity: isClear ? 0.5 : 0.85,
+    envMapIntensity: isWindow ? 0.45 : isClear ? 1.35 : 0.85,
     side: source.side,
   });
 }

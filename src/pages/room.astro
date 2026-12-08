@@ -15,21 +15,20 @@ const hasPoster = existsSync(join(process.cwd(), 'public', posterPath));
 const poster = hasPoster ? withBase(posterPath) : undefined;
 ---
 
-<BaseLayout title="The Crimson Room" description={description} compactFooter
+<BaseLayout title="The Crimson Room" description={description} immersive
   {...hasPoster ? { image: posterPath, imageAlt: 'Blender preview of the Crimson Room workspace' } : {}}>
-  <div class="room container" data-room data-room-state="idle">
-    <header class="room-intro">
-      <h1>The Crimson <span class="serif">Room</span></h1>
-      <p>{description}</p>
-      <div class="room-actions">
-        <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
-        <Button href="/" variant="secondary">View Classic Portfolio</Button>
-      </div>
-      <p data-room-nojs>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p>
-      <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
-    </header>
-
+  <div class="room" data-room data-room-state="idle">
     <section class="room-experience" aria-label="3D room" data-room-experience>
+      <header class="room-intro">
+        <h1>The Crimson <span class="serif">Room</span></h1>
+        <p>{description}</p>
+        <div class="room-actions">
+          <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
+          <Button href="/" variant="secondary">View Classic Portfolio</Button>
+        </div>
+        <p data-room-nojs>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p>
+        <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
+      </header>
       <div class="room-stage" data-room-stage>
         {poster
           ? <img class="room-poster" src={poster} width="1280" height="720" alt="Blender preview of the Crimson Room" />
@@ -40,6 +39,7 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
         </div>
         <div class="room-screen" data-room-screen hidden></div>
         <div class="room-render" data-room-render></div>
+        <div class="room-reticle" aria-hidden="true"></div>
         <div class="room-loading" data-room-loading hidden>
           <p data-room-progress-label>Preparing the room</p>
           <progress data-room-progress aria-label="Room loading progress"></progress>
@@ -49,12 +49,17 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
         <p class="room-performance" data-room-performance hidden></p>
       </div>
       <div class="room-controls room-actions" data-room-controls hidden>
+        <button type="button" data-room-walk-button hidden>Walk around</button>
         <button type="button" data-room-open-objects>Objects</button>
         <button type="button" data-room-overview>Reset view</button>
         <button type="button" data-room-open-settings>Graphics settings</button>
+        <button type="button" data-room-fullscreen-room hidden>Fullscreen room</button>
         <button type="button" data-room-exit>Exit 3D</button>
+        <a class="room-classic" href={withBase('/')}>Classic portfolio</a>
       </div>
-      <p class="room-instructions" data-room-instructions hidden>Drag to look around, and scroll or pinch to zoom. Use Objects to explore with the keyboard.</p>
+      <p class="room-instructions" data-room-instructions hidden>Drag to look around. Scroll or pinch to zoom.</p>
+      <p class="room-instructions room-walk-instructions">WASD to move · Mouse or arrows to look · E to interact · Esc to release mouse</p>
+      <p class="room-walk-notice" role="status" data-room-walk-notice hidden></p>
       <p class="room-message" role="status" data-room-message></p>
       <p class="visually-hidden" aria-live="polite" data-room-announcement></p>
       <RoomDialogs />

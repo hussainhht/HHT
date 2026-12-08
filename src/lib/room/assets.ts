@@ -166,6 +166,16 @@ export async function loadAssets(
         return;
       }
       const led = names.some((name) => ledNames.test(name));
+      if (meta(object, 'glass') === true) {
+        glass += 1;
+        object.renderOrder = 1;
+        swap(object, (material) => {
+          const copy = glassCache.get(material) ?? glassMaterial(material);
+          glassCache.set(material, copy);
+          return copy;
+        });
+        return;
+      }
       if (meta(object, 'emissive') === true) {
         const lamp = names.some((name) => lampNames.test(name));
         if (!led && !lamp) return;
@@ -178,16 +188,6 @@ export async function loadAssets(
             emissive.set(key, copy);
             emitters.push({ material: copy, color: copy.emissive.clone(), intensity: copy.emissiveIntensity, group: led ? 'led' : 'ambient' });
           }
-          return copy;
-        });
-        return;
-      }
-      if (meta(object, 'glass') === true) {
-        glass += 1;
-        object.renderOrder = 1;
-        swap(object, (material) => {
-          const copy = glassCache.get(material) ?? glassMaterial(material);
-          glassCache.set(material, copy);
           return copy;
         });
         return;
