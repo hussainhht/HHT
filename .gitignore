@@ -20,3 +20,10 @@ Thumbs.db
 
 # local scratch helpers
 .*.tmp.mjs
+
+# Crimson Room — private references (owner's room photo, concept art with third-party anime) never enter git or the site
+3d-source/references/private/
+# Blender autosaves / intermediate milestones and bake caches stay local
+3d-source/blender/milestones/
+*.blend1
+3d-source/renders/scratch/
