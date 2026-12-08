@@ -132,6 +132,10 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
   inset-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
   margin: 0;
 }
+/* Keep the alpha canvas composited behind the overlays on Chromium's software renderer. */
+:is(.room-controls, .room-instructions, .room-walk-notice, .room-message, .room-monitor-actions, .room-hint, .room-performance) {
+  opacity: 0.99;
+}
 .room-controls {
   bottom: max(0.75rem, env(safe-area-inset-bottom));
   justify-content: center;
