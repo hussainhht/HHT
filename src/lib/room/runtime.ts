@@ -51,6 +51,7 @@ class RoomSession {
   private walking = false;
   private walkRestore = true;
   private walkFrame = 0;
+  private lastAimCheck = -Infinity;
   private lastAimPose: FirstPersonController['pose'] = null;
   private aimed: InteractionId | undefined;
   private monitorFromWalk = false;
@@ -355,6 +356,7 @@ class RoomSession {
     this.walkNotice.textContent = state === 'unavailable' ? 'Mouse capture is unavailable. Try Walk around again, or use Objects.' : '';
     if (this.walking) {
       this.walkFrame = 0;
+      this.lastAimCheck = -Infinity;
       this.lastAimPose = null;
       this.hoverEvent = undefined;
       this.hover();
@@ -641,9 +643,13 @@ class RoomSession {
       this.walkFrame = now;
       const pose = this.walk.pose;
       if (pose !== this.lastAimPose) {
-        this.lastAimPose = pose;
         this.lastInteraction = now;
-        this.aim(this.point());
+        // Keep the preview ray off the critical path of most frames. E always raycasts immediately.
+        if (now - this.lastAimCheck >= 65) {
+          this.lastAimCheck = now;
+          this.lastAimPose = pose;
+          this.aim(this.point());
+        }
       }
     }
     if (!this.windowStart) {
@@ -679,8 +685,12 @@ class RoomSession {
       return;
     }
     const scale = this.adaptive.scale;
-    const decision = this.adaptive.sample(ms, fps, { interacting: now - this.lastInteraction < 250 });
-    if (scale !== this.adaptive.scale) this.resize();
+    const interacting = now - this.lastInteraction < 250;
+    const decision = this.adaptive.sample(ms, fps, { interacting, idle: this.walking && !interacting });
+    if (scale !== this.adaptive.scale) {
+      this.resize();
+      return;
+    }
     if (decision !== 'down' || preset !== 'auto' || this.tier === 'low') return;
     const lower = tiers[tiers.indexOf(this.tier) - 1];
     if (lower) {
