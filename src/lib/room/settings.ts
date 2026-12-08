@@ -136,8 +136,9 @@ export class FrameLimiter {
   accept(now: number, fps: number): boolean {
     if (!fps) return true;
     const interval = 1000 / fps;
-    // Half a 240 Hz frame of tolerance absorbs timestamp jitter.
-    if (now < this.due - 2) return false;
+    // Absorb VSync timestamp jitter (e.g. 60 Hz ticks arriving slightly before a 33.3 ms 30 FPS due time).
+    const tolerance = Math.min(6, interval * 0.25);
+    if (now < this.due - tolerance) return false;
     this.due = now - this.due > interval ? now + interval : this.due + interval;
     return true;
   }

@@ -13,6 +13,7 @@ public/models/room/room-lod2.glb          # low           (aggressive decimation
 public/textures/room/{group}-{layer}-{size}.webp   # baked lighting atlases (see below)
 public/textures/room/screen-monitor-{size}.webp    # distance texture of the real portfolio home (our own site)
 public/textures/room/screen-laptop-{size}.webp     # distance texture for the laptop (our own GitHub-style UI capture)
+public/textures/room/exterior-city-1024.webp       # baked procedural night-city skyline outside the window
 public/draco/                              # three/examples DRACO decoder (gltf/) copied at build time
 public/previews/room/poster-{w}.webp       # static poster image for fallbacks / loading screen / OG
 ```

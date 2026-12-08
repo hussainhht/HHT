@@ -25,7 +25,7 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
         <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
         <Button href="/" variant="secondary">View Classic Portfolio</Button>
       </div>
-      <noscript><p>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p></noscript>
+      <p data-room-nojs>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p>
       <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
     </header>
 
@@ -68,6 +68,8 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
   import { hasWebGL } from '@/lib/three/webgl';
 
   const room = document.querySelector<HTMLElement>('[data-room]');
+  const nojs = room?.querySelector<HTMLElement>('[data-room-nojs]');
+  if (nojs) nojs.hidden = true;
   const enter = room?.querySelector<HTMLButtonElement>('[data-room-enter]');
   const framed = room?.querySelector<HTMLElement>('[data-room-framed]');
   if (room && enter) {

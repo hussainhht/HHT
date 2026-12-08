@@ -45,7 +45,9 @@ function transform(points: Vector3[], width: number, height: number): string {
 }
 
 export class Monitor {
-  private readonly hole = new MeshBasicMaterial({ opacity: 0, blending: NoBlending, toneMapped: false, fog: false });
+  private readonly hole = new MeshBasicMaterial({
+    color: 0x000000, opacity: 0, transparent: true, blending: NoBlending, depthWrite: true, toneMapped: false, fog: false,
+  });
   private previous: Mesh['material'] | undefined;
   private iframe: HTMLIFrameElement | undefined;
   private mesh: Mesh | undefined;
@@ -83,6 +85,7 @@ export class Monitor {
 
   update(camera: PerspectiveCamera, width: number, height: number): void {
     if (!this.iframe || !this.corners || this.full) return;
+    camera.updateMatrixWorld();
     let index = 0;
     for (const corner of this.corners) {
       const point = this.projected[index++]!.copy(corner).project(camera);
@@ -90,7 +93,7 @@ export class Monitor {
     }
     const [topLeft, topRight] = this.projected;
     const screenWidth = Math.abs(topRight!.x - topLeft!.x);
-    const iframeWidth = Math.max(320, Math.min(900, Math.round(screenWidth)));
+    const iframeWidth = Math.max(320, Math.min(1280, Math.round(screenWidth)));
     const iframeHeight = Math.round(iframeWidth * 9 / 16);
     this.iframe.style.width = `${iframeWidth}px`;
     this.iframe.style.height = `${iframeHeight}px`;

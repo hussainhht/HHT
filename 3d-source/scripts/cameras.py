@@ -24,5 +24,6 @@ def build(ctx):
         ob = bpy.data.objects.new(name, cd)
         coll.objects.link(ob)
         ob.location = Vector(loc)
+        ob["target"] = list(target)
         C.look_at(ob, target)
     bpy.context.scene.camera = bpy.data.objects["cam_hero"]

@@ -31,6 +31,12 @@ describe('room asset manifest', () => {
     expect(pickSize([1024], 512)).toBeUndefined();
   });
 
+  it('parses tone-mapping configuration and rejects unknown mappings', () => {
+    expect(parseManifest(fixture).tone).toEqual({ mapping: 'neutral', exposure: 0.7071 });
+    expect(parseManifest({ ...fixture, tone: { mapping: 'agx', exposure: 1.0 } }).tone).toEqual({ mapping: 'agx', exposure: 1.0 });
+    expect(() => parseManifest({ ...fixture, tone: { mapping: 'filmic', exposure: 1 } })).toThrow(/tone mapping/);
+  });
+
   it('rejects invalid versions, traversal paths, coordinates and screen URLs', () => {
     expect(() => parseManifest({ ...fixture, version: 2 })).toThrow(/version/);
     expect(() => parseManifest({ ...fixture, lods: { ...fixture.lods, 0: { ...lod, file: '../elsewhere.glb' } } })).toThrow(/path/);

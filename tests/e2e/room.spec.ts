@@ -93,11 +93,11 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   await expect(portfolio.locator('[data-room-entry]')).toBeHidden();
   await page.getByRole('button', { name: 'Open full screen' }).click();
   await expect(page.locator('[data-room-screen]')).toHaveAttribute('data-fullscreen', '');
-  const download = page.waitForEvent('download');
-  await portfolio.getByRole('link', { name: 'Download résumé' }).first().click();
-  expect((await download).suggestedFilename()).toBe('Hussain-Ali-Hassan-CV.pdf');
   await portfolio.getByRole('link', { name: 'Explore my work' }).click();
-  await expect(portfolio.getByRole('heading', { level: 1 })).toContainText('Projects', { ignoreCase: true });
+  await expect(portfolio.getByRole('heading', { name: /All Work/i })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await portfolio.getByRole('link', { name: /Résumé/i }).first().click();
+  expect((await download).suggestedFilename()).toBe('Hussain-Ali-Hassan-CV.pdf');
   await portfolio.locator('main').focus();
   await page.keyboard.press('Escape');
   await expect(screen).toHaveCount(0);
@@ -157,7 +157,7 @@ test('graphics controls update the pipeline and retain manual choices', async ({
   await expect(root(page)).toHaveAttribute('data-room-tex', '512');
   await expect(root(page)).toHaveAttribute('data-room-pr', '0.65');
   await expect(root(page)).toHaveAttribute('data-room-aa-active', 'fxaa');
-  await expect(Number(await root(page).getAttribute('data-room-hidden-detail'))).toBeGreaterThan(0);
+  expect(Number(await root(page).getAttribute('data-room-hidden-detail'))).toBeGreaterThan(0);
   await form.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.locator('[data-room-performance]')).toContainText('draws', { timeout: 15_000 });
   await enter(page);

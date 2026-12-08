@@ -20,10 +20,10 @@ await mkdir(outDir, { recursive: true });
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const bytes = {};
 
-async function variant(src, size, out, quality, height) {
+async function variant(src, size, out, quality, height, opts = {}) {
   await sharp(src)
     .resize(size, height ?? size, { kernel: 'lanczos3', fit: 'fill' })
-    .webp({ quality, effort: 6, smartSubsample: true })
+    .webp({ quality, effort: 6, smartSubsample: false, ...opts })
     .toFile(out);
   const b = (await stat(out)).size;
   bytes[basename(out)] = b;
@@ -35,7 +35,7 @@ for (const [group, info] of Object.entries(manifest.bake?.groups ?? {})) {
     const src = resolve(bakedDir, `${group}-${layer}.png`);
     if (!existsSync(src)) { console.warn('missing', src); continue; }
     for (const size of sizes) {
-      await variant(src, size, resolve(outDir, `${group}-${layer}-${size}.webp`), layer === 'full' ? 88 : 82);
+      await variant(src, size, resolve(outDir, `${group}-${layer}-${size}.webp`), layer === 'full' ? 98 : 95);
     }
   }
 }
@@ -47,6 +47,18 @@ for (const [file, name, sizes, aspect] of screens) {
   const src = resolve(screensDir, file);
   if (!existsSync(src)) { console.warn('missing', src); continue; }
   for (const w of sizes) await variant(src, w, resolve(outDir, `${name}-${w}.webp`), 86, Math.round(w / aspect));
+}
+const extSrc = resolve(bakedDir, 'exterior-city.png');
+if (existsSync(extSrc)) {
+  await variant(extSrc, 1024, resolve(outDir, 'exterior-city-1024.webp'), 86, 512);
+}
+const posterSrc = resolve('docs/3d-room/renders/final-cam_hero.png');
+if (existsSync(posterSrc)) {
+  const prevDir = resolve('public/previews/room');
+  await mkdir(prevDir, { recursive: true });
+  for (const w of [1280, 1920]) {
+    await variant(posterSrc, w, resolve(prevDir, `poster-${w}.webp`), 88, Math.round(w * 9 / 16));
+  }
 }
 manifest.bake = { ...manifest.bake, bytes };
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

@@ -104,7 +104,7 @@ class RoomSession {
     this.manifest = await readManifest(signal);
     signal.throwIfAborted();
     this.camera = new RoomCamera(this.manifest, this.renderHost);
-    this.pipeline = new Pipeline(this.scene, this.camera.camera, this.renderHost);
+    this.pipeline = new Pipeline(this.scene, this.camera.camera, this.renderHost, this.manifest.tone);
     this.tier = this.pipeline.detected;
     this.settings = loadSettings(this.tier);
     this.audio = new RoomAudio(this.settings.volume);
@@ -382,7 +382,7 @@ class RoomSession {
     button('fullscreen', () => {
       this.monitor.fullscreen(!this.monitor.full);
       roomElement(this.root, 'fullscreen').textContent = this.monitor.full ? 'Fit to monitor' : 'Open full screen';
-      this.monitor.update(this.camera!.camera, this.width, this.height);
+      if (!this.monitor.full) this.resize();
     });
     button('open-objects', () => {
       this.closeMonitor();
@@ -427,6 +427,11 @@ class RoomSession {
       if (this.root.querySelector('dialog[open]')) return;
       if (state() === 'intro' && (event.code === 'Space' || event.key === 'Escape')) {
         event.preventDefault();
+        if (event.code === 'Space') {
+          window.addEventListener('keyup', (up) => {
+            if (up.code === 'Space') up.preventDefault();
+          }, { once: true, capture: true });
+        }
         this.camera?.finish();
       } else if (event.key === 'Escape') {
         this.closeMonitor();
@@ -489,7 +494,7 @@ class RoomSession {
   }
 
   private resize(): void {
-    if (!this.pipeline || !this.camera) return;
+    if (!this.pipeline || !this.camera || this.monitor.full) return;
     this.width = Math.max(1, this.stage.clientWidth);
     this.height = Math.max(1, this.stage.clientHeight);
     this.camera.size(this.width, this.height);
@@ -526,6 +531,11 @@ class RoomSession {
       this.hoverEvent = undefined;
     }
     this.camera?.update();
+    if (this.root.querySelector('dialog[data-room-settings][open]')) {
+      this.windowStart = 0;
+      this.frames = 0;
+      return;
+    }
     if (!this.monitor.full) this.pipeline?.render(this.monitor.open);
     const elapsed = now - this.windowStart;
     if (elapsed < 1200 || !this.frames || !this.pipeline) return;

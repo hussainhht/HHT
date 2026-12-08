@@ -41,8 +41,10 @@ LED_NAME = re.compile(r"(^led_|^neon_|cove_strip|desk_strip|mouse_led|lightcube_
 BAKE_SCALE = 4.0  # stored = linear / scale, sRGB-encoded; runtime multiplies by scale
 # detail tiers for the runtime "environment detail" setting (0 always, 1 medium+, 2 high+)
 DETAIL_BY_ASSET = {
-    "snacks": 2, "pens": 2, "pen_cup": 2, "cables": 2, "succulent": 2, "remote_ac": 2, "boxes": 2,
-    "plant": 1, "figurines": 1, "books_small": 1, "orb_lamp": 1, "pothos": 1, "clock": 1,
+    "snacks": 2, "snack": 2, "pens": 2, "pen_cup": 2, "cables": 2, "succulent": 2,
+    "remote_ac": 2, "ac_remote": 2, "boxes": 2, "storage_boxes": 2,
+    "plant": 1, "figurines": 1, "figurine_fox": 1, "figurine_robot": 1,
+    "books_small": 1, "orb_lamp": 1, "pothos": 1, "clock": 1,
 }
 INTERACT_LABELS = {
     "monitor": "Portfolio monitor", "laptop": "Laptop — GitHub", "bookshelf": "Bookshelf — education",
@@ -299,6 +301,46 @@ def save_outputs(arr, group, layer):
     return stats
 
 
+def bake_exterior():
+    """Bake procedural night-city exterior emission to a 1024x512 sRGB PNG (1 sample, <1s)."""
+    city = bpy.data.objects.get("room_exterior_city")
+    if not city or city.type != "MESH" or not city.material_slots:
+        return
+    m = city.material_slots[0].material
+    if not m or not m.use_nodes:
+        return
+    os.makedirs(BAKED_DIR, exist_ok=True)
+    name = "bake_exterior_city"
+    img = bpy.data.images.get(name)
+    if img:
+        bpy.data.images.remove(img)
+    img = bpy.data.images.new(name, 1024, 512, alpha=False, float_buffer=False)
+    img.colorspace_settings.name = "sRGB"
+    nt = m.node_tree
+    node = nt.nodes.get("__bake_target") or nt.nodes.new("ShaderNodeTexImage")
+    node.name = "__bake_target"
+    node.image = img
+    for n in nt.nodes:
+        n.select = False
+    node.select = True
+    nt.nodes.active = node
+    sc = bpy.context.scene
+    prev_samples = sc.cycles.samples
+    sc.cycles.samples = 1
+    bpy.ops.object.select_all(action="DESELECT")
+    city.select_set(True)
+    bpy.context.view_layer.objects.active = city
+    if city.data.uv_layers:
+        city.data.uv_layers.active = city.data.uv_layers[0]
+    bpy.ops.object.bake(type="EMIT", margin=4, use_clear=True)
+    img.filepath_raw = os.path.join(BAKED_DIR, "exterior-city.png")
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    sc.cycles.samples = prev_samples
+    log("exterior-city 1024x512 baked")
+
+
 def cleanup_bake_nodes():
     for m in bpy.data.materials:
         if m.use_nodes and m.node_tree.nodes.get("__bake_target"):
@@ -332,13 +374,19 @@ def flat_export_material(m):
     elif m.use_nodes:
         em = next((n for n in m.node_tree.nodes if n.type == "EMISSION"), None)
         if em:
-            em_col = list(em.inputs["Color"].default_value)
+            em_col = list(m.diffuse_color) if em.inputs["Color"].is_linked else list(em.inputs["Color"].default_value)
             em_str = em.inputs["Strength"].default_value
+    vol_abs = next((n for n in m.node_tree.nodes if n.type == "VOLUME_ABSORPTION"), None) if m.use_nodes else None
     xb.inputs["Base Color"].default_value = col
     xb.inputs["Roughness"].default_value = rough
     xb.inputs["Metallic"].default_value = metal
     if trans > 0.5:
-        xb.inputs["Alpha"].default_value = 0.18
+        if vol_abs is not None:
+            ac = list(vol_abs.inputs["Color"].default_value)
+            xb.inputs["Base Color"].default_value = [ac[0] * 0.25, ac[1] * 0.25, ac[2] * 0.25, 1.0]
+            xb.inputs["Alpha"].default_value = 0.72
+        else:
+            xb.inputs["Alpha"].default_value = 0.18
         xb.inputs["Roughness"].default_value = min(rough, 0.08)
         xm.blend_method = "BLEND"
     elif alpha < 1:
@@ -439,7 +487,8 @@ def camera_entry(cam):
     from mathutils import Vector
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
     pos = cam.matrix_world.translation
-    target = pos + fwd * 1.5
+    authored = cam.get("target")
+    target = Vector(authored) if authored is not None and len(authored) == 3 else pos + fwd * 1.5
     lens = cam.data.lens
     sensor = cam.data.sensor_width
     hfov = 2 * math.atan(sensor / 2 / lens)
@@ -473,6 +522,7 @@ def main():
                 arr = denoise(img)
                 bake_stats[f"{g}-{layer}"] = save_outputs(arr, g, layer)
             set_led(True, stash)
+        bake_exterior()
         cleanup_bake_nodes()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_baked), compress=True)
         log("saved baked blend", args.save_baked)
@@ -511,6 +561,8 @@ def main():
                         "textures": {str(s): f"textures/room/screen-monitor-{s}.webp" for s in (1024, 2048)}},
             "laptop": {"object": "laptop_screen", "aspect": 1.6,
                        "textures": {str(s): f"textures/room/screen-laptop-{s}.webp" for s in (1024,)}},
+            "exterior": {"object": "room_exterior_city", "aspect": 2.3333,
+                         "textures": {"1024": "textures/room/exterior-city-1024.webp"}},
         },
         "cameras": {c.name: camera_entry(c) for c in cams},
         "leds": {"color": "#ff1a2e"},

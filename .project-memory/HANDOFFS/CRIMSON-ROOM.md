@@ -1,0 +1,21 @@
+# Handoff — CRIMSON-ROOM (Interactive 3D Portfolio Experience)
+
+- **Status:** Complete on `feature/crimson-room` (not pushed or deployed, awaiting user review)
+- **Branch:** `feature/crimson-room`
+- **Key files changed / added:**
+  - Blender production & bake pipeline: `3d-source/blender/crimson-room.blend`, `3d-source/scripts/{common,build_room,room_shell,furniture,tech,props,shelf,decor,lighting,cameras,bake_export,render_views}.py`, `3d-source/scripts/textures/{capture_screens,make_posters,export_atlases}.mjs`, `3d-source/scripts/qa/{compare,capture_browser}.mjs`
+  - Shipped web assets: `public/models/room/{manifest.json,room-lod0.glb,room-lod1.glb,room-lod2.glb}`, `public/textures/room/*.webp`, `public/previews/room/poster-{1280,1920}.webp`, `public/draco/LICENSE` (binaries copied at build via `scripts/copy-room-draco.mjs`)
+  - Web runtime & integration: `src/pages/room.astro`, `src/pages/index.astro`, `src/layouts/BaseLayout.astro`, `src/components/room/*`, `src/lib/room/*`, `tests/e2e/room.spec.ts`
+  - Docs & evidence: `docs/3d-room/{DELIVERY_REPORT.md,qa-review.md,qa-metrics.json,blender-stats.json,agent-assignments.md,asset-contract.md,renders/*}`
+- **Key decisions & fixes:**
+  - Merged `t3/interactive-3d-room` (`R-WEB`) into `feature/crimson-room`.
+  - Fixed drywall bump distance (`0.002 m`), desk LED wash clipping, sparse night-city shader & `EMIT` bake, cola absorption export, authored camera orbit targets, `NeutralToneMapping` parity, monitor transparent cutout (`color: 0x000000, transparent: true`) + `camera.updateMatrixWorld()`, `FrameLimiter` 30 FPS VSync tolerance, fullscreen WebGL resize guard, Space keyup intro-skip fix, progressive `[data-room-nojs]` notice, and bloom threshold/strength tuning.
+- **Verification:**
+  - `npm run check`: 0 errors, 0 warnings, 0 hints (256 files)
+  - `npm run test`: 27 files, 426 passed (2 skipped)
+  - `npm run build` + `npm run check:links`: 21 pages, 1,557 internal URLs, 0 broken
+  - `npm run build:subpath` + `npm run check:links:subpath` (`/HHT`): 0 broken
+  - Measured GPU performance (`docs/3d-room/qa-metrics.json`): LOW 30 fps (33.3 ms), MEDIUM 60 fps (16.7 ms), HIGH 60 fps (16.7 ms), ULTRA 55 fps (18.2 ms), all verified `lightingMode: "baked"`, 0 console/page errors
+  - Independent QA (`docs/3d-room/qa-review.md`, OpenCode `github-copilot/auto`): P1 + actionable P2s resolved and re-verified
+- **Evidence paths:** `docs/3d-room/DELIVERY_REPORT.md`, `docs/3d-room/renders/compare-hero-public.png`, `docs/3d-room/renders/browser-monitor.png`, `docs/3d-room/qa-metrics.json`
+- **Risks / limitations:** Physical mobile hardware not tested (emulated 390×844 only); shipped atlases cap at 2048 px even when ULTRA requests 4096 px; private references remain gitignored under `3d-source/references/private/`.

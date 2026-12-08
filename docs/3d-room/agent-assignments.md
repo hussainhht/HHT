@@ -1,22 +1,16 @@
-# Crimson Room — agent assignments (real launches only)
+# Crimson Room — Agent Assignments & Contribution Report (Real Launches Only)
 
-Every row is a task launched through T3 Code `delegate_task`. The status column is updated by the leader from the actual handoffs. No agent is listed unless it was really launched.
+Every row reflects an actual agent/model run executed through T3 Code. No unlaunched agent is listed.
 
-| Task | Role (brief §2) | Provider · model | Isolation | Owns | Status |
+| Task | Role (BRIEF §2) | Provider · Model | Isolation | Scope / Deliverables | Final Status |
 |---|---|---|---|---|---|
-| Leader | Agent 1 Lead Technical Architect, plus Agent 6 Lighting & Rendering | Claude · Opus 5.5 | main checkout | `common.py`, `build_room.py`, `room_shell.py`, `lighting.py`, `cameras.py`, bake/LOD/export scripts, screen textures, manifest, integration, final report | in progress |
-| R-FURN | Agent 4 Blender Environment Artist | Codex · gpt-6.2-sol (high) | shared checkout | `3d-source/scripts/furniture.py` | launched |
-| R-TECH | Agent 5 Props & Materials (tech) | Claude · Sonnet 5.5 (high) | shared checkout | `3d-source/scripts/tech.py` | launched |
-| R-PROPS | Agent 5 Props & Materials (desk props, plants) | Codex · gpt-6.2-astra (high) | shared checkout | `3d-source/scripts/props.py` | launched |
-| R-SHELF | Agent 5 Props (bookshelf contents, LED string) and Agent 3 visual judgement | Antigravity · Gemini 4 Neon (high) | shared checkout | `3d-source/scripts/shelf.py` | launched |
-| R-DECOR | Branding and decoration (posters, neon) | Claude · Sonnet 5.5 (high) | shared checkout | `decor.py`, `textures/make_posters.mjs`, `3d-source/textures/posters/` | launched |
-| R-WEB | Agents 7, 8 and 9: 3D Web, Portfolio Integration, Graphics & Performance | Codex · gpt-6.2-sol (xhigh) | own worktree | `src/pages/room.astro`, `src/lib/room/`, the embed guard, the hero entry link, tests, `web-runtime.md` | launched |
-| R-RESEARCH | Agent 2 Research & Skills Discovery | OpenCode · DeepSeek V4.1 Flash (free) | shared checkout, docs only | `research.md`, `skills-inventory.md` | launched |
-| (later) R-QA | Agent 10 Independent QA & Visual Review | a different provider from the builders | read-only | review reports | planned |
-
-Model selection rationale:
-- Hard bpy modelling went to the Codex Sol and Sonnet tiers.
-- Visual taste and the bookshelf went to Gemini Neon, which has vision.
-- The largest engineering surface (the web runtime) went to Codex Sol at xhigh, because it delivered the W-LM3 3D world reliably.
-- Documentation went to a free OpenCode model.
-- The leader kept architecture, lighting, bake and export.
+| Leader (Phase 0–4) | Agent 1 Lead Technical Architect & Agent 6 Lighting/Rendering | Claude · Opus 5.5 | main checkout (`feature/crimson-room`) | `common.py`, `build_room.py`, `room_shell.py`, `lighting.py`, `cameras.py`, `bake_export.py`, `export_atlases.mjs`, `capture_screens.mjs`, `compare.mjs`, `art-direction.md`, `asset-contract.md` | completed to Phase 4 (hit weekly Claude rate limit during trial bake) |
+| Leader (Phase 4–8) | Agent 1 Lead Architect, Agent 6 Lighting/Bake/Export, Integration & Delivery | Antigravity · Gemini 4 Neon (High) | main checkout (`feature/crimson-room`) | Merged `R-WEB`; fixed wall drywall bump distance, desk wash clipping, sparse night-city shader & emit bake, cola absorption export, camera orbit targets, `NeutralToneMapping` parity, monitor transparent cutout & `updateMatrixWorld()`, `FrameLimiter` 30 FPS VSync tolerance, Space keyup intro-skip fix, progressive no-JS notice, bloom tuning; built `crimson-room.blend`, full 2048/1024 OIDN bake, LOD0/1/2 Draco GLBs, 31 WebP textures, 5 Cycles renders, browser QA captures, dual-base verification, final delivery report | completed |
+| R-RESEARCH | Agent 2 Research & Skills Discovery | OpenCode · DeepSeek V4.1 Flash (free) | shared checkout (docs) | `docs/3d-room/research.md`, `docs/3d-room/skills-inventory.md`, `docs/3d-room/handoffs/R-RESEARCH.md` | completed |
+| R-FURN | Agent 4 Blender Environment Artist | Codex · gpt-6.2-sol (high) | shared checkout | `3d-source/scripts/furniture.py` (desk, ergonomic mesh chair, bookshelf + bins, bed + plaid duvet + pillows, curtains), `docs/3d-room/handoffs/R-FURN.md` | completed |
+| R-TECH | Agent 5 Props & Materials (tech) | Claude · Sonnet 5.5 (high) | shared checkout | `3d-source/scripts/tech.py` (27" monitor + gas-spring arm, laptop, boom mic, gaming mouse, headphones + stand, stitched desk mat + coaster, cables, TV & AC remotes, HHT light cube), `docs/3d-room/renders/R-TECH-*.png` | completed |
+| R-PROPS | Agent 5 Props & Materials (desk props, plants) | Codex · gpt-6.2-astra (high) | shared checkout | `3d-source/scripts/props.py` (iced cola glass + ice + condensation + bendy straw, hardcover notebook + pen, printed résumé, mesh pen cup + pens, desk/floor/sill plants, snack packets, warm sill lamp) | completed (stopped at ChatGPT usage limit after finishing module) |
+| R-SHELF | Agent 5 Props (bookshelf) & Agent 3 Visual Judgement | Antigravity · Gemini 4 Neon (high) | shared checkout | `3d-source/scripts/shelf.py` (41 books, edge-lit HHT acrylic sign, origami fox, crimson-bot, trailing pothos, ruby orb lamp, storage boxes, 60-bead LED fairy string), `docs/3d-room/handoffs/R-SHELF.md`, `R-SHELF-*.png` | completed |
+| R-DECOR | Branding & Wall Decoration | Claude · Sonnet 5.5 (high) | shared checkout | `3d-source/scripts/decor.py`, `3d-source/scripts/textures/make_posters.mjs`, `3d-source/textures/posters/poster_{hht,topo,build}.png`, `docs/3d-room/handoffs/R-DECOR.md`, `R-DECOR-*.png` | completed |
+| R-WEB | Agents 7, 8 & 9: 3D Web, Portfolio Integration, Graphics & Performance | Codex · gpt-6.2-sol (xhigh) → resumed by Claude · Sonnet 5.5 | own worktree (`t3/interactive-3d-room`) | `src/pages/room.astro`, `src/components/room/*`, `src/lib/room/*`, `scripts/copy-room-draco.mjs`, `BaseLayout.astro` embed guard, `index.astro` entry link, `tests/e2e/room.spec.ts` | completed & merged into `feature/crimson-room` |
+| R-QA | Agent 10 Independent QA & Visual Review | OpenCode · `github-copilot/auto` | read-only review | `docs/3d-room/qa-review.md` (visual, privacy, architecture, accessibility & performance audit; flagged 1 P1 + 3 P2s, all actionable items subsequently resolved and re-verified) | completed |

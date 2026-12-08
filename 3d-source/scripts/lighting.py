@@ -72,7 +72,7 @@ def build(ctx):
         C.finish(o, asset="led_cove", bake_group="shell", lod=False, emissive=True, smooth=None)
 
     # desk back-wash: strip behind the desk, washing the back wall upward (the hero red wall)
-    area("light_desk_wash", coll, (2.72, D - 0.03, C.DESK_Z + 0.01), (math.radians(165), 0, 0), (1.5, 0.02), CRIMSON, 110, "led")
+    area("light_desk_wash", coll, (2.72, D - 0.04, C.DESK_Z + 0.01), (math.radians(165), 0, 0), (1.5, 0.03), CRIMSON, 80, "led")
     strip = C.box("light_desk_strip", (1.5, 0.008, 0.008), (2.72, D - 0.012, C.DESK_Z - 0.01), coll, mat=led_mat)
     C.finish(strip, asset="led_desk", bake_group="desk", lod=False, emissive=True, smooth=None)
     # under-desk glow onto floor

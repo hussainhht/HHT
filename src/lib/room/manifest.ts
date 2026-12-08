@@ -16,12 +16,14 @@ type LOD = { file: string; bytes: number; triangles: number };
 export type CameraPose = { position: Triple; target: Triple; fov: number };
 type Screen = { object: string; aspect: number; textures: Record<number, string> };
 type Bake = { scale: number; groups: Record<string, { sizes: number[]; baseSizes: number[] }>; pattern: string };
+export type Tone = { mapping: 'neutral' | 'agx'; exposure: number };
 export interface RoomManifest {
   lods: [LOD, LOD, LOD];
   bake?: Bake;
   screens: Record<string, Screen>;
   cameras: Record<string, CameraPose>;
   leds: { color: string };
+  tone: Tone;
   bounds: { min: Triple; max: Triple };
   interactions: { id: InteractionId; label: string; objects: string[] }[];
 }
@@ -96,7 +98,14 @@ export function parseManifest(input: unknown): RoomManifest {
 
   const color = string(record(data.leds).color);
   if (!/^#[a-f\d]{6}$/i.test(color)) throw new Error('Invalid room lighting color.');
-  const manifest: RoomManifest = { lods: [lod(0), lod(1), lod(2)], bounds: { min, max }, cameras, screens, interactions, leds: { color } };
+  let tone: Tone = { mapping: 'neutral', exposure: 0.7071 };
+  if (data.tone !== undefined && data.tone !== null) {
+    const t = record(data.tone);
+    const mapping = string(t.mapping);
+    if (mapping !== 'neutral' && mapping !== 'agx') throw new Error('Invalid room tone mapping.');
+    tone = { mapping, exposure: number(t.exposure, 0.05, 8) };
+  }
+  const manifest: RoomManifest = { lods: [lod(0), lod(1), lod(2)], bounds: { min, max }, cameras, screens, interactions, leds: { color }, tone };
   if (data.bake !== undefined && data.bake !== null) {
     const bake = record(data.bake);
     const groups = Object.fromEntries(Object.entries(record(bake.groups ?? {})).map(([group, value]) => {

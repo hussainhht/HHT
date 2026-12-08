@@ -89,6 +89,7 @@ def wall_material():
     noise.inputs["Detail"].default_value = 4.0
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.04
+    bump.inputs["Distance"].default_value = 0.002
     l.new(noise.outputs["Fac"], bump.inputs["Height"])
     l.new(bump.outputs[0], bsdf.inputs["Normal"])
     return mat
@@ -123,7 +124,7 @@ def city_material():
     is_bldg.operation = "LESS_THAN"
     l.new(sep.outputs["Y"], is_bldg.inputs[0])
     l.new(skyline.outputs[0], is_bldg.inputs[1])
-    # windows grid
+    # windows grid: Brick 0.012x0.022 with 0.004 mortar; Bias=0 gives uniform [0,1] per window
     brick = n.new("ShaderNodeTexBrick")
     brick.inputs["Scale"].default_value = 1.0
     brick.inputs["Brick Width"].default_value = 0.012
@@ -133,31 +134,36 @@ def city_material():
     brick.inputs["Color1"].default_value = (1, 1, 1, 1)
     brick.inputs["Color2"].default_value = (0, 0, 0, 1)
     brick.inputs["Mortar"].default_value = (0, 0, 0, 1)
-    brick.inputs["Bias"].default_value = -0.85  # mostly dark windows
+    brick.inputs["Bias"].default_value = 0.0
     l.new(uv.outputs["UV"], brick.inputs["Vector"])
-    lit = n.new("ShaderNodeMath")
-    lit.operation = "MULTIPLY"
+    # threshold uniform [0,1] cell values so ~18% of windows light up cleanly
+    win_thresh = n.new("ShaderNodeMath")
+    win_thresh.operation = "GREATER_THAN"
+    win_thresh.inputs[1].default_value = 0.82
     bw = n.new("ShaderNodeRGBToBW")
     l.new(brick.outputs["Color"], bw.inputs[0])
-    l.new(bw.outputs[0], lit.inputs[0])
+    l.new(bw.outputs[0], win_thresh.inputs[0])
+    lit = n.new("ShaderNodeMath")
+    lit.operation = "MULTIPLY"
+    l.new(win_thresh.outputs[0], lit.inputs[0])
     l.new(is_bldg.outputs[0], lit.inputs[1])
     # colours
     sky = n.new("ShaderNodeValToRGB")
-    sky.color_ramp.elements[0].color = C.hex_rgb("#05060c")
-    sky.color_ramp.elements[1].color = C.hex_rgb("#141a2e")
+    sky.color_ramp.elements[0].color = C.hex_rgb("#04060d")
+    sky.color_ramp.elements[1].color = C.hex_rgb("#0e1528")
     l.new(sep.outputs["Y"], sky.inputs[0])
     mix_b = n.new("ShaderNodeMix")
     mix_b.data_type = "RGBA"
     l.new(is_bldg.outputs[0], mix_b.inputs["Factor"])
     l.new(sky.outputs["Color"], mix_b.inputs[6])
-    mix_b.inputs[7].default_value = C.hex_rgb("#030304")
+    mix_b.inputs[7].default_value = C.hex_rgb("#020305")
     mix_w = n.new("ShaderNodeMix")
     mix_w.data_type = "RGBA"
     l.new(lit.outputs[0], mix_w.inputs["Factor"])
     l.new(mix_b.outputs[2], mix_w.inputs[6])
-    mix_w.inputs[7].default_value = C.hex_rgb("#ffb46a")
+    mix_w.inputs[7].default_value = C.hex_rgb("#e89b52")
     em = n.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 1.4
+    em.inputs["Strength"].default_value = 1.25
     l.new(mix_w.outputs[2], em.inputs["Color"])
     l.new(em.outputs[0], out.inputs[0])
     mat.diffuse_color = C.hex_rgb("#0b0d16")

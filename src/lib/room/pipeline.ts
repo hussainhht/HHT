@@ -1,5 +1,5 @@
 import {
-  AgXToneMapping, HalfFloatType, PMREMGenerator, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  AgXToneMapping, HalfFloatType, NeutralToneMapping, PMREMGenerator, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
   type PerspectiveCamera, type Scene,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import type { Tone } from './manifest';
 import { detectTier, renderRatio, type Settings } from './settings';
 
 export class Pipeline {
@@ -30,14 +31,15 @@ export class Pipeline {
   private height = 1;
   private pixelRatio = 1;
 
-  constructor(private readonly scene: Scene, private readonly camera: PerspectiveCamera, host: HTMLElement) {
+  constructor(private readonly scene: Scene, private readonly camera: PerspectiveCamera, host: HTMLElement, tone?: Tone) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'default' });
     if (!context) throw new Error('The 3D room requires WebGL 2. The classic portfolio is available.');
     this.renderer = new WebGLRenderer({ canvas, context, alpha: true });
     this.renderer.setClearColor('#100b12', 0);
-    this.renderer.toneMapping = AgXToneMapping;
+    this.renderer.toneMapping = tone?.mapping === 'agx' ? AgXToneMapping : NeutralToneMapping;
+    this.renderer.toneMappingExposure = tone?.exposure ?? 0.7071;
     this.renderer.info.autoReset = false;
     const ext = context.getExtension('WEBGL_debug_renderer_info');
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
@@ -76,7 +78,7 @@ export class Pipeline {
       this.passes.push(`gtao-${samples}`);
     }
     if (settings.bloom > 0) {
-      composer.addPass(new UnrealBloomPass(new Vector2(1, 1), settings.bloom, high ? 0.6 : 0.28, 0.9));
+      composer.addPass(new UnrealBloomPass(new Vector2(1, 1), settings.bloom * 0.65, high ? 0.42 : 0.24, 1.4));
       this.passes.push(`bloom-${settings.bloom}-${high ? 'wide' : 'tight'}`);
     }
     composer.addPass(new OutputPass());
