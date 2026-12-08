@@ -11,7 +11,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import type { Tone } from './manifest';
-import { detectTier, presetRenderCap, renderRatio, type Settings } from './settings';
+import { detectTier, presetRenderCap, renderRatio, type Settings, type Tier } from './settings';
 
 export class Pipeline {
   readonly renderer: WebGLRenderer;
@@ -110,10 +110,8 @@ export class Pipeline {
     }
   }
 
-  ratio(resolution: number, adaptation: number): number {
-    const preset = this.settings?.preset === 'auto' ? this.detected : this.settings?.preset;
-    const cap = preset ? presetRenderCap(preset) : 2;
-    return renderRatio(window.devicePixelRatio, this.coarse, resolution, adaptation, cap);
+  ratio(resolution: number, adaptation: number, tier: Tier): number {
+    return renderRatio(window.devicePixelRatio, this.coarse, resolution, adaptation, presetRenderCap(tier));
   }
 
   resize(width: number, height: number, ratio: number): void {

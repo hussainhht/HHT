@@ -52,7 +52,10 @@ export class SettingsForm {
         await apply(settings, detect);
         if (signal.aborted) return;
         this.write(current());
-        this.status.textContent = 'Graphics settings applied.';
+        const texture = Number(root.dataset.roomTex);
+        this.status.textContent = texture > 0
+          ? `Graphics settings applied. Largest loaded lightmap is ${texture} px.`
+          : 'Graphics settings applied.';
       } catch {
         if (!signal.aborted) this.status.textContent = 'That configuration could not load. The previous view is still available.';
       } finally {

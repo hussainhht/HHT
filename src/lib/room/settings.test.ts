@@ -77,6 +77,7 @@ describe('preset DPR caps', () => {
     expect(renderRatio(2, false, 0.8, 1, presetRenderCap('medium'))).toBe(1.25);
     expect(renderRatio(2, false, 1.15, 1, presetRenderCap('ultra'))).toBe(DPR_MAX_FINE);
     expect(renderRatio(3, false, 1.15, 1, presetRenderCap('high'))).toBe(DPR_MAX_FINE);
+    expect(renderRatio(3, false, 1.15, 0.85, presetRenderCap('low'))).toBeCloseTo(0.85);
   });
 
   it('keeps the shared floor and the legacy default cap', () => {

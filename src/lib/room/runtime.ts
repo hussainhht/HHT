@@ -60,7 +60,8 @@ class RoomSession {
   private audio?: RoomAudio;
   private settings!: Settings;
   private tier: Tier = 'low';
-  private adaptive = new AdaptiveResolution();
+  private readonly adaptive = new AdaptiveResolution();
+  private lastInteraction = -Infinity;
   private width = 1;
   private height = 1;
   private raf = 0;
@@ -227,7 +228,7 @@ class RoomSession {
       camera.configure(this.isReduced, settings.motion, settings.sensitivity);
       this.walk?.configure(settings.sensitivity);
       this.performance.hidden = !settings.overlay;
-      this.adaptive = new AdaptiveResolution();
+      this.adaptive.reset();
       this.resize();
       this.report(assets, hidden);
       const notices = [];
@@ -443,6 +444,8 @@ class RoomSession {
     const listen = { signal };
     const state = () => this.root.dataset.roomState;
     const button = (part: string, action: () => void) => roomElement(this.root, part).addEventListener('click', action, listen);
+    const noteInteraction = () => { this.lastInteraction = performance.now(); };
+    this.camera?.controls.addEventListener('change', noteInteraction);
     const finePointer = matchMedia('(any-pointer: fine)');
     const canWalk = () => { this.walkButton.hidden = !this.walk?.supported || !finePointer.matches; };
     canWalk();
@@ -487,6 +490,7 @@ class RoomSession {
       this.choose(target.dataset.object as InteractionId);
     }, listen);
     this.renderHost.addEventListener('pointerdown', (event) => {
+      noteInteraction();
       this.pointerStart.set(event.clientX, event.clientY);
       if (state() === 'intro') this.camera?.finish();
     }, listen);
@@ -509,6 +513,7 @@ class RoomSession {
       const step = orbitKeys[event.key];
       if (this.walking || !step || state() !== 'ready' || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
+      noteInteraction();
       this.camera?.nudge(...step);
     }, listen);
     window.addEventListener('message', (event) => {
@@ -596,9 +601,12 @@ class RoomSession {
     this.width = Math.max(1, this.stage.clientWidth);
     this.height = Math.max(1, this.stage.clientHeight);
     this.camera.size(this.width, this.height);
-    const ratio = this.pipeline.ratio(this.settings.resolution, this.settings.adaptive ? this.adaptive.scale : 1);
+    const { adaptive, preset, resolution } = this.settings;
+    const scale = adaptive ? this.adaptive.scale : 1;
+    const ratio = this.pipeline.ratio(resolution, scale, preset === 'auto' ? this.tier : preset);
     this.pipeline.resize(this.width, this.height, ratio);
     this.attribute('pr', ratio.toFixed(2));
+    this.attribute('adaptive-scale', scale.toFixed(2));
     this.monitor.update(this.camera.camera, this.width, this.height);
   }
 
@@ -607,6 +615,7 @@ class RoomSession {
     this.camera?.pause(paused);
     if (paused) {
       this.leaveWalk();
+      this.adaptive.pause();
       cancelAnimationFrame(this.raf);
       this.raf = this.windowStart = 0;
       this.limiter.reset();
@@ -625,6 +634,7 @@ class RoomSession {
       const pose = this.walk.pose;
       if (pose !== this.lastAimPose) {
         this.lastAimPose = pose;
+        this.lastInteraction = now;
         this.aim(this.point());
       }
     }
@@ -639,12 +649,9 @@ class RoomSession {
       this.hoverEvent = undefined;
     }
     this.camera?.update();
-    if (this.root.querySelector('dialog[data-room-settings][open]')) {
-      this.windowStart = 0;
-      this.frames = 0;
-      return;
-    }
-    if (this.monitor.full) {
+    const dialog = this.root.querySelector('dialog[open]');
+    if (dialog?.hasAttribute('data-room-settings') || this.monitor.full) {
+      this.adaptive.pause();
       this.windowStart = 0;
       return;
     }
@@ -659,15 +666,20 @@ class RoomSession {
       this.performance.textContent = `${(1000 / ms).toFixed(0)} fps · ${ms.toFixed(1)} ms\n${info.render.calls} draws · ${info.render.triangles.toLocaleString()} tris\n${info.memory.textures} textures · ${info.memory.geometries} geometries\nDPR ${this.root.dataset.roomPr} · ${(preset === 'auto' ? `AUTO / ${this.tier}` : preset).toUpperCase()}`;
     }
     this.windowStart = 0;
-    if (!adaptive || this.changing || this.root.dataset.roomState !== 'ready' || this.root.querySelector('dialog[open]')) return;
+    if (!adaptive || this.changing || this.root.dataset.roomState !== 'ready' || dialog) {
+      this.adaptive.pause();
+      return;
+    }
     const scale = this.adaptive.scale;
-    const decision = this.adaptive.sample(ms, fps);
+    const decision = this.adaptive.sample(ms, fps, { interacting: now - this.lastInteraction < 250 });
     if (scale !== this.adaptive.scale) this.resize();
     if (decision !== 'down' || preset !== 'auto' || this.tier === 'low') return;
     const lower = tiers[tiers.indexOf(this.tier) - 1];
     if (lower) {
+      const previous = this.tier;
       this.tier = lower;
       void this.apply(presetSettings('auto', lower, this.settings), false).catch(() => {
+        if (this.tier === lower) this.tier = previous;
         if (!this.abort.signal.aborted) this.announce('Automatic quality adjustment could not load.');
       });
     }

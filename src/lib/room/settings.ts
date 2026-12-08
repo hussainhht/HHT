@@ -6,7 +6,7 @@ export type { AdaptiveContext, AdaptiveDecision, AdaptiveOptions } from './adapt
 export const fields = [
   ['preset', 'Preset', ['auto', 'low', 'medium', 'high', 'ultra'], ['AUTO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA']],
   ['lod', 'Geometry detail', [2, 1, 0], ['Low', 'Medium', 'Full']],
-  ['texture', 'Texture quality', [512, 1024, 2048, 4096], ['512 px', '1024 px', '2048 px', '4096 px']],
+  ['texture', 'Texture quality cap', [512, 1024, 2048, 4096], ['512 px', '1024 px', '2048 px', '4096 px']],
   ['resolution', 'Render resolution', [0.65, 0.8, 1, 1.15], ['65%', '80%', '100%', '115%']],
   ['reflections', 'Reflections', ['off', 'static', 'high'], ['Off', 'Static', 'High']],
   ['ao', 'Ambient occlusion', ['off', 'low', 'high'], ['Off', 'Low', 'High']],
@@ -109,9 +109,11 @@ export function presetRenderCap(preset: Tier): number {
   return presetDprCaps[preset];
 }
 
-/** Canvas pixel ratio: the shared device clamp, the visitor's scale, the adaptive scale and the preset cap. */
+/** Apply the preset cap before adaptation so every down-step cuts framebuffer cost. */
 export function renderRatio(device: number, coarse: boolean, resolution: number, adaptation: number, cap = 2): number {
-  return Math.min(cap, 2, Math.max(0.35, clampDpr(device, coarse) * resolution * adaptation));
+  const ceiling = Math.min(cap, 2);
+  const base = Math.min(ceiling, clampDpr(device, coarse) * resolution);
+  return Math.min(ceiling, Math.max(0.35, base * adaptation));
 }
 
 /** LOW draws the bake straight to the surface unless the visitor asks for reflections. */
