@@ -56,6 +56,20 @@ Copyright substitutions. These are mandatory.
 | Snack packets | 2 crumpled foil packets near the laptop. Optional. Original colours, no logos |
 | Plant | Pot on the right of the desk (3.52, 3.15), or a floor plant at the corner (3.45, 3.2, 0). Broad leaves |
 
+## Bookshelf geometry and slot allocation (to avoid collisions between modules)
+
+- Carcass (furniture.py): side panels 0.018 thick at x 1.000–1.018 and 1.782–1.800, so the inner width is 1.018 → 1.782. The back panel is 0.008 thick at y 3.372–3.380. The front edge is at y = 3.08.
+- Board **top surfaces** (where objects stand) are at z **0.10, 0.45, 0.80, 1.15, 1.50**. The carcass top is at **1.95** and is open for decor. Boards are 0.018 thick, below each listed top.
+
+| Level (top z) | Owner → contents (x ranges) |
+|---|---|
+| 0.10 (bottom cubby) | furniture.py → two fabric storage bins, x 1.03–1.39 and 1.41–1.77 |
+| 0.45 | tech.py → headphones on a stand at x ≈ 1.17. shelf.py → a horizontal book stack plus 3 leaning books, x 1.35–1.77 |
+| 0.80 | shelf.py → acrylic HHT sign x 1.04–1.40, standing books x 1.45–1.77 |
+| 1.15 | shelf.py → standing books x 1.03–1.45, original figurine A at x ≈ 1.62 |
+| 1.50 | shelf.py → original figurine B (robot) at x ≈ 1.12, books x 1.28–1.77 |
+| 1.95 (top) | shelf.py → pothos pot at x ≈ 1.10 (vines trail down the LEFT side, x < 1.0), orb lamp at x ≈ 1.45, storage boxes at x ≈ 1.68 |
+
 ## Bookshelf contents
 
 - About 40 books in clusters, standing and stacked: dark reds, blacks, creams and greys. Spines carry generic stripes.
