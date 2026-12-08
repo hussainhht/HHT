@@ -1,4 +1,7 @@
-import { clampDpr } from '@/lib/three/dpr';
+import { clampDpr, DPR_MAX_FINE } from '@/lib/three/dpr';
+
+export { AdaptiveResolution } from './adaptive';
+export type { AdaptiveContext, AdaptiveDecision, AdaptiveOptions } from './adaptive';
 
 export const fields = [
   ['preset', 'Preset', ['auto', 'low', 'medium', 'high', 'ultra'], ['AUTO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA']],
@@ -89,38 +92,26 @@ export function detectTier({ renderer, maxTextureSize, memory, threads, coarse, 
   return 'medium';
 }
 
-export class AdaptiveResolution {
-  scale = 1;
-  private slow = 0;
-  private fast = 0;
-  private cooldown = 0;
+/**
+ * Absolute canvas pixel-ratio ceilings per preset, applied after the device
+ * clamp and the visitor's resolution scale. A heavy preset may not spend the
+ * full device ratio on a high-DPI screen.
+ */
+export const presetDprCaps: Record<Tier, number> = {
+  low: 1,
+  medium: 1.25,
+  high: DPR_MAX_FINE,
+  ultra: DPR_MAX_FINE,
+};
 
-  sample(frameMs: number, targetFps: number): 'down' | 'up' | 'hold' {
-    if (this.cooldown > 0) {
-      this.cooldown -= 1;
-      return 'hold';
-    }
-    const target = 1000 / (targetFps || 60);
-    this.slow = frameMs > target * 1.18 ? this.slow + 1 : 0;
-    this.fast = frameMs <= target * 1.04 ? this.fast + 1 : 0;
-    if (this.slow >= 3) {
-      this.slow = 0;
-      this.cooldown = 5;
-      if (this.scale <= 0.6) return 'down';
-      this.scale = Math.max(0.6, this.scale - 0.15);
-    } else if (this.fast >= 8 && this.scale < 1) {
-      this.fast = 0;
-      this.cooldown = 5;
-      this.scale = Math.min(1, this.scale + 0.1);
-      return 'up';
-    }
-    return 'hold';
-  }
+/** Highest final canvas pixel ratio a preset may use. */
+export function presetRenderCap(preset: Tier): number {
+  return presetDprCaps[preset];
 }
 
-/** Canvas pixel ratio: the shared device clamp, then the visitor's scale and the adaptive scale. */
-export function renderRatio(device: number, coarse: boolean, resolution: number, adaptation: number): number {
-  return Math.min(2, Math.max(0.35, clampDpr(device, coarse) * resolution * adaptation));
+/** Canvas pixel ratio: the shared device clamp, the visitor's scale, the adaptive scale and the preset cap. */
+export function renderRatio(device: number, coarse: boolean, resolution: number, adaptation: number, cap = 2): number {
+  return Math.min(cap, 2, Math.max(0.35, clampDpr(device, coarse) * resolution * adaptation));
 }
 
 /** LOW draws the bake straight to the surface unless the visitor asks for reflections. */

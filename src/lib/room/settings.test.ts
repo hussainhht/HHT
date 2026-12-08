@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { AdaptiveResolution, detectTier, loadSettings, parseSettings, presetSettings, saveSettings } from './settings';
+import { DPR_MAX_FINE } from '@/lib/three/dpr';
+import {
+  AdaptiveResolution, detectTier, loadSettings, parseSettings, presetRenderCap, presetSettings, renderRatio, saveSettings,
+} from './settings';
 
 describe('room graphics settings', () => {
   it('selects a tier from the current hardware and connection', () => {
@@ -54,5 +57,31 @@ describe('adaptive room resolution', () => {
     for (let i = 0; i < 27; i += 1) decision = controller.sample(50, 60);
     expect(controller.scale).toBe(0.6);
     expect(decision).toBe('down');
+  });
+});
+
+describe('preset DPR caps', () => {
+  it('caps each preset at an absolute canvas ratio', () => {
+    expect(presetRenderCap('low')).toBe(1);
+    expect(presetRenderCap('medium')).toBe(1.25);
+    expect(presetRenderCap('high')).toBe(DPR_MAX_FINE);
+    expect(presetRenderCap('ultra')).toBe(DPR_MAX_FINE);
+  });
+
+  it('keeps the documented preset defaults and clamps overrides', () => {
+    expect(renderRatio(1, false, 0.65, 1, presetRenderCap('low'))).toBeCloseTo(0.65);
+    expect(renderRatio(1, false, 0.8, 1, presetRenderCap('medium'))).toBeCloseTo(0.8);
+    expect(renderRatio(1, false, 1, 1, presetRenderCap('high'))).toBe(1);
+    expect(renderRatio(1, false, 1.15, 1, presetRenderCap('ultra'))).toBeCloseTo(1.15);
+    expect(renderRatio(2, false, 0.65, 1, presetRenderCap('low'))).toBe(1);
+    expect(renderRatio(2, false, 0.8, 1, presetRenderCap('medium'))).toBe(1.25);
+    expect(renderRatio(2, false, 1.15, 1, presetRenderCap('ultra'))).toBe(DPR_MAX_FINE);
+    expect(renderRatio(3, false, 1.15, 1, presetRenderCap('high'))).toBe(DPR_MAX_FINE);
+  });
+
+  it('keeps the shared floor and the legacy default cap', () => {
+    expect(renderRatio(1, false, 0.65, 0.6, presetRenderCap('low'))).toBeCloseTo(0.39);
+    expect(renderRatio(1, false, 0.65, 0.01)).toBe(0.35);
+    expect(renderRatio(2, false, 1.15, 1)).toBe(2);
   });
 });
