@@ -11,6 +11,7 @@ Options (after "--"):
   --device CPU|HIP    Cycles device (default CPU)
   --stats PATH        write JSON stats (objects, triangles per module/collection)
   --glb PATH          export GLB of the whole scene (quick blockout export, no LOD/bake)
+  --keep-going        log and skip a module that raises instead of aborting
 
 Each module exposes build(ctx) where ctx = {"args": namespace, "root": scripts dir}.
 """
@@ -42,6 +43,7 @@ def parse():
     p.add_argument("--device", default="CPU")
     p.add_argument("--stats")
     p.add_argument("--glb")
+    p.add_argument("--keep-going", action="store_true")
     return p.parse_args(argv)
 
 
@@ -143,9 +145,17 @@ def main():
             print(f"[build] skip {name}: no module file")
             continue
         t = time.time()
-        mod = importlib.import_module(name)
-        importlib.reload(mod)
-        mod.build(ctx)
+        try:
+            mod = importlib.import_module(name)
+            importlib.reload(mod)
+            mod.build(ctx)
+        except Exception:
+            if not args.keep_going:
+                raise
+            import traceback
+            traceback.print_exc()
+            print(f"[build] FAILED {name} (skipped, --keep-going)")
+            continue
         ran.append(name)
         print(f"[build] {name}: {time.time() - t:.1f}s")
     st = collection_stats()
