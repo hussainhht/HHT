@@ -7,20 +7,27 @@ import { withBase } from '@/lib/url';
 import Monogram from './Monogram.astro';
 import Crosshair from './Crosshair.astro';
 
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="ftr">
+<footer class:list={['ftr', { 'ftr--compact': compact }]}>
   <div class="ftr__mark" aria-hidden="true">
     <Monogram size="100%" variant="outline" />
   </div>
   <div class="container ftr__inner">
-    <div class="ftr__lead">
-      <p class="ftr__slogan">
-        Always <span class="serif">building.</span><br />Always <span class="serif">evolving.</span>
-      </p>
-      <p class="ftr__values t-mono">{SITE.values.map((v) => `${v}.`).join(' ')}</p>
-    </div>
+    {!compact && (
+      <div class="ftr__lead">
+        <p class="ftr__slogan">
+          Always <span class="serif">building.</span><br />Always <span class="serif">evolving.</span>
+        </p>
+        <p class="ftr__values t-mono">{SITE.values.map((v) => `${v}.`).join(' ')}</p>
+      </div>
+    )}
 
     <div class="ftr__cols">
       <nav class="ftr__col" aria-label="Footer">
@@ -30,7 +37,7 @@ const year = new Date().getFullYear();
             NAV.map((n) => (
               <li>
                 <a href={withBase(n.href)}>
-                  <span class="t-mono ftr__sheet">{n.sheet}</span> {n.label}
+                  {!compact && <span class="t-mono ftr__sheet">{n.sheet}</span>} {n.label}
                 </a>
               </li>
             ))
@@ -50,16 +57,18 @@ const year = new Date().getFullYear();
           <li><a href={withBase(SITE.cvPath)} download>Résumé (PDF) <span aria-hidden="true">↓</span></a></li>
         </ul>
       </div>
-      <div class="ftr__tbwrap">
-        <Crosshair pos="tl" size={9} />
-        <Crosshair pos="br" size={9} />
-        <dl class="ftr__tb" aria-label="Title block">
-        <div><dt>Sheet</dt><dd>End</dd></div>
-        <div><dt>Drawn by</dt><dd>H. A. Hassan</dd></div>
-        <div><dt>Location</dt><dd>{SITE.location}</dd></div>
-        <div><dt>Coordinates</dt><dd>{SITE.coordinates}</dd></div>
-        </dl>
-      </div>
+      {!compact && (
+        <div class="ftr__tbwrap">
+          <Crosshair pos="tl" size={9} />
+          <Crosshair pos="br" size={9} />
+          <dl class="ftr__tb" aria-label="Title block">
+            <div><dt>Sheet</dt><dd>End</dd></div>
+            <div><dt>Drawn by</dt><dd>H. A. Hassan</dd></div>
+            <div><dt>Location</dt><dd>{SITE.location}</dd></div>
+            <div><dt>Coordinates</dt><dd>{SITE.coordinates}</dd></div>
+          </dl>
+        </div>
+      )}
     </div>
 
     <div class="ftr__base t-label">
@@ -232,5 +241,29 @@ const year = new Date().getFullYear();
 
   .ftr__top:hover {
     color: var(--c-platinum);
+  }
+
+  .ftr--compact {
+    padding-top: var(--s-7);
+  }
+
+  .ftr--compact .ftr__inner {
+    gap: var(--s-6);
+  }
+
+  .ftr--compact .ftr__cols {
+    gap: var(--s-5) var(--s-7);
+  }
+
+  .ftr--compact .ftr__col ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-4);
+  }
+
+  @media (min-width: 768px) {
+    .ftr--compact .ftr__col {
+      grid-column: span 6;
+    }
   }
 </style>

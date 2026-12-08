@@ -50,9 +50,14 @@ test.describe('Home & Orrery', () => {
     await algoBtn.click();
     await expect(algoBtn).toHaveAttribute('aria-pressed', 'false');
 
-    // Selected Work shows 4 T1 flagships + 8 T2 rows
-    await expect(page.locator('article.pf, article.ps')).toHaveCount(4);
-    await expect(page.locator('ol[aria-label="More builds"] > li')).toHaveCount(8);
+    const work = page.getByRole('region', { name: 'Selected Work' });
+    await expect(work.getByRole('article')).toHaveCount(4);
+    await expect(work.getByRole('article').getByRole('img')).toHaveCount(4);
+    await expect(work.getByRole('link', { name: /^Read the case study for/ })).toHaveCount(4);
+    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(2);
+    await expect(work.getByRole('list', { name: 'More builds' }).getByRole('listitem')).toHaveCount(8);
+    await expect(work).not.toContainText(/pull requests merged by me|time to first playable build|rust unit tests|verified · repo/i);
+    await expect(work.getByRole('article', { name: 'Devil Patrick' })).toContainText('built entirely by AI agents');
 
     // Node link navigates to project world (keyboard on desktop, pause + tap card on mobile)
     if (isMobile) {

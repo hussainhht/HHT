@@ -6,6 +6,7 @@
  *  image        OG image path (base-less, default /og/default.png)
  *  noindex      robots noindex (styleguide, 404)
  *  world        passes the world indicator to the header
+ *  compactFooter  keeps the footer focused on navigation and contact
  *  Slots: default (inside <main>), "head" (extra head tags), "before-main" (e.g. world atmosphere)
  */
 import '@/styles/fonts.css';
@@ -31,6 +32,7 @@ interface Props {
   world?: { name: string; color?: string | undefined } | undefined;
   dataWorld?: string | undefined;
   bodyClass?: string | undefined;
+  compactFooter?: boolean;
   type?: 'website' | 'article' | 'profile';
 }
 
@@ -44,6 +46,7 @@ const {
   world,
   dataWorld,
   bodyClass,
+  compactFooter = false,
   type = 'website',
 } = Astro.props;
 
@@ -130,7 +133,7 @@ const jsonLd = {
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter compact={compactFooter} />
 
     <script>
       // Load the motion runtime only on pages that declare reveals or counters.

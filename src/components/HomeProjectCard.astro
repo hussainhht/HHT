@@ -1,0 +1,185 @@
+---
+import { Picture } from 'astro:assets';
+import { getProjectCover, projectHref, type Project, type ProjectCover } from '@/lib/projects';
+import Button from './Button.astro';
+import Crosshair from './Crosshair.astro';
+
+interface Props {
+  project: Project;
+  description?: string;
+  technologies?: readonly string[];
+  image?: ProjectCover;
+  demo?: { fragment: string; label: string };
+  featured?: boolean;
+  flip?: boolean;
+}
+
+const { project, description, technologies, image, demo, featured = false, flip = false } = Astro.props;
+const { name, role, stack, tagline, liveDemo } = project.data;
+const href = projectHref(project);
+const cover = image ?? getProjectCover(project);
+---
+
+<article
+  class:list={['home-project', 'grid', { 'home-project--featured': featured, 'home-project--flip': flip }]}
+  aria-labelledby={`home-project-${project.id}`}
+>
+  {cover && (
+    <div class="home-project__media">
+      <Crosshair pos="tl" size={9} />
+      <Crosshair pos="br" size={9} />
+      <div class="home-project__frame">
+        <Picture
+          src={cover.src}
+          alt={cover.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[400, 640, 960, 1280].filter((width) => width < cover.src.width).concat(cover.src.width)}
+          sizes={featured ? '(min-width: 1600px) 960px, (min-width: 900px) 61vw, 92vw' : '(min-width: 1600px) 840px, (min-width: 900px) 54vw, 92vw'}
+          loading={featured ? 'eager' : 'lazy'}
+        />
+      </div>
+    </div>
+  )}
+
+  <div class="home-project__text">
+    <h3 id={`home-project-${project.id}`} class="home-project__title t-2xl">{name}</h3>
+    <p class="home-project__description">{description ?? tagline}</p>
+    <p class="home-project__role">{role}</p>
+    <ul class="home-project__stack t-mono cluster" aria-label="Primary technologies" role="list">
+      {(technologies ?? stack.slice(0, 3)).map((technology) => <li>{technology}</li>)}
+    </ul>
+    <div class="home-project__actions cluster">
+      <Button href={href} variant="link" class="home-project__case-link">
+        Read the case study<span class="visually-hidden"> for {name}</span>
+      </Button>
+      {liveDemo ? (
+        <Button href={liveDemo.url} variant="link" class="home-project__demo-link">
+          Open live demo<span class="visually-hidden"> for {name}</span>
+        </Button>
+      ) : demo && (
+        <Button href={`${href}#${demo.fragment}`} variant="link" class="home-project__demo-link">
+          {demo.label}
+        </Button>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .home-project {
+    position: relative;
+    align-items: center;
+    column-gap: clamp(var(--s-6), 4vw, var(--s-8));
+    row-gap: var(--s-5);
+  }
+
+  .home-project__media {
+    position: relative;
+  }
+
+  .home-project__frame {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .home-project__frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform var(--t-lg) var(--ease-out);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home-project:hover .home-project__frame :global(img) {
+      transform: scale(1.02);
+    }
+  }
+
+  .home-project__text {
+    display: grid;
+    gap: var(--s-3);
+    align-content: center;
+    min-width: 0;
+  }
+
+  .home-project__title {
+    font-size: clamp(1.75rem, 1.05rem + 1.75vw, 3.25rem);
+    overflow-wrap: break-word;
+  }
+
+  .home-project__description {
+    max-width: 42ch;
+    color: var(--muted);
+  }
+
+  .home-project__role {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .home-project__stack {
+    --cluster-gap: var(--s-1) var(--s-2);
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .home-project__stack li + li::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-inline-end: var(--s-2);
+    vertical-align: middle;
+    background: currentColor;
+  }
+
+  .home-project__actions {
+    --cluster-gap: 0 var(--s-5);
+    margin-top: var(--s-2);
+  }
+
+  .home-project__case-link {
+    position: static;
+  }
+
+  .home-project__case-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-project__demo-link {
+    z-index: 1;
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .home-project__media {
+      grid-column: 1 / span 7;
+    }
+
+    .home-project__media + .home-project__text {
+      grid-column: 8 / -1;
+    }
+
+    .home-project--featured .home-project__media {
+      grid-column-end: span 8;
+    }
+
+    .home-project--featured .home-project__media + .home-project__text {
+      grid-column-start: 9;
+    }
+
+    .home-project--flip .home-project__media {
+      grid-column: 6 / -1;
+      grid-row: 1;
+    }
+
+    .home-project--flip .home-project__media + .home-project__text {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+    }
+  }
+</style>

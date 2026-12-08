@@ -1,325 +1,142 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
 import Button from '@/components/Button.astro';
 import Crosshair from '@/components/Crosshair.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
 import Orrery from '@/components/Orrery.astro';
-import ProjectCardFeature from '@/components/ProjectCardFeature.astro';
-import ProjectCardSplit from '@/components/ProjectCardSplit.astro';
-import ProjectRow from '@/components/ProjectRow.astro';
-import SkillMap from '@/components/SkillMap.astro';
-import Timeline from '@/components/Timeline.astro';
-import { getProfileSection, getProjects, projectHref } from '@/lib/projects';
-import { getSkillMap } from '@/lib/skills';
+import HomeProjectCard from '@/components/HomeProjectCard.astro';
+import guidelyExplorer from '@/assets/projects/guidely/pipeline-explorer.webp';
+import { getProjects, projectHref, type ProjectCover } from '@/lib/projects';
 import { SITE } from '@/lib/site';
 import { withBase } from '@/lib/url';
 
 const projects = await getProjects();
-const t1 = projects.filter((p) => p.data.tier === 1);
-const t2 = projects.filter((p) => p.data.tier === 2);
-const projectBySlug = new Map(projects.map((p) => [p.id, p]));
+const featured = projects.filter(({ data }) => data.tier === 1);
+const moreBuilds = projects.filter(({ data }) => data.tier === 2);
 
-const skillMap = await getSkillMap(projects);
-const identity = await getProfileSection('identity');
-const education = await getProfileSection('education');
-const journey = await getProfileSection('journey');
-const achievements = await getProfileSection('achievements');
-
-const [spatialNetwork, devilPatrick, gridDominion, guidely] = t1;
-
-// Select key arc milestones from journey.json for the homepage teaser (full 16-item line lives on /about/#journey)
-const KEY_MILESTONE_TITLES = new Set([
-  'Begins B.Sc. Computer Science at the University of Bahrain',
-  'First repository on GitHub',
-  'Starts Reboot01 training and writes first Go projects',
-  'Backtracking in Go',
-  'Real-time chat with a teammate',
-  'Leads a four-person team on Spatial Network',
-  'A Filler bot in Rust',
-  'Designs a multi-agent AI development experiment',
-]);
-
-const KIND_LABELS: Record<string, string> = {
-  education: 'Education',
-  project: 'Project',
-  competition: 'Competition',
-  leadership: 'Leadership',
-  community: 'Community',
-  work: 'Work',
+const previews: Record<string, {
+  description: string;
+  technologies: string[];
+  demo?: { fragment: string; label: string };
+  image?: ProjectCover;
+}> = {
+  'spatial-network': {
+    description: 'A social network with private groups, events and real-time chat set against an interactive solar system. The team used AI assistance during prototyping and review.',
+    technologies: ['Go', 'Next.js', 'SQLite', 'Three.js'],
+  },
+  'devil-patrick': {
+    description: 'A 3D browser game built entirely by AI agents from my specification, as part of a software development experiment.',
+    technologies: ['JavaScript', 'Three.js', 'Web Audio'],
+  },
+  'grid-dominion': {
+    description: 'A Filler bot that chooses moves by scoring the territory it can reach. Step through a match in the browser port to see how it decides.',
+    technologies: ['Rust', 'SDL2', 'TypeScript'],
+    demo: { fragment: 'gd-match-lab', label: 'Try the browser port' },
+  },
+  guidely: {
+    description: 'An assistant in development at Reboot01 that answers questions from internal documents and cites its sources. Shown here in a browser simulation.',
+    technologies: ['Python', 'FastAPI', 'React'],
+    demo: { fragment: 'guidely-explorer', label: 'Try the simulation' },
+    image: {
+      src: guidelyExplorer,
+      alt: 'Guidely browser simulation showing an answer and the highlighted passage it cites',
+    },
+  },
 };
-
-const teaserMilestones = (journey?.milestones ?? [])
-  .filter((m) => KEY_MILESTONE_TITLES.has(m.title))
-  .map((m) => {
-    const linked = m.project ? projectBySlug.get(m.project) : undefined;
-    return {
-      date: m.date,
-      title: m.title,
-      kind: KIND_LABELS[m.kind] ?? m.kind,
-      summary: m.summary,
-      status: m.status,
-      href: linked ? projectHref(linked) : undefined,
-    };
-  });
-
-const FEATURED_ACHIEVEMENT_TITLES = new Set([
-  'Spatial Network, Project of the Month shortlist',
-  'Team lead, Spatial Network',
-  'Capture the Flag competition',
-  'Reboot CHECKPOINT Game Jam 2026',
-]);
-
-const featuredAchievements = (achievements?.items ?? [])
-  .filter((it) => FEATURED_ACHIEVEMENT_TITLES.has(it.title))
-  .map((it) => {
-    const linked = it.project ? projectBySlug.get(it.project) : undefined;
-    return {
-      ...it,
-      blurb: it.summary ?? it.outcome ?? '',
-      href: linked ? projectHref(linked) : undefined,
-    };
-  });
-
-const uob = education?.items[0];
-const reboot = education?.items[1];
-const langs = identity?.languages.map((l) => (l.level === 'Native' ? `${l.name} (native)` : l.name)).join(', ') ?? 'Arabic (native), English';
 ---
 
 <BaseLayout
-  description="Portfolio of Hussain Ali Hassan, a full-stack developer in Bahrain: Go backends, TypeScript and React frontends, Rust algorithms and runnable demos."
+  description="Portfolio of Hussain Ali Hassan, a full-stack developer in Bahrain building web applications, real-time systems and interactive tools."
+  compactFooter
 >
-  <!-- ─── A-00 · Hero ("The Orrery of Work") ───────────────────────── -->
-  <section class="hero container" aria-labelledby="hero-title">
-    <div class="hero__meta">
-      <span class="t-mono t-accent">A-00</span>
-      <span class="t-label">/ {SITE.shortName} · {SITE.identity}</span>
-      <span class="hero__rule" aria-hidden="true"></span>
-      <span class="t-label hero__coords">{SITE.location} · {SITE.coordinates}</span>
+  <section class="hero container grid" aria-labelledby="hero-title">
+    <div class="hero__lead span-5">
+      <h1 class="hero__title t-display" id="hero-title" aria-label={SITE.name} data-reveal="lines">
+        <span>Hussain</span>
+        <span>Ali</span>
+        <span>Hassan</span>
+      </h1>
+      <p class="hero__role t-xl">{SITE.jobTitle}</p>
+      <p class="hero__slogan">
+        Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.
+      </p>
+      <div class="hero__cta cluster">
+        <Button href="/work/">Explore my work</Button>
+        <Button href={SITE.github} variant="secondary">View GitHub</Button>
+        <Button href={SITE.cvPath} variant="link" download>Download résumé</Button>
+      </div>
     </div>
 
-    <div class="hero__grid grid">
-      <div class="hero__lead span-5">
-        <h1 class="hero__title t-display" id="hero-title" data-reveal="lines">
-          <span class="hero__l">Hussain</span>
-          <span class="hero__l">Ali</span>
-          <span class="hero__l">Hassan</span>
-        </h1>
-        <p class="hero__role t-xl">{SITE.jobTitle}</p>
-        <p class="hero__slogan">
-          Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.
-        </p>
-        <p class="hero__intro">
-          Go backends, TypeScript and React frontends, SQL data layers and algorithm work in Rust.
-        </p>
-        <p class="hero__values t-label">{SITE.values.map((v) => `${v}.`).join(' ')}</p>
-        <div class="hero__cta cluster">
-          <Button href="/work/">Explore my work</Button>
-          <Button href={SITE.github} variant="secondary">View GitHub</Button>
-          <Button href={SITE.cvPath} variant="link" download>Download résumé</Button>
-        </div>
-      </div>
-
-      <div class="hero__orrery span-7">
-        <Crosshair pos="tl" />
-        <Crosshair pos="tr" />
-        <Crosshair pos="bl" />
-        <Crosshair pos="br" />
-        <Orrery projects={projects} />
-      </div>
+    <div class="hero__orrery span-7">
+      <Crosshair pos="tl" />
+      <Crosshair pos="tr" />
+      <Crosshair pos="bl" />
+      <Crosshair pos="br" />
+      <Orrery projects={projects} />
     </div>
   </section>
 
-  <!-- ─── A-01 · Selected Work ─────────────────────────────────────── -->
-  <section class="section container" aria-labelledby="work-title">
-    <SectionHeader sheet="A-01" kicker="Four projects in depth" title="Selected Work" id="work-title" reveal>
-      <Button slot="aside" href="/work/" variant="link">All {projects.length} projects</Button>
-    </SectionHeader>
-
-    <p class="work__intro t-lg measure" data-reveal="fade">
-      Four flagship projects, each built as its own interactive world using the project's real palette and technology —
-      and clearly separating personal work, team effort and AI-assisted or agent-generated code.
-    </p>
-
-    <div class="work stack-lg stack">
-      {spatialNetwork && <ProjectCardFeature project={spatialNetwork} index={1} priority />}
-      {devilPatrick && <ProjectCardSplit project={devilPatrick} index={2} flip />}
-      {gridDominion && <ProjectCardSplit project={gridDominion} index={3} />}
-      {
-        guidely && (
-          <ProjectCardSplit
-            project={guidely}
-            index={4}
-            flip
-            stages={['Documents', 'Chunks', 'Embeddings', 'Retrieval', 'Context', 'Answer']}
-          />
-        )
-      }
+  <section class="section section-tight container selected-work" aria-labelledby="work-title">
+    <SectionHeader sheet="A-01" title="Selected Work" id="work-title" class="home-heading" reveal />
+    <div class="work">
+      {featured.map((project, index) => (
+        <HomeProjectCard
+          project={project}
+          {...previews[project.id]}
+          featured={index === 0}
+          flip={index % 2 === 1}
+        />
+      ))}
     </div>
 
-    {
-      t2.length > 0 && (
-        <div class="builds">
-          <div class="builds__head">
-            <div>
-              <span class="t-mono t-accent">A-01.2</span>
-              <span class="t-label"> / More builds</span>
-              <h3 class="builds__title t-xl">Eight focused builds</h3>
-              <p class="builds__intro t-muted">
-                Smaller systems, solvers and visualisers — each with its own themed world, interactive demo or live link.
-              </p>
-            </div>
-            <Button href="/work/" variant="secondary" size="sm">See all {projects.length} projects</Button>
-          </div>
-          <ol class="work__rows" role="list" aria-label="More builds">
-            {t2.map((p, i) => (
-              <ProjectRow project={p} index={i + 5} preview />
-            ))}
-          </ol>
-        </div>
-      )
-    }
+    {moreBuilds.length > 0 && (
+      <div class="builds">
+        <header class="builds__head cluster">
+          <h3 class="t-xl" id="builds-title">More builds</h3>
+          <Button href="/work/" variant="link">View all projects</Button>
+        </header>
+        <ul class="builds__list" role="list" aria-labelledby="builds-title">
+          {moreBuilds.map((project) => (
+            <li>
+              <a class="builds__project" href={withBase(projectHref(project))}>{project.data.name}</a>
+              {project.data.liveDemo && (
+                <Button href={project.data.liveDemo.url} variant="link" class="builds__demo">
+                  Live demo<span class="visually-hidden"> for {project.data.name}</span>
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 
-  <!-- ─── A-02 · About teaser (inverted paper sheet) ───────────────── -->
-  <section class="section sheet-paper" aria-labelledby="about-title">
+  <section class="section section-tight sheet-paper" aria-labelledby="about-title">
     <div class="container">
-      <SectionHeader sheet="A-02" kicker="Who is building" id="about-title" mixed>
-        <Fragment slot="title">Built from the <span class="serif">backend</span> outward</Fragment>
-      </SectionHeader>
-      <div class="grid about__grid">
-        <div class="span-7 stack" data-reveal="fade">
-          <p class="about__lede t-xl t-mixed">
-            I build software in Bahrain, mostly from the backend outward — Go services, SQL schemas, WebSocket hubs and the
-            TypeScript interfaces that sit on top.
-          </p>
-          <p class="about__copy">
-            I study Computer Science at the University of Bahrain, train at Reboot01, led a team of four through Spatial Network
-            and design controlled experiments with AI agents. My longer ambition is to build a software company.
-          </p>
-          <div class="cluster about__actions">
-            <Button href="/about/" variant="link">Read the full story</Button>
-            <Button href={SITE.cvPath} variant="secondary" size="sm" download>Download résumé</Button>
-          </div>
-        </div>
-        <div class="span-5">
-          <TitleBlock
-            cols={2}
-            title="Hussain Ali Hassan"
-            rows={[
-              { label: 'Headline', value: SITE.jobTitle },
-              { label: 'Location', value: SITE.location },
-              { label: 'Studying', value: uob ? `${uob.program}, ${uob.institution}` : 'B.Sc. Computer Science, University of Bahrain' },
-              { label: 'Training', value: reboot ? `${reboot.institution} (since ${reboot.start})` : 'Reboot01, since 2025' },
-              { label: 'Languages', value: langs },
-              { label: 'Contact', value: SITE.email, href: `mailto:${SITE.email}` },
-            ]}
-          />
-        </div>
+      <SectionHeader sheet="A-02" title="About" id="about-title" class="home-heading" />
+      <div class="about stack" data-reveal="fade">
+        <p class="about__lede t-xl">I build web applications, real-time systems and interactive tools in Bahrain.</p>
+        <p class="about__copy">I study computer science at the University of Bahrain and train at Reboot01.</p>
+        <Button href="/about/" variant="link">Read the full story</Button>
       </div>
     </div>
   </section>
 
-  <!-- ─── A-03 · Skills mapped to evidence ─────────────────────────── -->
-  <section class="section container" aria-labelledby="skills-title">
-    <SectionHeader sheet="A-03" kicker="Skills and where they show" title="Capabilities" id="skills-title" mixed />
-    <p class="skills__intro t-lg measure" data-reveal="fade">
-      Each skill points to the projects that show it. Nothing here is rated or given a percentage, and retrieval-augmented
-      generation is marked as something I am learning.
-    </p>
-    <SkillMap groups={skillMap.groups} projects={skillMap.projects} />
-  </section>
-
-  <!-- ─── A-04 · Journey ───────────────────────────────────────────── -->
-  <section class="section container" aria-labelledby="journey-title">
-    <SectionHeader sheet="A-04" kicker="The orbit, in order" title="Journey" id="journey-title" mixed>
-      <Button slot="aside" href="/about/#journey" variant="link">Full timeline</Button>
-    </SectionHeader>
-    <p class="journey__intro t-lg measure" data-reveal="fade">
-      From a first repository in 2025 to a four-person team in 2026, with dates from repositories and documented events.
-    </p>
-    <Timeline items={teaserMilestones} />
-  </section>
-
-  <!-- ─── A-05 · Recognition ───────────────────────────────────────── -->
-  <section class="section container" aria-labelledby="ach-title">
-    <SectionHeader sheet="A-05" kicker="On the record" title="Recognition" id="ach-title">
-      <Button slot="aside" href="/achievements/" variant="link">All achievements</Button>
-    </SectionHeader>
-    <ul class="ach grid" role="list">
-      {
-        featuredAchievements.map((item, idx) => (
-          <li class="ach__item span-6" data-reveal="fade">
-            <div class="ach__top">
-              <span class="t-mono t-accent">0{idx + 1}</span>
-              <span class="t-label">{item.org ?? item.kind}</span>
-              {item.date && <span class="t-mono ach__date">{item.date}</span>}
-            </div>
-            <h3 class="ach__title t-xl t-mixed">
-              {item.href ? <a href={withBase(item.href)}>{item.title}</a> : item.title}
-            </h3>
-            <p class="ach__blurb">{item.blurb}</p>
-            <div class="cluster">
-              {item.outcome && <span class="t-mono ach__outcome">{item.outcome}</span>}
-              {item.team?.kind === 'team' && <EvidenceChip kind="team" size={item.team.size} />}
-              <EvidenceChip kind={item.status} />
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- ─── A-06 · Contact ───────────────────────────────────────────── -->
-  <section class="section container contact" aria-labelledby="contact-title">
-    <SectionHeader sheet="A-06" kicker="Write to me" title="Have something to build?" id="contact-title" mixed reveal />
-    <p class="contact__line t-lg measure">
-      If it needs a backend, a real-time layer or a careful algorithm, write to me. Email is the fastest route.
-    </p>
+  <section class="section section-tight container" aria-labelledby="contact-title">
+    <SectionHeader sheet="A-06" title="Contact" id="contact-title" class="home-heading" reveal />
     <a class="contact__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     <div class="cluster">
-      <Button href={`mailto:${SITE.email}`}>Write to me</Button>
-      <Button href={SITE.github} variant="secondary">GitHub</Button>
-      <Button href={SITE.linkedin} variant="secondary">LinkedIn</Button>
-      <Button href={SITE.cvPath} variant="link" download>Download résumé (PDF)</Button>
+      <Button href={SITE.github} variant="secondary" size="sm">GitHub</Button>
+      <Button href={SITE.linkedin} variant="secondary" size="sm">LinkedIn</Button>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  /* ─── Hero ─── */
   .hero {
-    display: grid;
-    gap: clamp(var(--s-5), 3vw, var(--s-7));
-    padding-block: clamp(var(--s-5), 4vw, var(--s-7)) clamp(var(--s-7), 6vw, var(--s-9));
-  }
-
-  .hero__meta {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-
-  .hero__rule {
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-  }
-
-  .hero__coords {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    .hero__coords {
-      display: inline;
-    }
-  }
-
-  .hero__grid {
     align-items: center;
     row-gap: var(--s-7);
+    padding-block: clamp(var(--s-6), 5vw, var(--s-8)) clamp(var(--s-6), 4vw, var(--s-8));
   }
 
   .hero__lead {
@@ -336,13 +153,12 @@ const langs = identity?.languages.map((l) => (l.level === 'Native' ? `${l.name} 
     margin-inline-start: -0.03em;
   }
 
-  .hero__l {
+  .hero__title > span {
     display: block;
   }
 
   .hero__role {
     text-transform: uppercase;
-    color: var(--fg);
     margin-top: var(--s-2);
   }
 
@@ -356,16 +172,6 @@ const langs = identity?.languages.map((l) => (l.level === 'Native' ? `${l.name} 
     font-size: 1.24em;
   }
 
-  .hero__intro {
-    color: var(--muted);
-    max-width: 44ch;
-  }
-
-  .hero__values {
-    letter-spacing: 0.1em;
-    color: var(--accent-text);
-  }
-
   .hero__cta {
     margin-top: var(--s-3);
     --cluster-gap: var(--s-3) var(--s-4);
@@ -374,127 +180,101 @@ const langs = identity?.languages.map((l) => (l.level === 'Native' ? `${l.name} 
   .hero__orrery {
     position: relative;
     padding: var(--s-3);
+    min-width: 0;
   }
 
-  /* ─── Selected Work ─── */
-  .work__intro,
-  .skills__intro,
-  .journey__intro {
-    color: var(--muted);
-    margin-bottom: var(--s-8);
+  @media (min-width: 768px) {
+    .hero__title {
+      font-size: clamp(2.75rem, 6.8vw, 6.25rem);
+      font-stretch: 116%;
+    }
+  }
+
+  .home-heading {
+    gap: var(--s-4);
+    margin-block-end: clamp(var(--s-5), 3vw, var(--s-7));
+  }
+
+  .selected-work {
+    padding-block-start: clamp(var(--s-6), 5vw, var(--s-8));
   }
 
   .work {
-    --stack-gap: clamp(var(--s-7), 6vw, var(--s-9));
+    --work-gap: clamp(var(--s-6), 4vw, var(--s-8));
+    display: grid;
+    gap: var(--work-gap);
+  }
+
+  .work > article + article {
+    border-top: 1px solid var(--line);
+    padding-top: var(--work-gap);
   }
 
   .builds {
-    margin-top: clamp(var(--s-8), 8vw, var(--s-10));
     display: grid;
-    gap: var(--s-6);
+    gap: var(--s-4);
+    margin-top: clamp(var(--s-7), 6vw, var(--s-9));
   }
 
   .builds__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
     justify-content: space-between;
-    gap: var(--s-4);
   }
 
-  .builds__title {
-    margin-top: var(--s-2);
-    text-transform: uppercase;
-  }
-
-  .builds__intro {
-    margin-top: var(--s-2);
-    max-width: 56ch;
-    font-size: var(--fs-sm);
-  }
-
-  .work__rows {
+  .builds__list {
+    display: grid;
+    column-gap: clamp(var(--s-5), 4vw, var(--s-8));
     margin: 0;
   }
 
-  /* ─── About teaser ─── */
-  .about__grid {
+  @media (min-width: 768px) {
+    .builds__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .builds__list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--s-4);
+    min-height: var(--s-7);
+    border-top: 1px solid var(--line);
+  }
+
+  .builds__project {
+    padding-block: var(--s-2);
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  .builds__project:hover {
+    text-decoration-color: var(--accent-text);
+  }
+
+  .builds__demo {
+    color: var(--muted);
+  }
+
+  .about {
     align-items: start;
-    row-gap: var(--s-7);
   }
 
   .about__lede {
-    line-height: 1.2;
-    max-width: 34ch;
+    max-width: 38ch;
   }
 
   .about__copy {
     color: var(--muted);
-    max-width: 58ch;
-  }
-
-  .about__actions {
-    margin-top: var(--s-3);
-    --cluster-gap: var(--s-5);
-  }
-
-  /* ─── Recognition teaser ─── */
-  .ach {
-    row-gap: var(--s-6);
-  }
-
-  .ach__item {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-    padding: var(--s-5);
-    border: 1px solid var(--line);
-    background: var(--surface);
-  }
-
-  .ach__top {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-
-  .ach__date {
-    margin-inline-start: auto;
-    color: var(--muted);
-  }
-
-  .ach__title a {
-    text-decoration: none;
-  }
-
-  .ach__title a:hover {
-    color: var(--accent-text);
-  }
-
-  .ach__blurb {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-    max-width: 48ch;
-  }
-
-  .ach__outcome {
-    font-size: 0.6875rem;
-    color: var(--fg);
-  }
-
-  /* ─── Contact ─── */
-  .contact__line {
-    color: var(--muted);
-    margin-bottom: var(--s-6);
   }
 
   .contact__mail {
     display: inline-block;
-    margin-bottom: var(--s-7);
+    margin-bottom: var(--s-5);
     font-family: var(--font-display);
     font-weight: 700;
     font-stretch: 112%;
-    font-size: clamp(1.35rem, 0.55rem + 4.1vw, 4.5rem);
+    font-size: clamp(1.35rem, 0.65rem + 3vw, 3.25rem);
     letter-spacing: -0.03em;
     line-height: 1;
     text-decoration: none;
