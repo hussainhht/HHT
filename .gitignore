@@ -30,3 +30,6 @@ Thumbs.db
 __pycache__/
 *.pyc
 /public/draco/draco_*
+# Room assets are generated and shipped by the leader
+/public/models/
+/public/textures/room/

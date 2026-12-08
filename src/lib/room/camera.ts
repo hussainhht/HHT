@@ -1,13 +1,16 @@
-import { Box3, PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { Box3, PerspectiveCamera, Spherical, Vector3, type Object3D } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import gsap from 'gsap';
 import type { CameraPose, RoomManifest } from './manifest';
+import { isMesh, meta } from './nodes';
 
 export class RoomCamera {
   readonly camera = new PerspectiveCamera(52, 1, 0.045, 14);
   readonly controls: OrbitControls;
   private readonly safe: Box3;
   private readonly obstacles = new Map<string, Box3>();
+  /** Obstacle boxes an authored pose already sits in; they must not push the camera out of it. */
+  private readonly exempt = new Set<Box3>();
   private readonly last = new Vector3();
   private tween: gsap.core.Tween | undefined;
   private dragging = false;
@@ -47,8 +50,9 @@ export class RoomCamera {
     this.obstacles.clear();
     const box = new Box3();
     model.traverse((object) => {
-      const asset = object.userData.asset;
-      if (!(asset === 'bed' || asset === 'desk' || asset === 'chair' || asset === 'bookshelf') || object.type !== 'Mesh') return;
+      if (!isMesh(object)) return;
+      const asset = meta(object, 'asset');
+      if (!(asset === 'bed' || asset === 'desk' || asset === 'chair' || asset === 'bookshelf')) return;
       box.setFromObject(object);
       if (box.isEmpty()) return;
       const existing = this.obstacles.get(asset);
@@ -56,12 +60,21 @@ export class RoomCamera {
       else this.obstacles.set(asset, box.clone());
     });
     for (const obstacle of this.obstacles.values()) obstacle.expandByScalar(0.055);
+    this.settle();
+  }
+
+  private settle(): void {
+    this.exempt.clear();
+    for (const obstacle of this.obstacles.values()) {
+      if (obstacle.containsPoint(this.camera.position)) this.exempt.add(obstacle);
+    }
+    this.last.copy(this.camera.position);
   }
 
   private position(next: Vector3, allowSlide: boolean): void {
     next.clamp(this.safe.min, this.safe.max);
     for (const obstacle of this.obstacles.values()) {
-      if (!obstacle.containsPoint(next)) continue;
+      if (this.exempt.has(obstacle) || !obstacle.containsPoint(next)) continue;
       if (!allowSlide && !obstacle.containsPoint(this.last) && this.safe.containsPoint(this.last)) {
         next.copy(this.last);
         break;
@@ -121,7 +134,7 @@ export class RoomCamera {
     const fov = this.fov;
     this.monitorFrame = undefined;
     const step = (t: number) => {
-      this.position(this.camera.position.lerpVectors(start, end, t), true);
+      this.camera.position.lerpVectors(start, end, t).clamp(this.safe.min, this.safe.max);
       this.controls.target.lerpVectors(startTarget, endTarget, t);
       this.fov = fov + (pose.fov - fov) * t;
       this.camera.lookAt(this.controls.target);
@@ -131,6 +144,7 @@ export class RoomCamera {
       this.tween = undefined;
       this.monitorFrame = frame;
       step(1);
+      this.settle();
       this.controls.enabled = !frame;
       after?.();
     };
@@ -150,6 +164,22 @@ export class RoomCamera {
     const span = bounds.getSize(new Vector3()).length();
     const position = target.clone().add(new Vector3(-0.22, 0.46, Math.max(0.6, span * 0.67)));
     return { position: position.toArray(), target: target.toArray(), fov: 47 };
+  }
+
+  /** Keyboard look and zoom, inside the same limits as pointer input. */
+  nudge(azimuth: number, polar: number, zoom: number): void {
+    if (!this.controls.enabled) return;
+    const { controls } = this;
+    const offset = this.camera.position.clone().sub(controls.target);
+    const spherical = new Spherical().setFromVector3(offset);
+    const step = 0.09 * controls.rotateSpeed / 0.67;
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+    spherical.theta = clamp(spherical.theta + azimuth * step, controls.minAzimuthAngle, controls.maxAzimuthAngle);
+    spherical.phi = clamp(spherical.phi + polar * step, controls.minPolarAngle, controls.maxPolarAngle);
+    spherical.radius = clamp(spherical.radius * (1 + zoom * 0.08), controls.minDistance, controls.maxDistance);
+    this.camera.position.copy(controls.target).add(offset.setFromSpherical(spherical));
+    this.position(this.camera.position, true);
+    this.camera.lookAt(controls.target);
   }
 
   finish(): void { this.tween?.progress(1); }

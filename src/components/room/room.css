@@ -37,6 +37,14 @@
 }
 
 .room-poster { object-fit: cover; }
+.room-poster--drawn {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgb(185 28 28 / 28%) 0 2px, transparent 2px 100%), radial-gradient(120% 90% at 70% 0%, rgb(185 28 28 / 24%), transparent 60%), #0b0b0d;
+  color: #a1a1aa;
+  font: 600 clamp(2rem, 8vw, 5rem) / 1 var(--font-mono, monospace);
+  letter-spacing: 0.3em;
+}
 .room:is([data-room-state="ready"], [data-room-state="intro"], [data-room-state="focus"], [data-room-state="monitor"]) .room-poster { visibility: hidden; }
 .room-stage[data-camera-active] .room-render { cursor: grab; touch-action: none; }
 .room-stage[data-camera-active] .room-render:active { cursor: grabbing; }
@@ -54,9 +62,11 @@
   pointer-events: auto;
 }
 
-.room-screen[data-fullscreen] { position: fixed; z-index: 1; background: #0b0b0d; }
+.room-screen[data-fullscreen] { position: fixed; z-index: 1000; background: #0b0b0d; }
 .room-screen[data-fullscreen] iframe { inset: 3.8rem 0 0; width: 100% !important; height: calc(100% - 3.8rem) !important; transform: none !important; }
-.room-stage[data-fullscreen] .room-monitor-actions { position: fixed; inset: 0 0 auto; z-index: 2; }
+/* The stage's stacking context would trap the overlay under the site header. */
+.room-stage[data-fullscreen] { isolation: auto; overflow: visible; }
+.room-stage[data-fullscreen] .room-monitor-actions { position: fixed; inset: 0 0 auto; z-index: 1001; }
 body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 
 .room-loading, .room-hint, .room-performance, .room-monitor-actions, .room-skip {
@@ -72,9 +82,12 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 }
 
 .room-loading { inset: auto 1rem 1rem; }
+.room-loading { z-index: 1; }
 .room-loading progress { width: 100%; accent-color: #ef4444; }
+.room-skip { z-index: 1; }
 .room-hint, .room-skip { inset: auto auto 0.75rem 0.75rem; }
-.room-monitor-actions { inset: auto 0 0; justify-content: center; }
+.room-monitor-actions { inset: auto 0 0; z-index: 1; justify-content: center; }
+.room-render:focus-visible { outline: 2px solid #fb7478; outline-offset: -4px; z-index: 1; }
 .room-performance {
   inset: 0.5rem 0.5rem auto auto;
   font: 0.75rem/1.5 var(--font-mono, monospace);
@@ -82,6 +95,7 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
   pointer-events: none;
 }
 
+.room [hidden] { display: none !important; }
 .room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
 .room-controls { margin-block: 0.75rem; }
 .room-message, .room-instructions { color: #ceccd2; }

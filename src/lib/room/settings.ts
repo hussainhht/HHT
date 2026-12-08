@@ -1,3 +1,5 @@
+import { clampDpr } from '@/lib/three/dpr';
+
 export const fields = [
   ['preset', 'Preset', ['auto', 'low', 'medium', 'high', 'ultra'], ['AUTO', 'LOW', 'MEDIUM', 'HIGH', 'ULTRA']],
   ['lod', 'Geometry detail', [2, 1, 0], ['Low', 'Medium', 'Full']],
@@ -23,6 +25,10 @@ export type Settings = { [F in Field as F[0]]: F[2][number] };
 export type Tier = Exclude<Settings['preset'], 'auto'>;
 export const tiers = ['low', 'medium', 'high', 'ultra'] as const;
 const storageKey = 'hht-room-settings-v1';
+/** Keys that describe the visitor, not the graphics profile; every preset keeps them. */
+export const preferenceKeys: readonly string[] = ['sensitivity', 'volume', 'reduced', 'overlay', 'motion'];
+/** Composer effects: choosing one while post-processing is off needs post-processing on. */
+export const postKeys: readonly string[] = ['ao', 'bloom', 'aa'];
 
 const defaults = { sensitivity: 1, volume: 0.25, reduced: 'system', overlay: false, motion: true } as const;
 const graphics: Record<Tier, Omit<Settings, 'preset' | keyof typeof defaults>> = {
@@ -89,10 +95,10 @@ export class AdaptiveResolution {
   private fast = 0;
   private cooldown = 0;
 
-  sample(frameMs: number, targetFps: number): 'down' | 'up' | undefined {
+  sample(frameMs: number, targetFps: number): 'down' | 'up' | 'hold' {
     if (this.cooldown > 0) {
       this.cooldown -= 1;
-      return;
+      return 'hold';
     }
     const target = 1000 / (targetFps || 60);
     this.slow = frameMs > target * 1.18 ? this.slow + 1 : 0;
@@ -108,5 +114,33 @@ export class AdaptiveResolution {
       this.scale = Math.min(1, this.scale + 0.1);
       return 'up';
     }
+    return 'hold';
   }
+}
+
+/** Canvas pixel ratio: the shared device clamp, then the visitor's scale and the adaptive scale. */
+export function renderRatio(device: number, coarse: boolean, resolution: number, adaptation: number): number {
+  return Math.min(2, Math.max(0.35, clampDpr(device, coarse) * resolution * adaptation));
+}
+
+/** LOW draws the bake straight to the surface unless the visitor asks for reflections. */
+export function isUnlit(settings: Pick<Settings, 'preset' | 'reflections'>, tier: Tier): boolean {
+  return (settings.preset === 'auto' ? tier : settings.preset) === 'low' && settings.reflections === 'off';
+}
+
+/** requestAnimationFrame gate that holds a target rate on any display refresh rate. */
+export class FrameLimiter {
+  private due = 0;
+
+  /** `fps` 0 is uncapped. */
+  accept(now: number, fps: number): boolean {
+    if (!fps) return true;
+    const interval = 1000 / fps;
+    // Half a 240 Hz frame of tolerance absorbs timestamp jitter.
+    if (now < this.due - 2) return false;
+    this.due = now - this.due > interval ? now + interval : this.due + interval;
+    return true;
+  }
+
+  reset(): void { this.due = 0; }
 }

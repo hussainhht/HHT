@@ -1,16 +1,24 @@
 import {
   Box3, Box3Helper, Color, Raycaster, Scene, Vector2, type LineBasicMaterial, type Mesh,
 } from 'three';
-import { Lighting, loadAssets, readManifest, visibleInRoom, type Progress, type RoomAssets } from './assets';
+import { loadAssets, readManifest, type Progress, type RoomAssets } from './assets';
 import { RoomAudio } from './audio';
 import { RoomCamera } from './camera';
 import { roomElement, SettingsForm } from './interface';
 import { interactionLabels, type InteractionId, type RoomManifest } from './manifest';
+import { Lighting } from './materials';
 import { Monitor, screenCorners } from './monitor';
+import { meta, visibleInRoom } from './nodes';
 import { Pipeline } from './pipeline';
-import { AdaptiveResolution, fields, loadSettings, presetSettings, saveSettings, tiers, type Settings, type Tier } from './settings';
+import { AdaptiveResolution, fields, FrameLimiter, isUnlit, loadSettings, presetSettings, saveSettings, tiers, type Settings, type Tier } from './settings';
 
 const coreObjects: InteractionId[] = ['monitor', 'laptop', 'bookshelf', 'notebook', 'resume', 'posters', 'remote', 'headphones'];
+/** `contact` has no object in the room; it is listed so its panel is reachable from inside. */
+type Target = InteractionId | 'contact';
+const orbitKeys: Record<string, [number, number, number]> = {
+  ArrowLeft: [-1, 0, 0], ArrowRight: [1, 0, 0], ArrowUp: [0, -1, 0], ArrowDown: [0, 1, 0],
+  '+': [0, 0, -1], '=': [0, 0, -1], '-': [0, 0, 1],
+};
 
 class RoomSession {
   private readonly abort = new AbortController();
@@ -46,7 +54,10 @@ class RoomSession {
   private width = 1;
   private height = 1;
   private raf = 0;
-  private lastDraw = 0;
+  private readonly limiter = new FrameLimiter();
+  private queue: Promise<void> = Promise.resolve();
+  private unlit = true;
+  private hoverEvent: PointerEvent | undefined;
   private windowStart = 0;
   private frames = 0;
   private visible = true;
@@ -148,34 +159,47 @@ class RoomSession {
 
   private get isReduced(): boolean { return this.reduced.matches || this.settings.reduced === 'on'; }
 
-  private async apply(settings: Settings, persist: boolean, progress: Progress = () => {}): Promise<void> {
+  /** Settings changes run one at a time, so an automatic step cannot race the visitor's Apply. */
+  private apply(settings: Settings, persist: boolean, progress: Progress = () => {}): Promise<void> {
+    const run = () => this.reconfigure(settings, persist, progress);
+    this.queue = this.queue.then(run, run);
+    return this.queue;
+  }
+
+  private async reconfigure(settings: Settings, persist: boolean, progress: Progress): Promise<void> {
     const pipeline = this.pipeline!;
     const camera = this.camera!;
     const { signal } = this.abort;
+    signal.throwIfAborted();
     const previous = this.settings;
     const oldAssets = this.assets;
-    const needsAssets = !oldAssets || previous.lod !== settings.lod || previous.texture !== settings.texture ||
-      (previous.preset === 'low') !== (settings.preset === 'low');
+    const unlit = isUnlit(settings, this.tier);
+    const needsAssets = !oldAssets || previous.lod !== settings.lod || previous.texture !== settings.texture || this.unlit !== unlit;
     let newAssets: RoomAssets | undefined;
     this.changing = true;
     try {
       if (needsAssets) {
-        newAssets = await loadAssets(this.manifest, settings, this.lighting, pipeline.renderer.capabilities.maxTextureSize, signal, progress);
+        const { capabilities } = pipeline.renderer;
+        newAssets = await loadAssets(this.manifest, {
+          settings, unlit, maxTextureSize: capabilities.maxTextureSize,
+          anisotropy: Math.min(capabilities.getMaxAnisotropy(), settings.texture >= 2048 ? 8 : settings.texture >= 1024 ? 4 : 1),
+        }, this.lighting, signal, progress);
       }
       signal.throwIfAborted();
       if (newAssets) {
         if (this.monitor.open) this.closeMonitor();
         oldAssets?.model.removeFromParent();
         this.scene.add(newAssets.model);
-        camera.setModel(newAssets.model);
       }
       const assets = newAssets ?? oldAssets!;
       const hidden = assets.detail(settings.detail);
+      if (newAssets) camera.setModel(newAssets.model);
       this.highlight.visible = false;
-      if (newAssets || previous.reflections !== settings.reflections || previous.detail !== settings.detail) pipeline.capture(settings.reflections);
-      pipeline.configure(settings);
       this.assets = assets;
       this.settings = settings;
+      this.unlit = unlit;
+      if (newAssets || previous.reflections !== settings.reflections || previous.detail !== settings.detail) this.capture();
+      pipeline.configure(settings);
       if (newAssets) {
         oldAssets?.dispose();
         this.updateObjects(assets);
@@ -186,35 +210,51 @@ class RoomSession {
       this.performance.hidden = !settings.overlay;
       this.adaptive = new AdaptiveResolution();
       this.resize();
-      for (const [name] of fields) this.attribute(name, settings[name]);
-      this.attribute('tier', settings.preset === 'auto' ? this.tier : settings.preset);
-      this.attribute('tex', assets.textureSize);
-      this.attribute('model', this.manifest.lods[settings.lod].file);
-      this.attribute('lighting-mode', assets.baked ? 'baked' : 'unbaked');
-      this.attribute('hidden-detail', hidden);
-      this.attribute('aa-active', settings.post === 'off' ? 'off' : settings.aa);
-      this.attribute('ao-active', settings.post === 'off' ? 'off' : settings.ao);
-      this.attribute('bloom-active', settings.post === 'off' ? 0 : settings.bloom);
-      this.attribute('reduced-active', this.isReduced);
+      this.report(assets, hidden);
       const notices = [];
-      if (assets.degraded) notices.push('Some textures could not load. The room uses its available materials.');
-      if (this.pipeline?.detected === 'low') notices.push('This device may run best on LOW or in the classic portfolio.');
+      if (assets.degraded) notices.push('Some textures could not load. The room uses real-time lighting instead.');
+      if (pipeline.detected === 'low') notices.push('This device may run best on LOW or in the classic portfolio.');
       this.message.textContent = notices.join(' ');
       if (persist) saveSettings(settings);
     } catch (error) {
-      newAssets?.dispose();
-      if (oldAssets && !signal.aborted && !this.contextLost) {
-        this.scene.add(oldAssets.model);
-        camera.setModel(oldAssets.model);
-        oldAssets.detail(previous.detail);
-        pipeline.configure(previous);
-        pipeline.capture(previous.reflections);
-      }
+      if (newAssets && newAssets !== this.assets) newAssets.dispose();
       throw error;
     } finally {
       this.changing = false;
       this.windowStart = 0;
     }
+  }
+
+  private capture(): void {
+    this.pipeline!.capture(this.settings.reflections);
+    this.scene.environmentIntensity = 0.5 * this.lighting.energy;
+  }
+
+  /** What the pipeline is actually doing, for tests and support. */
+  private report(assets: RoomAssets, hidden: number): void {
+    const { settings } = this;
+    const pipeline = this.pipeline!;
+    for (const [name] of fields) this.attribute(name, settings[name]);
+    this.attribute('tier', settings.preset === 'auto' ? this.tier : settings.preset);
+    this.attribute('tex', assets.textureSize);
+    this.attribute('screen-tex', assets.screenSize);
+    this.attribute('atlases', assets.atlases);
+    this.attribute('model', this.manifest.lods[settings.lod].file);
+    this.attribute('triangles', assets.triangles);
+    this.attribute('glass', assets.glass);
+    this.attribute('lighting-mode', assets.baked ? 'baked' : 'unbaked');
+    this.attribute('material', !assets.baked ? 'realtime' : this.unlit ? 'baked-unlit' : 'baked-standard');
+    this.attribute('hidden-detail', hidden);
+    this.attribute('env', pipeline.environmentSize);
+    this.attribute('passes', pipeline.passes.join(' '));
+    this.attribute('post-active', pipeline.passes[0] !== 'direct');
+    this.attribute('aa-active', settings.post === 'off' ? 'off' : settings.aa);
+    this.attribute('samples', pipeline.samples);
+    this.attribute('ao-active', settings.post === 'off' ? 'off' : settings.ao);
+    this.attribute('bloom-active', settings.post === 'off' ? 0 : settings.bloom);
+    this.attribute('damping', this.camera!.controls.enableDamping);
+    this.attribute('rotate-speed', this.camera!.controls.rotateSpeed.toFixed(3));
+    this.attribute('reduced-active', this.isReduced);
   }
 
   private attribute(key: string, value: string | number | boolean): void {
@@ -225,7 +265,7 @@ class RoomSession {
     this.hits.clear();
     for (const [id, meshes] of assets.interactions) for (const mesh of meshes) this.hits.set(mesh, id);
     const list = roomElement(this.root, 'object-list');
-    const ids = new Set([...coreObjects, ...assets.interactions.keys()]);
+    const ids = new Set<Target>([...coreObjects, ...assets.interactions.keys(), 'contact']);
     list.replaceChildren(...[...ids].map((id) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
@@ -237,7 +277,9 @@ class RoomSession {
     }));
   }
 
-  private label(id: InteractionId): string { return this.labels.get(id) ?? interactionLabels[id]; }
+  private label(id: Target): string {
+    return id === 'contact' ? 'Contact and résumé' : this.labels.get(id) ?? interactionLabels[id];
+  }
 
   private point(event: PointerEvent): InteractionId | undefined {
     if (!this.assets || !this.camera) return;
@@ -245,7 +287,10 @@ class RoomSession {
     this.pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2);
     this.ray.setFromCamera(this.pointer, this.camera.camera);
     this.pickable.length = 0;
-    for (const mesh of this.assets.raycast) if (visibleInRoom(mesh)) this.pickable.push(mesh);
+    // Plain glass is see-through to the pointer as well as to the eye.
+    for (const mesh of this.assets.raycast) {
+      if (visibleInRoom(mesh) && (this.hits.has(mesh) || meta(mesh, 'glass') !== true)) this.pickable.push(mesh);
+    }
     const first = this.ray.intersectObjects(this.pickable, false)[0];
     return first ? this.hits.get(first.object as Mesh) : undefined;
   }
@@ -263,7 +308,7 @@ class RoomSession {
     this.highlight.visible = !this.highlight.box.isEmpty();
   }
 
-  private choose(id: InteractionId): void {
+  private choose(id: Target): void {
     const camera = this.camera!;
     this.hover();
     this.announce(this.label(id));
@@ -291,16 +336,17 @@ class RoomSession {
       return;
     }
 
-    const meshes = (this.assets?.interactions.get(id) ?? []).filter(visibleInRoom);
-    if (meshes.length) {
-      const pose = id === 'bookshelf' ? camera.pose('cam_shelf') : camera.target(meshes);
+    if (id !== 'contact') {
+      const meshes = (this.assets?.interactions.get(id) ?? []).filter(visibleInRoom);
+      const authored = id === 'bookshelf' ? 'cam_shelf' : id === 'laptop' ? 'cam_desk' : undefined;
+      const pose = authored ? camera.pose(authored) : camera.target(meshes);
       if (pose) camera.to(pose, 0.48);
     }
     if (id === 'remote' || id === 'headphones') {
       roomElement<HTMLDialogElement>(this.root, id === 'remote' ? 'lighting' : 'audio').showModal();
       return;
     }
-    const content = this.root.querySelector(`[data-room-content="${id}"]`);
+    const content = this.root.querySelector(`.room-content [data-room-content="${id}"]`);
     const title = roomElement(this.root, 'panel-title');
     const body = roomElement(this.root, 'panel-body');
     title.textContent = content?.querySelector('h2')?.textContent ?? this.label(id);
@@ -357,10 +403,23 @@ class RoomSession {
       const id = this.point(event);
       if (id) this.choose(id);
     }, listen);
+    // Raycasts run at most once per drawn frame.
     this.renderHost.addEventListener('pointermove', (event) => {
-      if (state() === 'ready' && event.pointerType !== 'touch') this.hover(event.buttons ? undefined : this.point(event));
+      if (state() === 'ready' && event.pointerType !== 'touch') this.hoverEvent = event;
     }, listen);
-    this.renderHost.addEventListener('pointerleave', () => this.hover(), listen);
+    this.renderHost.addEventListener('pointerleave', () => {
+      this.hoverEvent = undefined;
+      this.hover();
+    }, listen);
+    this.renderHost.tabIndex = 0;
+    this.renderHost.setAttribute('role', 'group');
+    this.renderHost.setAttribute('aria-label', '3D view. Arrow keys look around, plus and minus zoom.');
+    this.renderHost.addEventListener('keydown', (event) => {
+      const step = orbitKeys[event.key];
+      if (!step || state() !== 'ready' || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      this.camera?.nudge(...step);
+    }, listen);
     window.addEventListener('message', (event) => {
       if (this.monitor.receives(event)) this.closeMonitor();
     }, listen);
@@ -375,6 +434,7 @@ class RoomSession {
     }, listen);
     this.reduced.addEventListener('change', () => {
       this.camera?.configure(this.isReduced, this.settings.motion, this.settings.sensitivity);
+      if (this.isReduced) this.camera?.finish();
       this.attribute('reduced-active', this.isReduced);
     }, listen);
 
@@ -384,16 +444,21 @@ class RoomSession {
     const light = () => {
       this.lighting.update(color.value, Number(level.value), Number(ambient.value));
       if (this.assets) this.lighting.apply(this.assets);
-      if (this.scene.environment) this.scene.environmentIntensity = 0.5 * Math.max(Number(ambient.value), color.value === 'off' ? 0 : Number(level.value));
+      this.scene.environmentIntensity = 0.5 * this.lighting.energy;
       this.attribute('led', color.value);
       this.attribute('led-level', level.value);
       this.attribute('ambient', ambient.value);
     };
-    for (const element of [color, level, ambient]) element.addEventListener('input', light, listen);
+    // Reflections are a static capture, so they are re-shot once a lighting choice settles.
+    for (const element of [color, level, ambient]) {
+      element.addEventListener('input', light, listen);
+      element.addEventListener('change', () => { light(); this.capture(); }, listen);
+    }
     button('lights-off', () => {
       color.value = 'off';
       level.value = ambient.value = '0';
       light();
+      this.capture();
     });
     light();
     const volume = roomElement<HTMLInputElement>(this.root, 'audio-volume');
@@ -439,7 +504,8 @@ class RoomSession {
     this.camera?.pause(paused);
     if (paused) {
       cancelAnimationFrame(this.raf);
-      this.raf = this.windowStart = this.lastDraw = 0;
+      this.raf = this.windowStart = 0;
+      this.limiter.reset();
       return;
     }
     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
@@ -448,19 +514,25 @@ class RoomSession {
   private frame = (now: number): void => {
     this.raf = requestAnimationFrame(this.frame);
     const { fps, overlay, adaptive, preset } = this.settings;
-    if (fps && now - this.lastDraw < 1000 / fps - 1.5) return;
+    if (!this.limiter.accept(now, fps)) return;
     if (!this.windowStart) {
       this.windowStart = now;
       this.frames = 0;
+    } else {
+      this.frames += 1;
     }
-    this.lastDraw = now;
-    this.frames += 1;
+    if (this.hoverEvent) {
+      this.hover(this.hoverEvent.buttons || this.root.dataset.roomState !== 'ready' ? undefined : this.point(this.hoverEvent));
+      this.hoverEvent = undefined;
+    }
     this.camera?.update();
     if (!this.monitor.full) this.pipeline?.render(this.monitor.open);
     const elapsed = now - this.windowStart;
-    if (elapsed < 1200 || !this.pipeline) return;
+    if (elapsed < 1200 || !this.frames || !this.pipeline) return;
     const ms = elapsed / this.frames;
     const info = this.pipeline.renderer.info;
+    this.attribute('measured-fps', (1000 / ms).toFixed(0));
+    this.attribute('draw-calls', info.render.calls);
     if (overlay) {
       this.performance.textContent = `${(1000 / ms).toFixed(0)} fps · ${ms.toFixed(1)} ms\n${info.render.calls} draws · ${info.render.triangles.toLocaleString()} tris\n${info.memory.textures} textures · ${info.memory.geometries} geometries\nDPR ${this.root.dataset.roomPr} · ${(preset === 'auto' ? `AUTO / ${this.tier}` : preset).toUpperCase()}`;
     }

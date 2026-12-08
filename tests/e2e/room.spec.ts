@@ -39,7 +39,7 @@ test('the room has HTML portfolio content and a classic link with scripting off'
 test('the room offers the classic portfolio if WebGL is unavailable', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (name: string, ...args: unknown[]) {
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, name: string, ...args: unknown[]) {
       if (name.startsWith('webgl')) return null;
       return Reflect.apply(original, this, [name, ...args]);
     } as typeof original;

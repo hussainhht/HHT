@@ -116,6 +116,14 @@ const jsonLd = {
           window.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') window.parent.postMessage('hht:room-escape', location.origin);
           });
+          // Other sites refuse to be framed, so their links leave the room monitor in a new tab.
+          document.addEventListener('click', (event) => {
+            const link = event.target instanceof Element && event.target.closest('a[href]');
+            if (link && new URL(link.href, location.href).origin !== location.origin) {
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            }
+          }, true);
         }
       }
     </script>

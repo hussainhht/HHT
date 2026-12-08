@@ -4,14 +4,19 @@ import Button from '@/components/Button.astro';
 import PortfolioSections from '@/components/room/PortfolioSections.astro';
 import RoomDialogs from '@/components/room/RoomDialogs.astro';
 import { withBase } from '@/lib/url';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '@/components/room/room.css';
 
 const description = 'Explore Hussain Ali Hassan’s workspace in 3D and open his full-stack developer portfolio on the room’s monitor.';
-const poster = withBase('/previews/room/poster-1280.webp');
+// The poster ships with the room assets. Until it exists, a drawn placeholder stands in.
+const posterPath = '/previews/room/poster-1280.webp';
+const hasPoster = existsSync(join(process.cwd(), 'public', posterPath));
+const poster = hasPoster ? withBase(posterPath) : undefined;
 ---
 
-<BaseLayout title="The Crimson Room" description={description} image="/previews/room/poster-1280.webp"
-  imageAlt="Blender preview of the Crimson Room workspace" compactFooter>
+<BaseLayout title="The Crimson Room" description={description} compactFooter
+  {...hasPoster ? { image: posterPath, imageAlt: 'Blender preview of the Crimson Room workspace' } : {}}>
   <div class="room container" data-room data-room-state="idle">
     <header class="room-intro">
       <h1>The Crimson <span class="serif">Room</span></h1>
@@ -26,7 +31,13 @@ const poster = withBase('/previews/room/poster-1280.webp');
 
     <section class="room-experience" aria-label="3D room" data-room-experience>
       <div class="room-stage" data-room-stage>
-        <img class="room-poster" src={poster} width="1280" height="720" alt="Blender preview of the Crimson Room" />
+        {poster
+          ? <img class="room-poster" src={poster} width="1280" height="720" alt="Blender preview of the Crimson Room" />
+          : <div class="room-poster room-poster--drawn" aria-hidden="true"><span>HHT</span></div>}
+        <div class="room-monitor-actions room-actions" data-room-monitor-actions hidden>
+          <button type="button" data-room-back>Back to room</button>
+          <button type="button" data-room-fullscreen>Open full screen</button>
+        </div>
         <div class="room-screen" data-room-screen hidden></div>
         <div class="room-render" data-room-render></div>
         <div class="room-loading" data-room-loading hidden>
@@ -35,10 +46,6 @@ const poster = withBase('/previews/room/poster-1280.webp');
         </div>
         <p class="room-hint" data-room-hint hidden aria-hidden="true"></p>
         <button class="room-skip" type="button" data-room-skip hidden>Skip intro</button>
-        <div class="room-monitor-actions room-actions" data-room-monitor-actions hidden>
-          <button type="button" data-room-back>Back to room</button>
-          <button type="button" data-room-fullscreen>Open full screen</button>
-        </div>
         <p class="room-performance" data-room-performance hidden></p>
       </div>
       <div class="room-controls room-actions" data-room-controls hidden>

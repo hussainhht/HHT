@@ -1,12 +1,14 @@
 import {
-  AmbientLight, Color, Group, HemisphereLight, MeshBasicMaterial, MeshStandardMaterial, PointLight,
-  SRGBColorSpace, TextureLoader, type Mesh, type Object3D, type Texture,
+  AmbientLight, Group, HemisphereLight, MeshBasicMaterial, PointLight, SRGBColorSpace, TextureLoader,
+  type Material, type Mesh, type MeshStandardMaterial, type Object3D, type Texture,
 } from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { disposeObject3D } from '@/lib/three/dispose';
 import { withBase } from '@/lib/url';
 import { isInteraction, parseManifest, pickSize, type InteractionId, type RoomManifest } from './manifest';
+import { bakedMaterial, glassMaterial, lampNames, ledNames, type Atlas, type Emitter, type Lighting, type RoomLight } from './materials';
+import { isMesh, meta, nodeNames } from './nodes';
 import type { Settings } from './settings';
 
 const modelPath = '/models/room/';
@@ -46,151 +48,56 @@ async function modelBytes(url: string, bytes: number, signal: AbortSignal, progr
   return result.buffer;
 }
 
-function isMesh(object: Object3D): object is Mesh {
-  return (object as Mesh).isMesh === true;
-}
-
-export function visibleInRoom(mesh: Object3D): boolean {
-  for (let object: Object3D | null = mesh; object; object = object.parent) {
-    if (!object.visible) return false;
-  }
-  return true;
-}
-
-export class Lighting {
-  private readonly initial: Color;
-  private readonly lightColor: Color;
-  private readonly normalized = new Color(1, 1, 1);
-  readonly uniforms = {
-    roomLedColor: { value: this.normalized },
-    roomLedLevel: { value: 1 },
-    roomAmbient: { value: 1 },
-  };
-  private color = 'crimson';
-  private level = 1;
-  private ambient = 1;
-
-  constructor(color: string) {
-    this.initial = new Color(color);
-    this.lightColor = this.initial.clone();
-  }
-
-  update(color: string, level: number, ambient: number): void {
-    this.color = color;
-    this.level = level;
-    this.ambient = ambient;
-    this.lightColor.copy(this.initial);
-    if (color !== 'crimson' && color !== 'off') this.lightColor.set(color);
-    this.normalized.setRGB(1, 1, 1);
-    if (color !== 'crimson' && color !== 'off') {
-      this.normalized.setRGB(
-        this.lightColor.r / Math.max(0.07, this.initial.r),
-        this.lightColor.g / Math.max(0.07, this.initial.g),
-        this.lightColor.b / Math.max(0.07, this.initial.b),
-      );
-    }
-    this.uniforms.roomLedLevel.value = color === 'off' ? 0 : level;
-    this.uniforms.roomAmbient.value = ambient;
-  }
-
-  apply(assets: RoomAssets): void {
-    const led = this.color === 'off' ? 0 : this.level;
-    for (const light of assets.lights) {
-      light.light.intensity = light.intensity * (light.led ? led : this.ambient);
-      if (light.led) light.light.color.copy(this.lightColor);
-    }
-    for (const material of assets.emitters) {
-      material.emissive.copy(this.lightColor);
-      material.emissiveIntensity = (assets.emission.get(material) ?? 1) * led;
-    }
-  }
-}
-
-interface Atlas {
-  full: Texture;
-  base: Texture;
-  size: number;
-}
-
-function bakedMaterial(source: MeshStandardMaterial, atlas: Atlas, scale: number, low: boolean, lighting: Lighting) {
-  const material = low
-    ? new MeshBasicMaterial({ map: atlas.full, side: source.side })
-    : new MeshStandardMaterial({
-        color: 0, emissive: 0xffffff, emissiveMap: atlas.full, emissiveIntensity: scale,
-        roughness: source.roughness, metalness: source.metalness, side: source.side,
-      });
-  // Black diffuse avoids lighting the baked albedo twice. Preserve a coloured F0 for metallic materials.
-  const metalColor = source.color.clone();
-  material.customProgramCacheKey = () => `room-bake-v1-${low}`;
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, lighting.uniforms, {
-      roomBase: { value: atlas.base },
-      roomScale: { value: scale },
-      roomMetalColor: { value: metalColor },
-    });
-    shader.fragmentShader = `
-      uniform sampler2D roomBase;
-      uniform vec3 roomLedColor;
-      uniform float roomLedLevel;
-      uniform float roomAmbient;
-      uniform float roomScale;
-      uniform vec3 roomMetalColor;
-      vec3 roomLighting(vec3 full, vec3 base) {
-        return max(vec3(0.0), base * roomAmbient + (full - base) * roomLedColor * roomLedLevel);
-      }
-    ` + shader.fragmentShader;
-    if (low) {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-        diffuseColor.rgb *= roomScale * roomLighting(texture2D(map, vMapUv).rgb, texture2D(roomBase, vMapUv).rgb);
-      `);
-    } else {
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <emissivemap_fragment>', `
-          totalEmissiveRadiance *= roomLighting(texture2D(emissiveMap, vEmissiveMapUv).rgb, texture2D(roomBase, vEmissiveMapUv).rgb);
-        `)
-        .replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( roomMetalColor, opacity );')
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.diffuseColor = vec3(0.0);');
-    }
-  };
-  return material;
-}
-
-function fallbackLights(): RoomAssets['lights'] {
-  const lights: RoomAssets['lights'] = [];
-  function point(color: string, intensity: number, position: [number, number, number], led = false) {
+/** A few crimson-night lights for surfaces that have no bake (blockout, or a failed texture). */
+function fallbackLights(): RoomLight[] {
+  const lights: RoomLight[] = [];
+  const add = (light: RoomLight['light'], led = false) => lights.push({ light, intensity: light.intensity, led });
+  const point = (color: string, intensity: number, position: [number, number, number], led = false) => {
     const light = new PointLight(color, intensity, 5, 2);
     light.position.set(...position);
-    lights.push({ light, intensity, led });
-  }
-  const sky = new HemisphereLight('#c0d3ef', '#b06c53', 0.5);
-  lights.push({ light: sky, intensity: 0.5, led: false });
-  const fill = new AmbientLight('#a6b9ff', 0.13);
-  lights.push({ light: fill, intensity: 0.13, led: false });
-  point('#ff1630', 17, [0.75, 2.48, -1.2], true);
-  point('#ff1630', 22, [2.85, 2.40, -2.85], true);
-  point('#ff1630', 6.4, [2.85, 0.88, -3.22], true);
-  point('#ffc18e', 2.8, [0.46, 1.20, -1.68]);
-  point('#afcbff', 2.9, [2.79, 1.22, -2.94]);
+    add(light, led);
+  };
+  add(new HemisphereLight('#c0d3ef', '#b06c53', 0.5));
+  add(new AmbientLight('#a6b9ff', 0.13));
+  point('#ff1630', 5, [0.75, 2.2, -1.2], true);
+  point('#ff1630', 6, [2.85, 2.15, -2.75], true);
+  point('#ff1630', 1.6, [2.85, 0.88, -3.05], true);
+  point('#ffc18e', 1.8, [0.46, 1.2, -1.68]);
+  point('#afcbff', 1.2, [2.79, 1.22, -2.94]);
   return lights;
 }
 
 export interface RoomAssets {
   model: Group;
-  lights: { light: PointLight | AmbientLight | HemisphereLight; intensity: number; led: boolean }[];
+  lights: RoomLight[];
+  emitters: Emitter[];
   interactions: Map<InteractionId, Mesh[]>;
   raycast: Mesh[];
   monitor: Mesh | undefined;
-  emitters: Set<MeshStandardMaterial>;
-  emission: Map<MeshStandardMaterial, number>;
+  /** Every non-emissive, non-glass surface uses the baked atlases. */
   baked: boolean;
+  /** A requested texture could not be used. */
   degraded: boolean;
+  /** Largest lighting-atlas edge in use; 0 when the room is lit in real time. */
   textureSize: number;
+  screenSize: number;
+  atlases: number;
+  glass: number;
+  triangles: number;
   detail(level: number): number;
   dispose(): void;
 }
 
+export interface LoadOptions {
+  settings: Pick<Settings, 'lod' | 'texture'>;
+  /** LOW: baked colour straight to the surface, no specular layer. */
+  unlit: boolean;
+  maxTextureSize: number;
+  anisotropy: number;
+}
+
 export async function loadAssets(
-  manifest: RoomManifest, settings: Settings, lighting: Lighting, maxTextureSize: number,
+  manifest: RoomManifest, { settings, unlit, maxTextureSize, anisotropy }: LoadOptions, lighting: Lighting,
   signal: AbortSignal, progress: Progress,
 ): Promise<RoomAssets> {
   const lod = manifest.lods[settings.lod];
@@ -203,15 +110,13 @@ export async function loadAssets(
     .then((gltf) => gltf.scene)
     .finally(() => draco.dispose());
 
-  const sources = new Set<MeshStandardMaterial>();
-  const ownedTextures = new Set<Texture>();
+  const sources = new Set<Material>();
+  const textures = new Set<Texture>();
   const detailNodes = new Map<Object3D, number>();
   const raycast: Mesh[] = [];
   const interactions = new Map<InteractionId, Mesh[]>();
-  const emitters = new Set<MeshStandardMaterial>();
-  const emission = new Map<MeshStandardMaterial, number>();
+  const emitters: Emitter[] = [];
   const atlases = new Map<string, Atlas>();
-  let textureSize = 0;
   const bake = manifest.bake;
   const limit = Math.min(settings.texture, maxTextureSize);
   const textureLoader = new TextureLoader();
@@ -219,57 +124,96 @@ export async function loadAssets(
   function dispose(): void {
     disposeObject3D(model);
     for (const material of sources) material.dispose();
-    for (const texture of ownedTextures) texture.dispose();
+    for (const texture of textures) texture.dispose();
+  }
+  const materialsOf = (mesh: Mesh) => Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  function swap(mesh: Mesh, make: (material: MeshStandardMaterial) => Material): void {
+    const next = materialsOf(mesh).map((material) => {
+      if (!(material as MeshStandardMaterial).isMeshStandardMaterial) return material;
+      sources.add(material);
+      return make(material as MeshStandardMaterial);
+    });
+    mesh.material = Array.isArray(mesh.material) ? next : next[0]!;
   }
 
   try {
     signal.throwIfAborted();
     model.updateMatrixWorld(true);
-    const screenObjects = new Map<string, Mesh>();
+    const screenNames = new Set(['monitor_screen', 'laptop_screen', ...Object.values(manifest.screens).map(({ object }) => object)]);
+    const screens = new Map<string, Mesh>();
     const groups = new Map<string, Mesh[]>();
+    const emissive = new Map<string, MeshStandardMaterial>();
+    const glassCache = new Map<Material, MeshStandardMaterial>();
+    let unbakedSurfaces = 0;
+    let glass = 0;
+    let triangles = 0;
     model.traverse((object) => {
       if (typeof object.userData.detail === 'number') detailNodes.set(object, object.userData.detail);
       if (!isMesh(object)) return;
       raycast.push(object);
-      for (let node: Object3D | null = object; node; node = node.parent) {
-        const id = named.get(node.name) ?? node.userData.interact;
-        if (!isInteraction(id)) continue;
+      const { geometry } = object;
+      triangles += Math.floor((geometry.index?.count ?? geometry.getAttribute('position')?.count ?? 0) / 3);
+      const names = nodeNames(object);
+      const id = names.map((name) => named.get(name)).find(Boolean) ?? meta(object, 'interact');
+      if (isInteraction(id)) {
         const hits = interactions.get(id) ?? [];
         hits.push(object);
         interactions.set(id, hits);
-        break;
       }
-      if (object.name === 'monitor_screen' || object.name === 'laptop_screen' ||
-        Object.values(manifest.screens).some(({ object: name }) => name === object.name)) screenObjects.set(object.name, object);
-      if (object.userData.emissive && /^(light_(cove|desk)_strip|led_|neon_|mouse_led|.*_neon)/i.test(object.name)) {
-        const clone = (material: MeshStandardMaterial) => {
-          if (!material.isMeshStandardMaterial) return material;
-          sources.add(material);
-          const copy = material.clone();
-          emitters.add(copy);
-          emission.set(copy, copy.emissiveIntensity);
+      const screen = names.find((name) => screenNames.has(name));
+      if (screen) {
+        screens.set(screen, object);
+        return;
+      }
+      const led = names.some((name) => ledNames.test(name));
+      if (meta(object, 'emissive') === true) {
+        const lamp = names.some((name) => lampNames.test(name));
+        if (!led && !lamp) return;
+        // Clone per drive group so a material shared with a non-driven mesh is left alone.
+        swap(object, (material) => {
+          const key = `${material.uuid}:${led}`;
+          let copy = emissive.get(key);
+          if (!copy) {
+            copy = material.clone();
+            emissive.set(key, copy);
+            emitters.push({ material: copy, color: copy.emissive.clone(), intensity: copy.emissiveIntensity, group: led ? 'led' : 'ambient' });
+          }
           return copy;
-        };
-        object.material = Array.isArray(object.material) ? object.material.map(clone) : clone(object.material);
+        });
+        return;
       }
-      const group = object.userData.bake_group;
-      if (typeof group === 'string' && Object.hasOwn(bake?.groups ?? {}, group) && !object.userData.emissive && object.geometry.hasAttribute('uv1')) {
+      if (meta(object, 'glass') === true) {
+        glass += 1;
+        object.renderOrder = 1;
+        swap(object, (material) => {
+          const copy = glassCache.get(material) ?? glassMaterial(material);
+          glassCache.set(material, copy);
+          return copy;
+        });
+        return;
+      }
+      const group = meta(object, 'bake_group');
+      if (typeof group === 'string' && bake && Object.hasOwn(bake.groups, group) &&
+        meta(object, 'baked') !== false && geometry.hasAttribute('uv1')) {
         const meshes = groups.get(group) ?? [];
         meshes.push(object);
         groups.set(group, meshes);
+      } else {
+        unbakedSurfaces += 1;
       }
     });
 
     const jobs: (() => Promise<void>)[] = [];
-    let layerFailed = !!bake && groups.size === 0;
+    let layerFailed = false;
     let screenFailed = false;
+    let screenSize = 0;
     async function texture(path: string, channel: number): Promise<Texture> {
       const loaded = await textureLoader.loadAsync(withBase(path));
-      ownedTextures.add(loaded);
+      textures.add(loaded);
       loaded.flipY = false;
       loaded.colorSpace = SRGBColorSpace;
       loaded.channel = channel;
-      loaded.anisotropy = settings.texture >= 2048 ? 4 : 1;
+      loaded.anisotropy = anisotropy;
       return loaded;
     }
     for (const group of groups.keys()) {
@@ -283,27 +227,25 @@ export async function loadAssets(
       }
       jobs.push(async () => {
         const path = (layer: string, px: number) => bake.pattern.replace('{group}', group).replace('{layer}', layer).replace('{size}', String(px));
-        const pair = await Promise.allSettled([texture(path('full', size), 1), texture(path('base', baseSize), 1)]);
-        const [full, base] = pair;
-        if (full.status === 'fulfilled' && base.status === 'fulfilled') {
-          atlases.set(group, { full: full.value, base: base.value, size });
-        } else {
-          layerFailed = true;
-        }
+        const [full, base] = await Promise.allSettled([texture(path('full', size), 1), texture(path('base', baseSize), 1)]);
+        if (full.status === 'fulfilled' && base.status === 'fulfilled') atlases.set(group, { full: full.value, base: base.value, size });
+        else layerFailed = true;
       });
     }
 
     for (const screen of Object.values(manifest.screens)) {
-      const mesh = screenObjects.get(screen.object);
-      const size = pickSize(Object.keys(screen.textures).map(Number), limit);
+      const mesh = screens.get(screen.object);
+      const available = Object.keys(screen.textures).map(Number);
+      // Screen captures are content, so below the smallest variant the smallest one is still used.
+      const size = pickSize(available, limit) ?? (available.length ? Math.min(...available) : undefined);
       const path = size ? screen.textures[size] : undefined;
-      if (!mesh || !path || !size) continue;
+      if (!mesh || !path || !size || size > maxTextureSize) continue;
       jobs.push(async () => {
         try {
           const map = await texture(path, 0);
-          for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) sources.add(material);
+          for (const material of materialsOf(mesh)) sources.add(material);
           mesh.material = new MeshBasicMaterial({ map, toneMapped: false });
-          textureSize = Math.max(textureSize, size);
+          screenSize = Math.max(screenSize, size);
         } catch {
           screenFailed = true;
         }
@@ -316,35 +258,39 @@ export async function loadAssets(
       progress('Loading selected room textures', 0.7 + 0.25 * complete / jobs.length);
     }));
     signal.throwIfAborted();
-    if (bake && !layerFailed) {
+
+    // Lighting is all or nothing: mixing baked and unbaked groups would not match.
+    const baked = !layerFailed && atlases.size > 0;
+    let textureSize = 0;
+    if (baked && bake) {
+      const cache = new Map<string, Material>();
       for (const [group, atlas] of atlases) {
         for (const mesh of groups.get(group) ?? []) {
-          const replace = (material: MeshStandardMaterial) => {
-            if (!material.isMeshStandardMaterial) return material;
-            sources.add(material);
-            return bakedMaterial(material, atlas, bake.scale, settings.preset === 'low' || (settings.preset === 'auto' && settings.lod === 2 && settings.texture === 512), lighting);
-          };
-          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(replace) : replace(mesh.material);
+          swap(mesh, (material) => {
+            const key = `${material.uuid}:${group}`;
+            const next = cache.get(key) ?? bakedMaterial(material, atlas, bake.scale, unlit, lighting);
+            cache.set(key, next);
+            return next;
+          });
         }
         textureSize = Math.max(textureSize, atlas.size);
       }
-    } else if (layerFailed) {
-      // Some layers may have downloaded before another layer failed.
-      const screenTextures = new Set([...screenObjects.values()].flatMap(({ material }) =>
-        Array.isArray(material) ? [] : [(material as MeshBasicMaterial).map]));
-      for (const item of ownedTextures) {
-        if (!screenTextures.has(item)) {
+    } else {
+      for (const { full, base } of atlases.values()) {
+        for (const item of [full, base]) {
           item.dispose();
-          ownedTextures.delete(item);
+          textures.delete(item);
         }
       }
+      atlases.clear();
     }
-    const baked = atlases.size > 0 && !layerFailed;
-    const lights = baked ? [] : fallbackLights();
+    const lights = !baked || unbakedSurfaces > 0 ? fallbackLights() : [];
     for (const { light } of lights) model.add(light);
     const assets: RoomAssets = {
-      model, lights, interactions, raycast, monitor: screenObjects.get(manifest.screens.monitor?.object ?? 'monitor_screen'),
-      emitters, emission, baked, degraded: layerFailed || screenFailed, textureSize,
+      model, lights, emitters, interactions, raycast, baked, textureSize, screenSize, glass, triangles,
+      atlases: atlases.size,
+      monitor: screens.get(manifest.screens.monitor?.object ?? 'monitor_screen'),
+      degraded: (!!bake && !baked) || screenFailed,
       detail(level) {
         let hidden = 0;
         for (const [object, detail] of detailNodes) {

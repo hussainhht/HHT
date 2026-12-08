@@ -50,6 +50,8 @@ Every exported mesh has glTF `extras` (`object.userData` in three):
   - `full`: every light (LED crimson + warm + moon + screen glow).
   - `base`: every light except the `led` group.
   - The runtime's lighting remote reconstructs `base + (full − base) × ledColor × ledLevel`, so LED colour and brightness change for real without re-baking.
+  - `crimson` (the baked colour) uses the LED share unchanged. For any other colour the runtime takes that share's strongest channel as its intensity and multiplies it by the chosen colour, because a crimson bake holds almost no green or blue.
+- The ambient slider multiplies `base`.
 - `size`: 512 | 1024 | 2048 | 4096, as listed per group in the manifest.
 - Content: Cycles **diffuse** bake (direct + indirect + colour), so albedo × lighting. Scale: `bake.scale` in the manifest. Store `value / scale`, sRGB-encoded 8-bit WebP. The runtime multiplies back by `scale`, then tone-maps with AgX.
 - Runtime material for baked meshes. On MEDIUM and above: `MeshStandardMaterial` with `color` black, `emissiveMap` = the baked atlas on channel 1, `emissive` white, `emissiveIntensity` = scale, roughness and metalness from glTF, and `envMap` for speculars. On LOW: `MeshBasicMaterial` with `map` = the baked atlas.

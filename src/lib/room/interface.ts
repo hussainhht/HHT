@@ -1,4 +1,4 @@
-import { fields, presetSettings, type Settings, type Tier } from './settings';
+import { fields, postKeys, preferenceKeys, presetSettings, type Settings, type Tier } from './settings';
 
 export function roomElement<T extends Element = HTMLElement>(root: ParentNode, part: string): T {
   const element = root.querySelector<T>(`[data-room-${part}]`);
@@ -30,11 +30,17 @@ export class SettingsForm {
     this.form.addEventListener('change', (event) => {
       const select = event.target;
       if (!(select instanceof HTMLSelectElement)) return;
+      this.status.textContent = '';
       if (select.name === 'preset') {
         this.write(presetSettings(this.read().preset, tier(), this.read()));
-      } else if (this.select('preset').value === 'auto' &&
-        !['sensitivity', 'volume', 'reduced', 'overlay', 'motion'].includes(select.name)) {
+        return;
+      }
+      if (this.select('preset').value === 'auto' && !preferenceKeys.includes(select.name)) {
         this.select('preset').value = tier();
+      }
+      if (postKeys.includes(select.name) && !['off', '0'].includes(select.value) && this.select('post').value === 'off') {
+        this.select('post').value = 'low';
+        this.status.textContent = 'Post-processing set to Low so this effect can run.';
       }
     }, listen);
     const run = async (settings: Settings, detect = false) => {
