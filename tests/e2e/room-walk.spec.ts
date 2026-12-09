@@ -17,7 +17,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
 
   await page.goto('room/');
   await expect(canvas).toHaveCount(0);
-  await room.getByRole('button', { name: 'Enter 3D Experience' }).click();
+  await room.getByRole('link', { name: 'Explore the 3D Room' }).click();
   await expect(room).toHaveAttribute('data-room-state', 'ready', { timeout: 40_000 });
   const viewport = page.viewportSize()!;
   expect(await canvas.boundingBox()).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });
@@ -71,7 +71,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   await room.getByRole('button', { name: 'Exit 3D' }).click();
   await expect(room).toHaveAttribute('data-room-state', 'idle');
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
-  await room.getByRole('link', { name: 'View Classic Portfolio' }).click();
+  await room.getByRole('link', { name: 'Back to Classic Portfolio' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
   expect(errors).toEqual([]);
 });

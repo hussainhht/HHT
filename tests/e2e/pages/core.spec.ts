@@ -19,8 +19,8 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow, 'Page must not overflow horizontally').toBeLessThanOrEqual(1);
 }
 
-test.describe('Home & Orrery', () => {
-  test('renders hero, orrery keyboard focus, constellation lines, domain filter and navigation', async ({ page, isMobile }) => {
+test.describe('Home & 3D room entrance', () => {
+  test('renders hero, the full-viewport room image link, no Orrery UI and navigation', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('');
 
@@ -29,26 +29,11 @@ test.describe('Home & Orrery', () => {
     await expect(page.locator('.hero__slogan')).toContainText('Always building. Always evolving.');
     await expect(page.locator('.hero__cta a[download]')).toHaveAttribute('href', /Hussain-Ali-Hassan-CV\.pdf$/);
 
-    // 12 interactive T1+T2 nodes in the Orrery SVG
-    const nodes = page.locator('[data-orrery] a.orr__node');
-    await expect(nodes).toHaveCount(12);
-
-    // Keyboard focus on Spatial Network reveals telemetry card + constellation lines
-    const snNode = page.locator('[data-orrery] a[data-node-slug="spatial-network"]');
-    await snNode.focus();
-    const card = page.locator('[data-orrery-card]');
-    await expect(card).toBeVisible();
-    await expect(card.locator('[data-card-title]')).toHaveText('Spatial Network');
-    await expect(card.locator('[data-card-role]')).toContainText('Team Lead');
-    expect(await page.locator('[data-orrery] .orr__edge.is-lit').count()).toBeGreaterThan(0);
-
-    // 5-domain legend filter highlights sector wedge
-    const algoBtn = page.locator('[data-orrery-domain="algorithms"]');
-    await algoBtn.click();
-    await expect(algoBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-wedge-domain="algorithms"]')).toHaveClass(/is-active/);
-    await algoBtn.click();
-    await expect(algoBtn).toHaveAttribute('aria-pressed', 'false');
+    // The Orrery is retired; the hero leads into the room through one image link.
+    const roomLink = page.getByRole('link', { name: 'Explore the 3D Room' });
+    await expect(roomLink).toBeVisible();
+    await expect(roomLink.locator('img')).toBeVisible();
+    await expect(page.locator('[data-orrery], [data-orrery-card], [data-orrery-toggle], [data-orrery-domain], .orr__node')).toHaveCount(0);
 
     const work = page.getByRole('region', { name: 'Selected Work' });
     await expect(work.getByRole('article')).toHaveCount(4);
@@ -59,16 +44,9 @@ test.describe('Home & Orrery', () => {
     await expect(work).not.toContainText(/pull requests merged by me|time to first playable build|rust unit tests|verified · repo/i);
     await expect(work.getByRole('article', { name: 'Devil Patrick' })).toContainText('built entirely by AI agents');
 
-    // Node link navigates to project world (keyboard on desktop, pause + tap card on mobile)
-    if (isMobile) {
-      await page.locator('[data-orrery-toggle]').click();
-      await snNode.locator('.orr__hit').click();
-      await expect(card).toBeVisible();
-      await Promise.all([page.waitForURL(/\/work\/spatial-network\/?$/), card.locator('[data-card-cta]').click()]);
-    } else {
-      await snNode.focus();
-      await Promise.all([page.waitForURL(/\/work\/spatial-network\/?$/), page.keyboard.press('Enter')]);
-    }
+    // The room link navigates to the static entrance; no 3D starts on the way.
+    await Promise.all([page.waitForURL(/\/room\/?$/), roomLink.click()]);
+    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
     await page.waitForLoadState('networkidle');
 
     await expectNoHorizontalOverflow(page);
@@ -82,7 +60,8 @@ test.describe('Home & Orrery', () => {
     await page.goto(baseURL ?? 'http://localhost:4321/');
 
     await expect(page.locator('#hero-title')).toBeVisible();
-    await expect(page.locator('[data-orrery-toggle]')).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
+    await expect(page.locator('[data-orrery-toggle]')).toHaveCount(0);
     const titleOpacity = await page.locator('#hero-title').evaluate((el) => Number(getComputedStyle(el).opacity));
     expect(titleOpacity).toBe(1);
     await expectNoHorizontalOverflow(page);
@@ -127,16 +106,22 @@ test.describe('Work catalog filters & URL sync', () => {
     expect(errors).toEqual([]);
   });
 
-  test('renders full 27-project catalog and SSR orrery when JavaScript is disabled', async ({ browser, baseURL }) => {
+  test('renders full 27-project catalog and the static room entrance when JavaScript is disabled', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
+    const home = baseURL ?? 'http://localhost:4321/';
 
-    await page.goto(`${baseURL ?? 'http://localhost:4321/'}work/`);
+    await page.goto(`${home}work/`);
     await expect(page.locator('#catalog-list [data-filter-item]')).toHaveCount(27);
     await expect(page.locator('[data-filters]')).toBeHidden();
 
-    await page.goto(baseURL ?? 'http://localhost:4321/');
-    await expect(page.locator('[data-orrery] a.orr__node')).toHaveCount(12);
+    await page.goto(home);
+    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
+    await expect(page.locator('[data-orrery]')).toHaveCount(0);
+
+    await page.goto(`${home}room/`);
+    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
+    await expect(page.locator('[data-room-content]')).toHaveCount(0);
     await ctx.close();
   });
 });

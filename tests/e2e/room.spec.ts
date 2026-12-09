@@ -2,35 +2,60 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const root = (page: Page) => page.locator('[data-room]');
-const enterButton = (page: Page) => page.getByRole('button', { name: /Enter 3D Experience/ });
+const entrance = (page: Page) => page.getByRole('link', { name: 'Explore the 3D Room' });
+const classicLink = (page: Page) => page.getByRole('link', { name: 'Back to Classic Portfolio' });
 
 async function enter(page: Page) {
   await page.goto('room/');
-  await enterButton(page).click();
+  await entrance(page).click();
   await expect(root(page)).toHaveAttribute('data-room-state', 'ready', { timeout: 40_000 });
 }
 
-test('classic home and the room landing page do not request Three before entering', async ({ page }) => {
+async function expectFullViewportEntrance(page: Page) {
+  const viewport = page.viewportSize()!;
+  const box = await entrance(page).boundingBox();
+  expect(box, 'Entrance image link must render').not.toBeNull();
+  expect(box!.x).toBeLessThanOrEqual(1);
+  expect(box!.y).toBeLessThanOrEqual(1);
+  expect(box!.width).toBeGreaterThanOrEqual(viewport.width - 1);
+  expect(box!.height).toBeGreaterThanOrEqual(viewport.height - 1);
+  const overflow = await page.evaluate(() => ({
+    horizontal: document.documentElement.scrollWidth - window.innerWidth,
+    vertical: document.documentElement.scrollHeight - window.innerHeight,
+  }));
+  expect(overflow.horizontal, 'Static entrance must not scroll horizontally').toBeLessThanOrEqual(1);
+  expect(overflow.vertical, 'Static entrance must not scroll vertically').toBeLessThanOrEqual(1);
+}
+
+test('home and the static room entrance load no Three before entering', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => requested.push(request.url()));
   await page.goto('./');
-  await expect(page.getByRole('link', { name: 'Enter the 3D room' })).toBeVisible();
-  await page.getByRole('link', { name: 'Enter the 3D room' }).click();
-  await expect(enterButton(page)).toBeVisible();
+  const homeEntrance = page.getByRole('link', { name: 'Explore the 3D Room' });
+  await expect(homeEntrance).toBeVisible();
+  await expect(homeEntrance.locator('img')).toBeVisible();
+  await Promise.all([page.waitForURL(/\/room\/?$/), homeEntrance.click()]);
+  await expect(entrance(page)).toBeVisible();
+  await expect(entrance(page).locator('img')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expectFullViewportEntrance(page);
   expect(requested.filter((url) => /\/models\/room\/|\/draco\/|\/three[.-]|\/runtime[.-]/i.test(url))).toEqual([]);
 });
 
-test('the room has HTML portfolio content and a classic link with scripting off', async ({ browser, baseURL }) => {
+test('the static entrance replaces the duplicated fallback and links back without scripting', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
     await page.goto(new URL('room/', baseURL).href);
     await expect(page.getByRole('heading', { name: 'The Crimson Room' })).toBeVisible();
-    await expect(page.getByText('University of Bahrain')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Download résumé (PDF)' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'View Classic Portfolio' })).toBeVisible();
-    await expect(page.getByText('Enable JavaScript', { exact: false })).toBeVisible();
+    await expect(entrance(page)).toBeVisible();
+    await expect(classicLink(page)).toBeVisible();
     await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(page.locator('[data-room-content]')).toHaveCount(0);
+    await expect(page.getByText('University of Bahrain')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Download résumé (PDF)' })).toHaveCount(0);
+    await classicLink(page).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
   } finally {
     await context.close();
   }
@@ -45,10 +70,10 @@ test('the room offers the classic portfolio if WebGL is unavailable', async ({ p
     } as typeof original;
   });
   await page.goto('room/');
-  await enterButton(page).click();
+  await entrance(page).click();
   await expect(root(page)).toHaveAttribute('data-room-state', 'fallback');
   await expect(page.getByRole('status')).toContainText('WebGL is unavailable');
-  await page.getByRole('link', { name: 'View Classic Portfolio' }).click();
+  await classicLink(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
 });
 
@@ -58,7 +83,7 @@ test('a failed model can be retried from the static fallback', async ({ page }) 
   const model = '**/models/room/*.glb';
   await page.route(model, (route) => route.fulfill({ status: 503, body: 'unavailable' }));
   await page.goto('room/');
-  await enterButton(page).click();
+  await entrance(page).click();
   await expect(root(page)).toHaveAttribute('data-room-state', 'fallback');
   await page.unroute(model);
   await page.getByRole('button', { name: 'Retry 3D Experience' }).click();
@@ -118,7 +143,7 @@ test('framing the room disables 3D entry', async ({ page, baseURL }) => {
   }, new URL('room/', baseURL).href);
   const framed = page.frameLocator('iframe[title="Framed room"]');
   await expect(framed.getByRole('link', { name: 'Open the 3D room in a new tab' })).toBeVisible();
-  await expect(framed.getByRole('button', { name: /Enter 3D Experience/ })).toHaveCount(0);
+  await expect(framed.getByRole('link', { name: 'Explore the 3D Room' })).toHaveCount(0);
   await expect(framed.locator('canvas')).toHaveCount(0);
 });
 
@@ -175,7 +200,7 @@ test('intro can be skipped and lighting/audio controls have live effects', async
   test.skip(isMobile, 'Uses desktop keyboard to skip the cinematic.');
   test.slow();
   await page.goto('room/');
-  await enterButton(page).click();
+  await entrance(page).click();
   const skip = page.getByRole('button', { name: 'Skip intro' });
   await expect(skip).toBeVisible({ timeout: 40_000 });
   await page.keyboard.press('Space');
@@ -206,7 +231,7 @@ test('axe passes for the static room and the interactive object dialog', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('room/');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-  await enterButton(page).click();
+  await entrance(page).click();
   await expect(root(page)).toHaveAttribute('data-room-state', 'ready', { timeout: 40_000 });
   await page.getByRole('button', { name: 'Objects', exact: true }).click();
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
