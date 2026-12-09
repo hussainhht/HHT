@@ -26,7 +26,7 @@ const isoMonth = z.string().regex(/^\d{4}(-\d{2})?$/, 'Use YYYY or YYYY-MM');
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use #RRGGBB');
 const url = z.url();
 
-/** The 5 orrery sectors (DESIGN_SYSTEM § Hero). */
+/** The project catalog's five technical domains. */
 export const DOMAINS = ['systems-backend', 'web-realtime', 'algorithms', 'games-3d', 'research-ai'] as const;
 
 export const STATUSES = ['complete', 'in-development', 'prototype', 'archived'] as const;

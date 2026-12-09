@@ -51,8 +51,8 @@ const previews: Record<string, {
   description="Portfolio of Hussain Ali Hassan, a full-stack developer in Bahrain building web applications, real-time systems and interactive tools."
   compactFooter
 >
-  <section class="hero container grid" aria-labelledby="hero-title">
-    <div class="hero__lead span-5">
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero__lead">
       <h1 class="hero__title t-display" id="hero-title" aria-label={SITE.name} data-reveal="lines">
         <span>Hussain</span>
         <span>Ali</span>
@@ -69,28 +69,22 @@ const previews: Record<string, {
       </div>
     </div>
 
-    <div class="hero__media span-7">
-      <a class="hero__room" href={withBase('/room/')} data-room-entry>
-        <img
-          class="hero__room-image"
-          src={roomPoster}
-          srcset={`${roomPoster} 1280w, ${roomPosterWide} 1920w`}
-          sizes="(min-width: 768px) 58vw, 100vw"
-          width="1280"
-          height="720"
-          alt=""
-          decoding="async"
-          fetchpriority="high"
-        />
-        <span class="hero__room-caption">
-          <span class="hero__room-label">The Crimson Room</span>
-          <span class="hero__room-action">
-            Explore the 3D Room
-            <span class="hero__room-arrow" aria-hidden="true">→</span>
-          </span>
-        </span>
-      </a>
-    </div>
+    <a class="hero__room" href={withBase('/room/')} data-room-entry>
+      <img
+        class="hero__room-image"
+        src={roomPoster}
+        srcset={`${roomPoster} 1280w, ${roomPosterWide} 1920w`}
+        sizes="(min-width: 1440px) 740px, (min-width: 900px) 50vw, 92vw"
+        width="1280"
+        height="720"
+        alt=""
+        decoding="async"
+        fetchpriority="high"
+      />
+      <span class="hero__room-action">
+        Explore the 3D Room <span class="hero__room-arrow" aria-hidden="true">→</span>
+      </span>
+    </a>
   </section>
 
   <section class="section section-tight container selected-work" aria-labelledby="work-title">
@@ -128,7 +122,7 @@ const previews: Record<string, {
     )}
   </section>
 
-  <section class="section section-tight sheet-paper" aria-labelledby="about-title">
+  <section class="section section-tight" aria-labelledby="about-title">
     <div class="container">
       <SectionHeader sheet="A-02" title="About" id="about-title" class="home-heading" />
       <div class="about stack" data-reveal="fade">
@@ -151,7 +145,9 @@ const previews: Record<string, {
 
 <style>
   .hero {
+    display: grid;
     align-items: center;
+    column-gap: var(--col-gap);
     row-gap: var(--s-7);
     padding-block: clamp(var(--s-6), 5vw, var(--s-8)) clamp(var(--s-6), 4vw, var(--s-8));
   }
@@ -194,67 +190,50 @@ const previews: Record<string, {
     --cluster-gap: var(--s-3) var(--s-4);
   }
 
-  .hero__media {
-    min-width: 0;
-  }
-
   .hero__room {
+    position: relative;
     display: block;
+    min-width: 0;
+    overflow: hidden;
     border: var(--hairline) solid var(--line);
     background: var(--surface);
     text-decoration: none;
     transition:
-      border-color var(--t-ui) var(--ease-out),
-      background-color var(--t-ui) var(--ease-out);
+      border-color var(--t-ui) var(--ease-out);
   }
 
   .hero__room:hover,
   .hero__room:focus-visible {
     border-color: var(--line-strong);
-    background: var(--surface-2);
   }
 
   .hero__room-image {
     display: block;
     width: 100%;
     height: auto;
+    transition: transform var(--t-sm) var(--ease-out);
   }
 
-  .hero__room-caption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
-    padding: var(--s-3) var(--s-4);
-    border-top: var(--hairline) solid var(--line);
+  .hero__room:hover .hero__room-image {
+    transform: scale(1.015);
   }
 
-  .hero__room-label,
   .hero__room-action {
+    position: absolute;
+    inset: auto auto var(--s-3) var(--s-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    background: rgb(11 11 13 / 90%);
+    border: var(--hairline) solid var(--line-strong);
+    color: var(--fg);
     font-family: var(--font-mono);
     font-size: var(--fs-mono);
     font-weight: 500;
     letter-spacing: var(--track-mono);
     line-height: 1.4;
     text-transform: uppercase;
-  }
-
-  .hero__room-label {
-    color: var(--muted);
-    transition: color var(--t-ui) var(--ease-out);
-  }
-
-  .hero__room:hover .hero__room-label {
-    color: var(--fg);
-  }
-
-  .hero__room-action {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    color: var(--fg);
-    white-space: nowrap;
   }
 
   .hero__room-arrow {
@@ -270,25 +249,33 @@ const previews: Record<string, {
 
   @media (prefers-reduced-motion: reduce) {
     .hero__room,
-    .hero__room-label,
+    .hero__room-image,
     .hero__room-arrow {
       transition: none;
     }
 
-    .hero__room:hover .hero__room-arrow {
+    .hero__room:hover :is(.hero__room-image, .hero__room-arrow) {
       transform: none;
     }
   }
 
   @media (forced-colors: active) {
-    .hero__room {
+    .hero__room, .hero__room-action {
       border-color: ButtonText;
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    }
+
+    :global(html[data-embed]) .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .hero__title {
-      font-size: clamp(2.75rem, 6.8vw, 6.25rem);
+      font-size: clamp(2.75rem, 6.4vw, 6.25rem);
       font-stretch: 116%;
     }
   }
