@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const root = (page: Page) => page.locator('[data-room]');
-const entrance = (page: Page) => page.getByRole('link', { name: 'Explore the 3D Room' });
+const entrance = (page: Page) => page.getByRole('button', { name: 'Enter 3D Experience' });
 const classicLink = (page: Page) => page.getByRole('link', { name: 'Back to Classic Portfolio' });
 
 async function enter(page: Page) {
@@ -13,8 +13,8 @@ async function enter(page: Page) {
 
 async function expectFullViewportEntrance(page: Page) {
   const viewport = page.viewportSize()!;
-  const box = await entrance(page).boundingBox();
-  expect(box, 'Entrance image link must render').not.toBeNull();
+  const box = await root(page).locator('[data-room-stage] img').boundingBox();
+  expect(box, 'Entrance poster must render').not.toBeNull();
   expect(box!.x).toBeLessThanOrEqual(1);
   expect(box!.y).toBeLessThanOrEqual(1);
   expect(box!.width).toBeGreaterThanOrEqual(viewport.width - 1);
@@ -36,9 +36,16 @@ test('home and the static room entrance load no Three before entering', async ({
   await expect(homeEntrance.locator('img')).toBeVisible();
   await Promise.all([page.waitForURL(/\/room\/?$/), homeEntrance.click()]);
   await expect(entrance(page)).toBeVisible();
-  await expect(entrance(page).locator('img')).toBeVisible();
   await expect(page.locator('canvas')).toHaveCount(0);
   await expectFullViewportEntrance(page);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await classicLink(page).click();
+  await expect(homeEntrance).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(entrance(page)).toBeVisible();
+  await page.goForward();
+  await expect(homeEntrance).toBeVisible();
   expect(requested.filter((url) => /\/models\/room\/|\/draco\/|\/three[.-]|\/runtime[.-]/i.test(url))).toEqual([]);
 });
 
@@ -48,7 +55,7 @@ test('the static entrance replaces the duplicated fallback and links back withou
     const page = await context.newPage();
     await page.goto(new URL('room/', baseURL).href);
     await expect(page.getByRole('heading', { name: 'The Crimson Room' })).toBeVisible();
-    await expect(entrance(page)).toBeVisible();
+    await expect(entrance(page)).toHaveCount(0);
     await expect(classicLink(page)).toBeVisible();
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.locator('[data-room-content]')).toHaveCount(0);
@@ -143,7 +150,7 @@ test('framing the room disables 3D entry', async ({ page, baseURL }) => {
   }, new URL('room/', baseURL).href);
   const framed = page.frameLocator('iframe[title="Framed room"]');
   await expect(framed.getByRole('link', { name: 'Open the 3D room in a new tab' })).toBeVisible();
-  await expect(framed.getByRole('link', { name: 'Explore the 3D Room' })).toHaveCount(0);
+  await expect(framed.getByRole('button', { name: 'Enter 3D Experience' })).toHaveCount(0);
   await expect(framed.locator('canvas')).toHaveCount(0);
 });
 

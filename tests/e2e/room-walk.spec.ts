@@ -17,7 +17,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
 
   await page.goto('room/');
   await expect(canvas).toHaveCount(0);
-  await room.getByRole('link', { name: 'Explore the 3D Room' }).click();
+  await room.getByRole('button', { name: 'Enter 3D Experience' }).click();
   await expect(room).toHaveAttribute('data-room-state', 'ready', { timeout: 40_000 });
   const viewport = page.viewportSize()!;
   expect(await canvas.boundingBox()).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });

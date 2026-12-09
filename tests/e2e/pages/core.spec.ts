@@ -20,7 +20,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 }
 
 test.describe('Home & 3D room entrance', () => {
-  test('renders hero, the full-viewport room image link, no Orrery UI and navigation', async ({ page }) => {
+  test('renders the room poster alongside the classic hero and navigates to the room', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('');
 
@@ -46,7 +46,7 @@ test.describe('Home & 3D room entrance', () => {
 
     // The room link navigates to the static entrance; no 3D starts on the way.
     await Promise.all([page.waitForURL(/\/room\/?$/), roomLink.click()]);
-    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enter 3D Experience' })).toBeVisible();
     await page.waitForLoadState('networkidle');
 
     await expectNoHorizontalOverflow(page);
@@ -120,7 +120,7 @@ test.describe('Work catalog filters & URL sync', () => {
     await expect(page.locator('[data-orrery]')).toHaveCount(0);
 
     await page.goto(`${home}room/`);
-    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to Classic Portfolio' })).toBeVisible();
     await expect(page.locator('[data-room-content]')).toHaveCount(0);
     await ctx.close();
   });
