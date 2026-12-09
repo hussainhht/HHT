@@ -25,6 +25,7 @@
 - Blender 4.2.23 LTS opened the integrated editable master with 127 scene objects and five readable, relative image references. [Standing-eye Cycles render](../QA/CRIMSON-ROOM-WALKTHROUGH/blender-walk-final.png) · [Asset production notes](R7.md)
 - After the asset merge, both targeted Chromium tests passed again on the rebuilt root site. The refreshed root and `/HHT/` builds passed both link checks and carried the same model manifest. [Walking capture](../QA/CRIMSON-ROOM-WALKTHROUGH/walk-monitor-aim.png) · [Live monitor capture](../QA/CRIMSON-ROOM-WALKTHROUGH/walk-live-monitor.png)
 - Current HUD compositing was verified in Chromium's software renderer. [Browser evidence](../QA/CRIMSON-ROOM-WALKTHROUGH/browser-hud-compositing.png)
+- The independent visual review passed at `2624edd`. Fine speckle in the distant windows and subtle Cycles glass reflections were judged non-blocking. This documentation closeout needed only a diff check.
 - [Execution log](../../docs/3d-room/WALKTHROUGH_EXECUTION.md) records agents, models, reviews and installed skills.
 
 **Limits** · The current atlases top out at 2048 px. Ultra sets a 4096 px request cap and reports the largest loaded lightmap after applying.
