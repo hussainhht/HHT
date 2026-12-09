@@ -9,9 +9,9 @@
     "lighting",
     "cameras"
   ],
-  "total_triangles": 315280,
+  "total_triangles": 316342,
   "by_collection": {
-    "room_shell": 1194,
+    "room_shell": 2256,
     "furniture": 135324,
     "tech": 56766,
     "props": 82278,
@@ -21,5 +21,5 @@
   },
   "objects": 109,
   "materials": 189,
-  "seconds": 12.1
+  "seconds": 12.5
 }

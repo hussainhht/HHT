@@ -1,21 +1,21 @@
 {
   "version": 1,
-  "generated": "2026-12-08T19:26:43Z",
+  "generated": "2026-12-08T23:39:12Z",
   "lods": {
     "0": {
       "file": "room-lod0.glb",
-      "bytes": 2884288,
-      "triangles": 315280
+      "bytes": 2890244,
+      "triangles": 316342
     },
     "1": {
       "file": "room-lod1.glb",
-      "bytes": 2376936,
-      "triangles": 176389
+      "bytes": 2383256,
+      "triangles": 177451
     },
     "2": {
       "file": "room-lod2.glb",
-      "bytes": 1260736,
-      "triangles": 76246
+      "bytes": 1267408,
+      "triangles": 77308
     }
   },
   "bake": {
@@ -84,88 +84,88 @@
     "pattern": "textures/room/{group}-{layer}-{size}.webp",
     "stats": {
       "shell-full": {
-        "max": 73.50625610351562,
-        "p99": 0.6832424497604386,
-        "clipped_pct": 0.1405477523803711
+        "max": 16.179569244384766,
+        "p99": 0.4090931314230053,
+        "clipped_pct": 0.09953975677490234
       },
       "shell-base": {
-        "max": 5.984450817108154,
-        "p99": 0.1851840764284134,
-        "clipped_pct": 0.0010808308919270835
+        "max": 6.085752964019775,
+        "p99": 0.16150298357009887,
+        "clipped_pct": 0.009187062581380207
       },
       "furniture-full": {
-        "max": 8.38289737701416,
-        "p99": 0.04189667407423264,
+        "max": 7.154555320739746,
+        "p99": 0.03081189947202803,
         "clipped_pct": 0.000095367431640625
       },
       "furniture-base": {
-        "max": 6.584216594696045,
-        "p99": 0.023327796142548315,
-        "clipped_pct": 0.000762939453125
+        "max": 6.348884105682373,
+        "p99": 0.020824758131057008,
+        "clipped_pct": 0.0006993611653645833
       },
       "desk-full": {
-        "max": 10.332012176513672,
-        "p99": 0.23785055726766613,
-        "clipped_pct": 0.0012954076131184897
+        "max": 10.33599853515625,
+        "p99": 0.1623751342296611,
+        "clipped_pct": 0.0003814697265625
       },
       "desk-base": {
-        "max": 4.6276750564575195,
-        "p99": 0.08395067334175099,
-        "clipped_pct": 0.00031789143880208337
+        "max": 4.955850124359131,
+        "p99": 0.08780232861638068,
+        "clipped_pct": 0.000286102294921875
       },
       "shelf-full": {
-        "max": 7.961678504943848,
-        "p99": 0.16125584885478061,
-        "clipped_pct": 0.022498766581217446
+        "max": 5.9248762130737305,
+        "p99": 0.12175634369254129,
+        "clipped_pct": 0.00021457672119140625
       },
       "shelf-base": {
-        "max": 0.3450081944465637,
-        "p99": 0.04570468336343765,
+        "max": 0.5454918742179871,
+        "p99": 0.052938173115253416,
         "clipped_pct": 0
       },
       "decor-full": {
-        "max": 4.578741550445557,
-        "p99": 0.4448315054178247,
+        "max": 4.54547119140625,
+        "p99": 0.3222541120648388,
         "clipped_pct": 0.000055631001790364586
       },
       "decor-base": {
-        "max": 0.7900587320327759,
-        "p99": 0.07175654917955399,
+        "max": 0.8005140423774719,
+        "p99": 0.07476883299648761,
         "clipped_pct": 0
       }
     },
     "bytes": {
-      "shell-full-512.webp": 25722,
-      "shell-full-1024.webp": 68914,
-      "shell-full-2048.webp": 181522,
-      "shell-base-512.webp": 12774,
-      "shell-base-1024.webp": 31346,
-      "furniture-full-512.webp": 23896,
-      "furniture-full-1024.webp": 64718,
-      "furniture-full-2048.webp": 159190,
-      "furniture-base-512.webp": 10258,
-      "furniture-base-1024.webp": 25738,
-      "desk-full-512.webp": 52496,
-      "desk-full-1024.webp": 133452,
-      "desk-full-2048.webp": 306944,
-      "desk-base-512.webp": 15072,
-      "desk-base-1024.webp": 31922,
-      "shelf-full-512.webp": 39248,
-      "shelf-full-1024.webp": 101874,
-      "shelf-full-2048.webp": 232360,
-      "shelf-base-512.webp": 16658,
-      "shelf-base-1024.webp": 38044,
-      "decor-full-512.webp": 30326,
-      "decor-full-1024.webp": 87660,
-      "decor-full-2048.webp": 234578,
-      "decor-base-512.webp": 14022,
-      "decor-base-1024.webp": 35894,
+      "shell-full-512.webp": 22886,
+      "shell-full-1024.webp": 59304,
+      "shell-full-2048.webp": 179890,
+      "shell-base-512.webp": 12548,
+      "shell-base-1024.webp": 30860,
+      "furniture-full-512.webp": 22140,
+      "furniture-full-1024.webp": 59492,
+      "furniture-full-2048.webp": 164490,
+      "furniture-base-512.webp": 10774,
+      "furniture-base-1024.webp": 28016,
+      "desk-full-512.webp": 42526,
+      "desk-full-1024.webp": 104918,
+      "desk-full-2048.webp": 253336,
+      "desk-base-512.webp": 15354,
+      "desk-base-1024.webp": 34276,
+      "shelf-full-512.webp": 36728,
+      "shelf-full-1024.webp": 95244,
+      "shelf-full-2048.webp": 231846,
+      "shelf-base-512.webp": 18006,
+      "shelf-base-1024.webp": 41674,
+      "decor-full-512.webp": 26840,
+      "decor-full-1024.webp": 79294,
+      "decor-full-2048.webp": 222860,
+      "decor-base-512.webp": 14520,
+      "decor-base-1024.webp": 38192,
       "screen-monitor-1024.webp": 21098,
       "screen-monitor-2048.webp": 53004,
       "screen-laptop-1024.webp": 38518,
-      "exterior-city-1024.webp": 18910,
-      "poster-1280.webp": 78380,
-      "poster-1920.webp": 122640
+      "exterior-city-1024.webp": 38370,
+      "poster-1280.webp": 75234,
+      "poster-1920.webp": 120436
     }
   },
   "screens": {

@@ -287,6 +287,11 @@ def save_outputs(arr, group, layer):
     # scaled sRGB PNG (input for WebP variants)
     enc = arr.copy()
     enc[..., :3] = srgb_encode(arr[..., :3] / BAKE_SCALE)
+    # triangular dither (±1.6 LSB) breaks the 8-bit banding that shows on the large smooth
+    # wall/floor gradients once the atlas is scaled back up by 4 in the runtime
+    rng = np.random.default_rng(7)
+    d = (rng.random((h, w, 1), dtype=np.float32) - rng.random((h, w, 1), dtype=np.float32))
+    enc[..., :3] = np.clip(enc[..., :3] + d * (1.6 / 255.0), 0.0, 1.0)
     enc[..., 3] = 1.0
     png = bpy.data.images.new(f"__png_{group}_{layer}", w, h, alpha=False, float_buffer=False)
     png.colorspace_settings.name = "sRGB"

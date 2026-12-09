@@ -126,47 +126,54 @@ def _ramp(nodes, stops):
 
 
 def _plaid():
-    mat = C.principled("furn_duvet_twill", "#353039", rough=0.81, spec=0.28, sheen=0.32)
-    _, bump = _grain(mat, 690, 0.00042, strength=0.25)
+    """Charcoal wool tartan: ~10 cm ground checks with 2 cm wine/cream bands and a subtle
+    diagonal twill tooth. Kept low-contrast so the duvet reads as cloth, not picnic check."""
+    mat = C.principled("furn_duvet_twill", "#332e37", rough=0.84, spec=0.26, sheen=0.42)
+    _, bump = _grain(mat, 690, 0.00042, strength=0.10)
     nodes, link, bsdf = _nodes(mat)
     coord = nodes.new("ShaderNodeTexCoord")
-    stripes = []
-    for axis in ("X", "Y"):
-        wave = nodes.new("ShaderNodeTexWave")
-        wave.bands_direction = axis
-        wave.wave_profile = "SAW"
-        wave.inputs["Scale"].default_value = 5.3
-        link(coord.outputs["UV"], wave.inputs["Vector"])
-        yarn = _ramp(nodes, [(0.0, "#373740"), (0.18, "#373740"),
-                             (0.19, "#70646a"), (0.215, "#70646a"),
-                             (0.225, "#39272f"), (0.39, "#39272f"),
-                             (0.40, "#7c434a"), (0.66, "#7c434a"),
-                             (0.67, "#481f29"), (0.76, "#481f29"),
-                             (0.77, "#746368"), (0.79, "#746368"),
-                             (0.80, "#373740"), (1.0, "#373740")])
-        link(wave.outputs["Fac"], yarn.inputs["Fac"])
-        stripes.append(yarn.outputs["Color"])
+
+    main_stops = [
+        (0.00, "#1f1b23"), (0.18, "#1f1b23"), (0.20, "#4a3b48"), (0.36, "#4a3b48"),
+        (0.38, "#18151c"), (0.46, "#18151c"), (0.465, "#a04a5a"), (0.49, "#3a3040"),
+        (0.62, "#3a3040"), (0.63, "#d8c6c6"), (0.655, "#44343f"), (0.80, "#44343f"),
+        (0.815, "#7a3f4e"), (0.90, "#332c38"), (1.00, "#1f1b23"),
+    ]
+
+    def wave(axis, scale, stops):
+        node = nodes.new("ShaderNodeTexWave")
+        node.bands_direction = axis
+        node.wave_profile = "SAW"
+        node.inputs["Scale"].default_value = scale
+        link(coord.outputs["UV"], node.inputs["Vector"])
+        ramp = _ramp(nodes, stops)
+        link(node.outputs["Fac"], ramp.inputs["Fac"])
+        return ramp.outputs["Color"]
+
+    x_main = wave("X", 7.0, main_stops)
+    y_main = wave("Y", 7.0, main_stops)
     weave = nodes.new("ShaderNodeMixRGB")
     weave.blend_type = "MIX"
-    bias = nodes.new("ShaderNodeTexWave")
-    bias.bands_direction = "DIAGONAL"
-    bias.inputs["Scale"].default_value = 245
-    link(coord.outputs["UV"], bias.inputs["Vector"])
-    link(bias.outputs["Fac"], weave.inputs[0])
-    for i, stripe in enumerate(stripes, 1):
-        link(stripe, weave.inputs[i])
+    weave.inputs[0].default_value = 0.5
+    link(x_main, weave.inputs[1])
+    link(y_main, weave.inputs[2])
     link(weave.outputs[0], bsdf.inputs["Base Color"])
-    twill = nodes.new("ShaderNodeBump")
-    twill.inputs["Strength"].default_value = 0.18
-    twill.inputs["Distance"].default_value = 0.00022
-    link(bias.outputs["Fac"], twill.inputs["Height"])
-    link(twill.outputs["Normal"], bump.inputs["Normal"])
+
+    twill = nodes.new("ShaderNodeTexWave")
+    twill.bands_direction = "DIAGONAL"
+    twill.inputs["Scale"].default_value = 260.0
+    link(coord.outputs["UV"], twill.inputs["Vector"])
+    tooth = nodes.new("ShaderNodeBump")
+    tooth.inputs["Strength"].default_value = 0.05
+    tooth.inputs["Distance"].default_value = 0.00012
+    link(twill.outputs["Fac"], tooth.inputs["Height"])
+    link(tooth.outputs[0], bump.inputs["Normal"])
     return mat
 
 
 def _desk(coll):
-    laminate = C.principled("furn_desk_laminate", "#222125", rough=0.51, spec=0.35)
-    _grain(laminate, 470, 0.00034, colors=("#1d1d20", "#29282c"), roughness=(0.51, 0.63))
+    laminate = C.principled("furn_desk_laminate", "#232226", rough=0.52, spec=0.35)
+    _grain(laminate, 780, 0.00020, colors=("#191a1e", "#2f2e33"), roughness=(0.45, 0.66))
     band = C.principled("furn_desk_edge_band", "#303034", rough=0.48, spec=0.36)
     _grain(band, 190, 0.00024, colors=("#242427", "#38383b"))
     steel = C.principled("furn_powder_coat", "#222226", rough=0.43, metal=0.32)
@@ -408,10 +415,12 @@ def _chair(coll):
     _grain(frame, 700, 0.00024)
     shell = C.principled("furn_chair_molded_nylon", "#1a1a1e", rough=0.55, spec=0.35)
     metal = C.principled("furn_chair_dark_nickel", "#61636a", rough=0.31, metal=0.72)
-    textile = C.principled("furn_chair_seat_textile", "#36353b", rough=0.76, spec=0.27, sheen=0.38)
+    textile = C.principled("furn_chair_seat_textile", "#35343a", rough=0.78, spec=0.24, sheen=0.26)
     _grain(textile, 610, 0.00065, colors=("#29282d", "#44434a"))
-    knit = C.principled("furn_chair_open_knit", "#444249", rough=0.70, spec=0.35, sheen=0.46)
-    _grain(knit, 715, 0.00042, colors=("#36343b", "#4b4951"))
+    # open weave is two-sided: a high sheen made the inside faces flare white against the
+    # cove, so the knit is darker and flatter than the seat textile.
+    knit = C.principled("furn_chair_open_knit", "#3b3940", rough=0.74, spec=0.22, sheen=0.20)
+    _grain(knit, 715, 0.00042, colors=("#302e35", "#43414a"))
     seam = C.principled("furn_chair_seam", "#38363d", rough=0.64, sheen=0.4)
     tread = C.principled("furn_chair_castor_tread", "#121216", rough=0.73, spec=0.31)
     arm_pad = C.principled("furn_chair_arm_pad", "#2b2a30", rough=0.57, spec=0.29)
