@@ -12,6 +12,8 @@ import { Monitor, screenCorners } from './monitor';
 import { meta, visibleInRoom } from './nodes';
 import { Pipeline } from './pipeline';
 import { AdaptiveResolution, fields, FrameLimiter, isUnlit, loadSettings, presetSettings, saveSettings, tiers, type Settings, type Tier } from './settings';
+import { SITE } from '../site';
+import { withBase } from '../url';
 
 const coreObjects: InteractionId[] = ['monitor', 'laptop', 'bookshelf', 'notebook', 'resume', 'posters', 'remote', 'headphones'];
 /** `contact` has no object in the room; it is listed so its panel is reachable from inside. */
@@ -410,7 +412,10 @@ class RoomSession {
       return;
     }
     if (id === 'resume') {
-      roomElement<HTMLAnchorElement>(this.root, 'cv').click();
+      const download = document.createElement('a');
+      download.href = withBase(SITE.cvPath);
+      download.download = '';
+      download.click();
       return;
     }
 
@@ -424,12 +429,13 @@ class RoomSession {
       roomElement<HTMLDialogElement>(this.root, id === 'remote' ? 'lighting' : 'audio').showModal();
       return;
     }
-    const content = this.root.querySelector(`.room-content [data-room-content="${id}"]`);
+    const template = this.root.querySelector<HTMLTemplateElement>(`template[data-room-panel-content="${id}"]`);
     const title = roomElement(this.root, 'panel-title');
     const body = roomElement(this.root, 'panel-body');
-    title.textContent = content?.querySelector('h2')?.textContent ?? this.label(id);
-    body.replaceChildren(...Array.from(content?.children ?? []).filter((child) => child.tagName !== 'H2').map((child) => child.cloneNode(true)));
-    if (!content) body.textContent = id === 'neon' ? 'The Crimson Architect' : 'HHT';
+    title.textContent = template?.dataset.roomPanelHeading ?? this.label(id);
+    body.replaceChildren();
+    if (template) body.append(template.content.cloneNode(true));
+    else body.textContent = id === 'neon' ? 'The Crimson Architect' : 'HHT';
     this.panel.showModal();
   }
 

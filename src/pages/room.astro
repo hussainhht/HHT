@@ -1,18 +1,22 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/Button.astro';
-import PortfolioSections from '@/components/room/PortfolioSections.astro';
 import RoomDialogs from '@/components/room/RoomDialogs.astro';
 import { withBase } from '@/lib/url';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import '@/components/room/room.css';
 
-const description = 'Explore Hussain Ali Hassan’s workspace in 3D and open his full-stack developer portfolio on the room’s monitor.';
+const description = 'Explore Hussain Ali Hassan’s workspace in 3D, or return to the classic full-stack developer portfolio.';
 // The poster ships with the room assets. Until it exists, a drawn placeholder stands in.
 const posterPath = '/previews/room/poster-1280.webp';
+const posterLargePath = '/previews/room/poster-1920.webp';
 const hasPoster = existsSync(join(process.cwd(), 'public', posterPath));
+const hasPosterLarge = existsSync(join(process.cwd(), 'public', posterLargePath));
 const poster = hasPoster ? withBase(posterPath) : undefined;
+const posterSrcset = poster
+  ? [`${poster} 1280w`, hasPosterLarge ? `${withBase(posterLargePath)} 1920w` : undefined].filter(Boolean).join(', ')
+  : undefined;
 ---
 
 <BaseLayout title="The Crimson Room" description={description} immersive
@@ -21,17 +25,17 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
     <section class="room-experience" aria-label="3D room" data-room-experience>
       <header class="room-intro">
         <h1>The Crimson <span class="serif">Room</span></h1>
-        <p>{description}</p>
+        <p class="room-lede">Explore my workspace.</p>
         <div class="room-actions">
           <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
-          <Button href="/" variant="secondary">View Classic Portfolio</Button>
+          <Button href="/" variant="secondary" icon="external">Back to Classic Portfolio</Button>
         </div>
-        <p data-room-nojs>Enable JavaScript to explore in 3D. The portfolio links below work without it.</p>
+        <p data-room-nojs>Enable JavaScript to explore in 3D. The classic portfolio link works without it.</p>
         <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
       </header>
       <div class="room-stage" data-room-stage>
         {poster
-          ? <img class="room-poster" src={poster} width="1280" height="720" alt="Blender preview of the Crimson Room" />
+          ? <img class="room-poster" src={poster} srcset={posterSrcset} sizes="100vw" width="1280" height="720" alt="Blender preview of the Crimson Room workspace" fetchpriority="high" decoding="async" />
           : <div class="room-poster room-poster--drawn" aria-hidden="true"><span>HHT</span></div>}
         <div class="room-monitor-actions room-actions" data-room-monitor-actions hidden>
           <button type="button" data-room-back>Back to room</button>
@@ -64,8 +68,6 @@ const poster = hasPoster ? withBase(posterPath) : undefined;
       <p class="visually-hidden" aria-live="polite" data-room-announcement></p>
       <RoomDialogs />
     </section>
-
-    <PortfolioSections />
   </div>
 </BaseLayout>
 

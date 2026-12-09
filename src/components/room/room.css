@@ -11,25 +11,56 @@ html:has(.room) { scrollbar-gutter: auto; scroll-padding-top: 0; }
 .room-intro {
   position: absolute;
   z-index: 2;
-  inset: auto auto max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  inset: auto 0 0 0;
   display: grid;
-  gap: 0.85rem;
-  max-width: min(34rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
+  gap: clamp(0.85rem, 2vw, 1.35rem);
+  max-height: 100%;
   overflow: auto;
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid var(--room-line);
-  background: #101013;
+  padding: clamp(1.35rem, 5vw, 3.5rem);
+  padding-inline: max(clamp(1.35rem, 5vw, 3.5rem), env(safe-area-inset-left)) max(clamp(1.35rem, 5vw, 3.5rem), env(safe-area-inset-right));
+  padding-bottom: max(clamp(1.35rem, 4vw, 3rem), env(safe-area-inset-bottom));
+  border: 0;
+  background: linear-gradient(
+    to top,
+    rgb(11 11 13 / 0.97) 0%,
+    rgb(11 11 13 / 0.9) 40%,
+    rgb(11 11 13 / 0.48) 72%,
+    rgb(11 11 13 / 0) 100%
+  );
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
 }
 
 .room-intro h1 {
-  font-size: clamp(2.6rem, 6vw, 5.3rem);
+  font-size: clamp(2.6rem, 8vw, 6rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
 
 .room-intro h1 span { color: #fb7478; }
-.room-intro p { max-width: 60ch; }
+.room-intro p { max-width: 46ch; color: #e8e6ea; }
+.room-lede { font-size: clamp(1.05rem, 2.2vw, 1.4rem); color: #f5f5f5; }
+.room-intro .room-actions { margin-block-start: clamp(0.35rem, 1.5vw, 0.85rem); }
+
+/* Room HUD buttons are compact panels; the landing CTAs keep the site's button language. */
+.room-intro .btn {
+  min-height: 3rem;
+  padding-inline: 1.15rem;
+  border-radius: 0;
+  color: #f5f5f5;
+  text-shadow: none;
+}
+
+.room-intro .btn--primary {
+  border: 0;
+  background: #b91c1c;
+}
+
+.room-intro .btn--secondary {
+  border: 1px solid rgb(245 245 245 / 0.6);
+  background: rgb(11 11 13 / 0.55);
+}
+
+.room-intro .btn--secondary:hover { border-color: #fb7478; background: #b91c1c; }
 
 .room-experience {
   position: relative;
@@ -69,10 +100,10 @@ html:has(.room) { scrollbar-gutter: auto; scroll-padding-top: 0; }
   padding: 0;
   border: 0;
   overflow: hidden;
+  background: none;
   clip-path: inset(50%);
 }
-.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-intro > :not(h1),
-.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-content {
+.room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-intro > :not(h1) {
   display: none;
 }
 .room-stage[data-camera-active] .room-render { cursor: grab; touch-action: none; }
@@ -209,26 +240,12 @@ body:has(.room-stage[data-fullscreen]) { overflow: hidden; }
 .room-experience button:disabled { opacity: 0.65; cursor: wait; }
 .room-experience button[aria-pressed="true"] { border-color: #fb7478; }
 
-.room-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-  width: min(76rem, calc(100% - 2rem));
-  margin: 2rem auto;
-}
-
-.room-content section {
-  padding: 1.15rem;
-  border: 1px solid var(--room-line);
-  background: var(--room-panel);
-}
-
-.room-content h2, .room-dialog h2 { margin-block-end: 0.75rem; }
-.room-content h3, .room-dialog h3 { font-size: 1rem; }
-.room-content a, .room-dialog a, .room-intro p a { color: #ffa2a4; text-decoration: underline; }
-.room-content ul, .room-dialog ul { padding-inline-start: 1.25rem; list-style: disc; }
-.room-content li + li, .room-dialog li + li { margin-block-start: 0.25rem; }
-.room-content section > * + *, .room-dialog [data-room-panel-body] > * + * { margin-block-start: 0.75rem; }
+.room-dialog h2 { margin-block-end: 0.75rem; }
+.room-dialog h3 { font-size: 1rem; }
+.room-dialog a, .room-intro p a { color: #ffa2a4; text-decoration: underline; }
+.room-dialog ul { padding-inline-start: 1.25rem; list-style: disc; }
+.room-dialog li + li { margin-block-start: 0.25rem; }
+.room-dialog [data-room-panel-body] > * + * { margin-block-start: 0.75rem; }
 
 .room-dialog {
   position: fixed;
