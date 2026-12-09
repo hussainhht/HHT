@@ -60,3 +60,8 @@
 - Open and close animations use `@starting-style`, so they are progressive enhancement. Older browsers snap open with no animation.
 - Search matches substrings of every token. It does not search project descriptions or case-study bodies.
 - The `:has()` scroll lock on the mobile sheet needs a modern browser. Without it, the page behind the sheet can scroll.
+
+## Post-fix verification
+- **Contrast fix (`c07bcb9`):** an axe re-run with the panel open caught 3.37:1 contrast on the legend totals. They now use `--muted`, and a permanent e2e axe test runs with the panel open.
+- **WF-VERIFY (OpenCode, Muse Ember 1.1 Free, read-only):** 10 of 10 checks passed at all three viewports, with no console errors. The scripts and screenshots are in the gitignored `3d-source/renders/scratch/`.
+- **Rejected suggestion:** WF-VERIFY's one P2 was to snap the long-list height to whole rows. I kept the half-visible last row on purpose: once the fade mask was removed, it is the cue that the list scrolls.
