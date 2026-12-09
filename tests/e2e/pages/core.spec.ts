@@ -71,6 +71,15 @@ test.describe('Home & 3D room entrance', () => {
 });
 
 test.describe('Work catalog filters & URL sync', () => {
+  test('open filter panel with active filters passes axe serious/critical checks', async ({ page }) => {
+    await page.goto('work/?language=go&team=solo');
+    await page.locator('[data-filters-toggle]').click();
+    await expect(page.locator('[data-filters-panel]')).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    const severe = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(severe, `Axe violations: ${JSON.stringify(severe.map((s) => s.id))}`).toEqual([]);
+  });
+
   test('compact toolbar: filters hidden until asked for, facets + search sync the URL and clear cleanly', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('work/');
