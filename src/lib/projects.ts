@@ -2,7 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Evidence } from '@/content.config';
-import { encodeFacet, type Facets } from './filters';
+import { encodeFacet, normalizeText, type Facets } from './filters';
 
 export type Project = CollectionEntry<'projects'>;
 export type ProfileEntry = CollectionEntry<'profile'>;
@@ -180,7 +180,12 @@ export function projectFacets(p: Project): Facets {
 
 export function facetAttrs(p: Project): Record<string, string> {
   const f = projectFacets(p);
-  return Object.fromEntries(Object.entries(f).map(([k, v]) => [`data-f-${k}`, encodeFacet(v)]));
+  const d = p.data;
+  const search = normalizeText([d.name, d.tagline, d.year, ...d.stack, ...d.categories, ...d.languages].join(' '));
+  return {
+    ...Object.fromEntries(Object.entries(f).map(([k, v]) => [`data-f-${k}`, encodeFacet(v)])),
+    'data-search': search,
+  };
 }
 
 export const FILTER_SPEC = [

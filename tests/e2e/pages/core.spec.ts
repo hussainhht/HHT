@@ -71,39 +71,117 @@ test.describe('Home & 3D room entrance', () => {
 });
 
 test.describe('Work catalog filters & URL sync', () => {
-  test('filters 27 projects, syncs URL query, restores on reload and clears cleanly', async ({ page }) => {
+  test('compact toolbar: filters hidden until asked for, facets + search sync the URL and clear cleanly', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('work/');
 
     const items = page.locator('#catalog-list [data-filter-item]');
     await expect(items).toHaveCount(27);
     const count = page.locator('[data-filters-count]');
-    await expect(count).toHaveText('27 of 27 projects');
+    await expect(count).toHaveText('27 projects');
     await expect(count).toHaveAttribute('aria-live', 'polite');
 
-    // Filter by Rust (language)
-    const rustBtn = page.locator('.fchip[data-key="language"][data-value="rust"]');
-    await rustBtn.click();
-    await expect(rustBtn).toHaveAttribute('aria-pressed', 'true');
+    // advanced options are hidden by default
+    const toggle = page.locator('[data-filters-toggle]');
+    const panel = page.locator('[data-filters-panel]');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // open, filter by Rust (language); results update live
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const rust = page.locator('.fopt__input[data-key="language"][data-value="rust"]');
+    await rust.check();
     await expect(count).toHaveText('1 of 27 projects');
     await expect(page).toHaveURL(/\?language=rust$/);
     await expect(page.locator('#catalog-list [data-filter-item]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-filters-badge]')).toHaveText('1');
 
-    // Clear restores all 27 projects
-    await page.locator('[data-filters-clear]').click();
-    await expect(count).toHaveText('27 of 27 projects');
+    // contextual counts: options that would yield nothing are unavailable
+    await expect(page.locator('.fopt__input[data-key="language"][data-value="go"]')).toBeEnabled();
+    await expect(page.locator('.fopt__input[data-key="team"][data-value="team"]')).toBeDisabled();
+
+    // Esc closes the popover and returns focus to the toggle
+    await rust.focus();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    // keyboard open moves focus into the panel (first field on desktop, close button in the phone sheet)
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-filters-panel] .fpanel__body, [data-filters-panel] .fpanel__head')))
+      .toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+
+    // removable token
+    const token = page.getByRole('button', { name: 'Remove filter: Language Rust' });
+    await token.click();
+    await expect(count).toHaveText('27 projects');
     await expect(page).toHaveURL(/\/work\/?$/);
 
-    // Direct URL query hydrates filter state
+    // search combines with facets (AND) and syncs ?q=
+    await page.locator('[data-filters-search]').fill('forum');
+    const forumCount = await page.locator('#catalog-list [data-filter-item]:visible').count();
+    expect(forumCount).toBeGreaterThan(0);
+    expect(forumCount).toBeLessThan(27);
+    await expect(page).toHaveURL(/\?q=forum$/);
+
+    // empty state + reset
+    await page.locator('[data-filters-search]').fill('zzzz-no-such-project');
+    await expect(count).toHaveText('0 of 27 projects');
+    await expect(page.locator('[data-filters-empty]')).toBeVisible();
+    await page.locator('[data-filters-reset]').click();
+    await expect(count).toHaveText('27 projects');
+    await expect(page.locator('[data-filters-search]')).toHaveValue('');
+
+    // direct URL query hydrates filter + search state
     await page.goto('work/?language=go&team=solo');
     const visibleCount = await page.locator('#catalog-list [data-filter-item]:visible').count();
     expect(visibleCount).toBeGreaterThan(0);
     expect(visibleCount).toBeLessThan(27);
-    await expect(page.locator('.fchip[data-key="language"][data-value="go"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.fchip[data-key="team"][data-value="solo"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.fopt__input[data-key="language"][data-value="go"]')).toBeChecked();
+    await expect(page.locator('.fopt__input[data-key="team"][data-value="solo"]')).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Remove filter: Solo / team Solo' })).toBeVisible();
+    await page.locator('[data-filters-clear]').click();
+    await expect(count).toHaveText('27 projects');
 
     await expectNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
+  });
+
+  test('long option lists can be searched inside the panel', async ({ page }) => {
+    await page.goto('work/');
+    await page.locator('[data-filters-toggle]').click();
+    const tech = page.locator('[data-filter-group="tech"]');
+    await tech.locator('[data-group-find]').fill('rea');
+    await expect(tech.locator('.fopt:visible')).not.toHaveCount(0);
+    for (const label of await tech.locator('.fopt:visible .fopt__label').allTextContents()) {
+      expect(label.toLowerCase()).toContain('rea');
+    }
+    await tech.locator('[data-group-find]').fill('qqqq');
+    await expect(tech.locator('[data-group-none]')).toBeVisible();
+  });
+
+  test('phones get a bottom sheet with a results button', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('work/');
+    // projects start within the first screen and a half
+    const top = await page.locator('#catalog-list [data-filter-item]').first().evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeLessThan(844 * 1.5);
+    await page.locator('[data-filters-toggle]').click();
+    const panel = page.locator('[data-filters-panel]');
+    await expect(panel).toBeVisible();
+    expect(await panel.evaluate((d) => d.matches(':modal'))).toBe(true);
+    await page.locator('.fopt__input[data-key="team"][data-value="solo"]').check();
+    await page.locator('[data-filters-done]').click();
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(/\?team=solo$/);
+    await expect(page.locator('[data-filters-count-inline]')).toHaveText(/^\d+ \/ 27$/);
+    await expectNoHorizontalOverflow(page);
   });
 
   test('renders full 27-project catalog and the static room entrance when JavaScript is disabled', async ({ browser, baseURL }) => {

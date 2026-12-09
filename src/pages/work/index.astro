@@ -44,8 +44,7 @@ const t3 = projects.filter((p) => p.data.tier === 3);
     </SectionHeader>
 
     <p class="catalog__lede t-lg measure">
-      Filter by technology, category, language, status, team or live demo. Every entry states who built it: personal,
-      team, AI-assisted or AI-generated.
+      Every entry states who built it: personal, team, AI-assisted or AI-generated.
     </p>
 
     <Filters dimensions={dimensions} target="catalog-list" total={projects.length} />
@@ -169,13 +168,14 @@ const t3 = projects.filter((p) => p.data.tier === 3);
 
   .catalog__lede {
     color: var(--muted);
-    margin-bottom: var(--s-6);
+    margin-bottom: var(--s-5);
   }
 
   .catalog__body {
     display: grid;
     gap: clamp(var(--s-8), 7vw, var(--s-10));
-    margin-top: var(--s-8);
+    margin-top: var(--s-6);
+    scroll-margin-top: calc(var(--header-h) + 72px);
   }
 
   .catalog__tier {
