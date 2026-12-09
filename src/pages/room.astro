@@ -3,24 +3,16 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Button from '@/components/Button.astro';
 import RoomDialogs from '@/components/room/RoomDialogs.astro';
 import { withBase } from '@/lib/url';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import '@/components/room/room.css';
 
 const description = 'Explore Hussain Ali Hassan’s workspace in 3D, or return to the classic full-stack developer portfolio.';
-// The poster ships with the room assets. Until it exists, a drawn placeholder stands in.
 const posterPath = '/previews/room/poster-1280.webp';
-const posterLargePath = '/previews/room/poster-1920.webp';
-const hasPoster = existsSync(join(process.cwd(), 'public', posterPath));
-const hasPosterLarge = existsSync(join(process.cwd(), 'public', posterLargePath));
-const poster = hasPoster ? withBase(posterPath) : undefined;
-const posterSrcset = poster
-  ? [`${poster} 1280w`, hasPosterLarge ? `${withBase(posterLargePath)} 1920w` : undefined].filter(Boolean).join(', ')
-  : undefined;
+const poster = withBase(posterPath);
+const posterWide = withBase('/previews/room/poster-1920.webp');
 ---
 
 <BaseLayout title="The Crimson Room" description={description} immersive
-  {...hasPoster ? { image: posterPath, imageAlt: 'Blender preview of the Crimson Room workspace' } : {}}>
+  image={posterPath} imageAlt="Blender preview of the Crimson Room workspace">
   <div class="room" data-room data-room-state="idle">
     <section class="room-experience" aria-label="3D room" data-room-experience>
       <header class="room-intro">
@@ -34,9 +26,17 @@ const posterSrcset = poster
         <p data-room-framed hidden><a href={withBase('/room/')} target="_blank" rel="noopener">Open the 3D room in a new tab</a></p>
       </header>
       <div class="room-stage" data-room-stage>
-        {poster
-          ? <img class="room-poster" src={poster} srcset={posterSrcset} sizes="100vw" width="1280" height="720" alt="Blender preview of the Crimson Room workspace" fetchpriority="high" decoding="async" />
-          : <div class="room-poster room-poster--drawn" aria-hidden="true"><span>HHT</span></div>}
+        <img
+          class="room-poster"
+          src={poster}
+          srcset={`${poster} 1280w, ${posterWide} 1920w`}
+          sizes="100vw"
+          width="1280"
+          height="720"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
         <div class="room-monitor-actions room-actions" data-room-monitor-actions hidden>
           <button type="button" data-room-back>Back to room</button>
           <button type="button" data-room-fullscreen>Open full screen</button>
@@ -92,7 +92,7 @@ const posterSrcset = poster
         loading.hidden = false;
         message.textContent = 'Preparing the room…';
         try {
-          if (!hasWebGL()) throw new Error('WebGL is unavailable. The classic portfolio and links below are available.');
+          if (!hasWebGL()) throw new Error('WebGL is unavailable. You can still open the classic portfolio.');
           const { startRoom } = await import('@/lib/room/runtime');
           await startRoom(room);
         } catch (error) {

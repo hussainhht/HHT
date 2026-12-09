@@ -152,8 +152,6 @@ class RoomSession {
     this.controls.hidden = false;
     roomElement(this.root, 'instructions').hidden = false;
     this.enter.hidden = true;
-    this.stage.scrollIntoView({ block: 'nearest' });
-
     const intro = this.settings.motion && !this.isReduced;
     const ready = () => {
       this.skip.hidden = true;

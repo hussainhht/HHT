@@ -83,14 +83,12 @@ html:has(.room) { scrollbar-gutter: auto; scroll-padding-top: 0; }
   height: 100%;
 }
 
-.room-poster { object-fit: cover; }
-.room-poster--drawn {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(180deg, rgb(185 28 28 / 28%) 0 2px, transparent 2px 100%), radial-gradient(120% 90% at 70% 0%, rgb(185 28 28 / 24%), transparent 60%), #0b0b0d;
-  color: #a1a1aa;
-  font: 600 clamp(2rem, 8vw, 5rem) / 1 var(--font-mono, monospace);
-  letter-spacing: 0.3em;
+.room-poster { object-fit: cover; object-position: 60% 42%; }
+@media (max-aspect-ratio: 1/1) {
+  .room-poster { object-position: 74% 42%; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .room-poster { object-position: 82% 42%; }
 }
 .room:is([data-room-state="ready"], [data-room-state="intro"], [data-room-state="focus"], [data-room-state="monitor"]) .room-poster { visibility: hidden; }
 .room:not(:is([data-room-state="idle"], [data-room-state="loading"], [data-room-state="fallback"])) .room-intro {
