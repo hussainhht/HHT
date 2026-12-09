@@ -1,5 +1,7 @@
 # HHT — The Crimson Room · Final Delivery Report
 
+This report records the original room release. The first-person walkthrough and refreshed art are documented in the [walkthrough execution log](WALKTHROUGH_EXECUTION.md).
+
 **Branch:** `feature/crimson-room` · **Status:** Complete (ready for review; not pushed/deployed)  
 **Target route:** `/room/` (with hero entry link on `/` and classic portfolio preserved as standalone experience)
 
