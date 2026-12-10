@@ -122,22 +122,17 @@ const titleId = `p-${project.id}`;
     display: grid;
     place-items: end start;
     height: 100%;
-    padding: var(--s-5);
-    background:
-      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 40px 40px,
-      var(--surface);
+    padding: var(--s-4);
+    background: var(--bg);
   }
 
+  /* no screenshot yet: a plain name tile, nothing pretending to be one */
   .pcard__plate span {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 6vw, 4.5rem);
-    font-weight: 800;
-    font-stretch: var(--stretch-display);
-    line-height: 0.9;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
     text-transform: uppercase;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--line-strong);
+    color: var(--muted);
   }
 
   .pcard__body {
@@ -253,10 +248,6 @@ const titleId = `p-${project.id}`;
     font-size: var(--fs-lg);
   }
 
-  .pcard--sm .pcard__plate span {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
   .pcard--sm .pcard__foot {
     margin-top: var(--s-2);
   }
@@ -266,29 +257,23 @@ const titleId = `p-${project.id}`;
     .pcard--sm {
       grid-template-columns: 112px minmax(0, 1fr);
       grid-template-rows: auto;
+      align-items: start;
+      padding: var(--s-3);
+      column-gap: var(--s-3);
     }
 
+    /* a fixed 4:3 thumbnail keeps the screenshot recognisable instead of a tall sliver */
     .pcard--sm .pcard__media {
-      aspect-ratio: auto;
-      min-height: 100%;
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--line);
     }
 
     .pcard--sm .pcard__plate {
       padding: var(--s-2);
     }
 
-    .pcard--sm .pcard__plate span {
-      font-size: 1rem;
-    }
-
     .pcard--sm .pcard__body {
-      padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
-    }
-
-    .pcard--sm .pcard__stack {
-      display: none;
+      padding: 0;
     }
   }
 

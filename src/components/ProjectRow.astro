@@ -30,6 +30,7 @@ const credit = creditParts(project);
       {credit.join(' · ')}
       {
         d.liveDemo && (
+          <span aria-hidden="true"> · </span>
           <a class="row__demo" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
             Live demo<span aria-hidden="true">&nbsp;↗</span>
             <span class="visually-hidden"> for {d.name} (opens in a new tab)</span>
@@ -130,7 +131,6 @@ const credit = creditParts(project);
   .row__demo {
     position: relative;
     z-index: 2;
-    margin-inline-start: var(--s-3);
     color: var(--fg);
     text-decoration: none;
     border-bottom: 1px solid var(--line-strong);
