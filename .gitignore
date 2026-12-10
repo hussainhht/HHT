@@ -9,8 +9,7 @@ test-results/
 
 # private material — never commit
 private/
-.env
-.env.*
+.env*
 !.env.example
 
 # local caches

@@ -5,7 +5,8 @@
 #   when run on the default branch. Runs on any other branch verify and test but never deploy.
 #
 # Follows Astro's GitHub Pages guide (site + base in astro.config.mjs, upload-pages-artifact +
-# deploy-pages, `pages: write` / `id-token: write` only on the deploy job). The build is done
+# deploy-pages, `pages: write` / `id-token: write` only on the deploy job). SITE_URL/BASE_PATH are
+# read from the Pages site, so a custom domain needs no workflow change. The build is done
 # with npm here instead of withastro/action so the exact artifact that is tested is the one that
 # ships. One-time repository settings: docs/DEPLOYMENT.md → "GitHub Pages".
 name: Deploy to GitHub Pages
@@ -26,17 +27,18 @@ concurrency:
 
 env:
   CI: 'true'
-  # Production origin and base path. Override with repository variables (Settings → Secrets and
-  # variables → Actions → Variables) when moving to a custom domain: SITE_URL=https://<domain>,
-  # BASE_PATH=/. No secrets are used anywhere in this pipeline.
-  SITE_URL: ${{ vars.SITE_URL || 'https://hussainhht.github.io' }}
-  BASE_PATH: ${{ vars.BASE_PATH || '/HHT' }}
 
 jobs:
   build:
     name: Check · unit · build · links
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site URL; no secrets are used anywhere
+    outputs:
+      site_url: ${{ steps.site.outputs.site_url }}
+      base_path: ${{ steps.site.outputs.base_path }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,13 +52,34 @@ jobs:
       - name: Install (lockfile)
         run: npm ci
 
+      # The origin and base path come from the Pages site itself, so the build always matches
+      # where it is served: https://hussainhht.github.io + /HHT today, https://<domain> + / once a
+      # custom domain is set in Settings → Pages.
+      - name: Read GitHub Pages site
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Resolve SITE_URL and BASE_PATH
+        id: site
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          base="${PAGES_BASE:-/}"
+          case "$ORIGIN" in https://*) ;; *) echo "::error::Unexpected Pages origin '$ORIGIN'"; exit 1 ;; esac
+          case "$base" in /*) ;; *) echo "::error::Unexpected Pages base path '$base'"; exit 1 ;; esac
+          echo "Pages site: $ORIGIN (base $base)"
+          echo "SITE_URL=$ORIGIN" >> "$GITHUB_ENV"
+          echo "BASE_PATH=$base" >> "$GITHUB_ENV"
+          { echo "site_url=$ORIGIN"; echo "base_path=$base"; } >> "$GITHUB_OUTPUT"
+
       - name: Type & content check (astro check)
         run: npm run check
 
       - name: Unit tests
         run: npm run test
 
-      - name: Production build (${{ env.BASE_PATH }})
+      - name: Production build
         run: npm run build
 
       - name: Internal link check
@@ -83,6 +106,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      SITE_URL: ${{ needs.build.outputs.site_url }}
+      BASE_PATH: ${{ needs.build.outputs.base_path }}
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +155,7 @@ jobs:
     needs: [build, e2e]
     # Only the default branch reaches production. The github-pages environment's deployment
     # branch rule enforces the same thing on GitHub's side.
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
