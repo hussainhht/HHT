@@ -13,7 +13,7 @@ Public contact: h.anwdry@gmail.com · github.com/hussainhht · linkedin.com/in/h
 - Performance: route-level splitting, selective hydration, lazy 3D with disposal, WebGL fallback, reduced-motion, works on low-end mobile.
 - Palette: #0B0B0D obsidian · #151518 graphite · #B91C1C deep crimson · #EF4444 vibrant red · #A1A1AA titanium · #F5F5F5 platinum. Red = signature accent, not wallpaper.
 - Avoid: generic AI layouts, gradient/glass overload, constant glow, fake terminals, matrix rain, gamer overload, skill %, monotone card grids, stock photos.
-- Repo private; prepare deployment (GH Pages + Netlify/Vercel/CF) but **do not publish**. Never force-push.
+- Owner decision 2026-12-10: repo public; production = GitHub Pages (`https://hussainhht.github.io/HHT/`), auto-deployed from `master` by `deploy-pages.yml` after all gates pass. Netlify/Vercel/CF configs stay as alternatives. Never force-push.
 
 ## Content sources (priority for facts)
 Repo evidence > LinkedIn (if accessible) > CV 2026 > master prompt. Flag conflicts.

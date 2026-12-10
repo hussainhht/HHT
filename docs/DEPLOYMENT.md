@@ -1,7 +1,8 @@
 # Deployment
 
 The site is a fully static Astro build (`dist/`). No server, functions, database or secrets.
-**Nothing is published yet — publishing waits for the owner's explicit go-ahead.**
+Production is **GitHub Pages**: <https://hussainhht.github.io/HHT/>, deployed automatically from
+the default branch (`master`) by `.github/workflows/deploy-pages.yml`.
 
 ## Build-time environment
 
@@ -19,6 +20,7 @@ npm run build                 # root base        → dist/
 npm run build:subpath         # BASE_PATH=/HHT   → dist/
 npm run check:links           # verify the root build
 npm run check:links:subpath   # verify the /HHT build
+node scripts/check-pages-budget.mjs   # GitHub Pages size limits (1 GB site, 100 MB per file)
 ```
 
 > **Git Bash on Windows** rewrites `BASE_PATH=/HHT` into `C:/Program Files/Git/HHT`. Use the
@@ -28,25 +30,93 @@ Always gate a release on the full suite: `npm run test:all`.
 
 ## GitHub Pages (project site, `/HHT/`)
 
-Workflow: `.github/workflows/deploy-pages.yml` — **manual only** (`workflow_dispatch`), and it
-refuses to build unless the `confirm` input is `PUBLISH`.
+### Pipeline
 
-1. Repository → Settings → Pages → Source: **GitHub Actions**.
-2. Actions → *Deploy to GitHub Pages (manual)* → Run workflow → type `PUBLISH`.
-3. The job runs check, unit tests, the subpath build and the link check, then deploys `dist/`.
+| Workflow | Trigger | What it does |
+| --- | --- | --- |
+| `ci.yml` (CI) | every pull request · manual | check, unit, root build + links + full E2E (desktop + mobile), `/HHT` build + links + base-path/smoke E2E. Never deploys. |
+| `deploy-pages.yml` (Deploy to GitHub Pages) | push to `master` (or `main`) · manual | **build** job: `npm ci` → `astro check` → Vitest → production build with `BASE_PATH=/HHT` → link check → size budget → Pages artifact. **e2e** jobs (desktop, mobile in parallel): full Playwright suite against that exact `dist/`. **deploy** job: runs only if every job passed *and* the run is on the default branch. |
 
-Result: `https://hussainhht.github.io/HHT/`. `robots.txt` and the sitemap are generated with
-the base (`/HHT/sitemap-index.xml`); the styleguide is `noindex` and excluded from the sitemap.
+Safeguards:
 
-### Custom domain on GitHub Pages
+- Feature branches cannot deploy: `push` only fires for `master`/`main`; the deploy job also
+  requires `github.ref_name == default branch`; and the `github-pages` environment only accepts
+  deployments from `master` (GitHub's own branch rule). A manual run on a feature branch runs
+  every gate and stops before **deploy** (shown as *skipped*).
+- No overlapping deployments: runs for the same branch queue instead of running in parallel
+  (`cancel-in-progress: false`, so a deploy is never cut off midway) and the deploy job itself is
+  serialised by the `pages-production` concurrency group.
+- Least privilege: the workflow token is `contents: read`; only the deploy job gets
+  `pages: write` + `id-token: write` (OIDC). Checkouts do not persist credentials. No secrets.
+- Only official actions (`actions/*`), on current majors; Dependabot proposes updates monthly
+  (`.github/dependabot.yml`).
 
-A custom domain serves from the root, so drop the sub-path:
+The build follows [Astro's GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/)
+(`site` + `base` in `astro.config.mjs`, `upload-pages-artifact` + `deploy-pages`), building with npm
+instead of `withastro/action` so the artifact that passed E2E is byte-for-byte the one deployed.
 
-1. In the workflow set `SITE_URL: https://<domain>` and `BASE_PATH: /`, and replace
-   `npm run build:subpath` / `check:links:subpath` with `npm run build` / `check:links`.
-2. Add `public/CNAME` containing the bare domain (it is copied into `dist/`).
-3. DNS: `CNAME <sub> → hussainhht.github.io`, or apex `A` records to GitHub Pages' IPs.
-4. Settings → Pages → Custom domain → enable **Enforce HTTPS** once the certificate issues.
+### One-time GitHub settings (owner)
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.** (Already set.)
+2. **Settings → Environments → `github-pages` → Deployment branches and tags:** keep
+   *Selected branches and tags* with only `master`. (Already set; if the default branch is ever
+   renamed to `main`, change this rule too.) Optional: add yourself as a *Required reviewer* to
+   approve each production deploy by hand.
+3. **Settings → Actions → General → Workflow permissions:** *Read repository contents and
+   packages permissions* (the workflows request anything else explicitly).
+4. **Settings → Branches → Add branch ruleset for `master`** (recommended): require a pull request,
+   require the status check **"Check · test · build · links · e2e"** (from CI), block force pushes
+   and deletions.
+5. **Settings → Code security:** enable *Secret scanning* and *Push protection* (free for public
+   repositories) and Dependabot alerts.
+6. **Settings → General → About → Website:** `https://hussainhht.github.io/HHT/`.
+
+### Deploy
+
+- **Automatic:** merge a pull request into `master`. The run appears under Actions →
+  *Deploy to GitHub Pages*; the environment link on the run is the live URL.
+- **Manual:** Actions → *Deploy to GitHub Pages* → *Run workflow* → branch `master`.
+- First deployment after enabling: check `https://hussainhht.github.io/HHT/`, `/HHT/room/`,
+  `/HHT/work/`, `/HHT/cv/Hussain-Ali-Hassan-CV.pdf` and an unknown URL such as `/HHT/nope/` (custom 404).
+
+### Roll back
+
+GitHub Pages serves whatever the last successful deployment uploaded, so a rollback is a redeploy
+of known-good code:
+
+1. **Preferred — revert:** `git revert <bad-commit>` on a branch → pull request → merge. The
+   pipeline gates and deploys the reverted state. History stays intact (never force-push).
+2. **Fast — redeploy a previous run:** Actions → *Deploy to GitHub Pages* → open the last good
+   run on `master` → *Re-run all jobs* (possible for 30 days). It rebuilds that commit and redeploys
+   it. The next push to `master` deploys the branch head again, so follow up with a revert.
+3. **Emergency — take the site down:** Settings → Pages → *Unpublish site* (or disable Pages).
+
+### Custom domain on GitHub Pages (future)
+
+A custom domain serves from the root, so drop the sub-path — no code change needed:
+
+1. Settings → Secrets and variables → Actions → **Variables**: `SITE_URL=https://<domain>` and
+   `BASE_PATH=/`. The deploy workflow, link checker, sitemap, robots.txt, canonical and OG URLs all
+   follow them.
+2. DNS: `CNAME www → hussainhht.github.io`, and/or apex `A`/`AAAA` records to GitHub Pages' IPs
+   (see GitHub's "Managing a custom domain" docs). Verify the domain under your account's
+   Settings → Pages to prevent takeover.
+3. Settings → Pages → Custom domain → enter the domain → **Enforce HTTPS** once the certificate
+   issues. (With Actions-based deploys a `CNAME` file is not needed.)
+4. Re-run *Deploy to GitHub Pages*.
+
+### Notes and limits
+
+- GitHub Pages limits: 1 GB published site and a soft 100 GB/month bandwidth (the 10 builds/hour
+  limit does not apply to custom Actions workflows). The
+  current build is ~30 MB; `scripts/check-pages-budget.mjs` fails the build before a limit is hit.
+- Pages serves `dist/404.html` for unknown paths under `/HHT/`.
+- `robots.txt` is generated at `/HHT/robots.txt`, but crawlers only read `robots.txt` at the
+  origin root, so on a project site it is advisory. Submit
+  `https://hussainhht.github.io/HHT/sitemap-index.xml` in Google Search Console instead. It becomes
+  authoritative with a custom domain.
+- Pages cannot set response headers (CSP, cache-control). `_assets/` files are content-hashed, so
+  caching is still correct.
 
 ## Netlify
 
