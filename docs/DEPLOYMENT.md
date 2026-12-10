@@ -20,7 +20,7 @@ npm run build                 # root base        → dist/
 npm run build:subpath         # BASE_PATH=/HHT   → dist/
 npm run check:links           # verify the root build
 npm run check:links:subpath   # verify the /HHT build
-node scripts/check-pages-budget.mjs   # GitHub Pages size limits (1 GB site, 100 MB per file)
+node scripts/check-pages-budget.mjs   # Pages 1 GB site cap + 100 MB per-file project budget
 ```
 
 > **Git Bash on Windows** rewrites `BASE_PATH=/HHT` into `C:/Program Files/Git/HHT`. Use the
@@ -35,19 +35,19 @@ Always gate a release on the full suite: `npm run test:all`.
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` (CI) | every pull request · manual | check, unit, root build + links + full E2E (desktop + mobile), `/HHT` build + links + base-path/smoke E2E. Never deploys. |
-| `deploy-pages.yml` (Deploy to GitHub Pages) | push to `master` (or `main`) · manual | **build** job: `npm ci` → `astro check` → Vitest → production build with `BASE_PATH=/HHT` → link check → size budget → Pages artifact. **e2e** jobs (desktop, mobile in parallel): full Playwright suite against that exact `dist/`. **deploy** job: runs only if every job passed *and* the run is on the default branch. |
+| `deploy-pages.yml` (Deploy to GitHub Pages) | push to `master` (or `main`) · manual | **build** job: `npm ci` → read the Pages site URL (`actions/configure-pages`: origin `https://hussainhht.github.io`, base `/HHT`) → `astro check` → Vitest → production build with that `SITE_URL`/`BASE_PATH` → link check → size budget → Pages artifact. **e2e** jobs (desktop, mobile in parallel): full Playwright suite against that exact `dist/`. **deploy** job: runs only if every job passed *and* the run is on the default branch. |
 
 Safeguards:
 
 - Feature branches cannot deploy: `push` only fires for `master`/`main`; the deploy job also
-  requires `github.ref_name == default branch`; and the `github-pages` environment only accepts
+  requires `github.ref == refs/heads/<default branch>` (a tag named `master` does not qualify); and the `github-pages` environment only accepts
   deployments from `master` (GitHub's own branch rule). A manual run on a feature branch runs
   every gate and stops before **deploy** (shown as *skipped*).
 - No overlapping deployments: runs for the same branch queue instead of running in parallel
   (`cancel-in-progress: false`, so a deploy is never cut off midway) and the deploy job itself is
   serialised by the `pages-production` concurrency group.
-- Least privilege: the workflow token is `contents: read`; only the deploy job gets
-  `pages: write` + `id-token: write` (OIDC). Checkouts do not persist credentials. No secrets.
+- Least privilege: the workflow token is `contents: read`; the build job adds `pages: read` (to
+  read the site URL) and only the deploy job gets `pages: write` + `id-token: write` (OIDC). Checkouts do not persist credentials. No secrets.
 - Only official actions (`actions/*`), on current majors; Dependabot proposes updates monthly
   (`.github/dependabot.yml`).
 
@@ -93,23 +93,26 @@ of known-good code:
 
 ### Custom domain on GitHub Pages (future)
 
-A custom domain serves from the root, so drop the sub-path — no code change needed:
+A custom domain serves from the root. No code or workflow change is needed: the deploy reads the
+origin and base path from the Pages site (`actions/configure-pages`), so the build follows the
+domain automatically and can never pair a custom domain with the `/HHT` base (or vice versa).
 
-1. Settings → Secrets and variables → Actions → **Variables**: `SITE_URL=https://<domain>` and
-   `BASE_PATH=/`. The deploy workflow, link checker, sitemap, robots.txt, canonical and OG URLs all
-   follow them.
-2. DNS: `CNAME www → hussainhht.github.io`, and/or apex `A`/`AAAA` records to GitHub Pages' IPs
+1. DNS: `CNAME www → hussainhht.github.io`, and/or apex `A`/`AAAA` records to GitHub Pages' IPs
    (see GitHub's "Managing a custom domain" docs). Verify the domain under your account's
    Settings → Pages to prevent takeover.
-3. Settings → Pages → Custom domain → enter the domain → **Enforce HTTPS** once the certificate
+2. Settings → Pages → Custom domain → enter the domain → **Enforce HTTPS** once the certificate
    issues. (With Actions-based deploys a `CNAME` file is not needed.)
-4. Re-run *Deploy to GitHub Pages*.
+3. Immediately run *Deploy to GitHub Pages* on `master`: until it finishes, the domain serves the
+   previous `/HHT` build, whose asset URLs do not resolve at the root. The new build's sitemap,
+   robots.txt, canonical and OG URLs use the domain.
+4. Update the README and the repository *Website* field.
 
 ### Notes and limits
 
 - GitHub Pages limits: 1 GB published site and a soft 100 GB/month bandwidth (the 10 builds/hour
-  limit does not apply to custom Actions workflows). The
-  current build is ~30 MB; `scripts/check-pages-budget.mjs` fails the build before a limit is hit.
+  limit does not apply to custom Actions workflows). The current build is ~30 MB;
+  `scripts/check-pages-budget.mjs` fails above 1 GB total and above this project's own 100 MB
+  per-file budget.
 - Pages serves `dist/404.html` for unknown paths under `/HHT/`.
 - `robots.txt` is generated at `/HHT/robots.txt`, but crawlers only read `robots.txt` at the
   origin root, so on a project site it is advisory. Submit
