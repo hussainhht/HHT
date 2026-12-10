@@ -126,7 +126,7 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   await page.getByRole('button', { name: 'Open full screen' }).click();
   await expect(page.locator('[data-room-screen]')).toHaveAttribute('data-fullscreen', '');
   await portfolio.getByRole('link', { name: 'Explore my work' }).click();
-  await expect(portfolio.getByRole('heading', { name: /All Work/i })).toBeVisible();
+  await expect(portfolio.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
   const download = page.waitForEvent('download');
   await portfolio.getByRole('link', { name: /Résumé/i }).first().click();
   expect((await download).suggestedFilename()).toBe('Hussain-Ali-Hassan-CV.pdf');

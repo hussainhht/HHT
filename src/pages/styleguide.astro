@@ -273,7 +273,7 @@ const sampleGraph: DiagramGraph = {
       <div>
         <Filters dimensions={dims} target="sg-rows" total={projects.length} />
         <ol id="sg-rows" role="list" class="sg-rows">
-          {projects.map((p, i) => <ProjectRow project={p} index={i + 1} />)}
+          {projects.map((p) => <ProjectRow project={p} />)}
         </ol>
       </div>
     </div>

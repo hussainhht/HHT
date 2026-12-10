@@ -1,83 +1,59 @@
 ---
 /**
- * Compact typographic catalog row (an <li>; wrap rows in <ol role="list" class="rows">).
+ * Compact catalog row (an <li>; wrap rows in <ol role="list">), used for the archive.
+ * Name, one-line description, who built it, stack, year. Links to the case study or repository.
  * Carries filter facets as data-f-* attributes for components/Filters.astro.
- * Optional `preview` displays a crisp hover/focus screenshot preview on desktop (e.g. Home "More builds").
  */
-import { Image } from 'astro:assets';
-import {
-  facetAttrs,
-  getAiProvenance,
-  getProjectCover,
-  projectHref,
-  STATUS_LABEL,
-  type Project,
-} from '@/lib/projects';
+import { creditParts, facetAttrs, projectHref, type Project } from '@/lib/projects';
 import { isExternal, withBase } from '@/lib/url';
 
 interface Props {
   project: Project;
-  index: number;
-  preview?: boolean;
 }
-const { project, index, preview = false } = Astro.props;
+const { project } = Astro.props;
 const d = project.data;
 const href = projectHref(project);
 const ext = isExternal(href);
-const n = String(index).padStart(2, '0');
-const cover = preview ? getProjectCover(project) : undefined;
-const aiKind = getAiProvenance(project);
-const tierLabel = d.tier === 1 ? 'Case study' : d.tier === 2 ? 'Build' : 'Archive';
-const teamLabel = d.team.kind === 'solo' ? 'Personal' : `Team · ${d.team.size ?? ''}`;
-const provenanceLabel = aiKind === 'ai' ? 'AI-generated' : aiKind === 'ai-assisted' ? 'AI-assisted' : undefined;
+const credit = creditParts(project);
 ---
 
-<li class:list={['row', { 'row--preview': !!cover }]} data-filter-item {...facetAttrs(project)}>
-  <span class="row__idx t-mono">{n}</span>
+<li class="row" data-filter-item {...facetAttrs(project)}>
   <h3 class="row__name">
     <a href={withBase(href)} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}>
       {d.name}
-      {ext && <span class="visually-hidden">(repository, opens in a new tab)</span>}
+      {ext && <span class="visually-hidden"> (repository, opens in a new tab)</span>}
     </a>
   </h3>
-  <p class="row__tagline">{d.tagline}</p>
-  <span class="row__stack t-label">{d.stack.slice(0, 3).join(' · ')}</span>
-  <span class="row__meta t-label">
-    <span class="row__tier">{tierLabel}</span>
-    <span>{teamLabel}</span>
-    {provenanceLabel && <span class="row__prov">{provenanceLabel}</span>}
-    <span>{STATUS_LABEL[d.status]}</span>
-    {
-      d.liveDemo && !ext && (
-        <a class="row__live" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
-          Live demo ↗<span class="visually-hidden"> ({d.name}, opens in a new tab)</span>
-        </a>
-      )
-    }
-  </span>
-  <span class="row__year t-mono">{d.year}</span>
+  <div class="row__text">
+    <p class="row__desc">{d.tagline}</p>
+    <p class="row__credit">
+      {credit.join(' · ')}
+      {
+        d.liveDemo && (
+          <a class="row__demo" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+            Live demo<span aria-hidden="true">&nbsp;↗</span>
+            <span class="visually-hidden"> for {d.name} (opens in a new tab)</span>
+          </a>
+        )
+      }
+    </p>
+  </div>
+  <p class="row__stack"><span class="visually-hidden">Built with </span>{d.stack.slice(0, 3).join(' · ')}</p>
+  <span class="row__year">{d.year}</span>
   <span class="row__arrow" aria-hidden="true">{ext ? '↗' : '→'}</span>
-
-  {
-    cover && (
-      <div class="row__thumb" aria-hidden="true">
-        <Image src={cover.src} alt="" width={360} loading="lazy" />
-      </div>
-    )
-  }
 </li>
 
 <style>
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'idx name arrow'
-      'idx tag tag'
-      'idx meta year';
+      'name arrow'
+      'text text'
+      'stack year';
     gap: var(--s-2) var(--s-4);
-    padding-block: var(--s-5);
+    padding-block: var(--s-4);
     border-top: 1px solid var(--line);
     transition: background-color var(--t-sm) var(--ease-out);
   }
@@ -88,33 +64,28 @@ const provenanceLabel = aiKind === 'ai' ? 'AI-generated' : aiKind === 'ai-assist
 
   @media (min-width: 1024px) {
     .row {
-      grid-template-columns: 3rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 4rem 2rem;
-      grid-template-areas: 'idx name tag stack year arrow' 'idx name meta meta year arrow';
+      grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr) 3.5rem 1.5rem;
+      grid-template-areas: 'name text stack year arrow';
       align-items: baseline;
-      padding-block: var(--s-6);
-      row-gap: var(--s-2);
+      column-gap: var(--s-5);
+      padding-block: var(--s-5);
     }
-  }
-
-  .row__idx {
-    grid-area: idx;
-    color: var(--accent-text);
-    padding-top: 0.35em;
   }
 
   .row__name {
     grid-area: name;
-    font-size: var(--fs-xl);
-    font-stretch: 114%;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
     font-weight: 700;
+    font-stretch: var(--stretch-wide);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
     text-transform: uppercase;
-    letter-spacing: -0.02em;
-    line-height: 1.04;
   }
 
   .row__name a {
     text-decoration: none;
-    background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 2px no-repeat;
+    background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 1px no-repeat;
     transition: background-size var(--t-md) var(--ease-out);
   }
 
@@ -127,116 +98,84 @@ const provenanceLabel = aiKind === 'ai' ? 'AI-generated' : aiKind === 'ai-assist
 
   .row:hover .row__name a,
   .row__name a:focus-visible {
-    background-size: 100% 2px;
+    background-size: 100% 1px;
   }
 
-  .row__tagline {
-    grid-area: tag;
+  .row__text {
+    grid-area: text;
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .row__desc {
     color: var(--muted);
     font-size: var(--fs-sm);
-    max-width: 56ch;
+    line-height: 1.55;
+    max-width: 60ch;
   }
 
-  .row__stack {
-    grid-area: stack;
-    display: none;
-  }
-
-  .row__meta {
-    grid-area: meta;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-4);
+  .row__credit,
+  .row__stack,
+  .row__year {
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  .row__tier {
-    color: var(--fg);
+  .row__credit {
+    color: var(--muted);
   }
 
-  .row__prov {
-    color: var(--accent-text);
-  }
-
-  .row__live {
+  .row__demo {
     position: relative;
     z-index: 2;
+    margin-inline-start: var(--s-3);
     color: var(--fg);
     text-decoration: none;
     border-bottom: 1px solid var(--line-strong);
   }
 
-  .row__live:hover,
-  .row__live:focus-visible {
+  .row__demo:hover,
+  .row__demo:focus-visible {
     color: var(--accent-text);
     border-bottom-color: var(--c-red);
   }
 
-  @media (min-width: 1024px) {
-    .row__stack {
-      display: block;
-    }
+  .row__stack {
+    grid-area: stack;
+    color: var(--fg);
   }
 
   .row__year {
     grid-area: year;
     color: var(--muted);
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .row__arrow {
     grid-area: arrow;
     justify-self: end;
-    color: var(--accent-text);
-    font-size: var(--fs-lg);
+    color: var(--muted);
     line-height: 1;
-    transition: transform var(--t-sm) var(--ease-out);
+    transition:
+      color var(--t-sm) var(--ease-out),
+      transform var(--t-sm) var(--ease-out);
   }
 
   .row:hover .row__arrow {
-    transform: translateX(4px);
+    color: var(--accent-text);
+    transform: translate(2px, -2px);
   }
 
   .row:hover {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--fg) 3.5%, transparent), transparent 72%);
+    background: color-mix(in srgb, var(--fg) 2.5%, transparent);
   }
 
-  /* Desktop hover preview thumbnail for Home "More builds" */
-  .row__thumb {
-    display: none;
-  }
-
-  @media (min-width: 1120px) and (hover: hover) {
-    .row--preview .row__thumb {
-      display: block;
-      position: absolute;
-      right: 5.5rem;
-      top: 50%;
-      width: 240px;
-      transform: translateY(-50%) scale(0.95);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 10;
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
-      padding: 4px;
-      box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
-      transition:
-        opacity var(--t-sm) var(--ease-out),
-        transform var(--t-sm) var(--ease-out);
-    }
-
-    .row--preview .row__thumb :global(img) {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .row--preview:hover .row__thumb,
-    .row--preview:focus-within .row__thumb {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
+  @media (prefers-reduced-motion: reduce) {
+    .row:hover .row__arrow {
+      transform: none;
     }
   }
 </style>
