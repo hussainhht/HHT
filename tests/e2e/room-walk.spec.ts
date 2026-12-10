@@ -14,13 +14,38 @@ function lookAtMonitor(pose: WalkPose) {
   return { x: Math.round((pose.yaw - yaw) / LOOK_PER_PIXEL), y: Math.round((pose.pitch - pitch) / LOOK_PER_PIXEL) };
 }
 
+/**
+ * Move a locked mouse by exact amounts. Headless Chromium on Linux reports injected moves under
+ * pointer lock as cancelling +/- movement pairs, so page.mouse cannot turn the camera there.
+ * The event still goes through the runtime's real mouse-look handler.
+ */
+function lockedMouseMove(page: Page, { x, y }: { x: number; y: number }): Promise<void> {
+  return page.evaluate(([movementX, movementY]) => {
+    document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, movementX, movementY }));
+  }, [x, y] as const);
+}
+
+/** Resolve after at least `ms` have passed and the page has rendered at least `frames` frames. */
+function renderFor(page: Page, ms: number, frames: number): Promise<void> {
+  return page.evaluate(([duration, count]) => new Promise<void>((resolve) => {
+    const start = performance.now();
+    let rendered = 0;
+    const tick = (now: number) => {
+      rendered += 1;
+      if (rendered >= count && now - start >= duration) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), [ms, frames] as const);
+}
+
 function pointerLocked(page: Page): Promise<boolean> {
   return page.evaluate(() => document.pointerLockElement?.hasAttribute('data-room-render') ?? false);
 }
 
 test('fullscreen walking reaches the live portfolio monitor and releases native pointer lock', async ({ page, isMobile }, info) => {
   test.skip(isMobile, 'First-person pointer lock is exercised on desktop.');
-  test.slow();
+  test.setTimeout(240_000); // software WebGL on CI renders a few frames a second at 1440×900
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -48,7 +73,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
 
   // Face the authored monitor screen from the walk spawn. It is out of interaction reach here.
   const turn = lookAtMonitor(WALK_SPAWN);
-  await page.mouse.move(centerX + turn.x, centerY + turn.y);
+  await lockedMouseMove(page, turn);
   await page.keyboard.press('KeyE');
   await expect(room).toHaveAttribute('data-room-state', 'ready');
   await expect(room).not.toHaveAttribute('data-room-aim', 'monitor');
@@ -61,13 +86,14 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   for (let step = 0; step < 200; step += 1) rest = stepWalk(rest, { forward: 1, strafe: 0 }, WALK_MAX_STEP);
   await page.keyboard.down('KeyW');
   try {
-    // ~2.2 m at 1.55 m/s takes ~1.5 s; the margin covers runners rendering only a few frames a second.
-    await page.waitForTimeout(8_000);
+    // The runtime renders at most 30 FPS and moves at most 0.116 m per frame; the resting pose is
+    // under 30 frames away. Waiting for both 3 s and 45 rendered frames covers fast and slow runners.
+    await renderFor(page, 3_000, 45);
   } finally {
     await page.keyboard.up('KeyW');
   }
   const look = lookAtMonitor(rest);
-  await page.mouse.move(centerX + turn.x + look.x, centerY + turn.y + look.y);
+  await lockedMouseMove(page, look);
   await expect(room).toHaveAttribute('data-room-aim', 'monitor', { timeout: 12_000 });
   await expect(room.locator('[data-room-hint]')).toHaveText('E · Portfolio monitor');
   await page.screenshot({ path: info.outputPath('walk-monitor-aim.png') });
