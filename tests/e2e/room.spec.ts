@@ -123,6 +123,12 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   const portfolio = screen.contentFrame();
   await expect(portfolio.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
   await expect(portfolio.locator('[data-room-entry]')).toBeHidden();
+  // Framed pages opt out of cross-document view transitions, which crash Chromium on Linux here.
+  await expect.poll(() => portfolio.locator('html').evaluate(() => [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules])
+    .filter((rule) => rule.constructor.name === 'CSSViewTransitionRule')
+    .map((rule) => (rule as CSSRule & { navigation: string }).navigation)
+    .at(-1))).toBe('none');
   await page.getByRole('button', { name: 'Open full screen' }).click();
   await expect(page.locator('[data-room-screen]')).toHaveAttribute('data-fullscreen', '');
   await portfolio.getByRole('link', { name: 'Explore my work' }).click();
