@@ -2,7 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Evidence } from '@/content.config';
-import { encodeFacet, type Facets } from './filters';
+import { encodeFacet, normalizeText, type Facets } from './filters';
 
 export type Project = CollectionEntry<'projects'>;
 export type ProfileEntry = CollectionEntry<'profile'>;
@@ -166,6 +166,22 @@ export function getPrimaryOutcome(p: Project): ProjectOutcome | undefined {
   };
 }
 
+/**
+ * One quiet credit line for catalog cards: who built it, AI involvement, and status only when it
+ * still changes (in development). Plain language; the case study carries the detail.
+ */
+export function creditParts(p: Project): string[] {
+  const d = p.data;
+  const parts: string[] = [];
+  if (d.team.kind === 'team') parts.push(isTeamLead(p) ? `Led a team of ${d.team.size}` : `Team of ${d.team.size}`);
+  else parts.push('Solo');
+  const ai = getAiProvenance(p);
+  if (ai === 'ai') parts.push('AI-generated');
+  else if (ai === 'ai-assisted') parts.push('AI-assisted');
+  if (d.status === 'in-development') parts.push('In development');
+  return parts;
+}
+
 /** Facets used by the /work/ catalog filters. */
 export function projectFacets(p: Project): Facets {
   return {
@@ -180,7 +196,12 @@ export function projectFacets(p: Project): Facets {
 
 export function facetAttrs(p: Project): Record<string, string> {
   const f = projectFacets(p);
-  return Object.fromEntries(Object.entries(f).map(([k, v]) => [`data-f-${k}`, encodeFacet(v)]));
+  const d = p.data;
+  const search = normalizeText([d.name, d.tagline, d.year, ...d.stack, ...d.categories, ...d.languages].join(' '));
+  return {
+    ...Object.fromEntries(Object.entries(f).map(([k, v]) => [`data-f-${k}`, encodeFacet(v)])),
+    'data-search': search,
+  };
 }
 
 export const FILTER_SPEC = [

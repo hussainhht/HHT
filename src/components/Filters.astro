@@ -1,10 +1,17 @@
 ---
 /**
- * Catalog filters — vanilla TS, chips with aria-pressed, URL query sync (?tech=go,rust).
- * OR within a dimension, AND across. Hidden without JS (the full list stays visible).
+ * Catalog filters — a compact sticky toolbar (search · Filters · live count) over the project list.
+ * All facet options live in one panel that is hidden until asked for: a floating popover from
+ * 768px (non-modal <dialog>, light-dismiss) and a bottom sheet below it (modal <dialog>).
+ * Active selections show as removable tokens under the toolbar. Option counts are contextual
+ * (what selecting it would yield), long option lists get a find field. URL sync: ?tech=go,rust&q=…
+ * OR within a dimension, AND across dimensions and with the search. Hidden without JS (the full
+ * list stays visible).
  *  dimensions  FilterDimension[] (src/lib/filters.ts → buildDimensions)
- *  target      id of the element containing [data-filter-item] children with data-f-<key> attrs
+ *  target      id of the element containing [data-filter-item] children with data-f-<key> and data-search
  *  noun        "project" → "3 of 27 projects"
+ *  findAfter   option count above which a group gets a find field (default 16)
+ *  scrollAfter option count above which a group's list scrolls inside the panel (default 8)
  */
 import type { FilterDimension } from '@/lib/filters';
 
@@ -13,154 +20,433 @@ interface Props {
   target: string;
   noun?: string;
   total: number;
-  /** Number of chips visible per group before "+ N more" toggle (default 12). */
-  initialVisible?: number;
+  findAfter?: number;
+  scrollAfter?: number;
 }
-const { dimensions, target, noun = 'project', total, initialVisible = 12 } = Astro.props;
+const { dimensions, target, noun = 'project', total, findAfter = 16, scrollAfter = 8 } = Astro.props;
 const dims = dimensions.filter((d) => d.values.length > 1);
+const main = dims.filter((d) => d.values.length > 4);
+const side = dims.filter((d) => d.values.length <= 4);
+const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 ---
 
 <div class="filters" data-filters data-target={target} data-noun={noun} hidden>
   <script type="application/json" data-filters-dims set:html={JSON.stringify(dims)} />
-  <div class="filters__head">
-    <p class="filters__count t-mono" aria-live="polite" data-filters-count>
-      {total} of {total} {noun}s
-    </p>
-    <button type="button" class="filters__clear t-mono" data-filters-clear disabled>Clear filters</button>
-  </div>
-  <div class="filters__groups">
-    {
-      dims.map((d) => {
-        const overflowCount = Math.max(0, d.values.length - initialVisible);
-        return (
-          <div class="filters__group" role="group" aria-labelledby={`fg-${d.key}`} data-filter-group={d.key}>
-            <span class="t-label filters__label" id={`fg-${d.key}`}>
-              {d.label}
-            </span>
-            <ul class="filters__chips" role="list">
-              {d.values.map((v, idx) => (
-                <li data-overflow={idx >= initialVisible ? '1' : undefined} hidden={idx >= initialVisible}>
-                  <button type="button" class="fchip" aria-pressed="false" data-key={d.key} data-value={v.value}>
-                    {v.label}
-                    {v.count !== undefined && <span class="fchip__count" aria-hidden="true">{v.count}</span>}
-                  </button>
-                </li>
+
+  <div class="filters__bar" data-filters-bar>
+    <div class="filters__tools">
+      <div class="fsearch">
+        <svg class="fsearch__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path>
+        </svg>
+        <label class="visually-hidden" for="filters-search">Search {noun}s</label>
+        <input
+          id="filters-search"
+          class="fsearch__input"
+          type="search"
+          placeholder={`Search ${noun}s`}
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          data-filters-search
+        />
+        <button type="button" class="fsearch__clear" data-filters-search-clear hidden>
+          <span aria-hidden="true">×</span><span class="visually-hidden">Clear search</span>
+        </button>
+      </div>
+      <button
+        type="button"
+        class="ftoggle"
+        aria-expanded="false"
+        aria-controls="filters-panel"
+        aria-haspopup="dialog"
+        data-filters-toggle
+      >
+        <svg class="ftoggle__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M1.5 4h13M4 8h8M6.5 12h3" stroke="currentColor" stroke-width="1.5"></path>
+        </svg>
+        <span>Filters</span>
+        <span class="ftoggle__badge" data-filters-badge hidden></span>
+      </button>
+      <p class="filters__count" aria-live="polite" data-filters-count>{plural(total)}</p>
+    </div>
+
+    <dialog id="filters-panel" class="fpanel" aria-labelledby="filters-panel-title" tabindex="-1" data-filters-panel>
+      <div class="fpanel__head">
+        <h2 id="filters-panel-title" class="fpanel__title">Filter {noun}s</h2>
+        <button type="button" class="fpanel__close" data-filters-close>
+          <span aria-hidden="true">×</span><span class="visually-hidden">Close filters</span>
+        </button>
+      </div>
+      <div class="fpanel__body">
+        {
+          [main, side].map((col, ci) => (
+            <div class:list={['fpanel__col', ci === 0 ? 'fpanel__col--main' : 'fpanel__col--side']}>
+              {col.map((d) => (
+                <fieldset class="fgroup" data-filter-group={d.key}>
+                  <legend class="fgroup__legend">
+                    {d.label}
+                    {d.values.length > scrollAfter && <span class="fgroup__total" aria-hidden="true">{d.values.length}</span>}
+                  </legend>
+                  {d.values.length > findAfter && (
+                    <input
+                      class="fgroup__find"
+                      type="search"
+                      placeholder={`Find ${d.label.toLowerCase()}`}
+                      aria-label={`Find a ${d.label.toLowerCase()} option`}
+                      autocomplete="off"
+                      spellcheck="false"
+                      data-group-find
+                    />
+                  )}
+                  <ul class:list={['fgroup__opts', { 'fgroup__opts--long': d.values.length > scrollAfter }]} role="list">
+                    {d.values.map((v) => (
+                      <li class="fopt" data-label={v.label.toLowerCase()}>
+                        <label class="fopt__row">
+                          <input class="fopt__input" type="checkbox" data-key={d.key} data-value={v.value} />
+                          <span class="fopt__box" aria-hidden="true" />
+                          <span class="fopt__label">{v.label}</span>
+                          <span class="fopt__count" data-option-count>
+                            {v.count}
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fgroup__none" data-group-none hidden>
+                    No {d.label.toLowerCase()} matches.
+                  </p>
+                </fieldset>
               ))}
-              {overflowCount > 0 && (
-                <li>
-                  <button
-                    type="button"
-                    class="fchip fchip--more"
-                    aria-expanded="false"
-                    data-group-more={d.key}
-                    data-more-count={String(overflowCount)}
-                  >
-                    +{overflowCount} more
-                  </button>
-                </li>
-              )}
-            </ul>
-          </div>
-        );
-      })
-    }
+            </div>
+          ))
+        }
+      </div>
+      <div class="fpanel__foot">
+        <button type="button" class="fbtn fbtn--quiet" data-filters-clear-all disabled>Clear filters</button>
+        <button type="button" class="fbtn fbtn--done" data-filters-done>
+          <span class="fbtn__wide">Done</span>
+          <span class="fbtn__narrow">Show <span data-filters-done-count>{plural(total)}</span></span>
+        </button>
+      </div>
+    </dialog>
   </div>
-  <p class="filters__empty" data-filters-empty hidden>Nothing matches that filter. Clear it to see every project.</p>
+
+  <div class="filters__active" data-filters-active hidden>
+    <span class="filters__count-inline" aria-hidden="true" data-filters-count-inline></span>
+    <span class="visually-hidden" id="filters-active-label">Active filters</span>
+    <ul class="filters__tokens" role="list" aria-labelledby="filters-active-label" data-filters-tokens></ul>
+    <button type="button" class="filters__clear" data-filters-clear>Clear all</button>
+  </div>
+
+  <div class="filters__empty" data-filters-empty hidden>
+    <p>No {noun}s match. Remove a filter or try a different search.</p>
+    <button type="button" class="fbtn fbtn--quiet" data-filters-reset>Reset</button>
+  </div>
 </div>
 
 <script>
-  import { activeCount, clearAll, decodeFacet, matches, parseQuery, toggle, toQuery, type FilterDimension, type FilterState } from '@/lib/filters';
+  import {
+    activeCount,
+    clearAll,
+    decodeFacet,
+    facetCounts,
+    matches,
+    matchesSearch,
+    normalizeText,
+    parseQuery,
+    parseSearch,
+    searchTokens,
+    toggle,
+    toQueryWithSearch,
+    type FilterDimension,
+    type FilterState,
+  } from '@/lib/filters';
+
+  const SHEET = '(max-width: 767.98px)';
 
   function init(root: HTMLElement) {
     if (root.dataset.bound) return;
     root.dataset.bound = '1';
-    const dims = JSON.parse(root.querySelector('[data-filters-dims]')?.textContent ?? '[]') as FilterDimension[];
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+    const $$ = <T extends Element>(sel: string) => Array.from(root.querySelectorAll<T>(sel));
+
+    const dims = JSON.parse($('[data-filters-dims]')?.textContent ?? '[]') as FilterDimension[];
     const list = document.getElementById(root.dataset.target ?? '');
     if (!list) return;
-    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-item]'));
-    const sections = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-section]'));
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.fchip[data-key]'));
-    const moreBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-group-more]'));
-    const count = root.querySelector<HTMLElement>('[data-filters-count]');
-    const clear = root.querySelector<HTMLButtonElement>('[data-filters-clear]');
-    const empty = root.querySelector<HTMLElement>('[data-filters-empty]');
     const noun = root.dataset.noun ?? 'item';
-    let state: FilterState = parseQuery(location.search, dims);
+    const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+    const labelOf = new Map(dims.flatMap((d) => d.values.map((v) => [`${d.key}:${v.value}`, v.label] as const)));
+    const dimLabel = new Map(dims.map((d) => [d.key, d.label] as const));
 
-    const setGroupExpanded = (key: string, expanded: boolean) => {
-      const group = root.querySelector<HTMLElement>(`[data-filter-group="${key}"]`);
-      if (!group) return;
-      group.querySelectorAll<HTMLElement>('li[data-overflow="1"]').forEach((li) => {
-        li.hidden = !expanded;
+    const elements = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    const items = elements.map((el) => ({
+      el,
+      text: el.dataset.search ?? normalizeText(el.textContent ?? ''),
+      facets: Object.fromEntries(dims.map((d) => [d.key, decodeFacet(el.getAttribute(`data-f-${d.key}`))])),
+    }));
+    const sections = Array.from(list.querySelectorAll<HTMLElement>('[data-filter-section]'));
+
+    const bar = $<HTMLElement>('[data-filters-bar]')!;
+    const search = $<HTMLInputElement>('[data-filters-search]')!;
+    const searchClear = $<HTMLButtonElement>('[data-filters-search-clear]')!;
+    const toggleBtn = $<HTMLButtonElement>('[data-filters-toggle]')!;
+    const badge = $<HTMLElement>('[data-filters-badge]')!;
+    const count = $<HTMLElement>('[data-filters-count]')!;
+    const countInline = $<HTMLElement>('[data-filters-count-inline]')!;
+    const panel = $<HTMLDialogElement>('[data-filters-panel]')!;
+    const boxes = $$<HTMLInputElement>('.fopt__input');
+    const clearAllBtn = $<HTMLButtonElement>('[data-filters-clear-all]')!;
+    const doneCount = $<HTMLElement>('[data-filters-done-count]')!;
+    const active = $<HTMLElement>('[data-filters-active]')!;
+    const tokens = $<HTMLUListElement>('[data-filters-tokens]')!;
+    const empty = $<HTMLElement>('[data-filters-empty]')!;
+    const sheet = window.matchMedia(SHEET);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const headerH = () => parseFloat(getComputedStyle(bar).top) || 0;
+
+    let state: FilterState = parseQuery(location.search, dims);
+    let query = parseSearch(location.search);
+    search.value = query;
+
+    /* ── rendering ─────────────────────────────────────────── */
+
+    const tokenButton = (text: string, aria: string, onRemove: () => void) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ftoken';
+      b.setAttribute('aria-label', aria);
+      const t = document.createElement('span');
+      t.textContent = text;
+      const x = document.createElement('span');
+      x.className = 'ftoken__x';
+      x.setAttribute('aria-hidden', 'true');
+      x.textContent = '×';
+      b.append(t, x);
+      b.addEventListener('click', () => {
+        // keep keyboard focus in the token row (or fall back to the search field) after removal
+        const idx = Array.from(tokens.children).indexOf(li);
+        onRemove();
+        const left = tokens.querySelectorAll<HTMLButtonElement>('button');
+        (left[Math.min(idx, left.length - 1)] ?? search).focus();
       });
-      const btn = group.querySelector<HTMLButtonElement>('[data-group-more]');
-      if (btn) {
-        btn.setAttribute('aria-expanded', String(expanded));
-        btn.textContent = expanded ? 'Show less' : `+${btn.dataset.moreCount ?? ''} more`;
-      }
+      li.append(b);
+      return li;
     };
 
-    const ensureActiveChipsVisible = () => {
-      for (const chip of chips) {
-        const key = chip.dataset.key ?? '';
-        const val = chip.dataset.value ?? '';
-        if ((state[key] ?? []).includes(val) && chip.closest('li[data-overflow="1"]')) {
-          setGroupExpanded(key, true);
+    const renderTokens = () => {
+      const frag = document.createDocumentFragment();
+      for (const d of dims) {
+        for (const v of state[d.key] ?? []) {
+          const label = labelOf.get(`${d.key}:${v}`) ?? v;
+          frag.append(
+            tokenButton(label, `Remove filter: ${dimLabel.get(d.key)} ${label}`, () => {
+              state = toggle(state, d.key, v);
+              render(true);
+            }),
+          );
         }
       }
+      tokens.replaceChildren(frag);
     };
 
     const render = (push: boolean) => {
-      ensureActiveChipsVisible();
+      const words = searchTokens(query);
       let shown = 0;
-      for (const item of items) {
-        const facets = Object.fromEntries(dims.map((d) => [d.key, decodeFacet(item.getAttribute(`data-f-${d.key}`))]));
-        const ok = matches(facets, state);
-        item.hidden = !ok;
+      for (const it of items) {
+        const ok = matchesSearch(it.text, words) && matches(it.facets, state);
+        it.el.hidden = !ok;
         if (ok) shown++;
       }
       for (const sec of sections) {
-        const hasVisible = Array.from(sec.querySelectorAll<HTMLElement>('[data-filter-item]')).some((el) => !el.hidden);
-        sec.hidden = !hasVisible;
+        sec.hidden = !Array.from(sec.querySelectorAll<HTMLElement>('[data-filter-item]')).some((el) => !el.hidden);
       }
-      for (const chip of chips) {
-        const on = (state[chip.dataset.key ?? ''] ?? []).includes(chip.dataset.value ?? '');
-        chip.setAttribute('aria-pressed', String(on));
+
+      const counts = facetCounts(items, state, dims, words);
+      for (const box of boxes) {
+        const key = box.dataset.key ?? '';
+        const value = box.dataset.value ?? '';
+        const on = (state[key] ?? []).includes(value);
+        const n = counts[key]?.[value] ?? 0;
+        box.checked = on;
+        // never strand a visitor on an empty result: zero-yield options are unavailable unless selected
+        box.disabled = !on && n === 0 && document.activeElement !== box;
+        const row = box.closest<HTMLElement>('.fopt');
+        if (row) row.dataset.zero = String(n === 0 && !on);
+        const c = row?.querySelector<HTMLElement>('[data-option-count]');
+        if (c) c.textContent = String(n);
       }
-      const active = activeCount(state);
-      if (count) count.textContent = `${shown} of ${items.length} ${noun}${items.length === 1 ? '' : 's'}`;
-      if (clear) {
-        clear.disabled = active === 0;
-        clear.textContent = active > 0 ? `Clear filters (${active})` : 'Clear filters';
-      }
-      if (empty) empty.hidden = shown > 0;
+
+      const nActive = activeCount(state);
+      const filtered = nActive > 0 || query !== '';
+      count.textContent = filtered ? `${shown} of ${plural(items.length)}` : plural(items.length);
+      countInline.textContent = `${shown} / ${items.length}`;
+      doneCount.textContent = plural(shown);
+      badge.hidden = nActive === 0;
+      badge.textContent = String(nActive);
+      toggleBtn.setAttribute('aria-label', nActive ? `Filters, ${nActive} active` : 'Filters');
+      clearAllBtn.disabled = nActive === 0;
+      searchClear.hidden = query === '';
+      renderTokens();
+      active.hidden = !filtered;
+      empty.hidden = shown > 0;
+      root.dataset.state = filtered ? 'filtered' : 'all';
+
       if (push) {
-        const url = `${location.pathname}${toQuery(state, dims)}${location.hash}`;
-        history.replaceState(history.state, '', url);
+        history.replaceState(history.state, '', `${location.pathname}${toQueryWithSearch(state, dims, query)}${location.hash}`);
+        settle();
       }
     };
 
-    for (const chip of chips) {
-      chip.addEventListener('click', () => {
-        state = toggle(state, chip.dataset.key ?? '', chip.dataset.value ?? '');
+    // when the toolbar is stuck and the result set shrinks, the tokens / empty state / first result
+    // can end up above the viewport; bring them back directly under the bar
+    const settle = () => {
+      if (panel.matches(':modal')) return;
+      const target = !active.hidden ? active : !empty.hidden ? empty : list;
+      const floor = headerH() + bar.offsetHeight;
+      const top = target.getBoundingClientRect().top;
+      if (top < floor) window.scrollTo({ top: window.scrollY + top - floor - 12, behavior: 'instant' });
+    };
+
+    /* ── panel: popover ≥ 768px, bottom sheet below ───────── */
+
+    const isOpen = () => panel.open;
+    const open = (viaKeyboard = false) => {
+      if (isOpen()) return;
+      if (sheet.matches) {
+        panel.showModal();
+      } else {
+        const room = window.innerHeight - bar.getBoundingClientRect().bottom;
+        if (room < 440) {
+          const stuckAt = bar.getBoundingClientRect().top + window.scrollY - headerH();
+          window.scrollTo({ top: stuckAt, behavior: reduced.matches ? 'auto' : 'smooth' });
+        }
+        panel.show();
+        // keyboard users land on the first field; pointer users get the panel itself (no stray focus ring)
+        const first = viaKeyboard ? panel.querySelector<HTMLElement>('.fgroup__find, .fopt__input:not(:disabled)') : null;
+        (first ?? panel).focus({ preventScroll: true });
+      }
+      toggleBtn.setAttribute('aria-expanded', 'true');
+    };
+    const close = (restoreFocus = true) => {
+      if (!isOpen()) return;
+      const wasInside = panel.contains(document.activeElement);
+      panel.close();
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && wasInside) toggleBtn.focus({ preventScroll: true });
+    };
+
+    toggleBtn.addEventListener('click', (e) => (isOpen() ? close() : open(e.detail === 0)));
+    $<HTMLButtonElement>('[data-filters-close]')?.addEventListener('click', () => close());
+    $<HTMLButtonElement>('[data-filters-done]')?.addEventListener('click', () => {
+      close();
+      if (sheet.matches) {
+        const top = list.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.6) list.scrollIntoView({ block: 'start' });
+      }
+    });
+    // modal sheet: Esc fires `cancel`; also close on backdrop click
+    panel.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel && sheet.matches) close();
+    });
+    // popover: Esc and light dismiss
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen() && !sheet.matches) {
+        e.preventDefault();
+        close();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !sheet.matches && !bar.contains(e.target as Node)) close(false);
+    });
+    root.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (isOpen() && !sheet.matches && next && !bar.contains(next)) close(false);
+    });
+    sheet.addEventListener('change', () => close(false));
+
+    /* ── inputs ────────────────────────────────────────────── */
+
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        state = toggle(state, box.dataset.key ?? '', box.dataset.value ?? '');
         render(true);
       });
     }
-    for (const btn of moreBtns) {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.groupMore ?? '';
-        const next = btn.getAttribute('aria-expanded') !== 'true';
-        setGroupExpanded(key, next);
-      });
-    }
-    clear?.addEventListener('click', () => {
+    search.addEventListener('input', () => {
+      query = search.value.trim();
+      render(true);
+    });
+    search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && search.value) {
+        e.stopPropagation();
+        search.value = '';
+        query = '';
+        render(true);
+      }
+    });
+    searchClear.addEventListener('click', () => {
+      search.value = '';
+      query = '';
+      render(true);
+      search.focus();
+    });
+    const resetAll = () => {
+      state = clearAll(state);
+      query = '';
+      search.value = '';
+      render(true);
+    };
+    clearAllBtn.addEventListener('click', () => {
       state = clearAll(state);
       render(true);
     });
+    $<HTMLButtonElement>('[data-filters-clear]')?.addEventListener('click', () => {
+      resetAll();
+      search.focus();
+    });
+    $<HTMLButtonElement>('[data-filters-reset]')?.addEventListener('click', () => {
+      resetAll();
+      search.focus();
+    });
+
+    // find-within-group for long option lists
+    for (const find of $$<HTMLInputElement>('[data-group-find]')) {
+      const group = find.closest('.fgroup');
+      const opts = Array.from(group?.querySelectorAll<HTMLElement>('.fopt') ?? []);
+      const none = group?.querySelector<HTMLElement>('[data-group-none]');
+      find.addEventListener('input', () => {
+        const q = normalizeText(find.value);
+        let any = false;
+        for (const o of opts) {
+          const hit = !q || (o.dataset.label ?? '').includes(q);
+          o.hidden = !hit;
+          any ||= hit;
+        }
+        if (none) none.hidden = any;
+      });
+      find.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && find.value) {
+          e.stopPropagation();
+          find.value = '';
+          find.dispatchEvent(new Event('input'));
+        }
+      });
+    }
+
     window.addEventListener('popstate', () => {
       state = parseQuery(location.search, dims);
+      query = parseSearch(location.search);
+      search.value = query;
       render(false);
     });
+
     root.hidden = false;
     render(false);
   }
@@ -169,110 +455,697 @@ const dims = dimensions.filter((d) => d.values.length > 1);
 </script>
 
 <style>
-  .filters {
-    display: grid;
-    gap: var(--s-5);
-    padding-block: var(--s-5);
+  /* display: contents lets the toolbar stick for the whole catalog section, not just this wrapper */
+  .filters:not([hidden]) {
+    display: contents;
+  }
+
+  /* ── toolbar ─────────────────────────────────────────── */
+  .filters__bar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: calc(var(--z-header) - 1);
+    background: var(--bg);
     border-block: 1px solid var(--line);
   }
 
-  .filters[hidden] {
-    display: none;
-  }
-
-  .filters__head {
+  .filters__tools {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: var(--s-4);
+    gap: var(--s-3);
+    min-height: 56px;
+    padding-block: var(--s-2);
   }
 
-  .filters__count {
+  .fsearch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 360px;
+    min-width: 0;
+  }
+
+  .fsearch__icon {
+    position: absolute;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .fsearch__input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 32px 0 26px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    transition: border-color var(--t-ui) var(--ease-out);
+  }
+
+  .fsearch__input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .fsearch__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .fsearch__input:hover {
+    border-bottom-color: var(--line-strong);
+  }
+
+  .fsearch__input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--c-red);
+  }
+
+  .fsearch:focus-within .fsearch__icon {
     color: var(--fg);
   }
 
-  .filters__clear {
-    color: var(--accent-text);
-    min-height: 32px;
-    padding-inline: 4px;
-  }
-
-  .filters__clear:disabled {
+  .fsearch__clear {
+    position: absolute;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
     color: var(--muted);
-    opacity: 0.5;
-    cursor: default;
+    font-size: 1.125rem;
+    line-height: 1;
   }
 
-  .filters__groups {
-    display: grid;
-    gap: var(--s-5) var(--s-6);
+  .fsearch__clear:hover {
+    color: var(--fg);
   }
 
-  @media (min-width: 1024px) {
-    .filters__groups {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .filters__group {
-    display: grid;
-    gap: var(--s-2);
-    align-content: start;
-  }
-
-  .filters__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .fchip {
+  .ftoggle {
+    flex-shrink: 0;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    padding: 4px 12px;
+    gap: 10px;
+    min-height: 40px;
+    padding-inline: 14px;
     border: 1px solid var(--line-strong);
-    border-radius: var(--r-pill);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-mono);
     text-transform: uppercase;
     color: var(--fg);
+    transition:
+      border-color var(--t-ui) var(--ease-out),
+      background-color var(--t-ui) var(--ease-out);
+  }
+
+  .ftoggle__icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ftoggle:hover,
+  .ftoggle[aria-expanded='true'] {
+    border-color: var(--fg);
+  }
+
+  .ftoggle[aria-expanded='true'] {
+    background: var(--surface);
+  }
+
+  .ftoggle__badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 4px;
+    background: var(--c-crimson);
+    color: var(--c-platinum);
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .ftoggle__badge[hidden] {
+    display: none;
+  }
+
+  .filters__count {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  [data-state='filtered'] .filters__count {
+    color: var(--fg);
+  }
+
+  /* ── panel (popover ≥ 768px) ─────────────────────────── */
+  .fpanel {
+    position: absolute;
+    inset: calc(100% + 1px) 0 auto;
+    width: 100%;
+    max-width: none;
+    /* the bar sticks under the header, so this is the room below it */
+    max-height: calc(100dvh - var(--header-h) - 76px);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-top-color: var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.9);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--t-ui) var(--ease-out),
+      transform var(--t-ui) var(--ease-out),
+      overlay var(--t-ui) allow-discrete,
+      display var(--t-ui) allow-discrete;
+  }
+
+  .fpanel[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .fpanel[open] {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  .fpanel:focus {
+    outline: none;
+  }
+
+  .fpanel__head {
+    display: none;
+  }
+
+  .fpanel__body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    padding: var(--s-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fpanel__col--main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--s-6);
+    align-items: start;
+  }
+
+  .fpanel__col--side {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+    padding-inline-start: var(--s-6);
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .fpanel__col:empty {
+    display: none;
+  }
+
+  @media (max-width: 1023.98px) and (min-width: 768px) {
+    .fpanel__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fpanel__col--side {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: var(--s-5) 0 0;
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  .fpanel__foot {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-5);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  /* ── groups and options ──────────────────────────────── */
+  .fgroup {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .fgroup__legend {
+    display: flex;
+    gap: var(--s-2);
+    padding: 0 0 var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fgroup__total {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .fgroup__find {
+    width: 100%;
+    min-height: 34px;
+    margin-bottom: var(--s-1);
+    padding: 0 var(--s-2);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .fgroup__find::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .fgroup__find:focus-visible {
+    outline: none;
+    border-color: var(--c-red);
+  }
+
+  .fgroup__opts {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fgroup__opts--long {
+    max-height: 15.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fopt[hidden] {
+    display: none;
+  }
+
+  .fopt__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding-inline: 2px 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg);
+    transition: color var(--t-ui) var(--ease-out);
+  }
+
+  /* the real checkbox covers the whole row: native hit-testing, semantics and keyboard */
+  .fopt__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .fopt__box {
+    grid-column: 1;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
     transition:
       background-color var(--t-ui) var(--ease-out),
       border-color var(--t-ui) var(--ease-out);
   }
 
-  .fchip:hover {
+  .fopt__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fopt__count {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .fopt__row:hover .fopt__box {
     border-color: var(--fg);
   }
 
-  .fchip[aria-pressed='true'] {
+  .fopt__input:checked + .fopt__box {
     background: var(--c-crimson);
     border-color: var(--c-crimson);
-    color: var(--c-platinum);
+    box-shadow: inset 0 0 0 2px var(--surface);
   }
 
-  .fchip--more {
-    border-style: dashed;
+  .fopt__input:focus-visible + .fopt__box {
+    outline: 2px solid var(--c-red);
+    outline-offset: 2px;
+  }
+
+  .fopt[data-zero='true'] .fopt__row {
+    color: rgb(245 245 245 / 0.38);
+    cursor: default;
+  }
+
+  .fopt[data-zero='true'] .fopt__count {
+    color: rgb(245 245 245 / 0.28);
+  }
+
+  .fopt[data-zero='true'] .fopt__row:hover .fopt__box {
+    border-color: var(--line-strong);
+  }
+
+  .fgroup__none {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     color: var(--muted);
   }
 
-  .fchip--more:hover {
+  /* ── buttons ─────────────────────────────────────────── */
+  .fbtn {
+    min-height: 40px;
+    padding-inline: var(--s-4);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    transition:
+      color var(--t-ui) var(--ease-out),
+      background-color var(--t-ui) var(--ease-out),
+      border-color var(--t-ui) var(--ease-out);
+  }
+
+  .fbtn--quiet {
+    color: var(--accent-text);
+  }
+
+  .fbtn--quiet:hover:not(:disabled) {
     color: var(--fg);
   }
 
-  .fchip__count {
+  .fbtn--quiet:disabled {
     color: var(--muted);
+    opacity: 0.55;
+    cursor: default;
   }
 
-  .fchip[aria-pressed='true'] .fchip__count {
-    color: rgb(245 245 245 / 0.78);
+  .fbtn--done {
+    border-color: var(--line-strong);
+    color: var(--fg);
+  }
+
+  .fbtn--done:hover {
+    border-color: var(--fg);
+  }
+
+  .fbtn__narrow {
+    display: none;
+  }
+
+  .filters__empty .fbtn--quiet {
+    padding-inline: 0;
+  }
+
+  /* ── active tokens ───────────────────────────────────── */
+  .filters__active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-top: var(--s-4);
+  }
+
+  .filters__active[hidden],
+  .filters__empty[hidden] {
+    display: none;
+  }
+
+  .filters__tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+
+  :global(.ftoken) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--line-strong);
+    border-left: 2px solid var(--c-crimson);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
+    transition: border-color var(--t-ui) var(--ease-out);
+  }
+
+  :global(.ftoken__x) {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1;
+    transition: color var(--t-ui) var(--ease-out);
+  }
+
+  :global(.ftoken:hover) {
+    border-color: var(--fg);
+    border-left-color: var(--c-crimson);
+  }
+
+  :global(.ftoken:hover) :global(.ftoken__x) {
+    color: var(--accent-text);
+  }
+
+  .filters__count-inline {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
+    color: var(--fg);
+  }
+
+  .filters__clear {
+    min-height: 30px;
+    padding-inline: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .filters__clear:hover {
+    color: var(--fg);
   }
 
   .filters__empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    padding: var(--s-5);
+    border: 1px dashed var(--line-strong);
     color: var(--muted);
+  }
+
+  /* ── bottom sheet (< 768px) ──────────────────────────── */
+  @media (max-width: 767.98px) {
+    .filters__tools {
+      gap: var(--s-2);
+    }
+
+    .fsearch {
+      flex: 1 1 auto;
+    }
+
+    /* the toolbar count stays for screen readers; the active row shows it visually */
+    .filters__count {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .filters__count-inline {
+      display: inline;
+      padding-inline-end: var(--s-1);
+    }
+
+    .ftoggle {
+      padding-inline: 12px;
+    }
+
+    .fpanel {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-height: 86dvh;
+      border: 0;
+      border-top: 1px solid var(--line-strong);
+      box-shadow: none;
+      transform: translateY(100%);
+      opacity: 1;
+      transition:
+        transform var(--t-sm) var(--ease-out),
+        overlay var(--t-sm) allow-discrete,
+        display var(--t-sm) allow-discrete;
+    }
+
+    .fpanel[open] {
+      transform: none;
+    }
+
+    @starting-style {
+      .fpanel[open] {
+        transform: translateY(100%);
+        opacity: 1;
+      }
+    }
+
+    .fpanel::backdrop {
+      background: rgb(0 0 0 / 0.6);
+    }
+
+    .fpanel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .fpanel__title {
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono);
+      font-weight: 500;
+      letter-spacing: var(--track-mono);
+      text-transform: uppercase;
+    }
+
+    .fpanel__close {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      font-size: 1.375rem;
+      color: var(--muted);
+    }
+
+    .fpanel__body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+      padding: var(--s-4);
+    }
+
+    .fpanel__col--main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+
+    .fpanel__col--side {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-5) 0 0;
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .fgroup__opts--long {
+      max-height: 13rem;
+      /* let a flick past the end carry on into the sheet instead of trapping the thumb */
+      overscroll-behavior: auto;
+    }
+
+    .fopt__row {
+      min-height: 40px;
+    }
+
+    .fpanel__foot {
+      padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
+    }
+
+    .fpanel__foot .fbtn--done {
+      flex: 1;
+      min-height: 44px;
+      border-color: var(--c-crimson);
+      background: var(--c-crimson);
+      color: var(--c-platinum);
+    }
+
+    .fpanel__foot .fbtn--done:hover {
+      background: #9c1717;
+    }
+
+    .fbtn__wide {
+      display: none;
+    }
+
+    .fbtn__narrow {
+      display: inline;
+    }
+  }
+
+  :global(html:has(.fpanel:modal)) {
+    overflow: hidden;
+    /* the reserved gutter would show as a strip beside the full-width sheet */
+    scrollbar-gutter: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fpanel,
+    .fpanel[open] {
+      transition: none;
+      transform: none;
+    }
   }
 </style>

@@ -1,0 +1,289 @@
+---
+/**
+ * Image-led project card for the /work/ catalog.
+ *  size "lg": featured (two per row on wide screens) · "sm": other projects (dense grid; thumbnail row on phones)
+ * Carries filter facets as data-f-* attributes for components/Filters.astro.
+ */
+import { Picture } from 'astro:assets';
+import { creditParts, facetAttrs, projectHref, type Project, type ProjectCover } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  project: Project;
+  cover?: ProjectCover | undefined;
+  size?: 'lg' | 'sm';
+  eager?: boolean;
+}
+const { project, cover, size = 'lg', eager = false } = Astro.props;
+const d = project.data;
+const href = withBase(projectHref(project));
+const stack = d.stack.slice(0, size === 'lg' ? 4 : 3);
+const credit = creditParts(project);
+const source = d.repo?.visibility === 'public' ? d.repo.url : undefined;
+const titleId = `p-${project.id}`;
+---
+
+<article class:list={['pcard', `pcard--${size}`]} data-filter-item {...facetAttrs(project)} aria-labelledby={titleId}>
+  <div class="pcard__media">
+    {
+      cover ? (
+        <Picture
+          src={cover.src}
+          alt={cover.alt}
+          formats={['avif', 'webp']}
+          widths={size === 'lg' ? [480, 760, 1040] : [320, 480, 640]}
+          sizes={size === 'lg' ? '(min-width: 768px) 46vw, 92vw' : '(min-width: 1200px) 23vw, (min-width: 640px) 46vw, 30vw'}
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      ) : (
+        <div class="pcard__plate" aria-hidden="true">
+          <span>{d.name}</span>
+        </div>
+      )
+    }
+  </div>
+  <div class="pcard__body">
+    <div class="pcard__title">
+      <h3 class="pcard__name" id={titleId}>
+        <a href={href} class="pcard__link">{d.name}</a>
+      </h3>
+      <span class="pcard__year">{d.year}</span>
+    </div>
+    <p class="pcard__desc">{d.tagline}</p>
+    <p class="pcard__stack"><span class="visually-hidden">Built with </span>{stack.join(' · ')}</p>
+    <div class="pcard__foot">
+      <p class="pcard__credit">{credit.join(' · ')}</p>
+      {
+        (d.liveDemo || source) && (
+          <p class="pcard__links">
+            {d.liveDemo && (
+              <a href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+                Live demo<span aria-hidden="true">&nbsp;↗</span>
+                <span class="visually-hidden"> for {d.name} (opens in a new tab)</span>
+              </a>
+            )}
+            {source && (
+              <a href={source} target="_blank" rel="noopener noreferrer">
+                Source<span aria-hidden="true">&nbsp;↗</span>
+                <span class="visually-hidden"> code for {d.name} (opens in a new tab)</span>
+              </a>
+            )}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color var(--t-sm) var(--ease-out);
+  }
+
+  .pcard:hover {
+    border-color: var(--line-strong);
+  }
+
+  .pcard:has(.pcard__link:focus-visible) {
+    outline: 2px solid var(--c-red);
+    outline-offset: 3px;
+  }
+
+  .pcard__media {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pcard__media :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .pcard__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--t-lg) var(--ease-out);
+  }
+
+  .pcard:hover .pcard__media :global(img) {
+    transform: scale(1.02);
+  }
+
+  .pcard__plate {
+    display: grid;
+    place-items: end start;
+    height: 100%;
+    padding: var(--s-4);
+    background: var(--bg);
+  }
+
+  /* no screenshot yet: a plain name tile, nothing pretending to be one */
+  .pcard__plate span {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pcard__body {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: var(--s-3);
+    padding: var(--s-5);
+  }
+
+  .pcard__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .pcard__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+    font-weight: 700;
+    font-stretch: var(--stretch-wide);
+    letter-spacing: var(--track-tight);
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .pcard__link {
+    text-decoration: none;
+  }
+
+  /* the title link covers the card; secondary links sit above it */
+  .pcard__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .pcard__year,
+  .pcard__stack,
+  .pcard__credit,
+  .pcard__links {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pcard__year {
+    flex: none;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pcard__desc {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    max-width: 60ch;
+  }
+
+  .pcard__stack {
+    color: var(--fg);
+  }
+
+  .pcard__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    align-self: end;
+  }
+
+  .pcard__credit {
+    color: var(--muted);
+  }
+
+  .pcard__links {
+    display: flex;
+    gap: var(--s-4);
+  }
+
+  .pcard__links a {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    transition:
+      color var(--t-ui) var(--ease-out),
+      border-color var(--t-ui) var(--ease-out);
+  }
+
+  .pcard__links a:hover,
+  .pcard__links a:focus-visible {
+    color: var(--accent-text);
+    border-bottom-color: var(--c-red);
+  }
+
+  /* ── small: other projects ───────────────────────────── */
+  .pcard--sm .pcard__body {
+    gap: var(--s-2);
+    padding: var(--s-4);
+  }
+
+  .pcard--sm .pcard__name {
+    font-size: var(--fs-lg);
+  }
+
+  .pcard--sm .pcard__foot {
+    margin-top: var(--s-2);
+  }
+
+  /* phones: thumbnail beside the text keeps the list scannable */
+  @media (max-width: 639.98px) {
+    .pcard--sm {
+      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-items: start;
+      padding: var(--s-3);
+      column-gap: var(--s-3);
+    }
+
+    /* a fixed 4:3 thumbnail keeps the screenshot recognisable instead of a tall sliver */
+    .pcard--sm .pcard__media {
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--line);
+    }
+
+    .pcard--sm .pcard__plate {
+      padding: var(--s-2);
+    }
+
+    .pcard--sm .pcard__body {
+      padding: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcard__media :global(img) {
+      transition: none;
+    }
+
+    .pcard:hover .pcard__media :global(img) {
+      transform: none;
+    }
+  }
+</style>

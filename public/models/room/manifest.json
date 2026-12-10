@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "generated": "2026-12-08T23:39:12Z",
+  "lods": {
+    "0": {
+      "file": "room-lod0.glb",
+      "bytes": 2890244,
+      "triangles": 316342
+    },
+    "1": {
+      "file": "room-lod1.glb",
+      "bytes": 2383256,
+      "triangles": 177451
+    },
+    "2": {
+      "file": "room-lod2.glb",
+      "bytes": 1267408,
+      "triangles": 77308
+    }
+  },
+  "bake": {
+    "scale": 4,
+    "layers": [
+      "full",
+      "base"
+    ],
+    "groups": {
+      "shell": {
+        "sizes": [
+          512,
+          1024,
+          2048
+        ],
+        "baseSizes": [
+          512,
+          1024
+        ]
+      },
+      "furniture": {
+        "sizes": [
+          512,
+          1024,
+          2048
+        ],
+        "baseSizes": [
+          512,
+          1024
+        ]
+      },
+      "desk": {
+        "sizes": [
+          512,
+          1024,
+          2048
+        ],
+        "baseSizes": [
+          512,
+          1024
+        ]
+      },
+      "shelf": {
+        "sizes": [
+          512,
+          1024,
+          2048
+        ],
+        "baseSizes": [
+          512,
+          1024
+        ]
+      },
+      "decor": {
+        "sizes": [
+          512,
+          1024,
+          2048
+        ],
+        "baseSizes": [
+          512,
+          1024
+        ]
+      }
+    },
+    "pattern": "textures/room/{group}-{layer}-{size}.webp",
+    "stats": {
+      "shell-full": {
+        "max": 16.179569244384766,
+        "p99": 0.4090931314230053,
+        "clipped_pct": 0.09953975677490234
+      },
+      "shell-base": {
+        "max": 6.085752964019775,
+        "p99": 0.16150298357009887,
+        "clipped_pct": 0.009187062581380207
+      },
+      "furniture-full": {
+        "max": 7.154555320739746,
+        "p99": 0.03081189947202803,
+        "clipped_pct": 0.000095367431640625
+      },
+      "furniture-base": {
+        "max": 6.348884105682373,
+        "p99": 0.020824758131057008,
+        "clipped_pct": 0.0006993611653645833
+      },
+      "desk-full": {
+        "max": 10.33599853515625,
+        "p99": 0.1623751342296611,
+        "clipped_pct": 0.0003814697265625
+      },
+      "desk-base": {
+        "max": 4.955850124359131,
+        "p99": 0.08780232861638068,
+        "clipped_pct": 0.000286102294921875
+      },
+      "shelf-full": {
+        "max": 5.9248762130737305,
+        "p99": 0.12175634369254129,
+        "clipped_pct": 0.00021457672119140625
+      },
+      "shelf-base": {
+        "max": 0.5454918742179871,
+        "p99": 0.052938173115253416,
+        "clipped_pct": 0
+      },
+      "decor-full": {
+        "max": 4.54547119140625,
+        "p99": 0.3222541120648388,
+        "clipped_pct": 0.000055631001790364586
+      },
+      "decor-base": {
+        "max": 0.8005140423774719,
+        "p99": 0.07476883299648761,
+        "clipped_pct": 0
+      }
+    },
+    "bytes": {
+      "shell-full-512.webp": 22886,
+      "shell-full-1024.webp": 59304,
+      "shell-full-2048.webp": 179890,
+      "shell-base-512.webp": 12548,
+      "shell-base-1024.webp": 30860,
+      "furniture-full-512.webp": 22140,
+      "furniture-full-1024.webp": 59492,
+      "furniture-full-2048.webp": 164490,
+      "furniture-base-512.webp": 10774,
+      "furniture-base-1024.webp": 28016,
+      "desk-full-512.webp": 42526,
+      "desk-full-1024.webp": 104918,
+      "desk-full-2048.webp": 253336,
+      "desk-base-512.webp": 15354,
+      "desk-base-1024.webp": 34276,
+      "shelf-full-512.webp": 36728,
+      "shelf-full-1024.webp": 95244,
+      "shelf-full-2048.webp": 231846,
+      "shelf-base-512.webp": 18006,
+      "shelf-base-1024.webp": 41674,
+      "decor-full-512.webp": 26840,
+      "decor-full-1024.webp": 79294,
+      "decor-full-2048.webp": 222860,
+      "decor-base-512.webp": 14520,
+      "decor-base-1024.webp": 38192,
+      "screen-monitor-1024.webp": 21098,
+      "screen-monitor-2048.webp": 53004,
+      "screen-laptop-1024.webp": 38518,
+      "exterior-city-1024.webp": 38370,
+      "poster-1280.webp": 75234,
+      "poster-1920.webp": 120436
+    }
+  },
+  "screens": {
+    "monitor": {
+      "object": "monitor_screen",
+      "aspect": 1.7778,
+      "textures": {
+        "1024": "textures/room/screen-monitor-1024.webp",
+        "2048": "textures/room/screen-monitor-2048.webp"
+      }
+    },
+    "laptop": {
+      "object": "laptop_screen",
+      "aspect": 1.6,
+      "textures": {
+        "1024": "textures/room/screen-laptop-1024.webp"
+      }
+    },
+    "exterior": {
+      "object": "room_exterior_city",
+      "aspect": 2.3333,
+      "textures": {
+        "1024": "textures/room/exterior-city-1024.webp"
+      }
+    }
+  },
+  "cameras": {
+    "cam_hero": {
+      "position": [
+        3.25,
+        1.5,
+        -0.4
+      ],
+      "target": [
+        1.35,
+        0.95,
+        -2.9
+      ],
+      "fov": 53.7,
+      "lens": 20
+    },
+    "cam_desk": {
+      "position": [
+        2.6,
+        1.25,
+        -1.75
+      ],
+      "target": [
+        2.85,
+        0.95,
+        -3.2
+      ],
+      "fov": 32.27,
+      "lens": 35
+    },
+    "cam_monitor": {
+      "position": [
+        3,
+        1.18,
+        -2.45
+      ],
+      "target": [
+        3,
+        1.18,
+        -3.25
+      ],
+      "fov": 32.27,
+      "lens": 35
+    },
+    "cam_shelf": {
+      "position": [
+        1.6,
+        1.2,
+        -1.9
+      ],
+      "target": [
+        1.4,
+        1,
+        -3.3
+      ],
+      "fov": 37.3,
+      "lens": 30
+    },
+    "cam_overview": {
+      "position": [
+        3.3,
+        2.45,
+        -0.25
+      ],
+      "target": [
+        1.4,
+        0.6,
+        -2.6
+      ],
+      "fov": 58.72,
+      "lens": 18
+    }
+  },
+  "leds": {
+    "color": "#ff1a2e"
+  },
+  "tone": {
+    "mapping": "neutral",
+    "exposure": 0.7071
+  },
+  "interactions": [
+    {
+      "id": "bookshelf",
+      "label": "Bookshelf — education",
+      "objects": [
+        "furn_bookshelf_carcass"
+      ]
+    },
+    {
+      "id": "headphones",
+      "label": "Headphones — ambient sound",
+      "objects": [
+        "tech_headphone_stand",
+        "tech_headphones"
+      ]
+    },
+    {
+      "id": "laptop",
+      "label": "Laptop — GitHub",
+      "objects": [
+        "tech_laptop_base",
+        "tech_laptop_keys",
+        "tech_laptop_lid",
+        "laptop_screen"
+      ]
+    },
+    {
+      "id": "lightcube",
+      "label": "Light cube",
+      "objects": [
+        "tech_lightcube_base",
+        "tech_lightcube_shell",
+        "tech_lightcube_glow"
+      ]
+    },
+    {
+      "id": "monitor",
+      "label": "Portfolio monitor",
+      "objects": [
+        "tech_monitor_body",
+        "tech_monitor_powerled",
+        "monitor_screen",
+        "tech_monitor_arm"
+      ]
+    },
+    {
+      "id": "neon",
+      "label": "Neon sign",
+      "objects": [
+        "decor_neon_plate",
+        "neon_tube_lintel",
+        "neon_tube_facade"
+      ]
+    },
+    {
+      "id": "notebook",
+      "label": "Notebook — about",
+      "objects": [
+        "prop_notebook",
+        "prop_notebook_pen"
+      ]
+    },
+    {
+      "id": "posters",
+      "label": "Posters — projects & achievements",
+      "objects": [
+        "decor_poster_hht",
+        "decor_poster_topo",
+        "decor_poster_build"
+      ]
+    },
+    {
+      "id": "remote",
+      "label": "Remote — room lighting",
+      "objects": [
+        "tech_remote_tv"
+      ]
+    },
+    {
+      "id": "resume",
+      "label": "Résumé — download",
+      "objects": [
+        "prop_resume"
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      0.2,
+      0.15,
+      -3.2
+    ],
+    "max": [
+      3.4,
+      2.45,
+      -0.2
+    ]
+  }
+}

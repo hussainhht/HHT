@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "room_shell",
+    "furniture",
+    "tech",
+    "props",
+    "shelf",
+    "decor",
+    "lighting",
+    "cameras"
+  ],
+  "total_triangles": 316342,
+  "by_collection": {
+    "room_shell": 2256,
+    "furniture": 135324,
+    "tech": 56766,
+    "props": 82278,
+    "shelf": 32276,
+    "decor": 7382,
+    "lights": 60
+  },
+  "objects": 109,
+  "materials": 189,
+  "seconds": 12.5
+}

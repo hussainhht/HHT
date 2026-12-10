@@ -1,161 +1,58 @@
 ---
-import { Picture } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
 import Filters from '@/components/Filters.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
 import ProjectRow from '@/components/ProjectRow.astro';
-import ProjectPlate from '@/components/ProjectPlate.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
-import Tag from '@/components/Tag.astro';
-import Crosshair from '@/components/Crosshair.astro';
+import guidelyExplorer from '@/assets/projects/guidely/pipeline-explorer.webp';
 import { buildDimensions } from '@/lib/filters';
-import {
-  DOMAIN_LABEL,
-  facetAttrs,
-  FILTER_SPEC,
-  getAiProvenance,
-  getPrimaryOutcome,
-  getProjectCover,
-  getProjects,
-  isTeamLead,
-  projectFacets,
-  projectHref,
-  STATUS_LABEL,
-} from '@/lib/projects';
-import { withBase } from '@/lib/url';
+import { FILTER_SPEC, getProjectCover, getProjects, projectFacets, type Project } from '@/lib/projects';
 
 const projects = await getProjects();
 const dimensions = buildDimensions(projects.map(projectFacets), FILTER_SPEC);
 
-const t1 = projects.filter((p) => p.data.tier === 1);
-const t2 = projects.filter((p) => p.data.tier === 2);
-const t3 = projects.filter((p) => p.data.tier === 3);
+const featured = projects.filter((p) => p.data.tier === 1);
+const other = projects.filter((p) => p.data.tier === 2);
+const archive = projects.filter((p) => p.data.tier === 3);
+
+// Guidely has no screenshot cover yet; the home page uses this capture of its in-site simulation.
+const coverOf = (p: Project) =>
+  getProjectCover(p) ??
+  (p.id === 'guidely'
+    ? { src: guidelyExplorer, alt: 'Guidely browser simulation showing an answer and the highlighted passage it cites' }
+    : undefined);
 ---
 
 <BaseLayout
-  title="Selected Work"
-  description="Four case studies, eight smaller builds and an archive of course projects and hackathons, each labelled personal, team, AI-assisted or simulation."
+  title="Projects"
+  description="Projects by Hussain Ali Hassan: web apps, games, developer tools, and coursework, each noting who built it."
 >
-  <section class="section container catalog" aria-labelledby="catalog-title">
-    <SectionHeader sheet="A-01" kicker="Every project, labelled" as="h1" size="3xl" title="All Work" id="catalog-title" reveal>
-      <span slot="aside" class="t-label">
-        {projects.length} projects · {t1.length} flagship · {t2.length} builds · {t3.length} archive
-      </span>
-    </SectionHeader>
-
-    <p class="catalog__lede t-lg measure">
-      Filter by technology, category, language, status, team or live demo. Every entry states who built it: personal,
-      team, AI-assisted or AI-generated.
-    </p>
+  <section class="container catalog" aria-labelledby="catalog-title">
+    <h1 id="catalog-title" class="catalog__title t-2xl">Projects</h1>
 
     <Filters dimensions={dimensions} target="catalog-list" total={projects.length} />
 
     <div id="catalog-list" class="catalog__body">
-      <!-- ── Tier 1: Flagship Case Studies ── -->
-      <section class="catalog__tier" data-filter-section aria-labelledby="tier-1-heading">
-        <header class="catalog__tier-head">
-          <span class="t-mono t-accent">T1</span>
-          <h2 id="tier-1-heading" class="t-xl">Flagship case studies</h2>
-          <span class="t-label">{t1.length} worlds</span>
-        </header>
-        <div class="t1-grid grid">
-          {
-            t1.map((p, idx) => {
-              const d = p.data;
-              const href = projectHref(p);
-              const cover = getProjectCover(p);
-              const outcome = getPrimaryOutcome(p);
-              const aiKind = getAiProvenance(p);
-              const lead = isTeamLead(p);
-              return (
-                <article class="t1-card span-6" data-filter-item {...facetAttrs(p)} aria-labelledby={`cat-${p.id}`}>
-                  <Crosshair pos="tl" size={8} />
-                  <Crosshair pos="br" size={8} />
-                  <div class="t1-card__media">
-                    {cover ? (
-                      <Picture
-                        src={cover.src}
-                        alt={cover.alt}
-                        formats={['avif', 'webp']}
-                        widths={[480, 760]}
-                        sizes="(min-width: 768px) 44vw, 92vw"
-                        loading={idx < 2 ? 'eager' : 'lazy'}
-                      />
-                    ) : (
-                      <ProjectPlate
-                        prefix={d.world.prefix}
-                        name={d.name}
-                        year={d.year}
-                        domain={DOMAIN_LABEL[d.domain]}
-                        tier={d.tier}
-                      />
-                    )}
-                  </div>
-                  <div class="t1-card__body">
-                    <div class="t1-card__meta t-label">
-                      <span class="t-accent">{d.world.prefix}-0{idx + 1}</span>
-                      <span>{DOMAIN_LABEL[d.domain]}</span>
-                      <span class="t1-card__year">{d.year}</span>
-                    </div>
-                    <h3 class="t1-card__name t-xl" id={`cat-${p.id}`}>
-                      <a href={withBase(href)} class="t1-card__link">{d.name}</a>
-                    </h3>
-                    <p class="t1-card__tagline">{d.tagline}</p>
-                    {outcome && (
-                      <p class="t1-card__outcome t-mono">
-                        <span class="t1-card__outcome-val">{outcome.value}{outcome.unit ? ` ${outcome.unit}` : ''}</span>
-                        <span class="t-muted"> — {outcome.label}</span>
-                      </p>
-                    )}
-                    <div class="cluster">
-                      {lead && <EvidenceChip kind="team-lead" />}
-                      {d.team.kind === 'team' ? <EvidenceChip kind="team" size={d.team.size} /> : <EvidenceChip kind="personal" />}
-                      {aiKind && <EvidenceChip kind={aiKind} />}
-                      <span class="t-label">{STATUS_LABEL[d.status]}</span>
-                    </div>
-                    <ul class="cluster" role="list" aria-label="Stack">
-                      {d.stack.slice(0, 4).map((s) => <li><Tag tone="muted">{s}</Tag></li>)}
-                    </ul>
-                    <div class="t1-card__foot cluster">
-                      <span class="t-mono t1-card__cta" aria-hidden="true">Enter world <span class="t-accent">→</span></span>
-                      {d.liveDemo && (
-                        <a class="t-mono t1-card__demo" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
-                          Live demo ↗<span class="visually-hidden"> ({d.name}, opens in a new tab)</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          }
+      <section class="catalog__group" data-filter-section aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="catalog__h2">Featured Projects</h2>
+        <div class="catalog__featured">
+          {featured.map((p, i) => <ProjectCard project={p} cover={coverOf(p)} size="lg" eager={i < 2} />)}
         </div>
       </section>
 
-      <!-- ── Tier 2: Focused Builds ── -->
-      <section class="catalog__tier" data-filter-section aria-labelledby="tier-2-heading">
-        <header class="catalog__tier-head">
-          <span class="t-mono t-accent">T2</span>
-          <h2 id="tier-2-heading" class="t-xl">More builds</h2>
-          <span class="t-label">{t2.length} project worlds</span>
-        </header>
-        <ol class="catalog__rows" role="list">
-          {t2.map((p, i) => <ProjectRow project={p} index={t1.length + i + 1} preview />)}
-        </ol>
+      <section class="catalog__group" data-filter-section aria-labelledby="other-heading">
+        <h2 id="other-heading" class="catalog__h2">Other Projects</h2>
+        <div class="catalog__other">
+          {other.map((p) => <ProjectCard project={p} cover={coverOf(p)} size="sm" />)}
+        </div>
       </section>
 
-      <!-- ── Tier 3: Archive ── -->
-      <section class="catalog__tier" data-filter-section aria-labelledby="tier-3-heading">
-        <header class="catalog__tier-head">
-          <span class="t-mono t-accent">T3</span>
-          <h2 id="tier-3-heading" class="t-xl">Archive</h2>
-          <span class="t-label">{t3.length} repositories &amp; experiments</span>
-        </header>
-        <p class="catalog__tier-note t-muted">
-          Course projects, hackathons and prototypes linking straight to their public repositories, labelled with team size and AI involvement.
-        </p>
+      <section class="catalog__group" data-filter-section aria-labelledby="archive-heading">
+        <div class="catalog__group-head">
+          <h2 id="archive-heading" class="catalog__h2">Archive</h2>
+          <p class="catalog__note">Coursework, hackathons and early experiments.</p>
+        </div>
         <ol class="catalog__rows" role="list">
-          {t3.map((p, i) => <ProjectRow project={p} index={t1.length + t2.length + i + 1} />)}
+          {archive.map((p) => <ProjectRow project={p} />)}
         </ol>
       </section>
     </div>
@@ -164,165 +61,81 @@ const t3 = projects.filter((p) => p.data.tier === 3);
 
 <style>
   .catalog {
-    padding-top: clamp(var(--s-6), 5vw, var(--s-8));
+    padding-block: clamp(var(--s-6), 4vw, var(--s-8)) clamp(var(--s-8), 8vw, var(--s-10));
   }
 
-  .catalog__lede {
-    color: var(--muted);
-    margin-bottom: var(--s-6);
+  .catalog__title {
+    margin-bottom: clamp(var(--s-5), 3vw, var(--s-6));
   }
 
   .catalog__body {
     display: grid;
-    gap: clamp(var(--s-8), 7vw, var(--s-10));
-    margin-top: var(--s-8);
+    gap: clamp(var(--s-8), 6vw, var(--s-9));
+    margin-top: clamp(var(--s-5), 3vw, var(--s-6));
+    scroll-margin-top: calc(var(--header-h) + 72px);
   }
 
-  .catalog__tier {
+  .catalog__group {
     display: grid;
     gap: var(--s-5);
   }
 
-  .catalog__tier-head {
+  .catalog__group-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--s-3);
-    padding-bottom: var(--s-3);
-    border-bottom: 1px solid var(--line-strong);
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
   }
 
-  .catalog__tier-head h2 {
+  .catalog__h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    font-stretch: var(--stretch-wide);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
     text-transform: uppercase;
   }
 
-  .catalog__tier-head .t-label {
-    margin-inline-start: auto;
+  .catalog__note {
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
 
-  .catalog__tier-note {
-    font-size: var(--fs-sm);
-    max-width: 64ch;
+  .catalog__featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--col-gap);
+  }
+
+  @media (min-width: 768px) {
+    .catalog__featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .catalog__other {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  @media (min-width: 640px) {
+    .catalog__other {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--col-gap);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .catalog__other {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .catalog__rows {
     margin: 0;
-  }
-
-  /* Flagship T1 2-col editorial grid */
-  .t1-grid {
-    row-gap: var(--s-7);
-  }
-
-  .t1-card {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    transition: border-color var(--t-sm) var(--ease-out);
-  }
-
-  .t1-card:hover {
-    border-color: rgb(245 245 245 / 0.3);
-  }
-
-  .t1-card__media {
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
-    aspect-ratio: 16 / 10;
-    background: var(--bg);
-  }
-
-  .t1-card__media :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--t-lg) var(--ease-out);
-  }
-
-  .t1-card:hover .t1-card__media :global(img) {
-    transform: scale(1.03);
-  }
-
-  .t1-card__body {
-    display: grid;
-    gap: var(--s-4);
-    align-content: start;
-    padding: var(--s-5);
-  }
-
-  .t1-card__meta {
-    display: flex;
-    gap: var(--s-4);
-  }
-
-  .t1-card__year {
-    margin-inline-start: auto;
-  }
-
-  .t1-card__name {
-    text-transform: uppercase;
-  }
-
-  .t1-card__link {
-    text-decoration: none;
-  }
-
-  .t1-card__link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-
-  .t1-card:has(.t1-card__link:focus-visible) {
-    outline: 2px solid var(--c-red);
-    outline-offset: 4px;
-  }
-
-  .t1-card__tagline {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-  }
-
-  .t1-card__outcome {
-    font-size: 0.6875rem;
-    padding: var(--s-2) var(--s-3);
-    border-left: 2px solid var(--c-crimson);
-    background: var(--bg);
-  }
-
-  .t1-card__outcome-val {
-    color: var(--fg);
-  }
-
-  .t1-card__foot {
-    margin-top: auto;
-    justify-content: space-between;
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
-  }
-
-  .t1-card__cta {
-    transition: transform var(--t-sm) var(--ease-out);
-  }
-
-  .t1-card:hover .t1-card__cta {
-    transform: translateX(4px);
-  }
-
-  .t1-card__demo {
-    position: relative;
-    z-index: 2;
-    color: var(--muted);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  .t1-card__demo:hover,
-  .t1-card__demo:focus-visible {
-    color: var(--fg);
-    border-bottom-color: var(--c-red);
+    padding: 0;
   }
 </style>

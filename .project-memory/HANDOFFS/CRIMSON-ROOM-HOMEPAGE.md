@@ -1,0 +1,24 @@
+# Handoff — CRIMSON-ROOM-HOMEPAGE (Homepage Hero & Fullscreen Room Entrance)
+
+- **Status:** Complete on `feature/crimson-room` (all commits local; not pushed or deployed)
+- **Commits on `feature/crimson-room`:**
+  - `9df0195` — `feat(home): replace hero orbit with the 3D Room poster`
+  - `98d52a7` — `refine(home): frame the room poster and retire the unused orbit`
+  - `984ba7b` — `test(room): adapt e2e to static 3D entrance and drop Orrery assertions`
+  - `47ba6c7` — `test(room): cover the entrance button and classic navigation history`
+  - `12461ec` — `feat(room): full-viewport poster landing with gradient overlay`
+  - final commit — responsive poster focal framing (`object-position` by aspect ratio), removed redundant `scrollIntoView`, simplified shipped poster `<img>` with decorative `alt=""`, updated WebGL fallback wording, QA screenshots & handoff
+- **Key files changed:**
+  - `src/pages/index.astro` — replaced Project Orbit with clickable Crimson Room poster (`45fr / 55fr` desktop, exact 16:9 ratio, subtle border/hover transition, minimal `Explore the 3D Room →` badge, zero Three.js loaded on `/`); removed light background from homepage About section to eliminate the blank white strip above Contact
+  - `src/pages/room.astro`, `src/components/room/room.css`, `src/components/room/RoomDialogs.astro`, `src/lib/room/runtime.ts` — removed duplicated below-the-fold `PortfolioSections` and footer/header chrome on `/room/`, moved object-dialog content into `<template>` nodes in `RoomDialogs.astro`, implemented `100dvh` edge-to-edge poster entrance with subtle dark bottom gradient and minimal CTAs (`Enter 3D Experience →`, `Back to Classic Portfolio ↗`)
+  - Retired unused `Orrery.astro`, `src/lib/orrery.ts`, and `PortfolioSections.astro` (verified zero remaining references across `src/` and `tests/`)
+  - Updated `tests/e2e/pages/core.spec.ts`, `tests/e2e/room.spec.ts`, `tests/e2e/room-walk.spec.ts`
+- **Verification & results:**
+  - `npm run check`: 0 errors, 0 warnings, 0 hints (257 files)
+  - `npm run test`: 29 files, 448 passed (2 skipped)
+  - `npm run build` + `npm run check:links` (`/`): 21 pages, 1,525 internal URLs, 0 broken
+  - `npm run build:subpath` + `npm run check:links:subpath` (`/HHT`): 21 pages, 1,525 internal URLs, 0 broken
+  - Browser layout & navigation audit (1440×900, 768×1024, 390×844): 0 horizontal overflow, exact 45%/55% desktop split (`580px / 709px`), 16:9 ratio (`1.776–1.780`), `aboutBg: rgba(0,0,0,0)`, `/room/` fills `100dvh` (`overflowY: false`, no header/footer), navigation back to `/` opens at `scrollY = 0`
+  - Playwright E2E: targeted suite passed (15/16 on initial run + mobile `keyboard and touch controls` re-verified passing in 13.5s)
+- **Screenshots / evidence:** `.project-memory/QA/CRIMSON-ROOM-HOMEPAGE/{home-desktop,home-about-contact,home-tablet,home-mobile,room-desktop,room-tablet,room-mobile}.png`
+- **Risks / notes:** Emulated mobile/tablet viewports tested in Chromium; no physical mobile device connected. All changes remain local on `feature/crimson-room` awaiting approval to push/merge.

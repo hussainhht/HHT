@@ -112,3 +112,66 @@ export function buildDimensions(
     return { key, label, values };
   });
 }
+
+/* ───────────── free-text search (combined with facets by AND) ───────────── */
+
+/** Lower-case, accent-free, single-spaced text used for both the haystack and the query. */
+export function normalizeText(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function searchTokens(query: string): string[] {
+  return normalizeText(query).split(' ').filter(Boolean);
+}
+
+/** Every token must appear somewhere in the (normalised) haystack. Empty query matches all. */
+export function matchesSearch(haystack: string, tokens: readonly string[]): boolean {
+  return tokens.every((t) => haystack.includes(t));
+}
+
+/** Facet query string plus an optional `q` search term (`?language=go&q=forum`). */
+export function toQueryWithSearch(state: FilterState, dims: readonly FilterDimension[], q: string): string {
+  const base = toQuery(state, dims);
+  const term = q.trim();
+  if (!term) return base;
+  const qs = `q=${encodeURIComponent(term).replace(/%20/g, '+')}`;
+  return base ? `${base}&${qs}` : `?${qs}`;
+}
+
+export function parseSearch(search: string): string {
+  return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('q')?.trim() ?? '';
+}
+
+export interface FilterableItem {
+  facets: Record<string, string[]>;
+  text: string;
+}
+
+/**
+ * Contextual option counts: for every value of dimension d, how many items would match if that
+ * value were selected, given the other dimensions' selections and the search (standard faceted
+ * search — a dimension's own selection never zeroes its siblings because values within it are OR).
+ */
+export function facetCounts(
+  items: readonly FilterableItem[],
+  state: FilterState,
+  dims: readonly FilterDimension[],
+  tokens: readonly string[],
+): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  for (const d of dims) {
+    const others: FilterState = { ...state, [d.key]: [] };
+    const counts: Record<string, number> = Object.fromEntries(d.values.map((v) => [v.value, 0]));
+    for (const it of items) {
+      if (!matchesSearch(it.text, tokens) || !matches(it.facets, others)) continue;
+      for (const v of it.facets[d.key] ?? []) if (v in counts) counts[v] = (counts[v] ?? 0) + 1;
+    }
+    out[d.key] = counts;
+  }
+  return out;
+}
