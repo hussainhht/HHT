@@ -3,6 +3,8 @@
 Portfolio of **Hussain Ali Hassan — Full-Stack Developer** (Bahrain).
 *Always building. Always evolving.*
 
+**Live:** <https://hussainhht.github.io/HHT/>
+
 A static [Astro 6](https://astro.build) site: blueprint-grid design system, GSAP motion with a
 full `prefers-reduced-motion` path, lazy Three.js scenes with poster fallbacks, and a
 per-project "world" layout. No backend, no runtime APIs, no tracking.
@@ -45,8 +47,12 @@ Internal links and assets must go through `withBase()` so the site works at `/` 
 
 ## Deploy
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Publishing is manual and waits for the owner's
-authorisation.
+GitHub Pages, via GitHub Actions. Every push to `master` runs `.github/workflows/deploy-pages.yml`:
+type check → unit tests → production build (`/HHT`) → link check → size budget → full Playwright
+suite (desktop + mobile) against that build → deploy. Nothing deploys unless every gate passes,
+and only `master` can deploy. Pull requests run `.github/workflows/ci.yml` (both bases).
+
+Settings, manual deploys, rollback and custom-domain steps: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Credits
 

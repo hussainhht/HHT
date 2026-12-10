@@ -8,6 +8,8 @@ const PORT = Number(process.env.E2E_PORT ?? 4321);
 // E2E_SUBPATH=1 → build + test the GitHub Pages variant under /HHT/ (env-safe on Git Bash).
 const rawBase = process.env.E2E_SUBPATH === '1' ? '/HHT' : (process.env.BASE_PATH ?? '/');
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+// E2E_PREBUILT=1 → serve the existing dist/ (CI tests the exact artifact it deploys) instead of rebuilding.
+const build = process.env.E2E_PREBUILT === '1' ? '' : 'npm run build && ';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -32,7 +34,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run build && npx astro preview --port ${PORT}`,
+    command: `${build}npx astro preview --port ${PORT}`,
     url: `http://localhost:${PORT}${base}`,
     // Never silently test a stale build: reuse only when explicitly asked (E2E_REUSE=1).
     reuseExistingServer: process.env.E2E_REUSE === '1',

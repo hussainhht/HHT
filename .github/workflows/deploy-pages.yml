@@ -1,64 +1,173 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# DO NOT RUN THIS WORKFLOW UNTIL THE OWNER AUTHORISES PUBLISHING.
+# Production deployment → GitHub Pages (https://hussainhht.github.io/HHT/).
 #
-# Deploys the static build to GitHub Pages under https://hussainhht.github.io/HHT/.
-# It is manual-only (workflow_dispatch) on purpose: no push, schedule or PR trigger.
-# Before the first run the owner must enable Pages → Source: "GitHub Actions" in the
-# repository settings. See docs/DEPLOYMENT.md.
-# ─────────────────────────────────────────────────────────────────────────────
-name: Deploy to GitHub Pages (manual)
+#   push to the default branch → verify → E2E → deploy
+#   manual run (Actions → "Deploy to GitHub Pages" → Run workflow) → same gates; deploys only
+#   when run on the default branch. Runs on any other branch verify and test but never deploy.
+#
+# Follows Astro's GitHub Pages guide (site + base in astro.config.mjs, upload-pages-artifact +
+# deploy-pages, `pages: write` / `id-token: write` only on the deploy job). SITE_URL/BASE_PATH are
+# read from the Pages site, so a custom domain needs no workflow change. The build is done
+# with npm here instead of withastro/action so the exact artifact that is tested is the one that
+# ships. One-time repository settings: docs/DEPLOYMENT.md → "GitHub Pages".
+name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [master, main]
   workflow_dispatch:
-    inputs:
-      confirm:
-        description: 'Type PUBLISH to confirm the owner has authorised publishing'
-        required: true
-        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Never run two pipelines for the same branch at once. A newer push waits for the running one
+# (it is not cancelled mid-deploy); intermediate queued runs are superseded by the newest.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  CI: 'true'
 
 jobs:
   build:
-    if: ${{ inputs.confirm == 'PUBLISH' }}
+    name: Check · unit · build · links
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      SITE_URL: https://hussainhht.github.io
-      BASE_PATH: /HHT
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site URL; no secrets are used anywhere
+    outputs:
+      site_url: ${{ steps.site.outputs.site_url }}
+      base_path: ${{ steps.site.outputs.base_path }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc # Node 22 (Astro 6 needs >= 22.12)
+          cache: npm
+
+      - name: Install (lockfile)
+        run: npm ci
+
+      # The origin and base path come from the Pages site itself, so the build always matches
+      # where it is served: https://hussainhht.github.io + /HHT today, https://<domain> + / once a
+      # custom domain is set in Settings → Pages.
+      - name: Read GitHub Pages site
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Resolve SITE_URL and BASE_PATH
+        id: site
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          base="${PAGES_BASE:-/}"
+          case "$ORIGIN" in https://*) ;; *) echo "::error::Unexpected Pages origin '$ORIGIN'"; exit 1 ;; esac
+          case "$base" in /*) ;; *) echo "::error::Unexpected Pages base path '$base'"; exit 1 ;; esac
+          echo "Pages site: $ORIGIN (base $base)"
+          echo "SITE_URL=$ORIGIN" >> "$GITHUB_ENV"
+          echo "BASE_PATH=$base" >> "$GITHUB_ENV"
+          { echo "site_url=$ORIGIN"; echo "base_path=$base"; } >> "$GITHUB_OUTPUT"
+
+      - name: Type & content check (astro check)
+        run: npm run check
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Internal link check
+        run: npm run check:links
+
+      - name: GitHub Pages size budget
+        run: node scripts/check-pages-budget.mjs
+
+      - name: Keep build for E2E
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Package Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+
+  e2e:
+    name: E2E (${{ matrix.project }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_URL: ${{ needs.build.outputs.site_url }}
+      BASE_PATH: ${{ needs.build.outputs.base_path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
-      - run: npm run check
-      - run: npm run test
-      - run: npm run build:subpath
-      - run: npm run check:links:subpath
+      - name: Install (lockfile)
+        run: npm ci
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - name: Download the build under test
+        uses: actions/download-artifact@v8
         with:
-          path: dist
+          name: site-dist
+          path: dist/
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E against the production build
+        env:
+          E2E_PREBUILT: '1' # serve the downloaded dist/ instead of rebuilding
+        run: npx playwright test --project=${{ matrix.project }}
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
 
   deploy:
-    needs: build
+    name: Deploy
+    needs: [build, e2e]
+    # Only the default branch reaches production. The github-pages environment's deployment
+    # branch rule enforces the same thing on GitHub's side.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

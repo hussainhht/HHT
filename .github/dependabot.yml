@@ -1,0 +1,13 @@
+# Keeps the official GitHub Actions used by CI and the Pages deploy on supported majors
+# (e.g. the Node 20 → 24 runtime migration). npm dependencies stay pinned and are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

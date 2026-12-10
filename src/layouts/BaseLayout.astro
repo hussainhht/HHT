@@ -115,6 +115,16 @@ const jsonLd = {
       if (window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1') {
         document.documentElement.dataset.embed = '';
         if (window.self !== window.top) {
+          // A cross-document view transition inside a frame crashes Chromium's renderer on Linux
+          // (the room monitor), so framed pages navigate without one. Appended once parsing ends so
+          // it follows base.css in the cascade.
+          const noTransition = () => {
+            const style = document.createElement('style');
+            style.textContent = '@view-transition { navigation: none; }';
+            document.head.append(style);
+          };
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noTransition, { once: true });
+          else noTransition();
           window.addEventListener('keydown', (event) => {
             if (event.key === 'Escape') window.parent.postMessage('hht:room-escape', location.origin);
           });
