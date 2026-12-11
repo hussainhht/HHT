@@ -72,6 +72,10 @@ const coverOf = (p: Project) =>
     display: grid;
     gap: clamp(var(--s-8), 6vw, var(--s-9));
     margin-top: clamp(var(--s-5), 3vw, var(--s-6));
+  }
+
+  .catalog__body,
+  #archive-heading {
     scroll-margin-top: calc(var(--header-h) + 72px);
   }
 
@@ -96,10 +100,6 @@ const coverOf = (p: Project) =>
     letter-spacing: 0.01em;
     line-height: 1.2;
     text-transform: uppercase;
-  }
-
-  #archive-heading {
-    scroll-margin-top: calc(var(--header-h) + var(--s-5));
   }
 
   .catalog__note {
