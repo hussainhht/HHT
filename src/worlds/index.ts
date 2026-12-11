@@ -8,6 +8,10 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
 const modules = import.meta.glob<{ default: AstroComponentFactory }>('./*/World.astro');
 
+export function hasWorld(slug: string): boolean {
+  return Object.hasOwn(modules, `./${slug}/World.astro`);
+}
+
 export function worldSlugs(): string[] {
   return Object.keys(modules)
     .map((k) => k.split('/')[1] ?? '')

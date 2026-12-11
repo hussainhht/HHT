@@ -1,0 +1,81 @@
+---
+import Button from '@/components/Button.astro';
+import TitleBlock from '@/components/TitleBlock.astro';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import type { Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import { teamLabel } from '@/lib/world';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const repo = data.repo?.visibility === 'public' ? data.repo.url : undefined;
+const facts = [
+  { label: 'Role', value: data.role },
+  { label: 'Team', value: teamLabel(data.team) },
+  { label: 'Year', value: String(data.year) },
+  { label: 'Stack', value: data.stack.join(' · ') },
+];
+---
+
+<WorldLayout slug={project.id} name={data.name} theme={data.world.theme} description={data.summary}>
+  <nav class="container archive-project-nav" aria-label="Project navigation">
+    <a class="archive-project-nav__back" href={withBase('/work/#archive-heading')}>
+      <span aria-hidden="true">←</span> Back to Archive
+    </a>
+    <div class="archive-project-nav__links">
+      {repo && <Button href={repo} variant="link">GitHub repository</Button>}
+      {data.liveDemo && <Button href={data.liveDemo.url} variant="link">Live demo</Button>}
+    </div>
+  </nav>
+  <slot />
+  <div class="container archive-project-facts">
+    <TitleBlock rows={facts} cols={4} />
+  </div>
+</WorldLayout>
+
+<style>
+  .archive-project-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .archive-project-nav__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    color: var(--fg);
+    font: 500 var(--fs-mono) var(--font-mono);
+    letter-spacing: var(--track-mono);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .archive-project-nav__back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .archive-project-nav__back span {
+    color: var(--accent-text);
+  }
+
+  .archive-project-nav__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-5);
+  }
+
+  .archive-project-facts {
+    padding-block: var(--s-4) clamp(var(--s-7), 7vw, var(--s-9));
+  }
+</style>

@@ -15,6 +15,7 @@ const d = project.data;
 const href = projectHref(project);
 const ext = isExternal(href);
 const credit = creditParts(project);
+const repo = !ext && d.repo?.visibility === 'public' ? d.repo.url : undefined;
 ---
 
 <li class="row" data-filter-item {...facetAttrs(project)}>
@@ -28,10 +29,17 @@ const credit = creditParts(project);
     <p class="row__desc">{d.tagline}</p>
     <p class="row__credit">
       {credit.join(' · ')}
+      {repo && (
+        <span aria-hidden="true"> · </span>
+        <a class="row__link" href={repo} target="_blank" rel="noopener noreferrer">
+          GitHub<span aria-hidden="true">&nbsp;↗</span>
+          <span class="visually-hidden"> repository for {d.name} (opens in a new tab)</span>
+        </a>
+      )}
       {
         d.liveDemo && (
           <span aria-hidden="true"> · </span>
-          <a class="row__demo" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+          <a class="row__link" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
             Live demo<span aria-hidden="true">&nbsp;↗</span>
             <span class="visually-hidden"> for {d.name} (opens in a new tab)</span>
           </a>
@@ -128,7 +136,7 @@ const credit = creditParts(project);
     color: var(--muted);
   }
 
-  .row__demo {
+  .row__link {
     position: relative;
     z-index: 2;
     color: var(--fg);
@@ -136,8 +144,8 @@ const credit = creditParts(project);
     border-bottom: 1px solid var(--line-strong);
   }
 
-  .row__demo:hover,
-  .row__demo:focus-visible {
+  .row__link:hover,
+  .row__link:focus-visible {
     color: var(--accent-text);
     border-bottom-color: var(--c-red);
   }

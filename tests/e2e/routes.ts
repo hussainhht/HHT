@@ -1,10 +1,10 @@
 /**
  * Route inventory for e2e, derived from SOURCE so new pages/projects are covered automatically:
  *  - every static `src/pages/**\/*.astro` (dynamic [param] files and 404 excluded)
- *  - every non-draft, non-T3 entry in `src/content/projects` → /work/<slug>/
+ *  - every non-draft project with a page → /work/<slug>/
  * Paths are relative (no leading slash) so they resolve against the base-aware baseURL.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
@@ -43,7 +43,8 @@ function projectRoutes(): string[] {
       const fm = frontmatter(f);
       const tier = Number(/^tier:\s*(\d)/m.exec(fm)?.[1] ?? '0');
       const draft = /^draft:\s*true/m.test(fm);
-      return !draft && tier !== 3;
+      const slug = relative(PROJECTS, f).replace(/\.(md|mdx)$/, '');
+      return !draft && (tier !== 3 || existsSync(join(ROOT, 'src/worlds', slug, 'World.astro')));
     })
     .map((f) => `work/${relative(PROJECTS, f).split(sep).join('/').replace(/\.(md|mdx)$/, '')}/`);
 }
