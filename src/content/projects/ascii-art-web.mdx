@@ -3,7 +3,7 @@ name: "ascii-art-web"
 tier: 3
 order: 20
 tagline: "A Go web app that renders text as ASCII art in four banner fonts with four themes."
-summary: "Reboot01 group project in Go: a web interface that converts text into ASCII art in four banner fonts, with four selectable themes, a visit counter kept in a cookie, custom error pages and file download. Team of three."
+summary: "Reboot01 group project in Go: a web interface that converts text into ASCII art in four banner fonts, with four selectable themes, a cookie-backed generation counter, custom error pages and plain-text export. Team of three."
 status: complete
 year: 2025
 dates:
@@ -37,7 +37,9 @@ recognition: []
 metrics: []
 world:
   prefix: AW
-  hasDemo: false
+  hasDemo: true
+  demoLabel: "Browser banner renderer"
+  demoKind: port
 sources:
   - .project-memory/PROJECT_INVENTORY.json
   - .project-memory/RESEARCH/github-inventory.md
@@ -45,4 +47,6 @@ sources:
 draft: false
 ---
 
-A Reboot01 group exercise in Go. The text goes in, the ASCII art comes out in one of four banner fonts, and four themes change the page. The static preview shows the theme chooser. I built it as part of a team of three.
+The server reads a banner file, renders the submitted text into eight-row FIGlet glyphs, and returns one of four theme templates. A cookie counts generations, `/export` streams the result as a text file, and custom 400/404/500 pages report failures.
+
+The hosted preview on GitHub Pages is a static theme chooser. The interactive plate on this page is a separate browser port of the renderer, built for this portfolio.

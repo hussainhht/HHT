@@ -1,0 +1,1073 @@
+---
+/**
+ * ASCII Art Web — Tier 3 archive world.
+ * A browser-local port of the project's eight-row banner renderer, presented as a specimen sheet.
+ * Sequence: hero + specimen -> overview -> renderer -> how the Go lookup works -> contribution -> exit.
+ */
+import { render } from 'astro:content';
+import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
+import Button from '@/components/Button.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import {
+  BANNERS,
+  DEFAULT_BANNER,
+  DEFAULT_TEXT,
+  MAX_LENGTH,
+  outputWidth,
+  renderBanner,
+} from './banner';
+import { DEFAULT_SKIN, SKINS } from './themes';
+import figletLicense from './glyphs/FIGlet-LICENSE.txt?raw';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const s = (n: number) => `AW-${String(n).padStart(2, '0')}`;
+
+const source = 'https://github.com/hussainhht/ascii-art-web/blob/6b4fc9e8134390e5e5ac946ee4d92332550a748e';
+const repo = d.repo?.visibility === 'public' ? d.repo.url : 'https://github.com/hussainhht/ascii-art-web';
+const live = d.liveDemo?.url;
+
+const specimen = renderBanner('ASCII', 'standard');
+const specimenColumns = outputWidth(specimen);
+const firstOutput = renderBanner(DEFAULT_TEXT, DEFAULT_BANNER);
+const firstRows = firstOutput.replace(/\n$/, '').split('\n');
+const firstColumns = outputWidth(firstOutput);
+const glyphRows = renderBanner('A', 'standard').replace(/\n$/, '').split('\n');
+
+const goSnippet = `FileLine := (int(ch)-31)*9 - 8
+
+for j := 0; j < 8; j++ {
+  for i := 0; i < len(characters); i++ {
+    str += characters[i][j]
+  }
+  str += "\\n"
+}`;
+
+const spec = [
+  { label: 'Banners', value: 'standard · shadow · thinkertoy · bigmoney' },
+  { label: 'Themes', value: 'Mario · Terminal · Normal · Dark' },
+  { label: 'Input', value: '1,000 characters per textarea' },
+  { label: 'Export', value: 'POST /export → .txt' },
+  { label: 'Server', value: 'Go net/http on :8081' },
+  { label: 'Counter', value: 'coinCount cookie · 1 year' },
+];
+
+const authors = [
+  { name: 'Bader Alafoo', handle: 'balafoo' },
+  { name: 'Batool Sayed', handle: 'basayed' },
+  { name: 'Hussain Ali', handle: 'hussainali7' },
+];
+---
+
+<ArchiveProjectLayout project={project}>
+  <!-- AW-00 · Hero & specimen -->
+  <section class="aw-hero container" aria-labelledby="world-title">
+    <div class="aw-hero__meta">
+      <span class="t-mono t-accent">{s(0)}</span>
+      <span class="t-label">/ Reboot01 · Web</span>
+      <span class="aw-rule" aria-hidden="true"></span>
+      <span class="t-label">{d.year} · {d.stack.join(' · ')}</span>
+    </div>
+
+    <h1 class="aw-hero__title" id="world-title">
+      ascii<span class="aw-hero__dash">-</span>art<span class="aw-hero__dash">-</span>web
+    </h1>
+
+    <div class="aw-hero__grid">
+      <div class="aw-hero__copy">
+        <p class="t-lg">{d.tagline}</p>
+        <div class="cluster aw-hero__chips">
+          <EvidenceChip kind="team" size={3} />
+          <EvidenceChip kind="verified" />
+          <EvidenceChip kind="port" label="Browser port · renderer only" />
+        </div>
+        <div class="cluster aw-hero__actions">
+          <Button href="#aw-renderer" variant="secondary">Try the renderer</Button>
+          <Button href={`${source}/backend/AsciiArt.go`} variant="link">Read AsciiArt.go</Button>
+        </div>
+      </div>
+
+      <figure class="aw-specimen" aria-label={`Standard banner specimen spelling ASCII in ${specimenColumns} columns`}>
+        <div class="aw-specimen__bar">
+          <span class="t-mono">Specimen 01</span>
+          <span class="t-label">standard.txt</span>
+        </div>
+        <div class="aw-specimen__plate">
+          <pre class="aw-specimen__art" aria-hidden="true">{specimen}</pre>
+        </div>
+        <div class="aw-specimen__foot">
+          <span class="t-label">ASCII · {specimenColumns} columns</span>
+          <span class="t-label">8 rows per glyph</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- AW-01 · Overview & specification -->
+  <section class="section container" aria-labelledby="aw-overview">
+    <SectionHeader
+      sheet={s(1)}
+      kicker="Overview"
+      title="A lookup table that draws letters"
+      id="aw-overview"
+      mixed
+    />
+
+    <div class="aw-overview">
+      <div class="aw-overview__lead">
+        <p class="t-lg">{d.summary}</p>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <div class="aw-overview__spec">
+        <dl class="aw-spec">
+          {
+            spec.map((row) => (
+              <div class="aw-spec__row">
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="aw-source-note t-label">
+          Source: <a href={source}>repository at 6b4fc9e</a> · 6 Oct 2025
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AW-02 · Signature interactive -->
+  <section class="section container" id="aw-renderer" aria-labelledby="aw-demo">
+    <SectionHeader
+      sheet={s(2)}
+      kicker="Signature interactive"
+      title="Set a banner"
+      id="aw-demo"
+      mixed
+    >
+      <span slot="aside" class="t-label">TypeScript · no network</span>
+    </SectionHeader>
+
+    <DemoFrame title="Browser-local banner renderer" kind="port" id="aw-banner-lab" resettable={false}>
+      <div class="aw-lab" data-aw-lab>
+        <div class="aw-lab__controls" data-aw-controls hidden>
+          <div class="aw-field">
+            <label class="aw-field__label" for="aw-text">Text</label>
+            <textarea
+              id="aw-text"
+              data-aw-input
+              rows="3"
+              maxlength={MAX_LENGTH}
+              spellcheck="false"
+              aria-describedby="aw-help aw-error">{DEFAULT_TEXT}</textarea>
+            <p class="aw-help" id="aw-help">Printable ASCII; line breaks allowed. {MAX_LENGTH} characters maximum.</p>
+            <p class="aw-error" id="aw-error" data-aw-error aria-live="polite"></p>
+          </div>
+
+          <fieldset class="aw-field aw-banners">
+            <legend class="aw-field__label">Banner</legend>
+            <div class="aw-banners__list">
+              {
+                BANNERS.map((banner) => (
+                  <label class="aw-banner">
+                    <input
+                      type="radio"
+                      name="aw-banner"
+                      value={banner.id}
+                      data-aw-banner
+                      checked={banner.id === DEFAULT_BANNER}
+                    />
+                    <span class="aw-banner__name">{banner.label}</span>
+                    <span class="aw-banner__credit">{banner.credit}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="aw-field">
+            <label class="aw-field__label" for="aw-theme">Theme surface</label>
+            <select id="aw-theme" data-aw-theme>
+              {
+                SKINS.map((skin) => (
+                  <option value={skin.id} selected={skin.id === DEFAULT_SKIN}>
+                    {skin.label}
+                  </option>
+                ))
+              }
+            </select>
+            <p class="aw-help" data-aw-skin-note>Green on black</p>
+            <p class="aw-help">
+              The original themes restyled the whole page; this port re-skins only the output plate. The
+              Mario theme's sprites, audio and font are third-party assets and are not reproduced.
+            </p>
+          </div>
+
+          <button class="aw-reset" type="button" data-aw-reset>Restore sample</button>
+        </div>
+
+        <div class="aw-lab__result">
+          <div class="aw-lab__bar">
+            <span class="t-label" data-aw-caption>Standard · Terminal</span>
+            <button class="aw-download" type="button" data-aw-download hidden>
+              Download .txt <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+          <pre
+            class="aw-output"
+            data-aw-output
+            data-skin={DEFAULT_SKIN}
+            tabindex="0"
+            role="region"
+            aria-label="ASCII banner output">{firstOutput}</pre>
+          <div class="aw-lab__foot">
+            <span class="t-label" data-aw-meta>{firstRows.length} rows · {firstColumns} columns · Standard</span>
+            <span class="t-label">No server request</span>
+          </div>
+        </div>
+      </div>
+
+      <div slot="fallback">
+        <p>
+          The interactive renderer needs JavaScript. The plate above is the Standard banner for
+          “{DEFAULT_TEXT}”. The original Go app lives in the repository; its hosted preview is a separate
+          static theme chooser.
+        </p>
+      </div>
+
+      <span slot="caption">
+        Browser-local TypeScript port of <code>backend/AsciiArt.go</code> and <code>backend/PrintLine.go</code>
+        at 6b4fc9e. Not the Go HTTP server: no cookie counter, no <code>/export</code> request, no theme
+        templates. Generated text never leaves this page.
+      </span>
+    </DemoFrame>
+  </section>
+
+  <!-- AW-03 · How the Go lookup works -->
+  <section class="section container" aria-labelledby="aw-renderer-notes">
+    <SectionHeader
+      sheet={s(3)}
+      kicker="The renderer"
+      title="Nine lines in, eight lines out"
+      id="aw-renderer-notes"
+      mixed
+    />
+
+    <div class="aw-inside">
+      <div class="aw-inside__copy">
+        <p>
+          Every banner is a plain text file of 95 printable ASCII glyphs. The Go handler reads the file once,
+          trims carriage returns, and splits it on line feeds. A glyph begins at
+          <code>(character code − 31) × 9 − 8</code>; the renderer copies nine lines into a buffer and prints
+          the first eight.
+        </p>
+        <p>
+          Each printed row joins the matching row from every character before writing a line feed. A blank
+          input line writes one blank output line. A leading line feed is preserved, but adjacent non-empty
+          lines are not separated.
+        </p>
+        <p>
+          Anything outside <code>0x20–0x7e</code> — an accent, a tab, an emoji — returns HTTP 400 before
+          rendering. The browser port raises the same rule as a <code>RangeError</code> and shows it under the
+          field.
+        </p>
+        <details class="aw-license">
+          <summary>FIGlet font licence</summary>
+          <p>
+            Standard by Glenn Chappell and Ian Chai; Shadow by Glenn Chappell; Thinkertoy from the FIGlet
+            font archive. The font files are redistributed under the FIGlet licence below.
+          </p>
+          <pre>{figletLicense}</pre>
+        </details>
+      </div>
+
+      <div class="aw-inside__plate">
+        <div class="aw-code">
+          <span class="t-label">backend/PrintLine.go · excerpt</span>
+          <pre><code>{goSnippet}</code></pre>
+        </div>
+        <div
+          class="aw-glyph"
+          role="img"
+          aria-label="The Standard banner letter A, printed as eight rows with row numbers zero to seven"
+        >
+          <span class="t-label">A / standard · rows 0–7</span>
+          {
+            glyphRows.map((row, index) => (
+              <div class="aw-glyph__row" aria-hidden="true">
+                <span class="aw-glyph__index">{index}</span>
+                <code>{row}</code>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AW-04 · Team, evidence & scope -->
+  <section class="section container" aria-labelledby="aw-team">
+    <SectionHeader sheet={s(4)} kicker="Contribution" title="Three authors, one repository" id="aw-team" mixed />
+
+    <div class="aw-team">
+      <div class="aw-team__lead">
+        <p class="t-lg">
+          The README lists three authors, using their Reboot01 handles. The repository holds the Go handler
+          package, four theme templates, the CSS, four font files and a Dockerfile.
+        </p>
+        <ul class="aw-authors" role="list">
+          {
+            authors.map((author, index) => (
+              <li class="aw-authors__row">
+                <span class="t-mono">{String(index + 1).padStart(2, '0')}</span>
+                <span>{author.name}</span>
+                <span class="t-label">{author.handle}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="aw-small">
+          Commit 6b4fc9e (6 Oct 2025) is credited to <code>hussainali7</code> in the repository history. The
+          page treats the build as shared work and does not assign individual files to one author.
+        </p>
+      </div>
+
+      <div class="aw-team__scope">
+        <h3 class="t-label">What this page is</h3>
+        <dl class="aw-scope">
+          <div>
+            <dt>Original</dt>
+            <dd>Go server on :8081, cookie counter, <code>/export</code>, error pages, four themes.</dd>
+          </div>
+          <div>
+            <dt>Hosted preview</dt>
+            <dd>A static theme chooser on GitHub Pages; it does not run the Go server.</dd>
+          </div>
+          <div>
+            <dt>This demo</dt>
+            <dd>Renderer port plus three text-only surfaces. No request leaves the page.</dd>
+          </div>
+          <div>
+            <dt>Omitted</dt>
+            <dd>Mario sprites, audio and Nintendo-derived font; the eleven-row bigmoney banner.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- AW-05 · Exit -->
+  <section class="section container aw-exit" aria-labelledby="aw-exit">
+    <SectionHeader sheet={s(5)} kicker="Exit" title="Back to the drawing set" id="aw-exit" mixed />
+    <div class="aw-exit__grid">
+      <p class="aw-exit__line">
+        The renderer is the part worth keeping: a small rule, four text files, and decades of terminal
+        typography.
+      </p>
+      <div class="cluster aw-exit__links">
+        <Button href={withBase('/work/#archive-heading')} variant="link">All archive work</Button>
+        <Button href={repo} variant="link">Source on GitHub</Button>
+        {live && <Button href={live} variant="link">Hosted preview</Button>}
+      </div>
+    </div>
+  </section>
+</ArchiveProjectLayout>
+
+<script>
+  import { setupBannerLab } from './preview';
+
+  for (const lab of document.querySelectorAll<HTMLElement>('[data-aw-lab]')) {
+    setupBannerLab(lab);
+  }
+</script>
+
+<style>
+  /* — Hero — */
+  .aw-hero {
+    padding-block: clamp(var(--s-7), 7vw, var(--s-9)) clamp(var(--s-8), 9vw, var(--s-10));
+  }
+
+  .aw-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin-bottom: clamp(var(--s-5), 5vw, var(--s-7));
+  }
+
+  .aw-rule {
+    flex: 1 1 4rem;
+    height: 1px;
+    min-width: var(--s-6);
+    background: var(--line-strong);
+  }
+
+  .aw-hero__title {
+    max-width: 15ch;
+    margin: 0 0 clamp(var(--s-6), 6vw, var(--s-8));
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 7.4vw, 7.25rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+    overflow-wrap: break-word;
+    text-transform: uppercase;
+  }
+
+  .aw-hero__dash {
+    color: var(--accent);
+  }
+
+  .aw-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--s-6), 5vw, var(--s-8));
+    align-items: center;
+  }
+
+  .aw-hero__copy > p {
+    max-width: 38ch;
+    margin: 0;
+  }
+
+  .aw-hero__chips {
+    margin-top: var(--s-5);
+  }
+
+  .aw-hero__actions {
+    margin-top: var(--s-6);
+  }
+
+  .aw-specimen {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .aw-specimen__bar,
+  .aw-specimen__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .aw-specimen__bar {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .aw-specimen__foot {
+    border-top: 1px solid var(--line);
+  }
+
+  .aw-specimen__plate {
+    position: relative;
+    display: grid;
+    min-height: clamp(13rem, 30vw, 22rem);
+    padding: clamp(var(--s-4), 3vw, var(--s-6));
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    place-items: center;
+  }
+
+  .aw-specimen__plate::before {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+    content: '';
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .aw-specimen__art {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(0.5rem, 0.2rem + 2vw, 1.55rem);
+    line-height: 1.08;
+    font-variant-ligatures: none;
+    white-space: pre;
+  }
+
+  /* — Overview — */
+  .aw-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(var(--s-6), 6vw, var(--s-9));
+  }
+
+  .aw-overview__lead > p {
+    max-width: 56ch;
+    margin: 0;
+  }
+
+  .aw-overview__lead .prose {
+    margin-top: var(--s-5);
+    color: var(--muted);
+  }
+
+  .aw-overview__spec {
+    padding-top: var(--s-2);
+  }
+
+  .aw-spec {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .aw-spec__row {
+    display: grid;
+    grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aw-spec dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+
+  .aw-spec dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .aw-source-note {
+    margin-top: var(--s-4);
+  }
+
+  .aw-source-note a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  /* — Lab — */
+  .aw-lab {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: 28rem;
+  }
+
+  .aw-lab__controls {
+    display: grid;
+    align-content: start;
+    gap: var(--s-5);
+    min-width: 0;
+    padding: clamp(var(--s-4), 3vw, var(--s-7));
+    border-inline-end: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+
+  .aw-lab__controls[hidden],
+  .aw-download[hidden] {
+    display: none;
+  }
+
+  .aw-field {
+    display: grid;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .aw-field__label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+
+  .aw-field :is(textarea, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--s-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-0);
+    background: var(--surface);
+    color: var(--fg);
+    font: 400 var(--fs-sm)/1.5 var(--font-mono);
+  }
+
+  .aw-field textarea {
+    min-height: 6.5rem;
+    resize: vertical;
+  }
+
+  .aw-field :is(textarea, select):focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .aw-field textarea[aria-invalid='true'] {
+    border-color: var(--accent-text);
+  }
+
+  .aw-help,
+  .aw-error,
+  .aw-small {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .aw-help {
+    color: var(--muted);
+  }
+
+  .aw-error {
+    min-height: 1.4em;
+    color: var(--accent-text);
+  }
+
+  .aw-banners {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .aw-banners legend {
+    margin-bottom: var(--s-2);
+    padding: 0;
+  }
+
+  .aw-banners__list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .aw-banner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition:
+      background-color var(--t-ui) var(--ease-out),
+      box-shadow var(--t-ui) var(--ease-out);
+  }
+
+  .aw-banner input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .aw-banner:has(input:checked) {
+    background: var(--surface-2);
+    box-shadow: inset 2px 0 0 var(--accent-text);
+  }
+
+  .aw-banner:has(input:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .aw-banner__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.02em;
+  }
+
+  .aw-banner__credit {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-align: end;
+  }
+
+  .aw-lab__result {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .aw-lab__bar,
+  .aw-lab__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .aw-lab__bar {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aw-lab__foot {
+    border-top: 1px solid var(--line);
+  }
+
+  .aw-download {
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    transition:
+      color var(--t-ui) var(--ease-out),
+      border-color var(--t-ui) var(--ease-out),
+      background-color var(--t-ui) var(--ease-out);
+  }
+
+  .aw-download:hover:not(:disabled) {
+    border-color: var(--accent-text);
+    background: var(--accent);
+    color: var(--c-platinum);
+  }
+
+  .aw-download:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .aw-download:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .aw-reset {
+    justify-self: start;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    transition: color var(--t-ui) var(--ease-out);
+  }
+
+  .aw-reset:hover {
+    color: var(--fg);
+  }
+
+  .aw-reset:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .aw-output {
+    flex: 1;
+    min-height: clamp(15rem, 30vw, 22rem);
+    max-height: 30rem;
+    margin: 0;
+    padding: clamp(var(--s-4), 3vw, var(--s-6));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: clamp(0.62rem, 0.4rem + 0.75vw, 0.95rem);
+    line-height: 1.3;
+    font-variant-ligatures: none;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  .aw-output:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -3px;
+  }
+
+  .aw-output[data-skin='terminal'] {
+    --code-bg: #000;
+    --code-fg: #33ff33;
+  }
+
+  .aw-output[data-skin='normal'] {
+    --code-bg: var(--c-paper);
+    --code-fg: var(--c-paper-ink);
+  }
+
+  .aw-output[data-skin='dark'] {
+    --code-bg: #0f0c29;
+    --code-fg: #dbeafe;
+  }
+
+  /* — Renderer notes — */
+  .aw-inside {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--s-6), 5vw, var(--s-8));
+  }
+
+  .aw-inside__copy p {
+    max-width: 58ch;
+    margin: 0 0 var(--s-4);
+    color: var(--muted);
+  }
+
+  .aw-inside__copy,
+  .aw-inside__plate,
+  .aw-code,
+  .aw-glyph {
+    min-width: 0;
+  }
+
+  .aw-inside__copy code {
+    color: var(--fg);
+  }
+
+  .aw-license {
+    margin-top: var(--s-5);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .aw-license summary {
+    color: var(--fg);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    text-underline-offset: 0.2em;
+  }
+
+  .aw-license p {
+    max-width: 58ch;
+    margin: var(--s-3) 0;
+  }
+
+  .aw-license pre {
+    max-height: 16rem;
+    margin: 0;
+    overflow: auto;
+    color: var(--muted);
+    font-size: var(--fs-mono);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .aw-inside__plate {
+    display: grid;
+    gap: var(--s-5);
+    min-width: 0;
+  }
+
+  .aw-code,
+  .aw-glyph {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .aw-code > span,
+  .aw-glyph > span {
+    display: block;
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aw-code pre {
+    max-width: 100%;
+    margin: 0;
+    padding: var(--s-4);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .aw-glyph {
+    padding-bottom: var(--s-3);
+  }
+
+  .aw-glyph__row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-inline: var(--s-4);
+  }
+
+  .aw-glyph__index {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+
+  .aw-glyph__row code {
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: clamp(0.62rem, 0.45rem + 0.5vw, 0.85rem);
+    line-height: 1.35;
+    white-space: pre;
+  }
+
+  /* — Team & scope — */
+  .aw-team {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(var(--s-6), 6vw, var(--s-9));
+  }
+
+  .aw-team__lead > p:first-child {
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  .aw-authors {
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+    list-style: none;
+  }
+
+  .aw-authors__row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aw-small {
+    max-width: 52ch;
+    margin-top: var(--s-4);
+    color: var(--muted);
+  }
+
+  .aw-team__scope h3 {
+    margin: 0 0 var(--s-2);
+  }
+
+  .aw-scope {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .aw-scope > div {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 2fr);
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aw-scope dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mono);
+    font-weight: 500;
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+
+  .aw-scope dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .aw-scope code {
+    font-size: 0.9em;
+  }
+
+  /* — Exit — */
+  .aw-exit__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-5) var(--s-8);
+    align-items: end;
+  }
+
+  .aw-exit__line {
+    max-width: 42ch;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem);
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .aw-exit__links {
+    justify-content: flex-start;
+  }
+
+  @media (min-width: 900px) {
+    .aw-exit__links {
+      justify-content: flex-end;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .aw-hero__grid,
+    .aw-overview,
+    .aw-lab,
+    .aw-inside,
+    .aw-team,
+    .aw-exit__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aw-lab__controls {
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--line-strong);
+    }
+  }
+
+  @media (max-width: 599px) {
+    .aw-specimen__plate {
+      min-height: 9rem;
+    }
+
+    .aw-banner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aw-banner__credit {
+      text-align: start;
+    }
+
+    .aw-authors__row {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    .aw-authors__row .t-label {
+      grid-column: 2;
+    }
+  }
+</style>
