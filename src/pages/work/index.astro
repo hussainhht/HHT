@@ -83,9 +83,9 @@ const coverOf = (p: Project) =>
       const saved = JSON.parse(raw) as { key?: string; y?: number };
       if (saved.key !== currentKey() || typeof saved.y !== 'number' || saved.y <= 0) return;
       sessionStorage.removeItem(STORAGE_KEY);
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: saved.y!, behavior: 'instant' });
-      });
+      const apply = () => window.scrollTo({ top: saved.y!, behavior: 'instant' });
+      requestAnimationFrame(apply);
+      void document.fonts?.ready.then(() => requestAnimationFrame(apply));
     } catch {
       // ignore storage parse errors
     }

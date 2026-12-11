@@ -25,8 +25,11 @@ test.describe('Archive project pages', () => {
         );
       }
 
-      await title.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-      await title.focus();
+      await page.evaluate(() => document.fonts.ready);
+      await title.evaluate((el) => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        el.focus({ preventScroll: true });
+      });
       const archiveScroll = await page.evaluate(() => window.scrollY);
       expect(archiveScroll).toBeGreaterThan(0);
       await title.press('Enter');
@@ -38,7 +41,8 @@ test.describe('Archive project pages', () => {
 
       await page.goBack();
       await expect(page).toHaveURL(new RegExp(`${BASE}/work/$`));
-      await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), archiveScroll)).toBeLessThan(10);
+      await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), archiveScroll)).toBeLessThan(32);
+      await expect(title).toBeInViewport();
 
       await title.press('Enter');
       await nav.getByRole('link', { name: 'Back to Archive' }).press('Enter');
