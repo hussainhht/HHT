@@ -59,6 +59,52 @@ const coverOf = (p: Project) =>
   </section>
 </BaseLayout>
 
+<script>
+  const STORAGE_KEY = 'hht:work-scroll';
+  const currentKey = () => `${location.pathname}${location.search}`;
+
+  const saveScroll = () => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ key: currentKey(), y: window.scrollY }));
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+  };
+
+  window.addEventListener('pagehide', saveScroll);
+
+  const restoreIfBack = () => {
+    if (location.hash) return;
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (nav?.type !== 'back_forward') return;
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as { key?: string; y?: number };
+      if (saved.key !== currentKey() || typeof saved.y !== 'number' || saved.y <= 0) return;
+      sessionStorage.removeItem(STORAGE_KEY);
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: saved.y!, behavior: 'instant' });
+      });
+    } catch {
+      // ignore storage parse errors
+    }
+  };
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  });
+
+  if (document.readyState === 'complete') restoreIfBack();
+  else window.addEventListener('load', restoreIfBack, { once: true });
+</script>
+
 <style>
   .catalog {
     padding-block: clamp(var(--s-6), 4vw, var(--s-8)) clamp(var(--s-8), 8vw, var(--s-10));

@@ -16,7 +16,7 @@ test.describe('Archive project pages', () => {
       await page.goto('work/');
       const archive = page.getByRole('region', { name: 'Archive', exact: true });
       const title = archive.getByRole('link', { name });
-      const row = archive.getByRole('listitem').filter({ has: title });
+      const row = archive.getByRole('listitem').filter({ has: page.getByRole('link', { name }) });
       await expect(title).toHaveAttribute('href', path);
       await expect(row.getByRole('link', { name: /GitHub repository/ })).toHaveAttribute('href', source);
       if (slug === 'ascii-art-web') {
@@ -25,6 +25,7 @@ test.describe('Archive project pages', () => {
         );
       }
 
+      await title.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await title.focus();
       const archiveScroll = await page.evaluate(() => window.scrollY);
       expect(archiveScroll).toBeGreaterThan(0);

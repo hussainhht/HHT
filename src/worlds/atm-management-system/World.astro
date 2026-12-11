@@ -1,4 +1,6 @@
 ---
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
 import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
 import type { Project } from '@/lib/projects';
 import {
@@ -31,24 +33,24 @@ const first = accounts[0]!;
 <ArchiveProjectLayout project={project}>
   <section class="container hero" aria-labelledby="atm-title">
     <div class="intro">
-      <p class="label intro-label">AT-01 / C · Console application</p>
+      <p class="label intro-label">AT-00 / C · Console application</p>
       <h1 id="atm-title">{project.data.name}</h1>
       <p class="lede">
         A terminal-based ATM in C: users register, sign in, hold several accounts, and every
         change is written back to plain text files. Below is a static browser simulation of
         that C logic — not a banking product, and no real accounts are involved.
       </p>
-      <p class="chips" aria-label="Evidence">
-        <span class="chip">PERSONAL · SOLO</span>
-        <span class="chip">VERIFIED · REPO @ 132f65c</span>
-        <span class="chip">SIMULATION</span>
-      </p>
+      <div class="cluster chips" aria-label="Evidence">
+        <EvidenceChip kind="personal" />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="simulation" />
+      </div>
     </div>
 
     <div class="terminal" data-atm-console>
       <div class="terminal-bar label">
         <span>ATM services — browser simulation</span>
-        <a href={`${source}/main.c#L3-L85`}>main.c<span class="visually-hidden"> (original service menu)</span></a>
+        <a href={`${source}/main.c#L3-L85`} target="_blank" rel="noopener noreferrer">main.c<span class="visually-hidden"> (original service menu, opens in a new tab)</span></a>
       </div>
 
       <div class="terminal-body">
@@ -132,8 +134,8 @@ const first = accounts[0]!;
     </div>
   </section>
 
-  <section class="container walkthrough" aria-labelledby="atm-flow">
-    <h2 id="atm-flow">From login to disk</h2>
+  <section class="section container walkthrough" aria-labelledby="atm-flow">
+    <SectionHeader sheet="AT-01" kicker="Program flow" title="From login to disk" id="atm-flow" mixed />
     <div class="walkthrough-steps">
       <article class="step">
         <h3>Register and sign in</h3>
@@ -146,8 +148,8 @@ const first = accounts[0]!;
           not a secure credential store.
         </p>
         <div class="step-links">
-          <a href={`${source}/register.c#L8-L74`}>register.c</a>
-          <a href={`${source}/auth.c#L87-L121`}>auth.c — checkLogin</a>
+          <a href={`${source}/register.c#L8-L74`} target="_blank" rel="noopener noreferrer">register.c</a>
+          <a href={`${source}/auth.c#L87-L121`} target="_blank" rel="noopener noreferrer">auth.c — checkLogin</a>
         </div>
       </article>
 
@@ -162,9 +164,9 @@ const first = accounts[0]!;
           balance × rate from <code>getRate()</code>.
         </p>
         <div class="step-links">
-          <a href={`${source}/main.c#L56-L85`}>main.c — menu</a>
-          <a href={`${source}/system.c#L1021-L1032`}>system.c — getRate</a>
-          <a href={`${source}/system.c#L1034-L1136`}>system.c — account details</a>
+          <a href={`${source}/main.c#L56-L85`} target="_blank" rel="noopener noreferrer">main.c — menu</a>
+          <a href={`${source}/system.c#L1021-L1032`} target="_blank" rel="noopener noreferrer">system.c — getRate</a>
+          <a href={`${source}/system.c#L1034-L1136`} target="_blank" rel="noopener noreferrer">system.c — account details</a>
         </div>
       </article>
 
@@ -179,17 +181,17 @@ const first = accounts[0]!;
           applies the rules below, then rewrites the whole file with the new balance.
         </p>
         <div class="step-links">
-          <a href={`${source}/header.h#L11-L23`}>header.h — struct Record</a>
-          <a href={`${source}/system.c#L134-L164`}>system.c — record format</a>
-          <a href={`${source}/system.c#L1145-L1347`}>system.c — transactions</a>
+          <a href={`${source}/header.h#L11-L23`} target="_blank" rel="noopener noreferrer">header.h — struct Record</a>
+          <a href={`${source}/system.c#L134-L164`} target="_blank" rel="noopener noreferrer">system.c — record format</a>
+          <a href={`${source}/system.c#L1145-L1347`} target="_blank" rel="noopener noreferrer">system.c — transactions</a>
         </div>
       </article>
     </div>
   </section>
 
-  <section class="container interest" aria-labelledby="atm-interest">
-    <div>
-      <h2 id="atm-interest">Interest, exactly as coded</h2>
+  <section class="section container interest" aria-labelledby="atm-interest">
+    <SectionHeader sheet="AT-02" kicker="Account rules" title="Interest, exactly as coded" id="atm-interest" mixed />
+    <div class="interest-copy">
       <p>
         <code>getRate()</code> returns a fixed rate per account type string; anything else
         returns 0. <code>checkAccountDetails()</code> prints balance × rate as the yearly
@@ -202,7 +204,7 @@ const first = accounts[0]!;
         simulation enforces the comparison, not the message.
       </p>
     </div>
-    <div class="table-wrap" tabindex="0" aria-label="Interest rate table">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Interest rate table">
       <table>
         <caption class="visually-hidden">Interest rates by account type, with yearly interest on each synthetic demo balance</caption>
         <thead>
@@ -228,14 +230,14 @@ const first = accounts[0]!;
       </table>
     </div>
     <p class="demo-note">
-      Rates verified in <a href={`${source}/system.c#L1021-L1032`}>system.c getRate()</a> at
+      Rates verified in <a href={`${source}/system.c#L1021-L1032`} target="_blank" rel="noopener noreferrer">system.c getRate()</a> at
       commit 132f65c: savings 7%, fixed01 4%, fixed02 5%, fixed03 8%. Term column is the
       deposit term implied by the account-opening menu, not a rate input.
     </p>
   </section>
 
-  <section class="container limits" aria-labelledby="atm-limits">
-    <h2 id="atm-limits">What this program is — and is not</h2>
+  <section class="section container limits" aria-labelledby="atm-limits">
+    <SectionHeader sheet="AT-03" kicker="Scope & boundaries" title="What this program is — and is not" id="atm-limits" mixed />
     <ul class="limits-list">
       <li><strong>Is:</strong> a solo C console application (February 2026) practising file I/O, structs, menus and validation.</li>
       <li><strong>Is not:</strong> a production banking platform. No database, no hashing, no network, no concurrency control — plain text files rewritten wholesale on each transaction.</li>
@@ -371,19 +373,7 @@ const first = accounts[0]!;
   }
 
   .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
     margin-top: var(--s-5);
-    list-style: none;
-  }
-
-  .chip {
-    padding: var(--s-1) var(--s-2);
-    border: 1px solid var(--line-strong);
-    color: var(--muted);
-    letter-spacing: var(--track-mono);
-    text-transform: uppercase;
   }
 
   h1 {
@@ -568,14 +558,20 @@ const first = accounts[0]!;
 
   .balance {
     display: grid;
-    gap: var(--s-3);
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: var(--s-3) var(--s-4);
     padding-block: var(--s-3) var(--s-2);
     border-top: 1px solid var(--line-strong);
   }
 
+  .balance > div {
+    min-inline-size: 0;
+  }
+
   .balance dd {
-    overflow-wrap: anywhere;
-    font: 500 var(--fs-xl) / 1.25 var(--font-mono);
+    font: 500 clamp(1.125rem, 0.95rem + 0.45vw, 1.4rem) / 1.25 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
   }
 
   .status {
@@ -637,6 +633,11 @@ const first = accounts[0]!;
     margin-bottom: var(--s-3);
   }
 
+  .interest-copy {
+    display: grid;
+    gap: var(--s-3);
+  }
+
   .table-wrap {
     overflow-x: auto;
     min-inline-size: 0;
@@ -690,12 +691,16 @@ const first = accounts[0]!;
   }
 
   @media (min-width: 48rem) {
-    .walkthrough {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    .walkthrough-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6);
     }
 
-    .balance {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .step + .step {
+      padding-top: 0;
+      border-top: 0;
+      padding-inline-start: var(--s-5);
+      border-inline-start: 1px solid var(--line-strong);
     }
   }
 
@@ -703,14 +708,6 @@ const first = accounts[0]!;
     .hero {
       grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
       gap: var(--s-7);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      scroll-behavior: auto !important;
-      transition: none !important;
-      animation: none !important;
     }
   }
 </style>
