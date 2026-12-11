@@ -19,10 +19,13 @@ contribution:
     - text: "44 of the 77 commits are under my git author name."
       status: verified
       source: "PROJECT_INVENTORY.json net-cat"
-  team: []
+  team:
+    - text: "Built at Reboot Coding Institute with @l3acler (19 commits; team mirror l3acler/Netcat) and @basayed (12 commits)."
+      status: verified
+      source: "PROJECT_INVENTORY.json net-cat"
   ai: []
 domain: systems-backend
-stack: ["Go", "TCP"]
+stack: ["Go", "TCP", "gocui"]
 languages: ["Go"]
 categories: ["Reboot01", "Systems"]
 repo:
@@ -33,7 +36,9 @@ recognition: []
 metrics: []
 world:
   prefix: NC
-  hasDemo: false
+  hasDemo: true
+  demoLabel: "TCP chat server & gocui admin TUI simulation"
+  demoKind: simulation
 sources:
   - .project-memory/PROJECT_INVENTORY.json
   - .project-memory/RESEARCH/github-inventory.md
