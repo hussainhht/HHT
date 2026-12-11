@@ -1,0 +1,4 @@
+# Trailing spaces and blank rows are bitmap data used in exported output.
+standard.txt whitespace=-blank-at-eol,-blank-at-eof
+shadow.txt whitespace=-blank-at-eol,-blank-at-eof
+thinkertoy.txt whitespace=-blank-at-eol,-blank-at-eof

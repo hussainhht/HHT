@@ -23,7 +23,7 @@ No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on b
 |---|---|
 | `/` | Home: hero orbit, selected work, about teaser, skills map, journey, achievements teaser, contact |
 | `/work/` | Full catalog (T1+T2+T3) with filters: technology, category, language, status, solo/team, live demo |
-| `/work/[slug]/` | Project world (T1 bespoke, T2 themed template). T3 = catalog row only (links to repo) |
+| `/work/[slug]/` | Project world. T1 and T2 use bespoke worlds or the themed template. T3 gets a route when its world exists. |
 | `/about/` | Story, engineering mindset, skill→project map, education, languages |
 | `/achievements/` | Recognition, competitions, hackathons, leadership, community/volunteering, speaking, certifications (only if evidenced) |
 | `/playground/` | Curated interactive lab reusing world demos (no duplicated code) |
@@ -57,7 +57,7 @@ scripts/             deterministic checks: link-check, asset-inventory, overflow
 ## Content model (Zod, `src/content.config.ts`)
 `projects`: slug, name, tier (1|2|3), order, tagline, summary, status (complete|in-development|prototype|archived), year/dates, role, team {solo|team, size}, contribution {personal[], team[], ai[]} each with evidence status, stack[], languages[], categories[], repo?, liveDemo? {url, kind, verifiedAt}, recognition?, metrics[] {label, value, status}, world {theme, hasDemo, demoLabel}, cover?, gallery[], sources[] (evidence refs — not rendered verbatim), draft.
 `profile`: see PROFILE_MASTER.json (generated from vault by the content agent).
-Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/work/[slug].astro` resolves bespoke world via an import map in `src/worlds/index.ts`, else the themed T2 template.
+Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/work/[slug].astro` resolves bespoke worlds via `src/worlds/index.ts`, with the themed T2 template as fallback for tiers 1 and 2. Archive worlds use `ArchiveProjectLayout.astro` for source links, project facts and the return link to the Archive.
 
 ## Performance budgets (per route, gzip)
 - Initial JS on `/` ≤ 60 KB (no React, no Three on home). Fonts ≤ 180 KB total, preload ≤ 2 files.

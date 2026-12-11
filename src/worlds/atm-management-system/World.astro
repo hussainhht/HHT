@@ -1,0 +1,713 @@
+---
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
+import type { Project } from '@/lib/projects';
+import {
+  accounts,
+  formatBalance,
+  interestRateLabel,
+  isFixedType,
+  yearlyInterestCents,
+} from './accounts';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const source = `${project.data.repo?.url}/blob/132f65c78c46fcbdb33982105985e34b615dc301/atm-system/src`;
+const services = [
+  'Create new account',
+  'Update account information',
+  'Check account details',
+  'View all accounts',
+  'Make transaction',
+  'Remove account',
+  'Transfer ownership',
+  'Exit ATM',
+];
+const first = accounts[0]!;
+---
+
+<ArchiveProjectLayout project={project}>
+  <section class="container hero" aria-labelledby="atm-title">
+    <div class="intro">
+      <p class="label intro-label">AT-00 / C · Console application</p>
+      <h1 id="atm-title">{project.data.name}</h1>
+      <p class="lede">
+        A terminal-based ATM in C: users register, sign in, hold several accounts, and every
+        change is written back to plain text files. Below is a static browser simulation of
+        that C logic — not a banking product, and no real accounts are involved.
+      </p>
+      <div class="cluster chips" aria-label="Evidence">
+        <EvidenceChip kind="personal" />
+        <EvidenceChip kind="verified" />
+        <EvidenceChip kind="simulation" />
+      </div>
+    </div>
+
+    <div class="terminal" data-atm-console>
+      <div class="terminal-bar label">
+        <span>ATM services — browser simulation</span>
+        <a href={`${source}/main.c#L3-L85`} target="_blank" rel="noopener noreferrer">main.c<span class="visually-hidden"> (original service menu, opens in a new tab)</span></a>
+      </div>
+
+      <div class="terminal-body">
+        <div class="services">
+          <p class="label">Original service menu</p>
+          <ol class="service-list" role="list">
+            {services.map((service, index) => (
+              <li class:list={{ 'service-selected': index === 4 }}>
+                <span aria-hidden="true">[{index + 1}]</span><span>{service}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="demo-note">
+            The simulation implements service 05 (Make transaction) and the interest estimate
+            from service 03 (Check account details). The other services are documented, not
+            re-implemented.
+          </p>
+        </div>
+
+        <section class="transaction" aria-labelledby="atm-demo-title">
+          <p class="label">Service 05 · Make transaction</p>
+          <h2 id="atm-demo-title">Try the rules</h2>
+          <p class="demo-note">
+            Synthetic accounts only. Balances live in this page's memory; reloading restores
+            the starting balances. Nothing is sent anywhere.
+          </p>
+
+          <form data-atm-form hidden>
+            <label for="atm-account">Account</label>
+            <select id="atm-account" name="account">
+              {accounts.map(({ number, label, type }) => (
+                <option value={number}>{number} / {label} ({type})</option>
+              ))}
+            </select>
+
+            <fieldset data-atm-actions>
+              <legend class="visually-hidden">Transaction</legend>
+              <label for="atm-amount">Amount ($)</label>
+              <input
+                id="atm-amount"
+                name="amount"
+                type="number"
+                inputmode="decimal"
+                min="0.01"
+                step="0.01"
+                required
+              />
+              <div class="actions">
+                <button class="deposit" type="submit" value="deposit">Deposit</button>
+                <button type="submit" value="withdraw">Withdraw</button>
+              </div>
+            </fieldset>
+
+            <button class="reset" type="button" data-atm-reset>Reset balances</button>
+          </form>
+
+          <dl class="balance">
+            <div>
+              <dt class="label">Current balance</dt>
+              <dd data-atm-balance>{formatBalance(first.cents)}</dd>
+            </div>
+            <div>
+              <dt class="label">Interest rate (getRate)</dt>
+              <dd data-atm-rate>{interestRateLabel(first.type)}</dd>
+            </div>
+            <div>
+              <dt class="label">Estimated yearly interest</dt>
+              <dd data-atm-interest>{formatBalance(yearlyInterestCents(first.cents, first.type))}</dd>
+            </div>
+          </dl>
+          <p class="demo-note" data-atm-fallback>
+            Static snapshot: account 101 (savings, {formatBalance(first.cents)}) earns an
+            estimated {formatBalance(yearlyInterestCents(first.cents, first.type))} per year at
+            the 7% rate in <code>getRate()</code>. Savings and current accounts accept deposits
+            and withdrawals. Fixed deposits (<code>fixed01</code>, <code>fixed02</code>,
+            <code>fixed03</code>) block both. Enable JavaScript to transact.
+          </p>
+          <p class="status" role="status" data-atm-status></p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container walkthrough" aria-labelledby="atm-flow">
+    <SectionHeader sheet="AT-01" kicker="Program flow" title="From login to disk" id="atm-flow" mixed />
+    <div class="walkthrough-steps">
+      <article class="step">
+        <h3>Register and sign in</h3>
+        <p>
+          Registration rejects duplicate usernames, assigns the next user ID (highest existing
+          ID + 1, starting at 0), requires a 4–20 character password with no spaces, and
+          appends <code>id username password</code> to <code>data/users.txt</code>. Sign-in
+          reads that same file and compares both fields; the password prompt hides terminal
+          echo. Passwords are stored in plain text — this is a coursework console program,
+          not a secure credential store.
+        </p>
+        <div class="step-links">
+          <a href={`${source}/register.c#L8-L74`} target="_blank" rel="noopener noreferrer">register.c</a>
+          <a href={`${source}/auth.c#L87-L121`} target="_blank" rel="noopener noreferrer">auth.c — checkLogin</a>
+        </div>
+      </article>
+
+      <article class="step">
+        <h3>Manage account records</h3>
+        <p>
+          One user can hold several accounts. Accounts are opened as <code>savings</code>,
+          <code>current</code>, <code>fixed01</code> (1 year), <code>fixed02</code> (2 years)
+          or <code>fixed03</code> (3 years), each with an opening deposit above $0. The menu
+          can list, inspect, update, remove, or transfer ownership of an account to another
+          registered user. The details screen shows the estimated yearly interest:
+          balance × rate from <code>getRate()</code>.
+        </p>
+        <div class="step-links">
+          <a href={`${source}/main.c#L56-L85`} target="_blank" rel="noopener noreferrer">main.c — menu</a>
+          <a href={`${source}/system.c#L1021-L1032`} target="_blank" rel="noopener noreferrer">system.c — getRate</a>
+          <a href={`${source}/system.c#L1034-L1136`} target="_blank" rel="noopener noreferrer">system.c — account details</a>
+        </div>
+      </article>
+
+      <article class="step">
+        <h3>Save changes to disk</h3>
+        <p>
+          Records live in <code>data/records.txt</code> as whitespace-delimited text, one
+          account per line:
+          <code>id userId username accountNumber depositDate country phone balance accountType</code>.
+          Because fields are space-separated, names and countries cannot contain spaces. A
+          transaction loads every record, matches the signed-in user and account number,
+          applies the rules below, then rewrites the whole file with the new balance.
+        </p>
+        <div class="step-links">
+          <a href={`${source}/header.h#L11-L23`} target="_blank" rel="noopener noreferrer">header.h — struct Record</a>
+          <a href={`${source}/system.c#L134-L164`} target="_blank" rel="noopener noreferrer">system.c — record format</a>
+          <a href={`${source}/system.c#L1145-L1347`} target="_blank" rel="noopener noreferrer">system.c — transactions</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section container interest" aria-labelledby="atm-interest">
+    <SectionHeader sheet="AT-02" kicker="Account rules" title="Interest, exactly as coded" id="atm-interest" mixed />
+    <div class="interest-copy">
+      <p>
+        <code>getRate()</code> returns a fixed rate per account type string; anything else
+        returns 0. <code>checkAccountDetails()</code> prints balance × rate as the yearly
+        interest estimate. It is a display estimate — the program never credits interest to
+        a balance. <code>current</code> accounts display “N/A (Current Account)” and $0.00.
+      </p>
+      <p>
+        One faithful quirk: the deposit-limit check compares against
+        $1,000,000,000,000,000, while its printed message claims a $100,000.00 maximum. The
+        simulation enforces the comparison, not the message.
+      </p>
+    </div>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Interest rate table">
+      <table>
+        <caption class="visually-hidden">Interest rates by account type, with yearly interest on each synthetic demo balance</caption>
+        <thead>
+          <tr>
+            <th scope="col">Account type</th>
+            <th scope="col">Term</th>
+            <th scope="col">Rate</th>
+            <th scope="col">Yearly interest on demo balance</th>
+            <th scope="col">Transactions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {accounts.map((account) => (
+            <tr>
+              <td><code>{account.type}</code></td>
+              <td>{account.type === 'fixed01' ? '1 year' : account.type === 'fixed02' ? '2 years' : account.type === 'fixed03' ? '3 years' : '—'}</td>
+              <td>{interestRateLabel(account.type)}</td>
+              <td>{formatBalance(yearlyInterestCents(account.cents, account.type))} on {formatBalance(account.cents)}</td>
+              <td>{isFixedType(account.type) ? 'Blocked' : 'Allowed'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="demo-note">
+      Rates verified in <a href={`${source}/system.c#L1021-L1032`} target="_blank" rel="noopener noreferrer">system.c getRate()</a> at
+      commit 132f65c: savings 7%, fixed01 4%, fixed02 5%, fixed03 8%. Term column is the
+      deposit term implied by the account-opening menu, not a rate input.
+    </p>
+  </section>
+
+  <section class="section container limits" aria-labelledby="atm-limits">
+    <SectionHeader sheet="AT-03" kicker="Scope & boundaries" title="What this program is — and is not" id="atm-limits" mixed />
+    <ul class="limits-list">
+      <li><strong>Is:</strong> a solo C console application (February 2026) practising file I/O, structs, menus and validation.</li>
+      <li><strong>Is not:</strong> a production banking platform. No database, no hashing, no network, no concurrency control — plain text files rewritten wholesale on each transaction.</li>
+      <li><strong>Fixed deposits are locked:</strong> <code>isFixedType()</code> blocks both deposits and withdrawals for fixed01/02/03 before any amount is read; the simulation disables the controls to match.</li>
+      <li><strong>Not reproduced here:</strong> account creation, updating, removal and ownership transfer in the browser. The simulation covers inspection, interest and transactions only, and says so.</li>
+    </ul>
+  </section>
+</ArchiveProjectLayout>
+
+<script>
+  import {
+    accounts,
+    applyTransaction,
+    formatBalance,
+    interestRateLabel,
+    yearlyInterestCents,
+    type DemoAccount,
+  } from './accounts';
+
+  const terminal = document.querySelector('[data-atm-console]');
+  const form = terminal?.querySelector<HTMLFormElement>('form');
+  const selection = form?.querySelector<HTMLSelectElement>('select');
+  const amount = form?.querySelector<HTMLInputElement>('input');
+  const actions = form?.querySelector<HTMLElement>('[data-atm-actions]');
+  const balanceEl = terminal?.querySelector('[data-atm-balance]');
+  const rateEl = terminal?.querySelector('[data-atm-rate]');
+  const interestEl = terminal?.querySelector('[data-atm-interest]');
+  const status = terminal?.querySelector('[data-atm-status]');
+  const reset = form?.querySelector<HTMLButtonElement>('[data-atm-reset]');
+
+  if (form && selection && amount && actions && balanceEl && rateEl && interestEl && status && reset) {
+    const balances = new Map<string, number>();
+    const currentAccount = (): DemoAccount | undefined => accounts[selection.selectedIndex];
+
+    const currentBalance = (account: DemoAccount): number =>
+      balances.get(account.number) ?? account.cents;
+
+    const render = (account: DemoAccount) => {
+      const balance = currentBalance(account);
+      balanceEl.textContent = formatBalance(balance);
+      rateEl.textContent = interestRateLabel(account.type);
+      interestEl.textContent = formatBalance(yearlyInterestCents(balance, account.type));
+    };
+
+    selection.addEventListener('change', () => {
+      const account = currentAccount();
+      if (!account) return;
+      const fixed = account.type.startsWith('fixed');
+      actions.toggleAttribute('disabled', fixed);
+      if (fixed) amount.setAttribute('disabled', '');
+      else amount.removeAttribute('disabled');
+      amount.value = '';
+      render(account);
+      status.textContent = fixed
+        ? 'Transactions are not permitted for fixed deposit accounts.'
+        : '';
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const account = currentAccount();
+      const submitter = event.submitter instanceof HTMLButtonElement ? event.submitter : undefined;
+      const action = submitter?.value;
+      if (!account || (action !== 'deposit' && action !== 'withdraw')) return;
+      if (!amount.validity.valid || amount.valueAsNumber !== amount.valueAsNumber) return;
+
+      const cents = Math.round(amount.valueAsNumber * 100);
+      const result = applyTransaction(account, currentBalance(account), action, cents);
+      if (!result.ok) {
+        status.textContent =
+          result.reason === 'fixed-blocked'
+            ? 'Transactions are not permitted for fixed deposit accounts.'
+            : result.reason === 'non-positive'
+              ? 'Amount must be greater than $0.00.'
+              : result.reason === 'over-limit'
+                ? 'Deposit limit exceeded.'
+                : `Insufficient balance. ${formatBalance(result.balanceCents)} available.`;
+        return;
+      }
+
+      balances.set(account.number, result.balanceCents);
+      render(account);
+      status.textContent = `${action === 'deposit' ? 'Deposited' : 'Withdrew'} ${formatBalance(cents)}. New balance ${formatBalance(result.balanceCents)}.`;
+      amount.value = '';
+      amount.focus();
+    });
+
+    reset.addEventListener('click', () => {
+      balances.clear();
+      selection.selectedIndex = 0;
+      actions.removeAttribute('disabled');
+      amount.removeAttribute('disabled');
+      amount.value = '';
+      const account = currentAccount();
+      if (account) render(account);
+      status.textContent = 'Starting balances restored.';
+    });
+
+    terminal?.querySelector('[data-atm-fallback]')?.setAttribute('hidden', '');
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .hero,
+  .walkthrough,
+  .interest,
+  .limits {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+    padding-block: clamp(var(--s-7), 7vw, var(--s-9));
+  }
+
+  .intro {
+    align-self: center;
+  }
+
+  .label,
+  .step-links,
+  .chips {
+    font: 500 var(--fs-mono) / 1.5 var(--font-mono);
+  }
+
+  .label {
+    color: var(--muted);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+  }
+
+  .intro-label {
+    color: var(--accent-text);
+  }
+
+  .chips {
+    margin-top: var(--s-5);
+  }
+
+  h1 {
+    max-inline-size: 11ch;
+    margin-block: var(--s-4) var(--s-5);
+    font-size: clamp(2.4rem, 5.05vw, 4.75rem);
+    font-stretch: var(--stretch-wide);
+    font-weight: 780;
+    letter-spacing: var(--track-display);
+    line-height: 0.99;
+    text-wrap: wrap;
+  }
+
+  .lede {
+    max-inline-size: 42ch;
+    color: var(--muted);
+    font-size: var(--fs-lg);
+  }
+
+  .terminal {
+    container: atm-terminal / inline-size;
+    min-inline-size: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .terminal-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .terminal-bar > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--fg);
+  }
+
+  .terminal-bar > span::before {
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--accent-text);
+    content: '';
+  }
+
+  .terminal-bar a {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .services,
+  .transaction {
+    padding: clamp(var(--s-4), 4cqi, var(--s-6));
+  }
+
+  .services {
+    border-block-end: 1px solid var(--line-strong);
+  }
+
+  .service-list {
+    display: grid;
+    gap: var(--s-1);
+    margin-top: var(--s-3);
+    font: var(--fs-mono) / 1.5 var(--font-mono);
+  }
+
+  .service-list li {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--s-2);
+    padding: var(--s-2);
+    border-inline-start: 2px solid transparent;
+    color: var(--muted);
+  }
+
+  .service-list .service-selected {
+    border-inline-start-color: var(--accent-text);
+    background: var(--surface-2);
+    color: var(--fg);
+  }
+
+  .transaction h2,
+  .interest h2,
+  .limits h2,
+  .walkthrough h2 {
+    font-stretch: var(--stretch-wide);
+  }
+
+  .transaction h2 {
+    margin-block: var(--s-1) var(--s-2);
+    font-size: var(--fs-xl);
+  }
+
+  .demo-note {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  form {
+    display: grid;
+    gap: var(--s-2);
+    margin-block: var(--s-4);
+  }
+
+  form label {
+    display: block;
+    font: 500 var(--fs-mono) / 1.5 var(--font-mono);
+  }
+
+  select,
+  input,
+  .actions button {
+    min-block-size: 44px;
+    border: 1px solid var(--muted);
+    border-radius: var(--r-0);
+  }
+
+  select,
+  input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline: var(--s-3);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+
+  fieldset {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--s-2);
+    padding: 0;
+    border: 0;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .actions button {
+    padding-inline: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .actions button:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+
+  .actions .deposit {
+    border-color: var(--accent-text);
+    background: var(--accent);
+    color: var(--c-platinum);
+  }
+
+  fieldset[disabled] :is(input, button) {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .reset {
+    justify-self: start;
+    min-block-size: 40px;
+    font: var(--fs-mono) / 1.5 var(--font-mono);
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+
+  .reset:hover {
+    color: var(--accent-text);
+  }
+
+  .balance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: var(--s-3) var(--s-4);
+    padding-block: var(--s-3) var(--s-2);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .balance > div {
+    min-inline-size: 0;
+  }
+
+  .balance dd {
+    font: 500 clamp(1.125rem, 0.95rem + 0.45vw, 1.4rem) / 1.25 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+
+  .status {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .status:not(:empty) {
+    margin-top: var(--s-2);
+  }
+
+  .walkthrough,
+  .limits {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .walkthrough h2 {
+    max-inline-size: 14ch;
+    font-size: var(--fs-2xl);
+  }
+
+  .walkthrough-steps {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .step + .step {
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .step h3 {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-lg);
+  }
+
+  .step p,
+  .interest p {
+    max-inline-size: var(--measure);
+    color: var(--muted);
+  }
+
+  .step code,
+  .interest code,
+  .limits code {
+    overflow-wrap: anywhere;
+  }
+
+  .step-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-top: var(--s-3);
+  }
+
+  .interest h2,
+  .limits h2 {
+    font-size: var(--fs-2xl);
+    margin-bottom: var(--s-3);
+  }
+
+  .interest-copy {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    min-inline-size: 0;
+    border: 1px solid var(--line-strong);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  th,
+  td {
+    padding: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font: 500 var(--fs-mono) / 1.5 var(--font-mono);
+    letter-spacing: var(--track-mono);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .limits-list {
+    display: grid;
+    gap: var(--s-3);
+    max-inline-size: var(--measure);
+    color: var(--muted);
+    list-style: square;
+    padding-inline-start: var(--s-5);
+  }
+
+  .limits-list strong {
+    color: var(--fg);
+  }
+
+  @container atm-terminal (min-width: 33rem) {
+    .terminal-body {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    }
+
+    .services {
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--line-strong);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .walkthrough-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+
+    .step + .step {
+      padding-top: 0;
+      border-top: 0;
+      padding-inline-start: var(--s-5);
+      border-inline-start: 1px solid var(--line-strong);
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .hero {
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      gap: var(--s-7);
+    }
+  }
+</style>

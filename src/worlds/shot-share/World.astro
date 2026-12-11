@@ -1,0 +1,773 @@
+---
+/**
+ * SS · Shot Share — a Tier 3 archive world for a PHP / PDO / MySQL course project.
+ * Media-led: the app's own screenshots carry the page; the architecture diagram and commit
+ * ledger document the router, uploads, session gate and exact team authorship.
+ * Facts come from src/content/projects/shot-share.mdx and shot_share @e88ccd2.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import createPost from '@/assets/projects/shot-share/create-post.webp';
+import darkSearch from '@/assets/projects/shot-share/dark-search.webp';
+import homeFeed from '@/assets/projects/shot-share/home-feed.webp';
+import mobilePost from '@/assets/projects/shot-share/mobile-post.webp';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
+import { DOMAIN_LABEL, type Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const P = d.world.prefix;
+const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const specs = [
+  { label: 'Tested on', value: 'PHP 8.2.4 · MariaDB 10.4.28' },
+  { label: 'Front end', value: 'HTML · CSS · vanilla JavaScript' },
+  { label: 'Data', value: '5 tables · PDO prepared statements' },
+  { label: 'Source', value: '41 commits · 3 authors' },
+];
+
+const team = [
+  {
+    name: 'Hussain Ali H. Ali',
+    commits: 19,
+    note: 'Set up the project and planning documents. Built the schema including notifications, the index.php router and sidebar, the home feed, the search page and its filter, the shared stylesheet with light and dark themes, the Cats gallery and API proxy, the inbox, the 404 page and the reworked post pages.',
+  },
+  {
+    name: 'Abdulaziz Hassan',
+    commits: 8,
+    note: 'Wrote the first post creation, detail and deletion pages. Added the image preview and delete confirmation scripts, post titles, the comment system and likes.',
+  },
+  {
+    name: 'Yusef',
+    commits: 14,
+    note: 'Built registration with validation and password hashing, login, logout and session handling, the original database connection, and profile editing for name, username and password.',
+  },
+];
+
+const limits = [
+  {
+    label: 'Search',
+    text: 'Filters the rendered cards in the browser; it never queries MySQL.',
+  },
+  {
+    label: 'Inbox',
+    text: 'Every notification keeps its unread dot because no code updates is_read. Un-liking a post inserts another like notification.',
+  },
+  {
+    label: 'Forms',
+    text: 'Like, comment, delete and profile forms carry no CSRF token. The course project has not had a formal security review.',
+  },
+  {
+    label: 'Cats',
+    text: 'The proxy depends on an external API key stored in the repository. Move it to server configuration and rotate it before any public deployment.',
+  },
+];
+
+const architecture = {
+  nodes: [
+    {
+      id: 'browser',
+      label: 'Browser',
+      layer: 'browser',
+      detail: 'Server-rendered pages and hand-written CSS; fetch() is used only on the Cats page.',
+    },
+    {
+      id: 'router',
+      label: 'index.php router',
+      layer: 'php',
+      detail: 'Starts the session, redirects anonymous visitors to auth/login.php, and maps ?page= through a fixed allow-list.',
+    },
+    {
+      id: 'views',
+      label: 'Routed views',
+      layer: 'php',
+      detail: 'Home, search, inbox, Cats, post and profile views render inside the shared sidebar layout.',
+    },
+    {
+      id: 'actions',
+      label: 'POST endpoints',
+      layer: 'php',
+      detail: 'Like, comment and delete handlers validate input, write through PDO and redirect back.',
+    },
+    {
+      id: 'proxy',
+      label: 'Cats proxy',
+      layer: 'php',
+      detail: 'api/cats.php requires a session, accepts GET only and validates the limit between 1 and 20.',
+    },
+    {
+      id: 'db',
+      label: 'PDO · MySQL',
+      layer: 'data',
+      detail: 'Five InnoDB tables in utf8mb4; prepared statements with exceptions on and emulated prepares off.',
+    },
+    {
+      id: 'uploads',
+      label: 'uploads/posts',
+      layer: 'data',
+      detail: 'JPEG or PNG files up to 2 MB under random names; the owner’s file is removed with the post.',
+    },
+    {
+      id: 'catapi',
+      label: 'The Cat API',
+      layer: 'external',
+      detail: 'Upstream image service. Only the PHP proxy calls it; the browser talks to the same-origin endpoint.',
+    },
+  ],
+  edges: [
+    { from: 'browser', to: 'router', label: 'index.php?page=' },
+    { from: 'browser', to: 'actions', label: 'form POST' },
+    { from: 'browser', to: 'proxy', label: 'fetch()' },
+    { from: 'router', to: 'views', label: 'require' },
+    { from: 'views', to: 'db', label: 'SELECT' },
+    { from: 'actions', to: 'db', label: 'INSERT / DELETE' },
+    { from: 'views', to: 'uploads', label: 'write file' },
+    { from: 'actions', to: 'uploads', label: 'delete file' },
+    { from: 'proxy', to: 'catapi', label: 'cURL' },
+  ],
+};
+---
+
+<ArchiveProjectLayout project={project}>
+  <article class="ss container">
+    <header class="ss-hero" aria-labelledby="world-title">
+      <div class="ss-meta t-label">
+        <span class="t-accent">{s(0)}</span>
+        <span>ITCS 333 · University of Bahrain</span>
+        <span>{DOMAIN_LABEL[d.domain]}</span>
+      </div>
+
+      <h1 class="ss-title" id="world-title" data-reveal="lines">
+        Shot<span aria-hidden="true">_</span>Share
+      </h1>
+
+      <div class="grid ss-intro">
+        <div class="span-7">
+          <p class="t-lg ss-lede">
+            A community photo feed built in plain PHP, PDO and MySQL. Members publish images, search
+            as they type, like, comment and get notified.
+          </p>
+          <div class="cluster ss-chips">
+            <EvidenceChip kind="team" size={d.team.size} />
+            <EvidenceChip kind={d.team.status} />
+          </div>
+        </div>
+
+        <dl class="ss-spec span-4 start-9">
+          {
+            specs.map((spec) => (
+              <div>
+                <dt class="t-label">{spec.label}</dt>
+                <dd>{spec.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <ScreenshotFrame
+        src={darkSearch}
+        alt="The search page in the dark theme with the sidebar, the query “light” and three illustrated results: desert dunes, a city skyline and a ridge at sunset."
+        caption="Search in the dark theme · three results for “light”."
+        source="shot_share @e88ccd2"
+        index="SS-A"
+        sizes="(min-width: 1552px) 1440px, 94vw"
+        priority
+      />
+    </header>
+
+    <section class="section" aria-labelledby="ss-feed">
+      <SectionHeader sheet={s(1)} kicker="Feed, uploads and search" id="ss-feed">
+        <Fragment slot="title">Post once, find it while you <em class="serif">type</em></Fragment>
+      </SectionHeader>
+
+      <div class="grid ss-feed">
+        <div class="span-5 ss-copy prose">
+          <Content />
+          <dl class="ss-notes">
+            <div>
+              <dt class="t-label">Uploads</dt>
+              <dd>
+                <code>post/create.php</code> checks the real MIME type with <code>finfo</code>, accepts JPEG or
+                PNG up to 2 MB, ignores the client filename and stores a random name in
+                <code>uploads/posts/</code>. If the insert fails, the saved file is removed.
+              </dd>
+            </div>
+            <div>
+              <dt class="t-label">Search</dt>
+              <dd>
+                The page renders every post once. <code>search.js</code> filters by title, post text,
+                username and full name as you type, and announces the result count through an
+                <code>aria-live</code> region.
+              </dd>
+            </div>
+            <div>
+              <dt class="t-label">Feed</dt>
+              <dd>
+                Newest first. Owners can delete their own posts after a confirmation prompt; deleting
+                removes the image and cascades to likes, comments and notifications.
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="span-7">
+          <ScreenshotFrame
+            src={homeFeed}
+            alt="The light home feed with the sidebar and a newest post titled Night harbour, showing a sailboat under the moon."
+            caption="The home feed in the light theme · newest post first."
+            source="shot_share @e88ccd2"
+            index="SS-B"
+            sizes="(min-width: 1024px) 58vw, 92vw"
+          />
+        </div>
+      </div>
+
+      <div class="grid ss-community">
+        <figure class="span-4 ss-phone">
+          <Image
+            src={mobilePost}
+            widths={[288, 432, 585]}
+            sizes="(min-width: 768px) 26vw, 88vw"
+            alt="The post detail at phone width in the dark theme: the Golden hour over the ridge image, two likes, three comments and the bottom navigation bar."
+            loading="lazy"
+          />
+          <figcaption class="t-label">
+            <span>Post detail at phone width</span>
+            <span>Repository screenshot</span>
+          </figcaption>
+        </figure>
+
+        <div class="span-6 start-7 ss-community__copy">
+          <h3 class="t-xl t-mixed">Likes, comments, notifications</h3>
+          <p>
+            Every post has a like toggle and a comment thread. A like or comment inserts a notification
+            for the post owner, but only when the actor is someone else.
+          </p>
+          <p>
+            Below 768 px the sidebar becomes a fixed bottom navigation bar. The post view keeps its
+            image, like count and comment thread, as the phone-width capture shows.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ss-arch">
+      <SectionHeader sheet={s(2)} kicker="Architecture" id="ss-arch">
+        <Fragment slot="title">One router, an allow-list and <em class="serif">prepared</em> statements</Fragment>
+      </SectionHeader>
+
+      <div class="grid ss-arch">
+        <div class="span-7 prose">
+          <p class="t-lg">
+            Every page except the auth screens is requested through
+            <code>index.php?page=&lt;name&gt;</code>. The router starts the session, sends anonymous
+            visitors to <code>auth/login.php</code>, then looks the page name up in a fixed array. Request
+            input never builds an include path; anything else returns HTTP 404.
+          </p>
+          <p>
+            Data-changing actions are separate POST endpoints for likes, comments and deletes. All
+            database access goes through PDO with exceptions on and emulated prepares off. The schema is
+            five InnoDB tables in <code>utf8mb4</code>, and every foreign key cascades on delete.
+          </p>
+        </div>
+
+        <aside class="span-4 start-9 ss-build" aria-label="Construction notes">
+          <p class="t-label">Construction notes</p>
+          <ul role="list">
+            <li><span class="t-mono">No framework</span><span>No build step and no package manager.</span></li>
+            <li><span class="t-mono">Prepared statements</span><span>No <code>query()</code> or <code>exec()</code> calls; PDO exceptions on.</span></li>
+            <li><span class="t-mono">5 InnoDB tables</span><span>Users, posts, comments, likes, notifications.</span></li>
+            <li><span class="t-mono">Session gate</span><span>Every routed page checks <code>$_SESSION['user_id']</code>.</span></li>
+            <li><span class="t-mono">Theme tokens</span><span>Light and dark sets; OS preference first, then localStorage.</span></li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="grid ss-form">
+        <div class="span-6">
+          <ScreenshotFrame
+            src={createPost}
+            alt="The Create Post form in the light theme, with a title, post text, a chosen mountain-lake.jpg file and a live preview of the mountain lake."
+            caption="Create Post with the browser-side image preview."
+            source="shot_share @e88ccd2"
+            index="SS-C"
+            sizes="(min-width: 1024px) 50vw, 92vw"
+          />
+        </div>
+        <div class="span-5 start-8 prose ss-form__copy">
+          <h3 class="t-xl t-mixed">The upload path</h3>
+          <p>
+            The form posts multipart data to the same PHP file. On the server, <code>finfo</code>
+            decides the type from the bytes, the file is capped at 2 MB and renamed with 16 random
+            bytes. The preview before Create is browser-side only: <code>FileReader</code> shows the
+            chosen image, while validation happens after submission.
+          </p>
+        </div>
+      </div>
+
+      <ul class="ss-points" role="list">
+        <li>
+          <span class="ss-points__file t-mono">index.php</span>
+          <p>Session gate, fixed route map, sidebar shell and a 404 view for anything else.</p>
+        </li>
+        <li>
+          <span class="ss-points__file t-mono">post/create.php</span>
+          <p>MIME check with finfo, 2 MB cap, random filename and file cleanup when the insert fails.</p>
+        </li>
+        <li>
+          <span class="ss-points__file t-mono">post/like.php</span>
+          <p>POST-only toggle. It inserts a notification only when the actor is not the post owner.</p>
+        </li>
+        <li>
+          <span class="ss-points__file t-mono">api/cats.php</span>
+          <p>Session-protected GET proxy; validates the limit, applies timeouts, trims the payload and returns a generic 502 on failure.</p>
+        </li>
+        <li>
+          <span class="ss-points__file t-mono">assets/js/main.js</span>
+          <p>Saves the theme and collapsed sidebar in localStorage, following the OS theme until a choice is saved.</p>
+        </li>
+      </ul>
+
+      <ArchitectureDiagram
+        graph={architecture}
+        id="ss-architecture"
+        title="Shot Share request paths"
+        caption="Drawn from index.php, the routed views, the POST endpoints and api/cats.php. The database, uploads and Cats proxy are separate paths."
+      />
+    </section>
+
+    <section class="section" aria-labelledby="ss-team">
+      <SectionHeader sheet={s(3)} kicker="Team" id="ss-team">
+        <Fragment slot="title">Three authors, one <em class="serif">history</em></Fragment>
+      </SectionHeader>
+
+      <div class="grid ss-team">
+        <p class="span-5 ss-team__lede">
+          The repository has 41 commits under three author identities. I wrote 19; Abdulaziz Hassan
+          wrote 8; Yusef wrote 14.
+        </p>
+        <p class="span-4 start-9 ss-team__note t-label">
+          Counts from <code>git log</code> at e88ccd2. Areas come from the README, which derives them from
+          commit authorship, files changed and <code>git blame</code>. The original team plan assigns
+          anonymous roles, so it is not used for attribution here.
+        </p>
+      </div>
+
+      <ol class="ss-people" role="list">
+        {
+          team.map((person) => (
+            <li>
+              <span class="ss-people__count">{person.commits}<small>/41</small></span>
+              <div class="ss-people__body">
+                <h3>{person.name}</h3>
+                <p>{person.note}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="ss-limits">
+      <SectionHeader sheet={s(4)} kicker="Known limits" title="What it does not do" id="ss-limits" mixed />
+
+      <ul class="ss-limits" role="list">
+        {
+          limits.map((item) => (
+            <li>
+              <span class="t-mono">{item.label}</span>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="t-label ss-foot">
+        No database credentials, private account data or API keys appear on this page. Source:
+        shot_share @e88ccd2.
+      </p>
+
+      {
+        d.repo && (
+          <p class="ss-repo">
+            <a href={d.repo.url} target="_blank" rel="noopener noreferrer">
+              github.com/hussainhht/shot_share <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+        )
+      }
+    </section>
+  </article>
+</ArchiveProjectLayout>
+
+<style>
+  .ss-hero {
+    display: grid;
+    gap: var(--s-5);
+    padding-block: clamp(var(--s-7), 7vw, var(--s-9)) clamp(var(--s-6), 5vw, var(--s-8));
+  }
+
+  .ss-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .ss-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 10.2vw, 8.75rem);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .ss-title span {
+    color: var(--accent-text);
+  }
+
+  .ss-intro {
+    align-items: end;
+  }
+
+  .ss-lede {
+    max-width: 44ch;
+  }
+
+  .ss-chips {
+    margin-top: var(--s-4);
+  }
+
+  .ss-spec {
+    display: grid;
+    gap: var(--s-1);
+    margin: 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-spec div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ss-spec dt,
+  .ss-spec dd {
+    margin: 0;
+  }
+
+  .ss-spec dd {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .ss-feed {
+    align-items: start;
+  }
+
+  .ss-copy {
+    max-width: var(--measure);
+  }
+
+  .ss-notes {
+    display: grid;
+    gap: var(--s-4);
+    margin: var(--s-5) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-notes div {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  .ss-notes dt {
+    color: var(--accent-text);
+  }
+
+  .ss-notes dd {
+    margin: 0;
+    color: var(--fg);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .ss-community {
+    margin-top: clamp(var(--s-7), 7vw, var(--s-9));
+    align-items: center;
+  }
+
+  .ss-phone {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
+    margin: 0;
+  }
+
+  .ss-phone :global(img) {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .ss-phone figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-3);
+    width: 100%;
+    max-width: 22rem;
+    color: var(--muted);
+  }
+
+  .ss-phone figcaption span:first-child {
+    color: var(--fg);
+  }
+
+  .ss-community__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .ss-community__copy h3 {
+    margin: 0;
+  }
+
+  .ss-community__copy p {
+    max-width: 56ch;
+    margin: 0;
+  }
+
+  .ss-arch {
+    align-items: start;
+  }
+
+  .ss-build {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-build p {
+    margin: 0 0 var(--s-4);
+  }
+
+  .ss-build ul {
+    display: grid;
+    gap: var(--s-3);
+    margin: 0;
+  }
+
+  .ss-build li {
+    display: grid;
+    gap: 2px;
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .ss-build li .t-mono {
+    color: var(--fg);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .ss-build li span:last-child {
+    color: var(--muted);
+  }
+
+  .ss-form {
+    margin-top: clamp(var(--s-7), 7vw, var(--s-9));
+    align-items: center;
+  }
+
+  .ss-form__copy {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+
+  .ss-form__copy h3 {
+    margin: 0;
+  }
+
+  .ss-points {
+    display: grid;
+    margin: clamp(var(--s-7), 7vw, var(--s-9)) 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-points li {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: var(--s-3) var(--s-6);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ss-points__file {
+    color: var(--accent-text);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .ss-points p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .ss-team {
+    align-items: end;
+  }
+
+  .ss-team__lede {
+    max-width: 40ch;
+    margin: 0;
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+  }
+
+  .ss-team__note {
+    max-width: 46ch;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .ss-people {
+    display: grid;
+    margin: clamp(var(--s-6), 5vw, var(--s-8)) 0 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-people li {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 0.7fr) minmax(0, 3fr);
+    gap: var(--s-4) var(--s-7);
+    align-items: start;
+    padding-block: clamp(var(--s-5), 4vw, var(--s-7));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ss-people__count {
+    color: var(--accent-text);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5vw, 4.5rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.9;
+  }
+
+  .ss-people__count small {
+    color: var(--muted);
+    font-size: 0.3em;
+    font-stretch: 100%;
+    letter-spacing: 0.04em;
+  }
+
+  .ss-people__body h3 {
+    margin: 0 0 var(--s-2);
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-stretch: var(--stretch-wide);
+    font-weight: 700;
+    letter-spacing: var(--track-tight);
+    line-height: 1.1;
+  }
+
+  .ss-people__body p {
+    max-width: 66ch;
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .ss-limits {
+    display: grid;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .ss-limits li {
+    display: grid;
+    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
+    gap: var(--s-3) var(--s-6);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ss-limits li > span {
+    color: var(--accent-text);
+  }
+
+  .ss-limits p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .ss-foot {
+    max-width: 68ch;
+    margin-top: var(--s-6);
+  }
+
+  .ss-repo {
+    margin-top: var(--s-4);
+  }
+
+  .ss-repo a {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.02em;
+    text-decoration-color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 639px) {
+    .ss-points li,
+    .ss-limits li,
+    .ss-people li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ss-people li {
+      gap: var(--s-2);
+    }
+
+    .ss-people__count {
+      font-size: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ss * {
+      transition: none;
+    }
+  }
+</style>

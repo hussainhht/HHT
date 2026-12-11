@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Evidence } from '@/content.config';
+import { hasWorld } from '@/worlds';
 import { encodeFacet, normalizeText, type Facets } from './filters';
 
 export type Project = CollectionEntry<'projects'>;
@@ -12,9 +13,13 @@ export async function getProjects(): Promise<Project[]> {
   return all.sort((a, b) => a.data.tier - b.data.tier || a.data.order - b.data.order || a.data.name.localeCompare(b.data.name));
 }
 
-/** T1/T2 get a page (world); T3 links straight to its repository (or live demo). */
+export function hasProjectPage(p: Project): boolean {
+  return p.data.tier !== 3 || hasWorld(p.id);
+}
+
+/** Archive entries without a world link directly to their original project. */
 export function projectHref(p: Project): string {
-  if (p.data.tier === 3) {
+  if (!hasProjectPage(p)) {
     if (p.data.repo && p.data.repo.visibility === 'public') return p.data.repo.url;
     if (p.data.liveDemo) return p.data.liveDemo.url;
   }

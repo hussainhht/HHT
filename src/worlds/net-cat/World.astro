@@ -1,0 +1,554 @@
+---
+/**
+ * NC — net-cat (Archive World).
+ * Concurrent Go TCP chat server with rooms, history replay, slash commands and a gocui admin TUI.
+ * Facts verified directly from github.com/hussainhht/net-cat pinned at commit f43e0c3.
+ */
+import './world.css';
+import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
+import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
+import MetricStat from '@/components/MetricStat.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { DiagramGraph } from '@/lib/diagram/layout';
+import { DOMAIN_LABEL, type Project } from '@/lib/projects';
+import {
+  DEFAULT_PORT,
+  MAX_CLIENTS,
+  MAX_USERNAME_LEN,
+  createInitialState,
+  getRoomMembers,
+  type PaneId,
+} from './server';
+import {
+  inputPlaceholder,
+  phaseLabel,
+  promptPrefix,
+  renderAdminLogsHtml,
+  renderAdminRoomsHtml,
+  renderAdminUsersHtml,
+  renderTranscriptHtml,
+} from './view';
+
+interface Props {
+  project: Project;
+  position?: { n: number; of: number };
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const P = d.world.prefix;
+const sheet = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
+
+const initial = createInitialState();
+const panes: { id: PaneId; label: string }[] = [
+  { id: 'conn-1', label: 'CONN #1 · nc localhost 8989' },
+  { id: 'conn-2', label: 'CONN #2 · nc localhost 8989' },
+];
+const initialRoom = initial.rooms[initial.admin.selectedRoomIndex];
+const initialMembers = getRoomMembers(initial, initialRoom);
+const initialTarget = initialMembers[initial.admin.selectedUserIndex];
+
+const architecture: DiagramGraph = {
+  nodes: [
+    {
+      id: 'main',
+      label: 'main.go entrypoint',
+      layer: 'process',
+      detail: 'Parses CLI port (default :8989, valid 1024-65535), spawns RunTCPServer in a goroutine, and blocks on RunGUI().',
+    },
+    {
+      id: 'listener',
+      label: 'TCP accept loop',
+      layer: 'network',
+      detail: 'handlers/serverhandler.go: net.Listen("tcp", port) accepts connections and launches go HandleClientConnection(conn).',
+    },
+    {
+      id: 'client',
+      label: 'Client goroutine',
+      layer: 'network',
+      detail: 'handlers/clientHandler.go: welcome banner, username/room prompts, RegisterClient, DisplayRoomHistory, and read loop.',
+    },
+    {
+      id: 'commands',
+      label: 'Command router',
+      layer: 'domain',
+      detail: 'handlers/HandleCommand.go: parses /help, /who, /list, /rename <newName>, /exit, /quit, and unknown slash commands.',
+    },
+    {
+      id: 'state',
+      label: 'Clients & Rooms state',
+      layer: 'domain',
+      detail: 'handlers/models.go & serverhandler.go: global Clients (ClientsMutex, cap 10) and Rooms (RoomsMutex, per-room History).',
+    },
+    {
+      id: 'tui',
+      label: 'Admin TUI (gocui)',
+      layer: 'admin',
+      detail: 'handlers/guiHandler.go: 3-pane Rooms/Users/Log view refreshed every 1s; arrow navigation and Ctrl+D kickSelectedUser.',
+    },
+  ],
+  edges: [
+    { from: 'main', to: 'listener', label: 'go RunTCPServer(port)' },
+    { from: 'main', to: 'tui', label: 'RunGUI() main loop' },
+    { from: 'listener', to: 'client', label: 'go HandleClientConnection' },
+    { from: 'client', to: 'commands', label: 'slash-prefixed lines' },
+    { from: 'client', to: 'state', label: 'register, history, broadcast' },
+    { from: 'commands', to: 'state', label: 'who, rename, exit cleanup' },
+    { from: 'tui', to: 'state', label: '1s poll & Ctrl+D kick' },
+  ],
+};
+
+const commands = [
+  {
+    cmd: '/help',
+    scope: 'Sender only',
+    behavior: 'Prints the in-chat command reference (/rename, /who | /list, /exit).',
+    source: 'HandleCommand.go:46-55',
+  },
+  {
+    cmd: '/who  |  /list',
+    scope: 'Sender only',
+    behavior: 'Locks RoomsMutex, reads current room member names, and writes a newline-separated list.',
+    source: 'HandleCommand.go:58-81',
+  },
+  {
+    cmd: '/rename <newName>',
+    scope: 'Room broadcast',
+    behavior: 'Wired in the command switch (omitted from README summary). Checks global ClientsMutex for collisions, updates c.Name, and broadcasts a SERVER notice.',
+    source: 'HandleCommand.go:34-35, 84-108',
+  },
+  {
+    cmd: '/exit  |  /quit',
+    scope: 'Room broadcast + close',
+    behavior: 'Removes the client from room.Members and global Clients, broadcasts "<name> has left the chat.", and closes the TCP connection.',
+    source: 'HandleCommand.go:32-33, 111-133',
+  },
+  {
+    cmd: '/<unknown>',
+    scope: 'Sender only',
+    behavior: 'Any other slash-prefixed token returns "unknown command: <cmd>" without broadcasting.',
+    source: 'HandleCommand.go:36-40',
+  },
+];
+---
+
+<ArchiveProjectLayout project={project}>
+  <!-- NC-00 · Editorial Hero -->
+  <section class="nc-hero container" aria-labelledby="world-title">
+    <div class="nc-hero__meta t-label">
+      <span class="t-accent">{sheet(0)}</span>
+      <span>{DOMAIN_LABEL[d.domain]}</span>
+      <span>Archive · Go 1.24.2</span>
+      <span class="nc-hero__rule" aria-hidden="true"></span>
+      <span>Pinned · f43e0c3</span>
+    </div>
+
+    <div class="nc-hero__grid">
+      <div class="nc-hero__lead">
+        <h1 class="t-display nc-hero__title" id="world-title">{d.name}</h1>
+        <p class="t-lg nc-hero__tagline">
+          A concurrent raw-TCP chat server in Go serving up to ten clients across named rooms, paired with an in-process
+          <span class="serif">gocui</span> admin panel.
+        </p>
+        <p class="t-muted measure">
+          Built by a three-person team at Reboot Coding Institute. Clients connect over standard netcat or telnet, complete a username and room handshake, receive prior room history, and share timestamped broadcasts while an administrator monitors rooms and removes connections from the terminal.
+        </p>
+        <div class="cluster">
+          <EvidenceChip kind="team" size={d.team.size} />
+          <EvidenceChip kind="verified" label="Verified · commit f43e0c3" />
+          <EvidenceChip kind="simulation" label="Browser simulation" />
+        </div>
+      </div>
+
+      <aside class="nc-hero__spec" aria-label="Verified server specification">
+        <div class="nc-hero__spec-head">
+          <span class="t-mono">TCP-Chat Spec</span>
+          <span class="t-label">handlers/*.go</span>
+        </div>
+        <dl class="nc-spec-list">
+          <div class="nc-spec-row">
+            <dt class="t-label">Default listener</dt>
+            <dd>:{DEFAULT_PORT} (1024–65535)</dd>
+          </div>
+          <div class="nc-spec-row">
+            <dt class="t-label">Client cap</dt>
+            <dd>{MAX_CLIENTS} concurrent (maxClients)</dd>
+          </div>
+          <div class="nc-spec-row">
+            <dt class="t-label">Concurrency model</dt>
+            <dd>1 goroutine / net.Conn</dd>
+          </div>
+          <div class="nc-spec-row">
+            <dt class="t-label">Synchronization</dt>
+            <dd>ClientsMutex · RoomsMutex</dd>
+          </div>
+          <div class="nc-spec-row">
+            <dt class="t-label">Username policy</dt>
+            <dd>[A-Za-z0-9_-] · ≤ {MAX_USERNAME_LEN} chars</dd>
+          </div>
+          <div class="nc-spec-row">
+            <dt class="t-label">Admin TUI</dt>
+            <dd>gocui v0.5.0 · 1 s ticker</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- NC-01 · Central Interactive Simulation -->
+  <section class="section section-tight container" aria-labelledby="nc-sim-heading">
+    <SectionHeader
+      sheet={sheet(1)}
+      kicker="Central simulation"
+      title="Two connections, shared rooms & admin TUI"
+      id="nc-sim-heading"
+      mixed
+    />
+
+    <DemoFrame
+      id="nc-demo-frame"
+      title="TCP-Chat Server · :8989 (Browser Simulation)"
+      kind="simulation"
+      resettable
+    >
+      <div class="nc-sim" data-nc-demo>
+        <!-- Server status bar -->
+        <div class="nc-sim__strip" role="region" aria-label="Simulated server status">
+          <div class="nc-sim__stats">
+            <span class="nc-stat">
+              <span class="t-label">Bind</span>
+              <span class="nc-stat__val">:8989 (in-memory)</span>
+            </span>
+            <span class="nc-stat">
+              <span class="t-label">Clients</span>
+              <span class="nc-stat__val" data-nc-client-count data-full="false">
+                {initial.registeredIds.length} / {MAX_CLIENTS}
+              </span>
+            </span>
+            <span class="nc-stat">
+              <span class="t-label">Rooms</span>
+              <span class="nc-stat__val" data-nc-room-count>{initial.rooms.length}</span>
+            </span>
+          </div>
+          <div class="nc-sim__controls">
+            <button type="button" class="nc-btn" data-nc-spawn>
+              + Spawn Anonymous
+            </button>
+          </div>
+        </div>
+
+        <p class="nc-sim__notice" role="status" aria-live="polite" data-nc-notice>
+          In-memory port of handlers/*.go · no network sockets opened · synthetic handles peer_a and peer_b
+        </p>
+
+        <!-- Two live client terminal panes -->
+        <div class="nc-panes">
+          {
+            panes.map(({ id, label }) => {
+              const client = initial.clients[id]!;
+              return (
+                <article class="nc-pane" data-nc-pane={id} data-phase={client.phase} aria-label={label}>
+                  <header class="nc-pane__head">
+                    <div class="nc-pane__id">
+                      <span class="nc-pane__dot" aria-hidden="true"></span>
+                      <span class="nc-pane__handle" data-nc-handle>{client.name}</span>
+                      <span class="nc-pane__status" data-nc-status>{phaseLabel(client)}</span>
+                    </div>
+                    <button type="button" class="nc-btn nc-pane__reconnect" data-nc-reconnect>
+                      Reconnect fresh
+                    </button>
+                  </header>
+
+                  <div
+                    role="log"
+                    aria-live="polite"
+                    aria-label={`${label} transcript`}
+                    tabindex="0"
+                    class="nc-transcript"
+                    data-nc-transcript
+                    set:html={renderTranscriptHtml(client)}
+                  />
+
+                  <div class="nc-cmds" aria-label={`Implemented commands for ${label}`}>
+                    <button type="button" class="nc-cmd-chip" data-nc-cmd="/help">/help</button>
+                    <button type="button" class="nc-cmd-chip" data-nc-cmd="/who">/who</button>
+                    <button type="button" class="nc-cmd-chip" data-nc-cmd="/list">/list</button>
+                    <button type="button" class="nc-cmd-chip" data-nc-cmd="/rename ">/rename</button>
+                    <button type="button" class="nc-cmd-chip" data-nc-cmd="/exit">/exit</button>
+                  </div>
+
+                  <form class="nc-form" data-nc-form autocomplete="off">
+                    <span class="nc-form__prefix" data-nc-prompt aria-hidden="true">{promptPrefix(client)}</span>
+                    <label class="visually-hidden" for={`nc-input-${id}`}>
+                      Input line for {label}
+                    </label>
+                    <input
+                      id={`nc-input-${id}`}
+                      class="nc-form__input"
+                      type="text"
+                      data-nc-input
+                      placeholder={inputPlaceholder(client)}
+                    />
+                    <button type="submit" class="nc-form__send" data-nc-send>Send</button>
+                  </form>
+                </article>
+              );
+            })
+          }
+        </div>
+
+        <!-- Admin TUI mirroring handlers/guiHandler.go -->
+        <section
+          class="nc-tui"
+          data-nc-tui
+          tabindex="0"
+          aria-label="Simulated gocui Admin TUI — use arrow keys to navigate rooms and users, or click controls"
+        >
+          <header class="nc-tui__head">
+            <span class="t-mono">Admin TUI · handlers/guiHandler.go (gocui mirror)</span>
+            <span class="t-label">Refresh: 1 s ticker in Go · instant in browser</span>
+          </header>
+
+          <div class="nc-tui__panes">
+            <div class="nc-tui__col">
+              <span class="nc-tui__col-title t-label">Rooms</span>
+              <ul role="list" class="nc-tui__list" data-nc-tui-rooms set:html={renderAdminRoomsHtml(initial)} />
+            </div>
+
+            <div class="nc-tui__col">
+              <span class="nc-tui__col-title t-label">Users in Room</span>
+              <ul role="list" class="nc-tui__list" data-nc-tui-users set:html={renderAdminUsersHtml(initial)} />
+            </div>
+
+            <div class="nc-tui__col">
+              <span class="nc-tui__col-title t-label">Log</span>
+              <div
+                role="log"
+                aria-live="polite"
+                aria-label="Admin TUI log"
+                tabindex="0"
+                class="nc-tui__list"
+                data-nc-tui-logs
+                set:html={renderAdminLogsHtml(initial)}
+              />
+            </div>
+          </div>
+
+          <footer class="nc-tui__footer">
+            <div class="nc-tui__keys">
+              <button type="button" class="nc-btn" data-nc-prev-room aria-label="Previous room">↑ Room</button>
+              <button type="button" class="nc-btn" data-nc-next-room aria-label="Next room">↓ Room</button>
+              <button type="button" class="nc-btn" data-nc-prev-user aria-label="Previous user">← User</button>
+              <button type="button" class="nc-btn" data-nc-next-user aria-label="Next user">→ User</button>
+              <button type="button" class="nc-btn nc-btn--danger" data-nc-kick>
+                {initialTarget ? `Kick ${initialTarget.name} (Ctrl+D)` : 'Kick selected (Ctrl+D)'}
+              </button>
+            </div>
+            <span class="nc-tui__hint">↑ ↓ Switch Room · ← → Select User · Ctrl+D Kick</span>
+          </footer>
+        </section>
+      </div>
+
+      <Fragment slot="fallback">
+        <p class="t-muted">
+          JavaScript is disabled. The panels above show a static snapshot of the seeded TCP-Chat transcript:
+          <code>peer_a</code> creates room <code>default</code> and broadcasts a message, <code>peer_b</code> joins and
+          receives replayed history via <code>DisplayRoomHistory</code>, then runs <code>/who</code>. Enable JavaScript to
+          send messages, switch rooms on reconnect, test the 10-client capacity cap, or kick a user from the Admin TUI.
+        </p>
+      </Fragment>
+
+      <Fragment slot="caption">
+        Explicit browser simulation: deterministic TypeScript port of <code>handlers/*.go</code> at commit <code>f43e0c3</code>.
+        No sockets or remote connections are opened; try <strong>Reconnect fresh</strong> to join a second room,
+        <strong>+ Spawn Anonymous</strong> to test <code>Anonymous_N</code> suffixes and the 10-client cap, or
+        <strong>Kick</strong> from the Admin TUI.
+      </Fragment>
+    </DemoFrame>
+  </section>
+
+  <!-- NC-02 · Concurrency & Server Architecture -->
+  <section class="section section-tight container" aria-labelledby="nc-arch-heading">
+    <SectionHeader
+      sheet={sheet(2)}
+      kicker="Architecture & concurrency"
+      title="Goroutines, mutexes and TUI lifecycle"
+      id="nc-arch-heading"
+      mixed
+    />
+
+    <ArchitectureDiagram
+      id="nc-arch-diagram"
+      graph={architecture}
+      title="net-cat Go server and admin TUI architecture"
+      caption="Process topology verified from main.go and handlers/*.go (commit f43e0c3)."
+    />
+
+    <div class="nc-cards nc-cards--3" style="margin-top: var(--s-6);">
+      <article class="nc-card">
+        <span class="nc-card__file">handlers/serverhandler.go</span>
+        <h3 class="t-xl">Accept loop &amp; 10-client cap</h3>
+        <p>
+          <code>RunTCPServer</code> binds <code>net.Listen("tcp", port)</code> on default <code>:8989</code> (or a CLI
+          port in <code>1024–65535</code>) and dispatches <code>go HandleClientConnection(conn)</code> for each incoming
+          socket. Capacity (<code>maxClients = 10</code>) is checked once on accept and again authoritatively under
+          <code>ClientsMutex</code> inside <code>RegisterClient</code> before appending to global <code>Clients</code>.
+        </p>
+      </article>
+
+      <article class="nc-card">
+        <span class="nc-card__file">handlers/models.go · clientHandler.go</span>
+        <h3 class="t-xl">Room isolation &amp; locking notes</h3>
+        <p>
+          Two global mutexes guard state: <code>ClientsMutex</code> for active connections and <code>RoomsMutex</code> for
+          <code>Rooms</code>, member lists and per-room history. Reading the code also shows honest rough edges from an
+          early Go project: <code>BroadcastMessage</code> unlocks <code>RoomsMutex</code> before iterating
+          <code>room.Members</code> (the slice-copy line at <code>models.go:86</code> is commented out), and
+          <code>RegisterClient</code> vs. <code>kickSelectedUser</code> acquire the two locks in opposite order.
+        </p>
+      </article>
+
+      <article class="nc-card">
+        <span class="nc-card__file">main.go · handlers/guiHandler.go</span>
+        <h3 class="t-xl">In-process gocui admin panel</h3>
+        <p>
+          Because <code>gocui.MainLoop()</code> blocks the main goroutine, <code>main.go</code> launches
+          <code>RunTCPServer</code> in a background goroutine; quitting the TUI with <code>Ctrl+C</code> stops the server.
+          A 1-second <code>time.Ticker</code> calls <code>guiInstance.Update(layout)</code> to redraw Rooms, Users in Room,
+          and Log. Pressing <code>Ctrl+D</code> calls <code>kickSelectedUser</code>, removing the client and closing its
+          socket so the client goroutine's read loop broadcasts the departure.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- NC-03 · Protocol, Handshake & Commands -->
+  <section class="section section-tight container" aria-labelledby="nc-proto-heading">
+    <SectionHeader
+      sheet={sheet(3)}
+      kicker="Protocol & commands"
+      title="Handshake rules and slash commands"
+      id="nc-proto-heading"
+      mixed
+    />
+
+    <div class="grid" style="align-items: start;">
+      <div class="span-5">
+        <h3 class="t-xl" style="margin-bottom: var(--s-4);">Connection lifecycle</h3>
+        <dl class="nc-ledger">
+          <div class="nc-ledger__row">
+            <dt>Welcome banner</dt>
+            <dd>
+              Every admitted socket receives <code>Welcome to TCP-Chat!</code>, the ASCII penguin banner, and
+              <code>/help to see available commands</code>.
+            </dd>
+          </div>
+          <div class="nc-ledger__row">
+            <dt>Username rules</dt>
+            <dd>
+              Empty input defaults to <code>Anonymous</code>. Non-empty names must match <code>[A-Za-z0-9_-]</code> and
+              are truncated to 15 characters. Duplicate custom names are rejected and disconnected; duplicate
+              <code>Anonymous</code> logins get numeric suffixes (<code>Anonymous_1</code>, <code>Anonymous_2</code>).
+            </dd>
+          </div>
+          <div class="nc-ledger__row">
+            <dt>Rooms &amp; history</dt>
+            <dd>
+              Empty room input joins <code>default</code>; unknown room names call <code>CreateRoom</code>. After
+              broadcasting the join notice, <code>DisplayRoomHistory</code> replays stored <code>room.History</code> lines
+              formatted as <code>[YYYY-MM-DD HH:MM:SS][sender]:content</code>.
+            </dd>
+          </div>
+          <div class="nc-ledger__row">
+            <dt>Prompt polish</dt>
+            <dd>
+              The read loop pre-prints <code>\r[timestamp][name]:</code> and clears submitted lines with ANSI escapes
+              <code>\033[1A\033[2K</code> before broadcasting. Whitespace-only lines are ignored.
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="span-7">
+        <h3 class="t-xl" style="margin-bottom: var(--s-4);">Implemented commands (HandleCommand.go)</h3>
+        <div class="nc-table-wrap" data-scroll-x tabindex="0" role="region" aria-label="Implemented commands table">
+          <table class="nc-cmd-table">
+            <thead>
+              <tr>
+                <th scope="col" class="t-label">Command</th>
+                <th scope="col" class="t-label">Scope</th>
+                <th scope="col" class="t-label">Verified behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                commands.map((row) => (
+                  <tr>
+                    <td>{row.cmd}</td>
+                    <td>{row.scope}</td>
+                    <td>
+                      {row.behavior} <span class="t-label">({row.source})</span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NC-04 · Attribution & Evidence -->
+  <section class="section section-tight container" aria-labelledby="nc-credit-heading">
+    <SectionHeader
+      sheet={sheet(4)}
+      kicker="Attribution & evidence"
+      title="Team build at Reboot Coding Institute"
+      id="nc-credit-heading"
+      mixed
+    />
+
+    <div class="grid" style="align-items: start;">
+      <div class="span-7 prose">
+        <p>
+          <strong>net-cat</strong> was built as a group systems project at Reboot Coding Institute (started August 2025;
+          README attribution finalized May 2026 at commit <code>f43e0c3</code>). Repository commit records confirm a team
+          of three contributors: <strong>44 of the 77 commits</strong> are under my git author name
+          (<code>hussainhht</code>), alongside teammates <code>@l3acler</code> (19 commits; team mirror
+          <code>l3acler/Netcat</code>) and <code>@basayed</code> (12 commits).
+        </p>
+        <p>
+          No AI-generated code attribution was found in the repository history. Because the server expects raw TCP sockets
+          and an interactive terminal for <code>gocui</code>, it is not hosted live; the simulation above reproduces its
+          verified Go handlers in browser memory without opening external connections.
+        </p>
+      </div>
+
+      <div class="span-5 stack" style="gap: var(--s-3);">
+        <div class="cluster">
+          <EvidenceChip kind="team" size={3} />
+          <EvidenceChip kind="verified" label="Verified · GitHub & source" />
+        </div>
+        <p class="t-label">Source pinned: github.com/hussainhht/net-cat @ f43e0c3</p>
+        <p class="t-label">Module: go 1.24.2 · github.com/jroimartin/gocui v0.5.0</p>
+      </div>
+    </div>
+
+    <div class="nc-metrics">
+      <MetricStat value="10" unit="clients" label="Concurrent TCP connection cap (maxClients)" status="verified" />
+      <MetricStat value="44" unit="/ 77" label="Commits under my git author name" status="verified" />
+      <MetricStat value="5" unit="handlers" label="Go handler files + main.go entrypoint" status="verified" />
+    </div>
+  </section>
+</ArchiveProjectLayout>
+
+<script>
+  import { mountNetCatDemo } from './demo';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-nc-demo]')) {
+    mountNetCatDemo(el);
+  }
+</script>
