@@ -2,13 +2,13 @@
 name: "shot_share"
 tier: 3
 order: 23
-tagline: "A photo-sharing community site in PHP and MySQL for ITCS 333 at the University of Bahrain."
-summary: "Course project: a community photo-sharing and blogging platform with image uploads, likes, comments, live search and light and dark themes, on PHP, PDO and MySQL. Team of three; 19 of the 41 commits are under my git author name."
+tagline: "A community photo feed in plain PHP, PDO and MySQL for ITCS 333 at the University of Bahrain."
+summary: "Three of us built a photo-sharing community in PHP and MySQL for ITCS 333. I built the home feed, search and its browser-side filter, and worked on the router, themes, Cats gallery and inbox."
 status: complete
 year: 2026
 dates:
   start: 2026-07
-  end: 2026-10
+  end: 2026-08
 role: "Developer"
 team:
   kind: team
@@ -16,14 +16,23 @@ team:
   status: verified
 contribution:
   personal:
-    - text: "19 of the 41 commits are under my git author name."
+    - text: "19 of the 41 commits in the repository are under my Git author name."
       status: verified
-      source: "PROJECT_INVENTORY.json shot-share"
-  team: []
+      source: "git log at e88ccd2; PROJECT_INVENTORY.json shot-share"
+    - text: "Router allow-list and shared sidebar in index.php; home feed; search page and browser-side filter; shared stylesheet with light and dark themes; Cats gallery and API proxy; inbox notifications; 404 page; reworked post create, view and delete pages."
+      status: verified
+      source: "shot_share README at e88ccd2; commits 3a9a184, d530210, 2267b88, 58db550, e887f03"
+  team:
+    - text: "Abdulaziz Hassan built the first post create, view and delete pages, the image preview and delete confirmation scripts, post titles, the comment system and likes."
+      status: verified
+      source: "shot_share README at e88ccd2; commits 117d6b4, 9ca7958, a0f81eb, a62d6c9, c878ddb"
+    - text: "Yusef built registration with validation and password hashing, login, logout and session handling, the original database connection, and profile editing for name, username and password."
+      status: verified
+      source: "shot_share README at e88ccd2; commits 98caa6d, 542d0eb, 2b417ed, 34c0797"
   ai: []
 domain: systems-backend
 stack: ["PHP", "MySQL", "PDO", "JavaScript", "CSS"]
-languages: ["PHP", "JavaScript"]
+languages: ["PHP", "JavaScript", "CSS"]
 categories: ["Academic", "University of Bahrain", "Web"]
 repo:
   url: https://github.com/hussainhht/shot_share
@@ -33,12 +42,23 @@ recognition: []
 metrics: []
 world:
   prefix: SS
+  theme:
+    bg: "#0C0A09"
+    surface: "#171310"
+    fg: "#F5F1EA"
+    muted: "#B3A79B"
+    accent: "#B91C1C"
+    accent2: "#EF4444"
+    line: "rgba(245, 241, 234, 0.10)"
   hasDemo: false
 sources:
+  - https://github.com/hussainhht/shot_share/tree/e88ccd2
   - .project-memory/PROJECT_INVENTORY.json
   - .project-memory/RESEARCH/github-inventory.md
   - .project-memory/CATALOG_DECISIONS.md
 draft: false
 ---
 
-A University of Bahrain ITCS 333 project on a classic PHP and MySQL stack. Members upload photos, like, comment and search live, in light or dark mode. A team of three built it.
+A community photo feed built without a framework: PHP renders each page, PDO talks to MySQL, and a little vanilla JavaScript handles search, image previews, the theme switch and the Cats gallery.
+
+Members publish an image with a title and text, browse the newest posts first, filter by title, text or author, then like and comment. The inbox records activity on a member's own posts.
