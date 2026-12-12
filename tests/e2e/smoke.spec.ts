@@ -45,6 +45,8 @@ test.describe('smoke', () => {
   test('no phone numbers or private email in rendered pages', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route);
+      // Wait for the retired Playground page to redirect before inspecting the document.
+      if (route === 'playground/') await expect(page).toHaveURL(/\/work\/$/);
       const html = await page.content();
       expect(html, route).not.toMatch(/tel:/i);
       expect(html, route).not.toMatch(/\+973\s?\d/);
