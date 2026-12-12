@@ -31,7 +31,7 @@ const bySlug = new Map(projects.map((p) => [p.slug, p]));
               <dt class="sm__skill">{s.name}</dt>
               <dd class="sm__projects">
                 {s.projects.length === 0 ? (
-                  <span class="t-label sm__practice">Practice · user-reported</span>
+                  <span class="t-label sm__practice">Practice</span>
                 ) : (
                   s.projects.map((slug) => {
                     const p = bySlug.get(slug);
