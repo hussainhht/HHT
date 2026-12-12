@@ -217,7 +217,6 @@ test.describe('Core pages render, layout & accessibility', () => {
   const routes = [
     { path: 'about/', heading: /Crimson Architect/i },
     { path: 'achievements/', heading: /Achievements/i },
-    { path: 'playground/', heading: /Playground/i },
     { path: 'contact/', heading: /Contact/i },
     { path: '404/', heading: /Structure\s*not found/i },
   ];
@@ -232,7 +231,7 @@ test.describe('Core pages render, layout & accessibility', () => {
     });
   }
 
-  test('achievements hides empty kinds, playground has 8 cards, contact has no form or phone', async ({ page }) => {
+  test('achievements hides empty kinds, old Playground opens Projects, contact has no form or phone', async ({ page }) => {
     await page.goto('achievements/');
     const achText = await page.locator('main').innerText();
     expect(achText).not.toMatch(/certifications/i);
@@ -240,7 +239,8 @@ test.describe('Core pages render, layout & accessibility', () => {
     await expect(page.locator('.ach-group')).toHaveCount(4);
 
     await page.goto('playground/');
-    await expect(page.locator('.lab__item')).toHaveCount(8);
+    await expect(page).toHaveURL(/\/work\/$/);
+    await expect(page.locator('header a[href$="/playground/"], footer a[href$="/playground/"]')).toHaveCount(0);
 
     await page.goto('contact/');
     await expect(page.locator('form')).toHaveCount(0);
@@ -249,7 +249,7 @@ test.describe('Core pages render, layout & accessibility', () => {
     expect(contactText).not.toMatch(/\+973/);
   });
 
-  for (const p of ['', 'work/', 'about/', 'achievements/', 'playground/', 'contact/']) {
+  for (const p of ['', 'work/', 'about/', 'achievements/', 'contact/']) {
     test(`passes axe-core serious/critical checks on /${p} (desktop)`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'Run axe audit once on desktop viewport');
       await page.goto(p);
