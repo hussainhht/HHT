@@ -33,6 +33,5 @@ export const NAV: readonly NavItem[] = [
   { label: 'Projects', href: '/work/', sheet: 'A-01' },
   { label: 'About', href: '/about/', sheet: 'A-02' },
   { label: 'Achievements', href: '/achievements/', sheet: 'A-03' },
-  { label: 'Playground', href: '/playground/', sheet: 'A-04' },
   { label: 'Contact', href: '/contact/', sheet: 'A-05' },
 ];
