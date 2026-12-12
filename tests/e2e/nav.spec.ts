@@ -5,7 +5,6 @@ const NAV = [
   { label: 'Projects', path: 'work/' },
   { label: 'About', path: 'about/' },
   { label: 'Achievements', path: 'achievements/' },
-  { label: 'Playground', path: 'playground/' },
   { label: 'Contact', path: 'contact/' },
 ];
 
