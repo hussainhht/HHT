@@ -41,6 +41,11 @@ const KIND_LABELS: Record<string, string> = {
   work: 'Work',
 };
 
+const JOURNEY_REFERENCES: Partial<Record<string, string>> = {
+  'Volunteers at NASA Space Apps Challenge 2026':
+    'https://www.linkedin.com/feed/update/urn:li:activity:7533448644000321536/',
+};
+
 const timelineItems = (journey?.milestones ?? []).map((m) => {
   const linked = m.project ? projectBySlug.get(m.project) : undefined;
   return {
@@ -49,7 +54,7 @@ const timelineItems = (journey?.milestones ?? []).map((m) => {
     kind: KIND_LABELS[m.kind] ?? m.kind,
     summary: m.summary,
     status: m.status,
-    href: linked ? projectHref(linked) : undefined,
+    href: JOURNEY_REFERENCES[m.title] ?? (linked ? projectHref(linked) : undefined),
   };
 });
 
