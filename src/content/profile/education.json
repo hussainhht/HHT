@@ -5,16 +5,16 @@
       "institution": "University of Bahrain",
       "program": "B.Sc. Computer Science",
       "start": "2024",
-      "end": "2029-06",
-      "notes": "Expected graduation June 2029. Course work in the archive: ITCS214 (Java), ITCS285 (database final project) and ITCS 333 (PHP and MySQL).",
+      "end": "2028-06",
+      "notes": "Expected graduation June 2028. Course work in the archive: ITCS214 (Java), ITCS285 (database final project) and ITCS 333 (PHP and MySQL).",
       "status": "user-reported"
     },
     {
       "institution": "Reboot Coding Institute (Reboot01)",
       "program": "Project-based software development training",
       "start": "2025",
-      "end": "present",
-      "notes": "Project-based training. The Go, TypeScript and team projects on this site began here.",
+      "end": "2027-05",
+      "notes": "Expected completion May 2027. Project-based training. The Go, TypeScript and team projects on this site began here.",
       "status": "user-reported"
     }
   ]
