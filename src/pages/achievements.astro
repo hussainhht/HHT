@@ -34,7 +34,7 @@ const groups = GROUP_DEFS.map((g) => ({
 
 <BaseLayout
   title="Achievements"
-  description="Project of the Month shortlist, a CTF team result, hackathons and community. Each item states what it is and how it is sourced."
+  description="Reboot Showroom, competitions, hackathons, community and public speaking."
 >
   <section class="section container ach-page" aria-labelledby="ach-title">
     <SectionHeader sheet="A-03" kicker="Recognition & community" as="h1" size="3xl" title="Achievements" id="ach-title" reveal>
@@ -42,8 +42,7 @@ const groups = GROUP_DEFS.map((g) => ({
     </SectionHeader>
 
     <p class="t-lg measure ach-page__lede">
-      Recognition, competitions and the communities I am part of. Each entry is labelled with my role and its
-      source, and links to the project behind it where there is one.
+      Recognition, competitions and the communities I am part of. I link to projects and posts where there is more to see.
     </p>
 
     <div class="ach-groups">
@@ -57,7 +56,7 @@ const groups = GROUP_DEFS.map((g) => ({
             </header>
 
             <ol class="ach-list" role="list">
-              {group.items.map((it, idx) => {
+              {group.items.map((it) => {
                 const linked = it.project ? projectBySlug.get(it.project) : undefined;
                 const href = linked ? projectHref(linked) : it.link;
                 const ext = href ? isExternal(href) : false;
@@ -66,7 +65,6 @@ const groups = GROUP_DEFS.map((g) => ({
                 const isLead = it.kind === 'leadership';
                 return (
                   <li class="ach-item" data-reveal="fade">
-                    <span class="t-mono ach-item__n">{String(idx + 1).padStart(2, '0')}</span>
                     <div class="ach-item__main">
                       <div class="ach-item__meta t-label">
                         {it.org && <span>{it.org}</span>}
@@ -82,7 +80,7 @@ const groups = GROUP_DEFS.map((g) => ({
                           target={ext ? '_blank' : undefined}
                           rel={ext ? 'noopener noreferrer' : undefined}
                         >
-                          See the project {ext ? '↗' : '→'}
+                          {href.startsWith('https://showroom.reboot01.com/') ? 'View on Reboot Showroom' : href.startsWith('https://www.linkedin.com/') ? 'View LinkedIn post' : 'See the project'} {ext ? '↗' : '→'}
                         </a>
                       )}
                     </div>
@@ -166,15 +164,10 @@ const groups = GROUP_DEFS.map((g) => ({
 
   .ach-item {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3) var(--s-4);
     padding-block: var(--s-6);
     border-bottom: 1px solid var(--line);
-  }
-
-  .ach-item__n {
-    color: var(--accent-text);
-    padding-top: 2px;
   }
 
   .ach-item__main {
@@ -223,7 +216,7 @@ const groups = GROUP_DEFS.map((g) => ({
 
   @media (min-width: 1024px) {
     .ach-item {
-      grid-template-columns: 3rem minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: start;
     }
 
