@@ -16,6 +16,8 @@ test.describe(`base path "${base || '/'}"`, () => {
     const failures: string[] = [];
     for (const route of ROUTES) {
       await page.goto(route);
+      // Wait for the retired Playground page to redirect before inspecting the document.
+      if (route === 'playground/') await expect(page).toHaveURL(/\/work\/$/);
       const hrefs = await page.$$eval('a[href], link[href], img[src], script[src]', (els) =>
         els.map((e) => e.getAttribute('href') ?? e.getAttribute('src') ?? ''),
       );
