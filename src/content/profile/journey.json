@@ -18,7 +18,7 @@
     { "date": "2026-10", "title": "A Filler bot in Rust", "kind": "project", "summary": "GridDominion: territory scoring by breadth-first fill, with an SDL2 replay viewer.", "project": "grid-dominion", "status": "verified" },
     { "date": "2026-10", "title": "Reboot CHECKPOINT Game Jam 2026", "kind": "competition", "summary": "Co-developed The Other Me, an asymmetric co-op puzzle game in Godot.", "project": "the-other-me", "status": "verified" },
     { "date": "2026-10", "title": "A Go solver runs in the browser", "kind": "project", "summary": "Lem-in 3D: the Go solver compiled to WebAssembly and run in a Web Worker.", "project": "lem-in-3d", "status": "verified" },
-    { "date": "2026-10", "title": "FilsPay FinTech hackathon", "kind": "competition", "summary": "Participant. Added TOTP, webhook retries and capacity tests to a payments base.", "project": "fils-pay", "status": "user-reported" },
+    { "date": "2026-10", "title": "FilsPay FinTech hackathon", "kind": "competition", "summary": "With Team Cherry Pickers, I worked on authenticator features, webhook retries and capacity testing for a payments app.", "project": "fils-pay", "status": "verified" },
     { "date": "2026-11", "title": "Volunteers at NASA Space Apps Challenge 2026", "kind": "community", "summary": "Volunteered at the University of Bahrain, Sakhir campus, during the 14–15 November edition of the challenge.", "status": "user-reported" },
     { "date": "2026-12", "title": "Designs a multi-agent AI development experiment", "kind": "project", "summary": "Devil Patrick: one specification, a lead agent and five models, playable in 55 minutes.", "project": "devil-patrick", "status": "verified" }
   ]
