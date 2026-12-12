@@ -5,7 +5,6 @@
  */
 import type { Evidence } from '@/content.config';
 import { isExternal, withBase } from '@/lib/url';
-import EvidenceChip from './EvidenceChip.astro';
 
 interface Item {
   date: string;
@@ -58,11 +57,6 @@ const fmt = (d: string) => {
             </h3>
             {it.summary && <p class="tl__summary">{it.summary}</p>}
           </div>
-          {it.status && (
-            <div class="tl__chip">
-              <EvidenceChip kind={it.status} />
-            </div>
-          )}
         </li>
       );
     })
@@ -102,7 +96,7 @@ const fmt = (d: string) => {
     }
 
     .tl__item {
-      grid-template-columns: 8rem minmax(0, 1fr) auto;
+      grid-template-columns: 8rem minmax(0, 1fr);
       padding-left: 0;
       align-items: baseline;
     }
