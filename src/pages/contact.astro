@@ -6,7 +6,7 @@ import Button from '@/components/Button.astro';
 import { SITE } from '@/lib/site';
 ---
 
-<BaseLayout title="Contact" description="Get in touch by email, GitHub or LinkedIn, or download the résumé. Based in Bahrain.">
+<BaseLayout title="Contact" description="Get in touch by email, GitHub or LinkedIn, or download the résumé.">
   <section class="section container contact-page" aria-labelledby="contact-title">
     <SectionHeader sheet="A-05" kicker="Write to me" as="h1" size="3xl" title="Contact" id="contact-title" reveal />
 
@@ -33,10 +33,7 @@ import { SITE } from '@/lib/site';
     <div class="grid contact-page__grid">
       <div class="span-5 stack contact-page__notes">
         <p class="t-lg">
-          Say what you are building, what you need and when. A link to the repository or brief helps.
-        </p>
-        <p class="t-muted">
-          Based in {SITE.location}. No forms, no trackers — direct public channels only.
+          If you’re hiring or building something you’d like to collaborate on, I’d love to hear from you.
         </p>
         <div class="cluster contact-page__cta">
           <Button href={`mailto:${SITE.email}`}>Send an email</Button>
@@ -53,7 +50,6 @@ import { SITE } from '@/lib/site';
             { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
             { label: 'GitHub', value: 'github.com/hussainhht', href: SITE.github },
             { label: 'LinkedIn', value: 'linkedin.com/in/hussainhht', href: SITE.linkedin },
-            { label: 'Based in', value: `${SITE.location} · ${SITE.coordinates}` },
           ]}
         />
       </div>
