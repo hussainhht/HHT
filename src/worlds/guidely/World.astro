@@ -273,7 +273,6 @@ const contributions = d.contribution.personal;
   <section class="section container" id="gu-dataset" aria-labelledby="gu-dataset-h">
     <SectionHeader sheet={s(4)} kicker="Dataset spec" id="gu-dataset-h" mixed>
       <Fragment slot="title">The evaluation dataset, <em class="serif">as reported</em></Fragment>
-      <EvidenceChip slot="aside" kind="user-reported" />
     </SectionHeader>
     <div class="grid gu-dataset">
       <div class="span-7">
@@ -285,7 +284,6 @@ const contributions = d.contribution.personal;
                 <th scope="col">Item</th>
                 <th scope="col" class="gu-table__num">Count</th>
                 <th scope="col">Note</th>
-                <th scope="col">Provenance</th>
               </tr>
             </thead>
             <tbody>
@@ -295,7 +293,6 @@ const contributions = d.contribution.personal;
                     <th scope="row">{row.item}</th>
                     <td class="gu-table__num t-mono">{row.count.toLocaleString('en-US')}</td>
                     <td>{row.note}</td>
-                    <td><EvidenceChip kind="user-reported" /></td>
                   </tr>
                 ))
               }
@@ -323,7 +320,6 @@ const contributions = d.contribution.personal;
   <section class="section container" aria-labelledby="gu-stack">
     <SectionHeader sheet={s(5)} kicker="Stack" id="gu-stack" mixed>
       <Fragment slot="title">Reported <em class="serif">stack</em></Fragment>
-      <EvidenceChip slot="aside" kind="user-reported" />
     </SectionHeader>
     <ul class="gu-stack" role="list">
       {
