@@ -13,7 +13,7 @@ const site = process.env.SITE_URL ?? 'https://hussainhht.github.io';
 const base = process.env.BASE_PATH ?? '/';
 
 /** Pages that must never appear in the sitemap. */
-const SITEMAP_EXCLUDE = ['/styleguide', '/404'];
+const SITEMAP_EXCLUDE = ['/styleguide', '/404', '/playground'];
 
 export default defineConfig({
   site,
