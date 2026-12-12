@@ -2,14 +2,14 @@
   "section": "achievements",
   "items": [
     {
-      "title": "Spatial Network, Project of the Month shortlist",
+      "title": "Spatial Network in the Reboot Showroom",
       "kind": "recognition",
       "org": "Reboot01",
-      "outcome": "Shortlisted",
-      "summary": "Our team of four, which I led, made the shortlist.",
+      "date": "2026-11",
+      "summary": "Reboot01 published our four-person team's project as Social Network in its student showroom.",
       "team": { "kind": "team", "size": 4 },
-      "project": "spatial-network",
-      "status": "user-reported"
+      "link": "https://showroom.reboot01.com/projects/social-network-hussainali7",
+      "status": "verified"
     },
     {
       "title": "Capture the Flag competition",
@@ -70,11 +70,19 @@
       "status": "user-reported"
     },
     {
-      "title": "Toastmasters",
+      "title": "Reboot Toastmasters and INJAZ Bahrain Toastmasters",
       "kind": "community",
       "org": "Toastmasters",
-      "outcome": "Member",
-      "summary": "Practising public speaking and presenting.",
+      "summary": "A member of Reboot Toastmasters from July to December 2025, then again from January to June 2026. I also attended an INJAZ Bahrain Toastmasters meeting as a guest.",
+      "status": "user-reported"
+    },
+    {
+      "title": "Ice Breaker speech at Reboot Toastmasters",
+      "kind": "speaking",
+      "org": "Reboot Toastmasters",
+      "outcome": "Best Speaker",
+      "summary": "Completed my first Toastmasters speech project, the Ice Breaker, and earned Best Speaker for the first time.",
+      "link": "https://www.linkedin.com/feed/update/urn:li:activity:7378154860367708160/",
       "status": "user-reported"
     }
   ]
