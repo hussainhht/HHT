@@ -41,13 +41,17 @@ const TITLES: Partial<Record<EvidenceKind, string>> = {
 };
 
 const { kind, size, label, class: className } = Astro.props;
+// Keep evidence metadata for editing, not as an audit label for visitors.
+const isPublicChip = !['verified', 'user-reported', 'conflict', 'unverified'].includes(kind);
 const text = label ?? (kind === 'team' && size ? `Team · ${size}` : LABELS[kind]);
 ---
 
+{isPublicChip && (
 <span class:list={['chip', `chip--${kind}`, className]} title={TITLES[kind]}>
   <span class="chip__mark" aria-hidden="true"></span>
   {text}
 </span>
+)}
 
 <style>
   .chip {
