@@ -42,6 +42,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 const JOURNEY_REFERENCES: Partial<Record<string, string>> = {
+  'NASA Space Apps Challenge 2025, Bahrain': 'https://github.com/hussainhht/Finding-exoplanets#readme',
   'My first CTF: Bahrain National CTF':
     'https://www.linkedin.com/feed/update/urn:li:activity:7355312815567523841/',
   'My first hackathon: BUILD at Reboot':
@@ -64,6 +65,13 @@ const timelineItems = (journey?.milestones ?? []).map((m) => {
   };
 });
 
+const educationDate = (value: string | undefined) => {
+  if (!value) return '';
+  if (value === 'present') return 'Present';
+  return /^\d{4}-\d{2}$/.test(value)
+    ? new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`))
+    : value;
+};
 const uob = education?.items[0];
 const reboot = education?.items[1];
 const langList = identity?.languages ?? [];
@@ -90,8 +98,8 @@ const langSummary = langList.map((l) => (l.level === 'Native' ? `${l.name} (nati
           that scores every legal move by the territory it leaves open.
         </p>
         <p>
-          I study Computer Science at the University of Bahrain, expecting to graduate in June 2029, and I train in
-          project-based software development at Reboot01, which I joined in 2025. Reboot01 gives you a brief, you build
+          I study Computer Science at the University of Bahrain, expecting to graduate in June 2028, and I train in
+          project-based software development at Reboot01, which I joined in 2025 and expect to finish in May 2027. Reboot01 gives you a brief, you build
           to it, and peers audit the result. Most of my repositories began as those briefs: a TCP chat server, a forum,
           a lem-in solver, a UI framework with no dependencies.
         </p>
@@ -123,8 +131,8 @@ const langSummary = langList.map((l) => (l.level === 'Native' ? `${l.name} (nati
           rows={[
             { label: 'Location', value: SITE.location },
             { label: 'Headline', value: SITE.jobTitle },
-            { label: 'Studying', value: uob ? `${uob.program}, ${uob.institution} (expected June 2029)` : 'B.Sc. Computer Science, University of Bahrain' },
-            { label: 'Training', value: reboot ? `${reboot.institution}, since ${reboot.start}` : 'Reboot01, since 2025' },
+            { label: 'Studying', value: uob ? `${uob.program}, ${uob.institution} (expected June 2028)` : 'B.Sc. Computer Science, University of Bahrain' },
+            { label: 'Training', value: reboot ? `${reboot.institution}, expected completion May 2027` : 'Reboot01, since 2025' },
             { label: 'Languages', value: langSummary },
             { label: 'Contact', value: SITE.email, href: `mailto:${SITE.email}` },
           ]}
@@ -170,7 +178,7 @@ const langSummary = langList.map((l) => (l.level === 'Native' ? `${l.name} (nati
             (education?.items ?? []).map((ed) => (
               <li class="edu__item" data-reveal="fade">
                 <span class="t-mono edu__dates">
-                  {ed.start ?? ''} — {ed.end === 'present' ? 'Present' : ed.end ?? ''}
+                  {educationDate(ed.start)} — {educationDate(ed.end)}{ed.end && ed.end !== 'present' ? ' (expected)' : ''}
                 </span>
                 <div class="edu__body">
                   <h3 class="t-xl t-mixed">{ed.institution}</h3>
