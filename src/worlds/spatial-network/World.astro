@@ -74,6 +74,8 @@ const gallery = ['appearance-settings-desktop.jpg', 'theme-mars.jpg', 'theme-jup
         <p class="sn-hero__tagline">{d.tagline}</p>
         <div class="sn-hero__links">
           {d.liveDemo && <Button href={d.liveDemo.url} class="sn-button-primary">Explore live demo</Button>}
+          {d.repo && <Button href={d.repo.url} variant="secondary">GitHub</Button>}
+          <Button href="https://showroom.reboot01.com/projects/social-network-hussainali7" variant="secondary">Reboot Showroom</Button>
           <a class="sn-hero__jump" href={withBase('#sn-membership')}>Try membership <span aria-hidden="true">↓</span></a>
         </div>
       </div>
