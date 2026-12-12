@@ -1,30 +1,32 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
-import SkillMap from '@/components/SkillMap.astro';
 import Timeline from '@/components/Timeline.astro';
 import Button from '@/components/Button.astro';
 import { getProfileSection, getProjects, projectHref } from '@/lib/projects';
-import { getSkillMap } from '@/lib/skills';
 import { SITE } from '@/lib/site';
 import { withBase } from '@/lib/url';
 
 const projects = await getProjects();
 const projectBySlug = new Map(projects.map((p) => [p.id, p]));
-const skillMap = await getSkillMap(projects);
-const featuredSkills = new Set([
-  'Go', 'TypeScript', 'Python', 'Rust', 'React', 'Three.js & React Three Fiber',
-  'REST / HTTP APIs', 'WebSockets', 'WebAssembly', 'Multi-agent workflow design',
-  'Retrieval-augmented generation (learning)', 'Team leadership',
-]);
-const featuredGroups = skillMap.groups
-  .map((group) => ({
-    ...group,
-    skills: group.skills
-      .filter((skill) => featuredSkills.has(skill.name) && skill.projects.length > 0)
-      .map((skill) => ({ ...skill, projects: skill.projects.slice(0, 2) })),
-  }))
-  .filter((group) => group.skills.length > 0);
+const skillGroups = (await getProfileSection('skills'))?.groups ?? [];
+// Merge the profile groups into six plain, named groups. Names come from the vault; nothing is added.
+const GROUP_MAP: Record<string, string> = {
+  'Languages': 'Programming languages',
+  'Frontend & interaction': 'Frontend & 3D',
+  'Backend & data': 'Backend & data',
+  'Algorithms & systems': 'Tools & engineering practice',
+  'Quality & delivery': 'Tools & engineering practice',
+  'AI engineering': 'AI engineering',
+  'Leadership & communication': 'Leadership & communication',
+};
+const technicalSkills: { name: string; items: string[] }[] = [];
+for (const g of skillGroups) {
+  const name = GROUP_MAP[g.name] ?? g.name;
+  let target = technicalSkills.find((t) => t.name === name);
+  if (!target) technicalSkills.push((target = { name, items: [] }));
+  target.items.push(...g.skills.map((sk) => sk.name));
+}
 const identity = await getProfileSection('identity');
 const education = await getProfileSection('education');
 const journey = await getProfileSection('journey');
@@ -84,21 +86,23 @@ const langList = identity?.languages ?? [];
       <Fragment slot="title">The Crimson <span class="serif">Architect</span></Fragment>
     </SectionHeader>
 
-    <div class="prose about-narrative" data-reveal="fade">
-      <p class="t-lg">
+    <div class="about-intro" data-reveal="fade">
+      <p class="about-intro__lead">
         I’m {SITE.name}, a full-stack developer and computer science student in Bahrain. I’m focusing on
         AI engineering while continuing to build full-stack products.
       </p>
-      <p>
-        I led a four-person team on <a href={withBase('/work/spatial-network/')}>Spatial Network</a> and built its groups and events features.
-        For my ENGL 219 research, I designed the <a href={withBase('/work/devil-patrick/')}>Devil Patrick</a>
-        multi-agent experiment. I’m now learning to build retrieval-augmented systems through
-        <a href={withBase('/work/guidely/')}>Guidely</a>.
-      </p>
-    </div>
-    <div class="cluster about-facts__cta">
-      <Button href="/work/">See the work</Button>
-      <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+      <div class="prose about-intro__body">
+        <p>
+          I led a four-person team on <a href={withBase('/work/spatial-network/')}>Spatial Network</a> and built its groups and events features.
+          For my ENGL 219 research, I designed the <a href={withBase('/work/devil-patrick/')}>Devil Patrick</a>
+          multi-agent experiment. I’m now learning to build retrieval-augmented systems through
+          <a href={withBase('/work/guidely/')}>Guidely</a>.
+        </p>
+      </div>
+      <div class="cluster about-intro__cta">
+        <Button href="/work/">See the work</Button>
+        <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+      </div>
     </div>
   </section>
 
@@ -125,7 +129,7 @@ const langList = identity?.languages ?? [];
       </div>
       <div class="span-4">
         <div class="lang-box">
-          <h3 class="t-label lang-box__head">Languages</h3>
+          <h3 class="t-label lang-box__head">Spoken languages</h3>
           <dl class="lang-box__list">
             {
               langList.map((lang) => (
@@ -151,10 +155,21 @@ const langList = identity?.languages ?? [];
     <Timeline items={timelineItems} />
   </section>
 
-  <!-- ─── A-02.4 · Skill → Project Map ─────────────────────────────── -->
-  <section class="section container" aria-labelledby="skillmap-title">
-    <SectionHeader sheet="A-02.4" kicker="Skill → project" title="Selected skills" id="skillmap-title" mixed />
-    <SkillMap groups={featuredGroups} projects={skillMap.projects} />
+  <!-- ─── A-02.4 · Technical Skills ────────────────────────────────── -->
+  <section class="section container" aria-labelledby="skills-title">
+    <SectionHeader sheet="A-02.4" title="Technical skills" id="skills-title" mixed />
+    <div class="skills">
+      {
+        technicalSkills.map((group) => (
+          <section class="skills__group" aria-labelledby={`sk-${group.name.replace(/\W+/g, '-').toLowerCase()}`} data-reveal="fade">
+            <h3 class="t-label skills__name" id={`sk-${group.name.replace(/\W+/g, '-').toLowerCase()}`}>{group.name}</h3>
+            <ul class="skills__list" role="list">
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
   </section>
 </BaseLayout>
 
@@ -163,50 +178,62 @@ const langList = identity?.languages ?? [];
     padding-top: clamp(var(--s-7), 7vw, var(--s-9));
   }
 
-  .about-hero__grid {
-    align-items: start;
-    row-gap: var(--s-8);
-  }
-
-  .about-narrative {
-    max-width: 66ch;
-  }
-
-  .about-facts {
+  .about-intro {
     display: grid;
     gap: var(--s-5);
-  }
-
-  .about-quote {
-    margin-bottom: clamp(var(--s-7), 6vw, var(--s-9));
+    max-width: 62ch;
+    margin-top: var(--s-6);
     padding-left: clamp(var(--s-4), 3vw, var(--s-6));
     border-left: 3px solid var(--c-crimson);
-    max-width: 28ch;
   }
 
-  .values {
-    row-gap: var(--s-7);
+  .about-intro__lead {
+    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+    line-height: 1.35;
+    text-wrap: balance;
   }
 
-  .values__item {
+  .about-intro__body {
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .about-intro__cta {
+    margin-top: var(--s-2);
+  }
+
+  .skills {
     display: grid;
-    gap: var(--s-3);
-    align-content: start;
-    padding-top: var(--s-5);
+    gap: 0;
     border-top: 1px solid var(--line-strong);
   }
 
-  .values__n {
+  .skills__group {
+    display: grid;
+    gap: var(--s-3) var(--s-6);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .skills__name {
     color: var(--accent-text);
   }
 
-  .values__title {
-    text-transform: uppercase;
+  .skills__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.6;
   }
 
-  .values__copy {
-    color: var(--muted);
-    font-size: var(--fs-sm);
+  @media (min-width: 768px) {
+    .skills__group {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: baseline;
+    }
   }
 
   .edu__grid {
