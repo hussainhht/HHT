@@ -17,6 +17,7 @@ export const SITE = {
   cvPath: '/cv/Hussain-Ali-Hassan-CV.pdf',
   defaultOg: '/og/default.png',
   themeColor: '#0B0B0D',
+  themeColorLight: '#F5F5F5',
   defaultDescription:
     'Hussain Ali Hassan — Full-Stack Developer in Bahrain. A drawing set of software: systems, real-time web, algorithms and 3D, each project built as its own world.',
 } as const;

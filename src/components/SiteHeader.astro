@@ -4,11 +4,13 @@
  * Desktop (≥ 1080px): inline nav with active state + red underline draw, Résumé button.
  * Mobile: "Menu" opens a full-screen sheet (<dialog>): large expanded type, focus trap,
  * Esc closes, aria-expanded on the trigger, body scroll lock, focus returns to the trigger.
+ * Theme: one ThemeToggle in the bar (every width) and one in the sheet; both drive src/lib/theme.ts.
  *  world  optional { name, href? } → shows "● NAME" + "Exit to index"
  */
 import { NAV, SITE } from '@/lib/site';
 import { isActive, withBase } from '@/lib/url';
 import Monogram from './Monogram.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   world?: { name: string; color?: string | undefined } | undefined;
@@ -62,6 +64,8 @@ const cv = withBase(SITE.cvPath);
       </ul>
     </nav>
 
+    <div class="hdr__theme"><ThemeToggle /></div>
+
     <a class="hdr__cv" href={cv} download>
       <span>Résumé</span><span aria-hidden="true" class="hdr__cv-icon">↓</span>
     </a>
@@ -81,9 +85,12 @@ const cv = withBase(SITE.cvPath);
         <span class="hdr__word"><span class="hdr__mark">{SITE.shortName}</span><span class="hdr__sub">Index</span></span>
         <span class="visually-hidden">— home</span>
       </a>
-      <button class="menu__close t-mono" type="button" data-menu-close>
-        Close <span aria-hidden="true">✕</span>
-      </button>
+      <div class="menu__actions">
+        <ThemeToggle />
+        <button class="menu__close t-mono" type="button" data-menu-close>
+          Close <span aria-hidden="true">✕</span>
+        </button>
+      </div>
     </div>
     <nav class="menu__nav container" aria-label="Primary (menu)">
       <ol role="list">
@@ -350,6 +357,7 @@ const cv = withBase(SITE.cvPath);
   }
 
   .hdr__cv:hover {
+    color: var(--c-on-crimson);
     background: var(--c-crimson);
     box-shadow: inset 0 0 0 1px var(--c-crimson);
   }
@@ -362,11 +370,14 @@ const cv = withBase(SITE.cvPath);
     transform: translateY(2px);
   }
 
+  .hdr__theme {
+    margin-inline: auto calc(var(--s-3) * -1);
+  }
+
   .hdr__menu {
     display: inline-flex;
     align-items: center;
     gap: var(--s-3);
-    margin-inline-start: auto;
     min-height: 44px;
     padding-inline: 4px;
     font-family: var(--font-mono);
@@ -397,6 +408,10 @@ const cv = withBase(SITE.cvPath);
   @media (min-width: 1080px) {
     .hdr__nav {
       display: block;
+    }
+
+    .hdr__theme {
+      margin-inline: calc(var(--s-3) * -1);
     }
 
     .hdr__cv {
@@ -463,6 +478,12 @@ const cv = withBase(SITE.cvPath);
     align-items: center;
     height: var(--header-h);
     background: var(--c-obsidian);
+  }
+
+  .menu__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
   }
 
   .menu__close {

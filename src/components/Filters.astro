@@ -588,7 +588,7 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
     height: 18px;
     padding-inline: 4px;
     background: var(--c-crimson);
-    color: var(--c-platinum);
+    color: var(--c-on-crimson);
     font-size: 0.625rem;
     letter-spacing: 0;
   }
@@ -844,12 +844,12 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
   }
 
   .fopt[data-zero='true'] .fopt__row {
-    color: rgb(245 245 245 / 0.38);
+    color: rgb(var(--ink-rgb) / 0.38);
     cursor: default;
   }
 
   .fopt[data-zero='true'] .fopt__count {
-    color: rgb(245 245 245 / 0.28);
+    color: rgb(var(--ink-rgb) / 0.28);
   }
 
   .fopt[data-zero='true'] .fopt__row:hover .fopt__box {
@@ -1119,7 +1119,7 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
       min-height: 44px;
       border-color: var(--c-crimson);
       background: var(--c-crimson);
-      color: var(--c-platinum);
+      color: var(--c-on-crimson);
     }
 
     .fpanel__foot .fbtn--done:hover {

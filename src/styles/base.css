@@ -158,7 +158,7 @@ table {
 /* — Selection — */
 ::selection {
   background: var(--c-crimson);
-  color: var(--c-platinum);
+  color: var(--c-on-crimson);
 }
 
 /* — Scrollbar (WebKit) — */
@@ -177,7 +177,7 @@ table {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a2a31;
+  background: var(--c-scroll-hover);
 }
 
 /* — Cross-document View Transitions (progressive; no client router) — */
@@ -243,4 +243,11 @@ table {
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* — Theme switch (src/lib/theme.ts) — component colour transitions wait until the swap is done — */
+html[data-theme-switching] *:not(.theme-toggle *),
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
 }

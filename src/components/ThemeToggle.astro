@@ -1,0 +1,78 @@
+---
+/**
+ * ThemeToggle — sun/moon button. Every instance is driven by the shared controller in src/lib/theme.ts.
+ * The icon follows <html data-theme-icon> and only moves while the controller runs a reveal, so it
+ * never animates on first paint. Hidden without JS, where it could not do anything.
+ */
+const uid = `tt-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+    <mask id={uid} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"></rect>
+      <circle class="theme-toggle__bite" cx="16.5" cy="8" r="7" fill="#000"></circle>
+    </mask>
+    <circle class="theme-toggle__disc" cx="12" cy="12" r="8.5" fill="currentColor" mask={`url(#${uid})`}></circle>
+    <path
+      class="theme-toggle__rays"
+      d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.58 4.58l2.12 2.12M17.3 17.3l2.12 2.12M4.58 19.42l2.12-2.12M17.3 6.7l2.12-2.12"
+      fill="none"
+      stroke="var(--c-red)"
+      stroke-width="1.5"></path>
+  </svg>
+</button>
+
+<script>
+  import { initTheme } from '@/lib/theme';
+  initTheme();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--c-platinum);
+  }
+
+  :global(html:not(.js)) .theme-toggle {
+    display: none;
+  }
+
+  .theme-toggle:hover {
+    color: var(--c-red);
+  }
+
+  .theme-toggle :is(circle, path) {
+    transform-origin: 12px 12px;
+  }
+
+  /* dark: a crescent; light: the bite slides off, the disc tightens and the rays open */
+  .theme-toggle__rays {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.4);
+  }
+
+  :global(html[data-theme-icon='light']) .theme-toggle__rays {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(html[data-theme-icon='light']) .theme-toggle__bite {
+    transform: translate(13px, -11px);
+  }
+
+  :global(html[data-theme-icon='light']) .theme-toggle__disc {
+    transform: scale(0.56);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-theme-switching='reveal']) .theme-toggle :is(circle, path) {
+      transition:
+        transform 520ms var(--ease-out),
+        opacity var(--t-sm) var(--ease-out);
+    }
+  }
+</style>

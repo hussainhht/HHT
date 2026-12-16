@@ -72,7 +72,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en" id="top" data-world={dataWorld}>
+<html lang="en" id="top" data-world={dataWorld} data-immersive={immersive ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -83,6 +83,21 @@ const jsonLd = {
     <meta name="author" content={SITE.name} />
     <meta name="theme-color" content={SITE.themeColor} />
     <meta name="color-scheme" content="dark" />
+    <script is:inline define:vars={{ light: SITE.themeColorLight }}>
+      // Saved theme, applied before first paint. Dark is the default; the immersive room is always dark.
+      (function () {
+        var d = document.documentElement;
+        var theme = 'dark';
+        try {
+          if (!d.hasAttribute('data-immersive') && localStorage.getItem('hht-theme') === 'light') theme = 'light';
+        } catch (e) {}
+        d.dataset.theme = d.dataset.themeIcon = theme;
+        if (theme === 'light') {
+          document.querySelector('meta[name="theme-color"]').content = light;
+          document.querySelector('meta[name="color-scheme"]').content = 'light';
+        }
+      })();
+    </script>
     <meta name="generator" content={Astro.generator} />
 
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
@@ -188,8 +203,8 @@ const jsonLd = {
     z-index: -1;
     pointer-events: none;
     background-image:
-      linear-gradient(rgb(245 245 245 / 0.032) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(245 245 245 / 0.032) 1px, transparent 1px);
+      linear-gradient(rgb(var(--ink-rgb) / 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink-rgb) / 0.032) 1px, transparent 1px);
     background-size: 8rem 8rem;
     background-position: calc(50% + 4rem) -1px;
     -webkit-mask-image: radial-gradient(120% 75% at 50% 0%, #000 30%, transparent 78%);

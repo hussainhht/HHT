@@ -9,12 +9,15 @@
   --c-obsidian: #0b0b0d;
   --c-graphite: #151518;
   --c-graphite-2: #1c1c21;
-  --c-ink-line: rgb(245 245 245 / 0.08);
-  --c-ink-line-strong: rgb(245 245 245 / 0.16);
+  --ink-rgb: 245 245 245; /* channels of the ink, for grids and ghosted marks */
+  --c-ink-line: rgb(var(--ink-rgb) / 0.08);
+  --c-ink-line-strong: rgb(var(--ink-rgb) / 0.16);
   --c-crimson: #b91c1c;
   --c-red: #ef4444;
   --c-titanium: #a1a1aa;
   --c-platinum: #f5f5f5;
+  --c-on-crimson: #f5f5f5; /* text on crimson fills, in both themes */
+  --c-scroll-hover: #2a2a31;
   --c-paper: #f2f1ee;
   --c-paper-ink: #0b0b0d;
   --c-paper-muted: #55555c; /* AA on paper */
@@ -99,6 +102,38 @@
   --z-header: 50;
   --z-menu: 60;
   --z-skip: 100;
+}
+
+/*
+ * Light theme. The token names keep their role (obsidian = page, platinum = ink), only the values swap.
+ * Project worlds keep the palette of the project they present, so on a world page only the shared
+ * chrome changes. The semantic aliases are repeated because var() resolves where it is declared.
+ */
+:root[data-theme='light']:not([data-world]),
+:root[data-theme='light'][data-world] :is(.hdr, .menu, .ftr) {
+  color-scheme: light;
+
+  --ink-rgb: 11 11 13;
+  --c-obsidian: #f5f5f5;
+  --c-graphite: #ebebed;
+  --c-graphite-2: #dededf;
+  --c-ink-line: rgb(var(--ink-rgb) / 0.12);
+  --c-ink-line-strong: rgb(var(--ink-rgb) / 0.22);
+  --c-red: #b91c1c; /* 5.9:1 on the page; #ef4444 would fall to 3.4:1 */
+  --c-titanium: #55555c;
+  --c-platinum: #151518;
+  --c-paper: #e9e7e2;
+  --c-scroll-hover: #b9b9be;
+
+  --bg: var(--c-obsidian);
+  --surface: var(--c-graphite);
+  --surface-2: var(--c-graphite-2);
+  --fg: var(--c-platinum);
+  --muted: var(--c-titanium);
+  --line: var(--c-ink-line);
+  --line-strong: var(--c-ink-line-strong);
+  --accent: var(--c-crimson);
+  --accent-text: var(--c-red);
 }
 
 /*
