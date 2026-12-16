@@ -102,7 +102,7 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   await expect(room).toHaveAttribute('data-room-state', 'monitor');
   const screen = page.locator('iframe[title="Portfolio on the room monitor"]');
   await expect(screen).toHaveAttribute('src', /\/\?embed=1$/);
-  await expect(screen.contentFrame().getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
+  await expect(screen.contentFrame().getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
   await page.screenshot({ path: info.outputPath('walk-live-monitor.png') });
 
   await room.getByRole('button', { name: 'Back to room' }).click();
@@ -117,6 +117,6 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   await expect(room).toHaveAttribute('data-room-state', 'idle');
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
   await room.getByRole('link', { name: 'Back to Classic Portfolio' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
   expect(errors).toEqual([]);
 });

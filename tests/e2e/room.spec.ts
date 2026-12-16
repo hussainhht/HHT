@@ -62,7 +62,7 @@ test('the static entrance replaces the duplicated fallback and links back withou
     await expect(page.getByText('University of Bahrain')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Download résumé (PDF)' })).toHaveCount(0);
     await classicLink(page).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
   } finally {
     await context.close();
   }
@@ -81,7 +81,7 @@ test('the room offers the classic portfolio if WebGL is unavailable', async ({ p
   await expect(root(page)).toHaveAttribute('data-room-state', 'fallback');
   await expect(page.getByRole('status')).toContainText('WebGL is unavailable');
   await classicLink(page).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
 });
 
 test('a failed model can be retried from the static fallback', async ({ page }) => {
@@ -121,7 +121,7 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   await expect(screen).toHaveAttribute('src', /\/\?embed=1$/);
   await expect(page.locator('[data-room-screen]')).not.toHaveAttribute('data-fullscreen', '');
   const portfolio = screen.contentFrame();
-  await expect(portfolio.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali Hassan');
+  await expect(portfolio.getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
   await expect(portfolio.locator('[data-room-entry]')).toBeHidden();
   // Framed pages opt out of cross-document view transitions, which crash Chromium on Linux here.
   await expect.poll(() => portfolio.locator('html').evaluate(() => [...document.styleSheets]

@@ -53,10 +53,9 @@ const previews: Record<string, {
 >
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero__lead">
-      <h1 class="hero__title t-display" id="hero-title" aria-label={SITE.name} data-reveal="lines">
-        <span>Hussain</span>
-        <span>Ali</span>
-        <span>Hassan</span>
+      <h1 class="hero__title t-display" id="hero-title" aria-label="Hussain Ali H. Hameed" data-reveal="lines">
+        <span>Hussain Ali</span>
+        <span>H. Hameed</span>
       </h1>
       <p class="hero__role t-xl">{SITE.jobTitle}</p>
       <p class="hero__slogan">
@@ -153,6 +152,7 @@ const previews: Record<string, {
   }
 
   .hero__lead {
+    container-type: inline-size;
     display: grid;
     gap: var(--s-4);
     align-content: start;
@@ -160,10 +160,14 @@ const previews: Record<string, {
 
   .hero__title {
     display: grid;
-    font-size: clamp(2.75rem, 1.4rem + 5.2vw, 6.25rem);
+    font-size: clamp(1.75rem, 12.5cqi, 6.25rem);
     line-height: 0.88;
     font-stretch: 122%;
     margin-inline-start: -0.03em;
+  }
+
+  .hero__title {
+    white-space: nowrap;
   }
 
   .hero__title > span {
@@ -275,7 +279,7 @@ const previews: Record<string, {
     }
 
     .hero__title {
-      font-size: clamp(2.75rem, 6.4vw, 6.25rem);
+      font-size: clamp(1.75rem, 13cqi, 6.25rem);
       font-stretch: 116%;
     }
   }
