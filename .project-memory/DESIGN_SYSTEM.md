@@ -25,7 +25,7 @@ The site is an **architect's drawing set for a body of software**. Each page is 
 --c-paper: #F2F1EE;      /* rare inverted "paper" sheets (editorial rhythm) */
 --c-paper-ink: #0B0B0D;
 ```
-Rules: crimson ≤ ~5% of any viewport's pixels. Body text platinum on obsidian; secondary titanium. Red text only ≥ AA (use `--c-red`, never `--c-crimson`, for text < 24px). No gradients except (a) a single soft crimson radial "heat" behind the hero orrery at ≤ 12% opacity and (b) world-specific atmospheres. No glassmorphism. Glow allowed only on the active orbit node and inside 3D scenes. Dark-only site (`color-scheme: dark`), with occasional **paper sheets** (inverted sections) for rhythm: the About quote, the Journey timeline header, case-study "Lessons".
+Rules: crimson ≤ ~5% of any viewport's pixels. Body text platinum on obsidian; secondary titanium. Red text only ≥ AA (use `--c-red`, never `--c-crimson`, for text < 24px). No gradients except (a) a single soft crimson radial "heat" behind the hero orrery at ≤ 12% opacity and (b) world-specific atmospheres. No glassmorphism. Glow allowed only on the active orbit node and inside 3D scenes. Dark is the default; the light theme swaps the values of the same tokens (`:root[data-theme='light']` in tokens.css: page #F5F5F5, ink #151518, small red #B91C1C). Text on crimson fills uses `--c-on-crimson`. Project worlds and the 3D room keep their own palettes in both themes. Occasional **paper sheets** (inverted sections) for rhythm: the About quote, the Journey timeline header, case-study "Lessons".
 
 ## Typography
 - **Display**: *Archivo* variable (axes `wdth` 62–125, `wght` 100–900). Headlines in **expanded** cut (`font-stretch: 112%–125%`, weight 700–800, tracking −0.02 to −0.035em, uppercase for sheet titles / mixed case for long titles). Condensed cut (`font-stretch: 75%`) for dense numerals/metrics.
@@ -48,6 +48,7 @@ Licences: all OFL — record in ASSET_REGISTRY.md.
 - Patterns: draft-in lines (stroke), masked line reveal for headings (≤ 3 per page), fade+translateY(16px) for body blocks, scrubbed parallax only for imagery in worlds, counters for metrics (once).
 - Each section gets at most ONE signature motion. Only infinite loop allowed: the hero orrery's slow rotation (pauses offscreen, stops under reduced motion) and 3D world scenes (pause offscreen).
 - Page transitions: CSS cross-document View Transitions — 280ms fade + 8px rise; the header persists (`view-transition-name: site-header`).
+- Theme switch (`src/lib/theme.ts`): a 720ms iris opens from the control used, edged in crimson; toggling mid-reveal runs it backwards. Instant under reduced motion, in frames, and without View Transitions.
 - Hover: underline draws left→right in red (links); crosshair snaps to cards; buttons fill crimson from left.
 - Reduced motion: everything instant/fade-only; demos still interactive.
 

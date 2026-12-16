@@ -251,3 +251,45 @@ html[data-theme-switching] *::before,
 html[data-theme-switching] *::after {
   transition: none !important;
 }
+
+/* The reveal. Page navigations keep their own view transition above; these rules only apply here. */
+.theme-rim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: theme-rim;
+}
+
+/* The header normally travels on its own layer; here it has to be cut by the iris with the page. */
+html[data-theme-switching='reveal'] .hdr {
+  view-transition-name: none;
+}
+
+/* Let a second click reach the control while the overlay is up. */
+html[data-theme-switching='reveal']::view-transition {
+  pointer-events: none;
+}
+
+html[data-theme-switching='reveal']::view-transition-old(root),
+html[data-theme-switching='reveal']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-switching='reveal']::view-transition-new(root) {
+  clip-path: circle(0px at var(--iris-at));
+}
+
+html[data-theme-switching='reveal']::view-transition-group(theme-rim) {
+  box-sizing: border-box;
+  animation: none;
+  border: 2px solid var(--c-crimson);
+  border-radius: 50%;
+}
+
+html[data-theme-switching='reveal']::view-transition-image-pair(theme-rim) {
+  display: none;
+}
