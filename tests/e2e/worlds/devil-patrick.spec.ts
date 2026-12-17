@@ -14,7 +14,7 @@ test('renders the research world and public release link without browser errors'
   await expect(page.getByRole('heading', { name: 'Devil Patrick', level: 1 })).toBeVisible();
   await expect(page.getByText('26 of 35 reports')).toBeVisible();
   await expect(page.getByRole('link', { name: /play the game/i }))
-    .toHaveAttribute('href', 'https://hussainhht.github.io/Devil-Patrick/');
+    .toHaveAttribute('href', 'https://hussainhht.itch.io/devil-patrick');
   await expect(page.getByRole('link', { name: /explore griddominion/i })).toBeVisible();
   expect(errors).toEqual([]);
 });
