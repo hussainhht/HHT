@@ -73,6 +73,7 @@ const rows = [
   { label: 'Status', value: STATUS_LABEL[d.status] },
   { label: 'Stack', value: d.stack.join(' · ') },
   { label: 'Study design', value: 'Single exploratory run' },
+  { label: 'Results', value: 'Read the research results', href: 'https://hussainhht.github.io/Devil-Patrick/research/' },
   ...(repo ? [{ label: 'Record', value: 'Public research repository', href: repo }] : []),
   ...(d.liveDemo ? [{ label: 'Release', value: 'Public game', href: d.liveDemo.url }] : []),
 ];
