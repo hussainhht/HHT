@@ -2,84 +2,84 @@
 name: Guidely
 tier: 1
 order: 4
-tagline: A retrieval-augmented assistant for internal documents, in development at Reboot01. The demo here is a simplified browser model.
+tagline: An enterprise RAG knowledge assistant that answers questions from internal documents with inspectable, verbatim citations.
 summary: >-
-  Guidely is an internal AI knowledge assistant that answers staff questions from company documents and
-  cites its sources. It is in development at Reboot01 with no public repository. The stack is
-  Python, FastAPI, React and Vite. The explorer on this page is a simplified browser model with lexical
-  embeddings, extractive answers and no LLM.
-status: in-development
+  Guidely is a solo full-stack enterprise RAG system built at Reboot01 Bahrain with Python, FastAPI,
+  React 19, and ChromaDB. It combines BM25, BGE-M3 dense/sparse, and Gemini embeddings via Reciprocal
+  Rank Fusion, validates verbatim citations across local Qwen3 and cloud Gemini LLMs, and ships with a
+  Retrieval Lab, background incremental indexing, and a 386-document synthetic enterprise benchmark.
+status: complete
 year: 2026
-role: Developer
+role: Solo Developer
 team:
   kind: solo
-  status: unverified
+  status: verified
 contribution:
   personal:
-    - text: Building a retrieval-augmented generation assistant that answers staff questions from internal documents with cited sources.
-      status: user-reported
-      source: "cv-2026"
-    - text: Prepared the evaluation dataset used to test it.
-      status: user-reported
-      source: "cv-2026"
+    - text: Designed and built the full-stack RAG system (FastAPI backend, React 19 + Vite 8 frontend, ChromaDB vector isolation, and hybrid retrieval engine).
+      status: verified
+      source: "repo:1cd82f1"
+    - text: Authored the synthetic Dr. Hussain AI Technologies enterprise dataset (395 KB Markdown files, 120 employee profiles across 16 departments, 200 labeled evaluation questions).
+      status: verified
+      source: "repo:1cd82f1"
+    - text: Built SHA-256 content+settings caching, atomic snapshot publication, guarded ChromaDB/SQLite concurrency, cross-process Gemini quota accounting, and offline evaluation suites (429 backend + 112 frontend tests).
+      status: verified
+      source: "repo:1cd82f1"
   team: []
   ai: []
 domain: research-ai
-stack: [Python, FastAPI, React, Vite, Retrieval-augmented generation]
+stack: [Python, FastAPI, React, TypeScript, ChromaDB, BGE-M3, Ollama, Gemini API]
 languages: [Python, TypeScript]
-categories: [AI, RAG, Reboot01]
+categories: [AI, RAG, Full-Stack, Reboot01]
+repo:
+  url: https://github.com/hussainhht/Guidely
+  visibility: public
+  status: verified
 recognition: []
 metrics:
-  - label: Knowledge-base documents in the evaluation dataset
-    value: "395"
-    status: user-reported
-    source: "cv-2026, master prompt"
-  - label: Employee profiles in the dataset
-    value: "120"
-    unit: synthetic, across 16 departments
-    status: user-reported
-    source: "cv-2026, master prompt"
-  - label: Evaluation questions
-    value: "200"
-    status: user-reported
-    source: "cv-2026, master prompt"
+  - label: Held-out enterprise Retrieval@3 (3-way hybrid, n=132)
+    value: "91.7%"
+    status: verified
+    source: "repo:1cd82f1 PHASE_08_11"
+  - label: Active enterprise knowledge-base documents
+    value: "386"
+    unit: 415 indexed chunks
+    status: verified
+    source: "repo:1cd82f1 dataset_manifest.json"
+  - label: Unchanged embedding reuse on repeat sync
+    value: "100%"
+    unit: 0 new vectors in 1.53 s
+    status: verified
+    source: "repo:1cd82f1 PHASE_08_11"
+  - label: Passing automated backend regression tests
+    value: "429"
+    unit: plus 112 frontend Vitest checks
+    status: verified
+    source: "repo:1cd82f1 INDEX_MANAGEMENT_REPORT.md"
 world:
   prefix: GU
-  hasDemo: true
-  demoLabel: Simplified browser model - lexical embeddings, extractive answers, no LLM
-  demoKind: simulation
+  theme:
+    bg: "#0B0B0D"
+    surface: "#121217"
+    fg: "#F5F5F5"
+    muted: "#AAAAB4"
+    accent: "#C1121F"
+    accent2: "#FF7883"
+    line: "#24242B"
+  hasDemo: false
 sources:
-  - .project-memory/RESEARCH/projects/guidely.md
-  - .project-memory/RESEARCH/cv-extraction.md
-  - .project-memory/CATALOG_DECISIONS.md
-  - .project-memory/RESEARCH/discrepancies.md
+  - https://github.com/hussainhht/Guidely
+  - repo:1cd82f1 Readme.md
+  - repo:1cd82f1 AUDIT_READINESS_REPORT.md
+  - repo:1cd82f1 INDEX_MANAGEMENT_REPORT.md
+  - repo:1cd82f1 docs/PHASE_08_FINAL_REPORT.md
 draft: false
 ---
 
 ## Overview
 
-Guidely is an internal AI knowledge assistant, in development at Reboot01. A person asks a question, and the assistant answers from internal documents and names the sources it used. The stack is Python, FastAPI, React and Vite. There is no public repository or release yet.
+Guidely is an enterprise retrieval-augmented knowledge assistant built as a solo Reboot01 Bahrain project. Staff ask natural-language questions against internal Markdown and plain-text documents, inspect verbatim cited quotations in an Evidence panel, compare search methods in Retrieval Lab, and manage document indexing health in real time.
 
-I am learning retrieval-augmented generation while building it.
+## Architecture and evaluation
 
-## What I built
-
-I am building the assistant, and I prepared its evaluation dataset: 395 knowledge-base documents, 120 synthetic employee profiles across 16 departments, 200 test questions, and records for 8 products, 24 projects, 25 customers and 50 support tickets.
-
-## Engineering challenges
-
-The explorer on this page makes the retrieval step inspectable. It is a simplified browser model with lexical embeddings, extractive answers and no LLM, built for this portfolio over an original fictional corpus of about twenty documents from an invented company. The retrieval code is real TypeScript with no dependencies, running in your browser.
-
-Documents are split into chunks along headings and paragraphs, about 440 characters each with a small overlap. Each chunk becomes a 256-dimension vector by hashing its words and word pairs into signed buckets, weighted by TF-IDF and normalised. A second ranker, Okapi BM25 with the usual k1 of 1.2 and b of 0.75, scores the same chunks, and the two can be combined. A PCA projection, computed by power iteration, places chunks on a two-dimensional map so you can see where a question lands. The answer is extractive: up to three sentences copied from the top chunks, each with a numbered citation. If the best score falls below a threshold, the model declines to answer.
-
-The model is lexical on purpose. Because it matches words, it exposes a failure that matters in any retrieval system: a question phrased differently can miss the right document, and an answer is only as good as the passages retrieved. With no language model on top, that step stays visible.
-
-The explorer is separate from the real assistant. It does not show how Guidely chunks, ranks or answers, and it does not use the evaluation dataset or any company document.
-
-## Outcome
-
-So far there is an evaluation dataset, an assistant still in development and a public explorer of the retrieval idea.
-
-## Lessons
-
-It is early for conclusions about the assistant. The explorer already shows one: an evaluation question is only useful when its source document is known, and a cited answer should be judged by whether the cited passage supports it.
+The backend combines Okapi BM25, local BGE-M3 dense (1,024d) and learned sparse weights, and optional cloud Gemini Embedding 2 (768d) via weighted Reciprocal Rank Fusion (`k = 60`), paired with strict server- and client-side citation validation across local Ollama (`qwen3:4b-instruct`) and cloud Gemini (`gemini-3.5-flash-lite`) generators. On the synthetic Dr. Hussain AI Technologies corpus (386 active documents, 132 held-out answerable questions), 3-way hybrid retrieval reached 91.7% Retrieval@3 with 100% unchanged vector reuse on repeat syncs, while end-to-end answer latency and human grading worksheets remain openly tracked.

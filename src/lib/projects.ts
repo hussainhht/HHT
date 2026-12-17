@@ -68,6 +68,11 @@ const COVER_MAP: Record<string, CoverCandidate> = {
     alt: 'GridDominion SDL2 replay viewer showing the territory grid from a recorded match',
     caption: 'SDL2 replay viewer (Rust original)',
   },
+  guidely: {
+    file: 'guidely/ask-live-evidence.png',
+    alt: 'Guidely dark-mode Ask workspace showing a cited enterprise answer, effort and model selectors, and the highlighted Evidence drawer',
+    caption: 'Ask interface & Evidence panel',
+  },
   'the-other-me': {
     file: 'the-other-me/past-overview.jpg',
     alt: 'Intact Signal Laboratory in The Other Me, lit with the warm Past palette',

@@ -3,7 +3,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Filters from '@/components/Filters.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import ProjectRow from '@/components/ProjectRow.astro';
-import guidelyExplorer from '@/assets/projects/guidely/pipeline-explorer.webp';
 import { buildDimensions } from '@/lib/filters';
 import { FILTER_SPEC, getProjectCover, getProjects, projectFacets, type Project } from '@/lib/projects';
 
@@ -14,12 +13,7 @@ const featured = projects.filter((p) => p.data.tier === 1);
 const other = projects.filter((p) => p.data.tier === 2);
 const archive = projects.filter((p) => p.data.tier === 3);
 
-// Guidely has no screenshot cover yet; the home page uses this capture of its in-site simulation.
-const coverOf = (p: Project) =>
-  getProjectCover(p) ??
-  (p.id === 'guidely'
-    ? { src: guidelyExplorer, alt: 'Guidely browser simulation showing an answer and the highlighted passage it cites' }
-    : undefined);
+const coverOf = (p: Project) => getProjectCover(p);
 ---
 
 <BaseLayout

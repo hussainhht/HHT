@@ -3,7 +3,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
 import Button from '@/components/Button.astro';
 import HomeProjectCard from '@/components/HomeProjectCard.astro';
-import guidelyExplorer from '@/assets/projects/guidely/pipeline-explorer.webp';
 import { getProjects, projectHref, type ProjectCover } from '@/lib/projects';
 import { SITE } from '@/lib/site';
 import { withBase } from '@/lib/url';
@@ -36,13 +35,8 @@ const previews: Record<string, {
     demo: { fragment: 'gd-match-lab', label: 'Try the browser port' },
   },
   guidely: {
-    description: 'An assistant in development at Reboot01 that answers questions from internal documents and cites its sources. Shown here in a browser simulation.',
-    technologies: ['Python', 'FastAPI', 'React'],
-    demo: { fragment: 'guidely-explorer', label: 'Try the simulation' },
-    image: {
-      src: guidelyExplorer,
-      alt: 'Guidely browser simulation showing an answer and the highlighted passage it cites',
-    },
+    description: 'An enterprise RAG knowledge assistant combining BM25, BGE-M3 dense/sparse, and Gemini retrieval with verbatim citation verification and a Retrieval Lab.',
+    technologies: ['Python', 'FastAPI', 'React', 'ChromaDB'],
   },
 };
 ---
