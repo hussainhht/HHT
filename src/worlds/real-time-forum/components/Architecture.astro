@@ -1,0 +1,30 @@
+---
+/**
+ * Verified Real-Time Forum message path drawn from backend/handlers, backend/ws/hub.go,
+ * and backend/db/queries/message_queries.go. Pure CSS flow, no numbering clutter.
+ */
+const ARCH_STEPS = [
+  { id: "view", name: "Chat view", tech: "Sender", role: "Submit a private message from the conversation pane." },
+  { id: "http", name: "HTTP handlers", tech: "Go", role: "Check the session before accepting a send request." },
+  { id: "handler", name: "Message handler", tech: "Go", role: "Check the recipient is online and the message is within the size limit." },
+  { id: "db", name: "SQLite database", tech: "Storage", role: "Save the message and return its ID and timestamp.", highlight: true },
+  { id: "hub", name: "WebSocket hub", tech: "Gorilla WebSocket", role: "Push the saved record to the recipient’s current connection." },
+  { id: "socket", name: "WebSocket client", tech: "Recipient", role: "Add the message to the open thread or update its unread count." },
+] as const;
+---
+
+<ol class="rt-flow" role="list" data-testid="rt-architecture">
+  {
+    ARCH_STEPS.map((step) => (
+      <li class:list={['rt-step', `rt-step--${step.id}`, { 'rt-step--highlight': 'highlight' in step && step.highlight }]}>
+        <div class="rt-step__box">
+          <p class="rt-step__tech">{step.tech}</p>
+          <h3>{step.name}</h3>
+          <p>{step.role}</p>
+        </div>
+
+        <span class="rt-arrow" aria-hidden="true" />
+      </li>
+    ))
+  }
+</ol>

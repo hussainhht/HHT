@@ -1,17 +1,10 @@
 ---
-/**
- * ASCII Art Web — Tier 3 archive world.
- * A browser-local port of the project's eight-row banner renderer, presented as a specimen sheet.
- * Sequence: hero + specimen -> overview -> renderer -> how the Go lookup works -> contribution -> exit.
- */
-import { render } from 'astro:content';
+
 import ArchiveProjectLayout from '@/components/world/ArchiveProjectLayout.astro';
 import Button from '@/components/Button.astro';
 import DemoFrame from '@/components/DemoFrame.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
+
 import type { Project } from '@/lib/projects';
-import { withBase } from '@/lib/url';
 import {
   BANNERS,
   DEFAULT_BANNER,
@@ -29,12 +22,8 @@ interface Props {
 
 const { project } = Astro.props;
 const d = project.data;
-const { Content } = await render(project);
-const s = (n: number) => `AW-${String(n).padStart(2, '0')}`;
 
 const source = 'https://github.com/hussainhht/ascii-art-web/blob/6b4fc9e8134390e5e5ac946ee4d92332550a748e';
-const repo = d.repo?.visibility === 'public' ? d.repo.url : 'https://github.com/hussainhht/ascii-art-web';
-const live = d.liveDemo?.url;
 
 const specimen = renderBanner('ASCII', 'standard');
 const specimenColumns = outputWidth(specimen);
@@ -43,40 +32,12 @@ const firstRows = firstOutput.replace(/\n$/, '').split('\n');
 const firstColumns = outputWidth(firstOutput);
 const glyphRows = renderBanner('A', 'standard').replace(/\n$/, '').split('\n');
 
-const goSnippet = `FileLine := (int(ch)-31)*9 - 8
-
-for j := 0; j < 8; j++ {
-  for i := 0; i < len(characters); i++ {
-    str += characters[i][j]
-  }
-  str += "\\n"
-}`;
-
-const spec = [
-  { label: 'Banners', value: 'standard · shadow · thinkertoy · bigmoney' },
-  { label: 'Themes', value: 'Mario · Terminal · Normal · Dark' },
-  { label: 'Input', value: '1,000 characters per textarea' },
-  { label: 'Export', value: 'POST /export → .txt' },
-  { label: 'Server', value: 'Go net/http on :8081' },
-  { label: 'Counter', value: 'coinCount cookie · 1 year' },
-];
-
-const authors = [
-  { name: 'Bader Alafoo', handle: 'balafoo' },
-  { name: 'Batool Sayed', handle: 'basayed' },
-  { name: 'Hussain Ali', handle: 'hussainali7' },
-];
 ---
 
 <ArchiveProjectLayout project={project}>
-  <!-- AW-00 · Hero & specimen -->
+
   <section class="aw-hero container" aria-labelledby="world-title">
-    <div class="aw-hero__meta">
-      <span class="t-mono t-accent">{s(0)}</span>
-      <span class="t-label">/ Reboot01 · Web</span>
-      <span class="aw-rule" aria-hidden="true"></span>
-      <span class="t-label">{d.year} · {d.stack.join(' · ')}</span>
-    </div>
+        <p class="t-label">Reboot01 · {d.year}</p>
 
     <h1 class="aw-hero__title" id="world-title">
       ascii<span class="aw-hero__dash">-</span>art<span class="aw-hero__dash">-</span>web
@@ -85,20 +46,16 @@ const authors = [
     <div class="aw-hero__grid">
       <div class="aw-hero__copy">
         <p class="t-lg">{d.tagline}</p>
-        <div class="cluster aw-hero__chips">
-          <EvidenceChip kind="team" size={3} />
-          <EvidenceChip kind="verified" />
-          <EvidenceChip kind="port" label="Browser port · renderer only" />
-        </div>
+        <p class="measure">I built this with Bader Alafoo and Batool Sayed. We turned a terminal lettering exercise into a web tool so people could try different styles and download the text.</p>
         <div class="cluster aw-hero__actions">
           <Button href="#aw-renderer" variant="secondary">Try the renderer</Button>
-          <Button href={`${source}/backend/AsciiArt.go`} variant="link">Read AsciiArt.go</Button>
+        <Button href={source + "/backend/AsciiArt.go"} variant="link">Go source</Button>
         </div>
       </div>
 
       <figure class="aw-specimen" aria-label={`Standard banner specimen spelling ASCII in ${specimenColumns} columns`}>
         <div class="aw-specimen__bar">
-          <span class="t-mono">Specimen 01</span>
+        <span class="t-mono">Standard</span>
           <span class="t-label">standard.txt</span>
         </div>
         <div class="aw-specimen__plate">
@@ -112,53 +69,8 @@ const authors = [
     </div>
   </section>
 
-  <!-- AW-01 · Overview & specification -->
-  <section class="section container" aria-labelledby="aw-overview">
-    <SectionHeader
-      sheet={s(1)}
-      kicker="Overview"
-      title="A lookup table that draws letters"
-      id="aw-overview"
-      mixed
-    />
-
-    <div class="aw-overview">
-      <div class="aw-overview__lead">
-        <p class="t-lg">{d.summary}</p>
-        <div class="prose">
-          <Content />
-        </div>
-      </div>
-
-      <div class="aw-overview__spec">
-        <dl class="aw-spec">
-          {
-            spec.map((row) => (
-              <div class="aw-spec__row">
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="aw-source-note t-label">
-          Source: <a href={source} target="_blank" rel="noopener noreferrer">repository at 6b4fc9e<span class="visually-hidden"> (opens in a new tab)</span></a> · 6 Oct 2025
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- AW-02 · Signature interactive -->
   <section class="section container" id="aw-renderer" aria-labelledby="aw-demo">
-    <SectionHeader
-      sheet={s(2)}
-      kicker="Signature interactive"
-      title="Set a banner"
-      id="aw-demo"
-      mixed
-    >
-      <span slot="aside" class="t-label">TypeScript · no network</span>
-    </SectionHeader>
+    <h2 class="case-title" id="aw-demo">Make a banner</h2>
 
     <DemoFrame title="Browser-local banner renderer" kind="port" id="aw-banner-lab" resettable={false}>
       <div class="aw-lab" data-aw-lab>
@@ -210,8 +122,7 @@ const authors = [
             </select>
             <p class="aw-help" data-aw-skin-note>Green on black</p>
             <p class="aw-help">
-              The original themes restyled the whole page; this port re-skins only the output plate. The
-              Mario theme's sprites, audio and font are third-party assets and are not reproduced.
+Themes change the output here. The original site styled the whole page.
             </p>
           </div>
 
@@ -248,40 +159,19 @@ const authors = [
       </div>
 
       <span slot="caption">
-        Browser-local TypeScript port of <code>backend/AsciiArt.go</code> and <code>backend/PrintLine.go</code>
-        at 6b4fc9e. Not the Go HTTP server: no cookie counter, no <code>/export</code> request, no theme
-        templates. Generated text never leaves this page.
+This TypeScript port renders three fonts locally. The hosted preview only shows the theme chooser.
       </span>
     </DemoFrame>
   </section>
 
-  <!-- AW-03 · How the Go lookup works -->
   <section class="section container" aria-labelledby="aw-renderer-notes">
-    <SectionHeader
-      sheet={s(3)}
-      kicker="The renderer"
-      title="Nine lines in, eight lines out"
-      id="aw-renderer-notes"
-      mixed
-    />
+    <h2 class="case-title" id="aw-renderer-notes">How the letters fit together</h2>
 
     <div class="aw-inside">
       <div class="aw-inside__copy">
         <p>
-          Every banner is a plain text file of 95 printable ASCII glyphs. The Go handler reads the file once,
-          trims carriage returns, and splits it on line feeds. A glyph begins at
-          <code>(character code − 31) × 9 − 8</code>; the renderer copies nine lines into a buffer and prints
-          the first eight.
-        </p>
-        <p>
-          Each printed row joins the matching row from every character before writing a line feed. A blank
-          input line writes one blank output line. A leading line feed is preserved, but adjacent non-empty
-          lines are not separated.
-        </p>
-        <p>
-          Anything outside <code>0x20–0x7e</code> — an accent, a tab, an emoji — returns HTTP 400 before
-          rendering. The browser port raises the same rule as a <code>RangeError</code> and shows it under the
-          field.
+          The Go renderer looks up each printable character in a font file. Each letter takes eight rows of text and a separator. To draw a word, it joins the first row of every letter, then repeats for the other seven rows.</p>
+        <p>Keeping the spaces intact matters. In a proportional font the strokes drift apart, so the browser displays the output in a fixed-width typeface.
         </p>
         <details class="aw-license">
           <summary>FIGlet font licence</summary>
@@ -294,10 +184,7 @@ const authors = [
       </div>
 
       <div class="aw-inside__plate">
-        <div class="aw-code">
-          <span class="t-label">backend/PrintLine.go · excerpt</span>
-          <pre tabindex="0" role="region" aria-label="Go lookup snippet"><code>{goSnippet}</code></pre>
-        </div>
+
         <div
           class="aw-glyph"
           role="img"
@@ -317,72 +204,6 @@ const authors = [
     </div>
   </section>
 
-  <!-- AW-04 · Team, evidence & scope -->
-  <section class="section container" aria-labelledby="aw-team">
-    <SectionHeader sheet={s(4)} kicker="Contribution" title="Three authors, one repository" id="aw-team" mixed />
-
-    <div class="aw-team">
-      <div class="aw-team__lead">
-        <p class="t-lg">
-          The README lists three authors, using their Reboot01 handles. The repository holds the Go handler
-          package, four theme templates, the CSS, four font files and a Dockerfile.
-        </p>
-        <ul class="aw-authors" role="list">
-          {
-            authors.map((author, index) => (
-              <li class="aw-authors__row">
-                <span class="t-mono">{String(index + 1).padStart(2, '0')}</span>
-                <span>{author.name}</span>
-                <span class="t-label">{author.handle}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="aw-small">
-          Commit 6b4fc9e (6 Oct 2025) is credited to <code>hussainali7</code> in the repository history. The
-          page treats the build as shared work and does not assign individual files to one author.
-        </p>
-      </div>
-
-      <div class="aw-team__scope">
-        <h3 class="t-label">What this page is</h3>
-        <dl class="aw-scope">
-          <div>
-            <dt>Original</dt>
-            <dd>Go server on :8081, cookie counter, <code>/export</code>, error pages, four themes.</dd>
-          </div>
-          <div>
-            <dt>Hosted preview</dt>
-            <dd>A static theme chooser on GitHub Pages; it does not run the Go server.</dd>
-          </div>
-          <div>
-            <dt>This demo</dt>
-            <dd>Renderer port plus three text-only surfaces. No request leaves the page.</dd>
-          </div>
-          <div>
-            <dt>Omitted</dt>
-            <dd>Mario sprites, audio and Nintendo-derived font; the eleven-row bigmoney banner.</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- AW-05 · Exit -->
-  <section class="section container aw-exit" aria-labelledby="aw-exit">
-    <SectionHeader sheet={s(5)} kicker="Exit" title="Back to the drawing set" id="aw-exit" mixed />
-    <div class="aw-exit__grid">
-      <p class="aw-exit__line">
-        The renderer is the part worth keeping: a small rule, four text files, and decades of terminal
-        typography.
-      </p>
-      <div class="cluster aw-exit__links">
-        <Button href={withBase('/work/#archive-heading')} variant="link">All archive work</Button>
-        <Button href={repo} variant="link">Source on GitHub</Button>
-        {live && <Button href={live} variant="link">Hosted preview</Button>}
-      </div>
-    </div>
-  </section>
 </ArchiveProjectLayout>
 
 <script>

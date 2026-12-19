@@ -1,0 +1,28 @@
+---
+/**
+ * Verified Shot Share request paths from index.php, routed views, POST endpoints, and api/cats.php.
+ */
+const ARCH_STEPS = [
+  { id: "browser", name: "Open the site", tech: "Browser", role: "Request the new post page." },
+  { id: "router", name: "Open the editor", tech: "PHP router", role: "The session guard and route list control access to the editor." },
+  { id: "views", name: "New post form", tech: "PHP template", role: "Preview the photo and submit it with a caption." },
+  { id: "actions", name: "Validate the upload", tech: "PHP", role: "Check that the file contains a JPEG or PNG no larger than 2 MB.", highlight: true },
+  { id: "db", name: "Save the image", tech: "File storage", role: "Assign a random filename to avoid collisions." },
+  { id: "storage", name: "Create the post", tech: "PDO and MySQL", role: "Save the post and image reference. If the insert fails, remove the image." },
+] as const;
+---
+
+<ol class="ss-flow" role="list" data-testid="ss-architecture">
+  {
+    ARCH_STEPS.map((step) => (
+      <li class:list={['ss-step', `ss-step--${step.id}`, { 'ss-step--highlight': 'highlight' in step && step.highlight }]}>
+        <div class="ss-step__box">
+          <p class="ss-step__tech">{step.tech}</p>
+          <h3>{step.name}</h3>
+          <p>{step.role}</p>
+        </div>
+        <span class="ss-arrow" aria-hidden="true" />
+      </li>
+    ))
+  }
+</ol>

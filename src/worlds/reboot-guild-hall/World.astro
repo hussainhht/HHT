@@ -1,25 +1,15 @@
 ---
 /**
- * GH — Reboot Guild Hall. A dark-gold guild record for a fictional adventurer: a React + GraphQL
- * dashboard rebuilt here as a hand-drawn SVG character sheet. Facts come from
- * src/content/projects/reboot-guild-hall.mdx; the demo is synthetic and labelled as such.
+ * Reboot Guild Hall. Near-black, old gold, and Cinzel display; a React + GraphQL learner dashboard
+ * rebuilt here as an interactive inline-SVG character sheet on synthetic sample data.
  */
 import '@fontsource-variable/cinzel/index.css';
-import { teamLabel } from '@/lib/world';
 import './world.css';
-import { render } from 'astro:content';
+import Technology from '@/components/world/Technology.astro';
 import WorldLayout from '@/layouts/WorldLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
 import DemoFrame from '@/components/DemoFrame.astro';
-import MetricStat from '@/components/MetricStat.astro';
-import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
-import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
 import Button from '@/components/Button.astro';
-import Crosshair from '@/components/Crosshair.astro';
-import { DOMAIN_LABEL, STATUS_LABEL, projectHref, type Project } from '@/lib/projects';
-import { withBase } from '@/lib/url';
+import { projectHref, type Project } from '@/lib/projects';
 import {
   formatXp,
   QUESTS,
@@ -43,20 +33,17 @@ import {
 } from '@/worlds/reboot-guild-hall/charts';
 import { xpChartSvg } from '@/worlds/reboot-guild-hall/chart-svg';
 import loginShot from '@/assets/projects/reboot-guild-hall/guild-hall-login-desktop.jpg';
+import Architecture from './components/Architecture.astro';
+import Screenshots from './components/Screenshots.astro';
 
 interface Props {
   project: Project;
   next?: Project | undefined;
   position: { n: number; of: number };
 }
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
-const { Content } = await render(project);
-const P = d.world.prefix;
-const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
-const pad = (n: number) => String(n).padStart(2, '0');
 
-/* ── Demo geometry (all computed at build; the client redraws from the same functions) ── */
 const range = 12;
 const series = buildXpSeries(SAMPLE_XP, range, SAMPLE_ANCHOR);
 const initialChart = xpChartSvg(
@@ -101,145 +88,114 @@ const radars = SKILL_RADARS.map((radar) => {
   };
 });
 
-const rows = [
-  { label: 'Project', value: d.name },
-  { label: 'Role', value: d.role },
-  { label: 'Team', value: teamLabel(d.team) },
-  { label: 'Stack', value: d.stack.join(' · ') },
-  { label: 'Year', value: String(d.year) },
-  { label: 'Status', value: STATUS_LABEL[d.status] },
-  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
-  ...(d.liveDemo ? [{ label: 'Live', value: 'Open the app', href: d.liveDemo.url }] : []),
-];
-
-const groups = [
-  { key: 'personal', title: 'Personal', items: d.contribution.personal },
-  { key: 'team', title: 'With the team', items: d.contribution.team },
-  { key: 'ai', title: 'AI-generated', items: d.contribution.ai },
+const BUILD_PARTS = [
+  {
+    title: 'Six parallel GraphQL reads',
+    body: 'After sign-in, the app finds the learner and requests the profile data in parallel. That keeps independent charts from waiting on one another.',
+  },
+  {
+    title: 'Cancellation guard and module split',
+    body: 'When a learner retries or switches accounts, older responses are ignored. Separating the requests from the charts also lets me show a fictional profile here.',
+  },
+  {
+    title: 'Hand-built inline SVG geometry',
+    body: 'I drew the charts in SVG so the experience curve, skill radar and quest map share the same visual language. Tables and labels make the values available without reading the shapes.',
+  },
 ] as const;
 
-const architecture = {
-  nodes: [
-    { id: 'app', label: 'React login and pages', layer: 'interface', detail: 'Vite SPA: sign-in, overview, chronicle, skills and journey pages.' },
-    { id: 'api', label: 'Reboot01 sign-in and GraphQL', layer: 'external', detail: 'Basic auth returns a JWT; bearer-authenticated GraphQL reads follow.' },
-    { id: 'data', label: 'Profile hook and transforms', layer: 'domain', detail: 'Waits for the user id, starts six reads, guards against stale responses.' },
-    { id: 'charts', label: 'Cards and inline SVG', layer: 'presentation', detail: 'XP area, activity bars, radars, audit ring and quest path — no chart library.' },
-  ],
-  edges: [
-    { from: 'app', to: 'api', label: 'Basic auth then bearer JWT' },
-    { from: 'api', to: 'data', label: 'current user then six parallel reads' },
-    { from: 'data', to: 'charts', label: 'normalized series and card values' },
-  ],
-};
+const STACK = [
+  { group: 'Frontend', items: ['React', 'Vite'] },
+  { group: 'Data & Auth', items: ['GraphQL', 'JWT'] },
+  { group: 'Visuals', items: ['Inline SVG', 'CSS custom properties'] },
+] as const;
+
+
+
+const shots = [
+  {
+    image: loginShot,
+    title: 'Sign-in screen.',
+    caption: 'Local production build of the dark-gold Reboot01 sign-in screen (Reboot01 account required).',
+    alt: 'Reboot Guild Hall sign-in screen, dark near-black with gold type, rendered from the production build',
+  },
+];
 ---
 
-<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
+<WorldLayout
+  slug={project.id}
+  name={d.name}
+  theme={d.world.theme}
+  description={d.summary}
+  title="Reboot Guild Hall: React, GraphQL and inline SVG dashboard"
+>
   <section class="gh-hero container" aria-labelledby="world-title">
-    <div class="gh-hero__meta t-label">
-      <span class="t-accent">{s(0)}</span>
-      <span>{DOMAIN_LABEL[d.domain]}</span>
-      <span>Tier {d.tier}</span>
-      <span class="gh-hero__rule" aria-hidden="true"></span>
-      <span>Sheet {pad(position.n)} / {pad(position.of)}</span>
-    </div>
-    <div class="gh-hero__grid">
-      <div class="gh-hero__title">
-        <p class="gh-eyebrow t-label">A learner record, rebuilt as a guild hall</p>
-        <h1 class="t-display gh-title" id="world-title">{d.name}</h1>
-        <p class="t-lg gh-tagline">{d.tagline}</p>
-        <div class="cluster gh-chips">
-          <EvidenceChip kind="personal" />
-          <EvidenceChip kind={d.team.status} />
-          <EvidenceChip kind="simulation" label="Demo · sample data" />
-        </div>
+    <div class="gh-hero__copy">
+      <h1 id="world-title">{d.name}</h1>
+      <p class="gh-hero__lead">
+        A Reboot01 profile dashboard styled as a guild hall, with every chart drawn in hand-built SVG.
+      </p>
+      <p class="gh-hero__context">
+        Solo project (Aug to Sep 2026). The live Netlify deployment requires a Reboot01 sign-in; the interactive
+        character sheet below runs on synthetic sample data.
+      </p>
+      <div class="gh-actions">
+        <a class="gh-btn gh-btn--primary" href="#gh-demo">Explore sample sheet</a>
+        {d.liveDemo && (
+          <a class="gh-btn" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+            Live app (Reboot01 sign-in required)
+          </a>
+        )}
+        {d.repo && d.repo.visibility === 'public' && (
+          <a class="gh-btn" href={d.repo.url} target="_blank" rel="noopener noreferrer">
+            GitHub repository
+          </a>
+        )}
       </div>
-      <figure class="gh-seal">
-        <svg viewBox="0 0 260 260" aria-hidden="true" focusable="false">
-          <defs>
-            <path id="gh-seal-arc" d="M130 32a98 98 0 1 1 -0.1 0" />
-          </defs>
-          <circle class="gh-seal__outer" cx="130" cy="130" r="112" />
-          <circle class="gh-seal__ring" cx="130" cy="130" r="98" />
-          <circle class="gh-seal__ring gh-seal__ring--dash" cx="130" cy="130" r="76" />
-          <path class="gh-seal__diamond" d="M130 76 L164 130 L130 184 L96 130 Z" />
-          <path class="gh-seal__cross" d="M130 60V200M60 130H200" />
-          <text class="gh-seal__level">XII</text>
-          <text class="gh-seal__word">
-            <textPath href="#gh-seal-arc" startOffset="14%">ROUND TABLE · REBOOT GUILD · SAMPLE ·</textPath>
-          </text>
-          <circle class="gh-seal__node" cx="218" cy="130" r="3" />
-        </svg>
-        <figcaption class="t-label">Seal of the sample warden · level 12</figcaption>
-      </figure>
     </div>
-    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
+
+    <figure class="gh-seal">
+      <svg viewBox="0 0 260 260" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="gh-seal-arc" d="M130 32a98 98 0 1 1 -0.1 0" />
+        </defs>
+        <circle class="gh-seal__outer" cx="130" cy="130" r="112" />
+        <circle class="gh-seal__ring" cx="130" cy="130" r="98" />
+        <circle class="gh-seal__ring gh-seal__ring--dash" cx="130" cy="130" r="76" />
+        <path class="gh-seal__diamond" d="M130 76 L164 130 L130 184 L96 130 Z" />
+        <path class="gh-seal__cross" d="M130 60V200M60 130H200" />
+        <text class="gh-seal__level">XII</text>
+        <text class="gh-seal__word">
+          <textPath href="#gh-seal-arc" startOffset="14%">ROUND TABLE · REBOOT GUILD · SAMPLE ·</textPath>
+        </text>
+        <circle class="gh-seal__node" cx="218" cy="130" r="3" />
+      </svg>
+      <figcaption class="t-label">Sample warden seal · level 12</figcaption>
+    </figure>
   </section>
 
-  <section class="section container" aria-labelledby="gh-overview">
-    <SectionHeader sheet={s(1)} kicker="Overview" title="Outcome first" id="gh-overview" />
-    <div class="grid gh-overview">
-      <div class="span-7 gh-overview__prose">
-        <p class="t-lg">{d.summary}</p>
-        <p>
-          The dashboard keeps the project's own rules: the six reads start only after the user id resolves, stale responses
-          cannot overwrite newer state, and every chart is plain SVG. This page rebuilds that character sheet on a fictional
-          learner so the geometry can be checked without a Reboot01 account.
-        </p>
-        <dl class="gh-ledger">
-          <div class="gh-ledger__row">
-            <dt class="t-label">Stack</dt>
-            <dd>{d.stack.join(' · ')}</dd>
-          </div>
-          <div class="gh-ledger__row">
-            <dt class="t-label">Data path</dt>
-            <dd>Basic auth → JWT → six parallel GraphQL reads</dd>
-          </div>
-          <div class="gh-ledger__row">
-            <dt class="t-label">Charts</dt>
-            <dd>Five hand-built SVG views · no charting dependency</dd>
-          </div>
-          <div class="gh-ledger__row">
-            <dt class="t-label">Access</dt>
-            <dd>The live app needs a Reboot01 account; this page does not connect to it.</dd>
-          </div>
-        </dl>
-      </div>
-      <div class="span-4 start-9 gh-overview__aside">
-        <div class="gh-note">
-          <Crosshair pos="tr" tone="muted" />
-          <p class="t-label gh-note__kicker">Case file</p>
-          <p class="gh-note__line">
-            <span>Built</span><span>18 Aug – 30 Sep 2026</span>
-          </p>
-          <p class="gh-note__line">
-            <span>Published</span><span>Netlify, behind sign-in</span>
-          </p>
-          <p class="gh-note__line">
-            <span>File split</span><span>4,248 lines → modules</span>
-          </p>
-          <p class="gh-note__line">
-            <span>Commits</span><span>50 · all mine</span>
-          </p>
-          <p class="gh-note__foot t-label">Evidence: repository history, README, source files</p>
-        </div>
-      </div>
-    </div>
-    <div class="grid gh-metrics">
-      <MetricStat class="span-4" value="6" label="Parallel GraphQL reads after the user id resolves" status="verified" />
-      <MetricStat class="span-4" value="50" unit="of 50" label="Commits in the visible history under my identities" status="verified" />
-      <MetricStat class="span-4" value="4,248" label="Lines in the file split into modules" status="verified" count={false} />
+  <section class="gh-section gh-split container" aria-labelledby="gh-about-h">
+    <h2 id="gh-about-h">About the project</h2>
+    <div class="gh-prose">
+      <p>
+        Reboot Guild Hall turns a learner’s Reboot01 GraphQL records into a character sheet: experience becomes an XP
+        chronicle, completed modules form a quest road, skills plot across two radar polygons, and peer audits fill a
+        ratio ring.
+      </p>
+      <p>
+        All five visualizations are drawn in plain SVG with no charting library, keeping scales, labels, and hit areas
+        under direct control. Because the live app sits behind Reboot01 authentication, this page replays the same SVG
+        geometry against a fictional learner so every control can be inspected openly.
+      </p>
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="gh-demo">
-    <SectionHeader
-      sheet={s(2)}
-      kicker="Signature dashboard"
-      title="A character sheet, drawn by hand"
-      id="gh-demo"
-      mixed
-    />
-    <DemoFrame title="Guild Hall dashboard — synthetic adventurer" kind="simulation" resettable={false} id="gh-demo-frame">
+  <section class="gh-section container" id="gh-demo" aria-labelledby="gh-demo-h">
+    <div class="gh-head">
+      <h2 id="gh-demo-h">A character sheet, drawn by hand</h2>
+      <p>Interactive SVG dashboard on synthetic data (no Reboot01 records or API calls)</p>
+    </div>
+
+    <DemoFrame title="Guild Hall dashboard (synthetic adventurer)" kind="simulation" resettable={false} id="gh-demo-frame">
       <div class="gh-demo" data-gh-demo data-quest-selected={activeQuestIndex >= 0 ? activeQuestIndex : 0}>
         <p class="gh-sample t-label"><span class="gh-sample__dot" aria-hidden="true"></span> Sample data · fictional adventurer, no Reboot01 records</p>
 
@@ -373,7 +329,7 @@ const architecture = {
                       {radar.title} radar: {radar.axes.map((a) => `${a.label} ${a.value} of 100`).join(', ')}
                     </title>
                     <g class="gh-radar__grid">
-                      {radar.grid.map((d) => <path d={d} />)}
+                      {radar.grid.map((pathD) => <path d={pathD} />)}
                     </g>
                     <g class="gh-radar__spokes">
                       {radar.spokes.map((spoke) => <path d={`M${spoke.from.x} ${spoke.from.y}L${spoke.to.x} ${spoke.to.y}`} />)}
@@ -435,7 +391,7 @@ const architecture = {
               </div>
             </div>
             <p class="gh-quest-readout" data-gh-quest-readout aria-live="polite">
-              <span class="gh-quest-readout__title">{activeQuest?.title}</span> · {activeQuestState} · {activeQuest?.date} · {formatXp(activeQuest?.xp ?? 0)} XP — {activeQuest?.note}
+              <span class="gh-quest-readout__title">{activeQuest?.title}</span> · {activeQuestState} · {activeQuest?.date} · {formatXp(activeQuest?.xp ?? 0)} XP: {activeQuest?.note}
             </p>
             <ol class="visually-hidden">
               {QUESTS.map((quest) => (
@@ -448,8 +404,8 @@ const architecture = {
       <Fragment slot="fallback">
         <p>
           This dashboard is an interactive simulation of a fictional adventurer. Without JavaScript the twelve-month XP
-          chart, both skill radars, the audit ring and the quest list above remain readable as SVG and text; the range
-          toggles and the quest readout are inert.
+          chart, both skill radars, the audit ring, and the quest list above remain readable as SVG and text; the range
+          toggles and quest readout stay inert.
         </p>
       </Fragment>
       <Fragment slot="caption">
@@ -458,141 +414,82 @@ const architecture = {
     </DemoFrame>
   </section>
 
-  <section class="section container" aria-labelledby="gh-build">
-    <SectionHeader sheet={s(3)} kicker="What I built" title="The record and the geometry" id="gh-build" mixed />
-    <div class="grid">
-      <div class="span-7 gh-build__prose prose" data-reveal="fade">
-        <Content />
-      </div>
-      <aside class="span-4 start-9 gh-contrib" aria-labelledby="gh-contrib-title">
-        <h3 class="t-label gh-contrib__title" id="gh-contrib-title">Contribution ledger</h3>
-        {
-          groups
-            .filter((g) => g.items.length > 0)
-            .map((g) => (
-              <div class="gh-contrib__group">
-                <h4 class="gh-contrib__head t-mono">{g.title}</h4>
-                <ul role="list">
-                  {g.items.map((c) => (
-                    <li>
-                      <p>{c.text}</p>
-                      <EvidenceChip kind={g.key === 'ai' ? 'ai' : c.status} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-        }
+  <section class="gh-section container" aria-labelledby="gh-build-h">
+    <h2 id="gh-build-h">How I built it</h2>
+    <div class="gh-build">
+      {
+        BUILD_PARTS.map((part) => (
+          <div>
+            <h3>{part.title}</h3>
+            <p>{part.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="gh-section container" id="gh-architecture" aria-labelledby="gh-arch-h">
+    <div class="gh-head">
+      <h2 id="gh-arch-h">System architecture</h2>
+      <p>Basic auth to JWT, six parallel GraphQL reads, and pure transform helpers</p>
+    </div>
+    <Architecture />
+  </section>
+
+  <section class="gh-section gh-split container" aria-labelledby="gh-stack-h">
+    <h2 id="gh-stack-h">Technology stack</h2>
+    <dl class="gh-stack">
+      {
+        STACK.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>
+              <ul role="list">
+                {items.map((name) => <li><Technology name={name} /></li>)}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="gh-section container" id="gh-gallery" aria-labelledby="gh-gallery-h">
+    <div class="gh-head">
+      <h2 id="gh-gallery-h">From the live app</h2>
+      <p>Select the screenshot to enlarge it</p>
+    </div>
+    <div class="gh-gallery-split">
+      <Screenshots shots={shots} />
+      <aside class="gh-reuse-note">
+        <h3>Why this page uses original SVG</h3>
+        <p>
+          I used a fictional learner and original SVG artwork because reuse rights for the game portraits, video and music are unclear.
+        </p>
       </aside>
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="gh-notes">
-    <SectionHeader sheet={s(4)} kicker="Engineering notes" title="Where the work actually went" id="gh-notes" mixed />
-    <div class="gh-notes grid">
-      <article class="span-4 gh-note-card">
-        <p class="t-mono gh-note-card__no">01</p>
-        <h3 class="gh-note-card__title">Six reads, one hook</h3>
-        <p>
-          Reads that need the user id wait for it; the other reads start at once. XP, audits given and received, both group
-          roles, skills, level and the audit ratio all land in one hook.
-        </p>
-        <p class="t-label">src/hooks/useProfileData.js · 13–99</p>
-      </article>
-      <article class="span-4 gh-note-card">
-        <p class="t-mono gh-note-card__no">02</p>
-        <h3 class="gh-note-card__title">Stale responses are ignored</h3>
-        <p>
-          A token change or a retry invalidates the request in flight, so an older response cannot overwrite newer state.
-          The fixture boundary sits exactly where the network used to be.
-        </p>
-        <p class="t-label">Cancellation guard · module split f9b6cec</p>
-      </article>
-      <article class="span-4 gh-note-card">
-        <p class="t-mono gh-note-card__no">03</p>
-        <h3 class="gh-note-card__title">Every chart owns its scale</h3>
-        <p>
-          The XP area, month buckets, radars, audit ring and quest road are inline SVG with their own scales, hit areas and
-          labels. That is more work than importing a library, and it means the geometry is understood.
-        </p>
-        <p class="t-label">README 271–286 · no chart dependency</p>
-      </article>
-    </div>
-    <div class="gh-arch">
-      <ArchitectureDiagram
-        graph={architecture}
-        id="gh-architecture"
-        title="Reboot Guild Hall data path"
-        caption="Redrawn from the repository's auth, GraphQL and transform modules."
-      />
+  <section class="gh-section container" aria-labelledby="gh-scope-h">
+    <h2 id="gh-scope-h">Scope and limitations</h2>
+
+    <p class="gh-limits">
+      The live app requires a Reboot01 account and logs the sign-in response to the browser console. This demo skips authentication and uses sample data.
+    </p>
+    <div class="gh-links">
+      {d.liveDemo && (
+        <a href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">Live app (Reboot01 sign-in required)</a>
+      )}
+      {d.repo && d.repo.visibility === 'public' && (
+        <a href={d.repo.url} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+      )}
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="gh-links">
-    <SectionHeader sheet={s(5)} kicker="Links" title="Open the hall" id="gh-links" mixed />
-    <div class="grid gh-links">
-      <div class="span-7 gh-linkpanel">
-        <p class="t-label">Live deployment · Netlify</p>
-        <a class="gh-linkpanel__primary" href={d.liveDemo?.url ?? d.repo?.url ?? '#'} target="_blank" rel="noopener noreferrer">
-          <span>Live app (Reboot01 sign-in required)</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <p>
-          Sign in with a Reboot01 account to see real records. The dashboard on this page is synthetic and never calls the
-          Reboot01 API.
-        </p>
-        <div class="cluster">
-          {
-            d.repo && (
-              <Button href={d.repo.url} variant="secondary" icon="external" size="sm">
-                Repository on GitHub
-              </Button>
-            )
-          }
-          <Button href="/work/" variant="link" size="sm">All projects</Button>
-        </div>
-      </div>
-      <div class="span-5 gh-linkpanel gh-linkpanel--quiet">
-        <p class="t-label">Build record</p>
-        <ul role="list" class="gh-figures">
-          <li><span>Auth</span><span class="t-mono">Basic → JWT</span></li>
-          <li><span>Reads</span><span class="t-mono">6 parallel GraphQL</span></li>
-          <li><span>Charts</span><span class="t-mono">5 · inline SVG</span></li>
-          <li><span>Commits</span><span class="t-mono">50 / 50</span></li>
-        </ul>
-        <p class="t-label">No production credentials, records or audio are used on this page.</p>
-      </div>
-    </div>
-    <div class="grid gh-evidence">
-      <div class="span-7">
-        <ScreenshotFrame
-          src={loginShot}
-          alt="Reboot Guild Hall sign-in screen, dark near-black with gold type, rendered from the production build"
-          caption="Sign-in screen (Reboot01 sign-in required)"
-          source="Reboot-Guild-Hall @d5ee4a1 · local production render"
-          index="GH-A"
-        />
-      </div>
-      <div class="span-4 start-9 gh-evidence__note">
-        <p class="t-label">A note on reuse</p>
-        <p>
-          The original app's portraits, video and audio have uncleared reuse terms. The demo here uses original SVG geometry
-          and a fictional learner, and says so in the frame.
-        </p>
-        <p class="t-label">Source: README 506–516, assets manifest</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section container gh-next" aria-labelledby="gh-next-title">
-    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="gh-next-title" />
-    <div class="cluster">
-      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
-      <Button href="/work/" variant="secondary">All projects</Button>
-      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
-    </div>
-    <p class="t-label gh-next__exit"><a href={withBase('/work/')}>← Exit to index</a></p>
-  </section>
+  <nav class="gh-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
 </WorldLayout>
 
 <script>

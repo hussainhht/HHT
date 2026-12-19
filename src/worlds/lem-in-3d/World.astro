@@ -1,9 +1,7 @@
 ---
 import Button from '@/components/Button.astro';
 import DemoFrame from '@/components/DemoFrame.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
+
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import { solve } from '@/lib/algorithms/lemin';
 import { LM_DEFAULT_PRESET, LM_PRESETS, LM_SEARCH_BUDGET } from '@/lib/data/lem-in-3d/fixtures';
@@ -17,16 +15,12 @@ interface Props {
   position: { n: number; of: number };
 }
 
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
 const preset = LM_DEFAULT_PRESET;
 const solution = solve(preset.map, LM_SEARCH_BUDGET);
 const plot = colonyPlot(solution.graph, solution);
-const rows = [
-  { label: 'Team', value: `${d.team.size} developers` },
-  { label: 'My role', value: d.role },
-  { label: 'Stack', value: d.stack.join(' · ') },
-];
+
 ---
 
 <WorldLayout slug={project.id} name={d.name} theme={{ accent: d.world.theme?.accent }} description={d.summary} title={d.name}>
@@ -38,7 +32,8 @@ const rows = [
       </div>
       <div class="lm-hero__details">
         <p>How do you move a colony through a network in the fewest turns? Each tunnel carries one ant per turn, and each intermediate room holds one ant.</p>
-        {d.liveDemo && <Button href={d.liveDemo.url} size="sm" variant="secondary">Open WebAssembly playground</Button>}
+        <p>On our three-person team I wrote most of the map parser and exporter and helped build the raylib viewer. I then built the WebAssembly playground with a worker for the Go solver and React Three Fiber for playback.</p>
+        <div class="cluster">        {d.liveDemo && <Button href={d.liveDemo.url} size="sm" variant="secondary">Open WebAssembly playground</Button>}{d.repo?.visibility === 'public' && <Button href={d.repo.url} variant="link">GitHub</Button>}</div>
       </div>
     </section>
   </div>
@@ -125,25 +120,8 @@ const rows = [
     </DemoFrame>
   </section>
 
-  <section class="section container lm-story" aria-labelledby="lm-contribution">
-    <SectionHeader sheet={`${d.world.prefix}-01`} kicker="Contribution" title="From Go to the browser" id="lm-contribution" mixed />
-    <div class="grid">
-      <div class="span-7 lm-contribution">
-        <div class="flow">
-          <EvidenceChip kind="team" />
-          <p>We built the Go solver in a team of three. I wrote most of the map parser and export layer and contributed to the native raylib 3D visualiser.</p>
-        </div>
-        <div class="flow">
-          <EvidenceChip kind="personal" />
-          <p>I built the browser playground on my own, including the Go-to-WebAssembly bridge, the Web Worker and the React Three Fiber playback.</p>
-        </div>
-      </div>
-      <TitleBlock class="span-5" rows={rows} sheet={position} cols={3} />
-    </div>
-  </section>
-
   <section class="section container lm-story" aria-labelledby="lm-engineering">
-    <SectionHeader sheet={`${d.world.prefix}-02`} kicker="Engineering" title="Picking routes by turn count" id="lm-engineering" mixed />
+    <h2 class="case-title" id="lm-engineering">Choosing routes by turn count</h2>
     <div class="grid">
       <div class="span-6 flow">
         <h3>Room-disjoint routes</h3>

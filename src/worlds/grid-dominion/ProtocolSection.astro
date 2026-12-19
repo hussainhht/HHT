@@ -79,21 +79,21 @@ function classifyLine(line: string, index: number): 'player' | 'header' | 'piece
       }
       <div class="gd-proto__rules">
         <div class="gd-proto__rule">
-          <span class="t-label" style="color: var(--gd-selected);">Line 01 · 3rd-token player ID</span>
+          <span class="t-label" style="color: var(--gd-selected);">Player header</span>
           <p class="t-muted">
-            <code>parsePlayer</code> checks token #3 (<code>p1</code> or <code>p2</code>) so executable paths like <code>[solution/p1_bot]</code> cannot spoof the side.
+            Only the player field determines which side to play. A bot name can contain either player label.
           </p>
         </div>
         <div class="gd-proto__rule">
-          <span class="t-label" style="color: var(--gd-p1);">Lines 02–19 · Stateless Anfield</span>
+          <span class="t-label" style="color: var(--gd-p1);">Stateless Anfield grid</span>
           <p class="t-muted">
-            Each turn is parsed standalone from scratch: header dimensions, skipped column index line, and <code>NNN</code> row prefixes.
+            Each turn includes the whole board, so the bot can start without remembering the previous move.
           </p>
         </div>
         <div class="gd-proto__rule">
-          <span class="t-label" style="color: var(--gd-piece);">Lines 20–21 · Sparse Piece offsets</span>
+          <span class="t-label" style="color: var(--gd-piece);">Sparse piece offsets</span>
           <p class="t-muted">
-            Every non-<code>.</code> cell is stored as an occupied offset; trailing empty margins may extend past the right or bottom board edge.
+            Only filled cells need to land on the board. Empty margins can extend beyond the edge.
           </p>
         </div>
       </div>

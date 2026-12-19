@@ -1,24 +1,15 @@
 ---
-/**
- * LL · LinearLab — graph paper and exact arithmetic.
- * Signature: the RREF lab on the TypeScript port of the exact engine. Facts and copy come from
- * linearlab.mdx.
- */
 import WorldLayout from '@/layouts/WorldLayout.astro';
-import { teamLabel } from '@/lib/world';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
 import EvidenceChip from '@/components/EvidenceChip.astro';
 import DemoFrame from '@/components/DemoFrame.astro';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
 import Button from '@/components/Button.astro';
 import { Fraction } from '@/lib/algorithms/linear';
-import { inlineParts, sectionByTitle, splitSections } from '@/lib/data/guidely-ui/sections';
+
 import { ARCHITECTURE } from '@/lib/data/linearlab/page';
 import { PRESETS } from '@/lib/data/linearlab/presets';
 import { compute, matrixHtml, mathHtml, plotHtml } from '@/lib/data/linearlab/render';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
-import { withBase } from '@/lib/url';
+import { DOMAIN_LABEL, projectHref, type Project } from '@/lib/projects';
 import Lab from './Lab.astro';
 import './world.css';
 import './lab.css';
@@ -28,17 +19,8 @@ interface Props {
   next?: Project | undefined;
   position: { n: number; of: number };
 }
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
-const s = (n: number) => `${d.world.prefix}-${String(n).padStart(2, '0')}`;
-
-const sections = splitSections(project.body ?? '');
-const paragraphs = (title: string) => sectionByTitle(sections, title)?.paragraphs ?? [];
-const overview = paragraphs('Overview');
-const built = paragraphs('What I built');
-const challenges = paragraphs('Engineering challenges');
-const outcome = paragraphs('Outcome');
-const lessons = paragraphs('Lessons');
 
 const theme = {
   bg: '#f3f6f5',
@@ -52,16 +34,6 @@ const theme = {
 
 const repo = d.repo?.visibility === 'public' ? d.repo.url : undefined;
 const live = d.liveDemo?.url;
-const rows = [
-  { label: 'Project', value: d.name },
-  { label: 'Role', value: d.role },
-  { label: 'Team', value: teamLabel(d.team) },
-  { label: 'Stack', value: d.stack.slice(0, 5).join(' · ') },
-  { label: 'Year', value: String(d.year) },
-  { label: 'Status', value: STATUS_LABEL[d.status] },
-  ...(repo ? [{ label: 'Source', value: 'GitHub repository', href: repo }] : []),
-  ...(live ? [{ label: 'Live', value: 'Original site', href: live }] : []),
-];
 
 /* Hero figure: a worked two-line system, computed by the same engine at build time. */
 const sample = PRESETS.find((p) => p.id === 'lines')!;
@@ -81,16 +53,12 @@ const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
     <div class="grid llw-hero__grid">
       <div class="llw-hero__copy span-6">
         <div class="llw-hero__meta t-label">
-          <span class="t-accent">{s(0)}</span>
-          <span>{DOMAIN_LABEL[d.domain]}</span>
-          <span>Tier {d.tier}</span>
+        <span>{DOMAIN_LABEL[d.domain]} · English and Arabic</span>
         </div>
         <h1 class="llw-title" id="world-title">Linear<em>Lab</em></h1>
-        <p class="llw-tag">{d.tagline}</p>
+        <p class="llw-tag">Solve a system of equations and replay the row operations, one at a time.</p>
         <div class="cluster">
-          <EvidenceChip kind="personal" />
-          <EvidenceChip kind="ai" label="AI-assisted rebuild" />
-          <EvidenceChip kind="port" label="Demo: browser port" />
+        <EvidenceChip kind="ai" label="AI-assisted" />
         </div>
         <div class="cluster llw-hero__cta">
           <Button href="#linearlab-lab" icon="none" class="llw-btn">Open the lab</Button>
@@ -106,32 +74,15 @@ const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
           <div set:html={after} />
         </div>
         <figcaption class="t-label">
-          Computed at build by the ported engine · <span set:html={mathHtml(`${w.result.steps.length} row operations`)} />
+        <span set:html={mathHtml(`${w.result.steps.length} row operations`)} />
         </figcaption>
       </figure>
-    </div>
-    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
-  </section>
-
-  <section class="section container" aria-labelledby="ll-overview">
-    <SectionHeader sheet={s(1)} kicker="Overview" id="ll-overview" mixed>
-      <Fragment slot="title">Exact answers, with <em>every step</em> shown</Fragment>
-    </SectionHeader>
-    <div class="grid">
-      <div class="span-6 prose" data-reveal="fade">
-        {overview.map((p) => <p class="t-lg">{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
-      </div>
-      <div class="span-5 start-8 prose" data-reveal="fade">
-        <h3 class="llw-h3">What I built</h3>
-        {built.map((p) => <p>{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
-      </div>
     </div>
   </section>
 
   <section class="section container llw-labsection" id="linearlab-lab" aria-labelledby="ll-lab-h">
-    <SectionHeader sheet={s(2)} kicker="Signature interactive" id="ll-lab-h" mixed>
-      <Fragment slot="title">Reduce a system, <em>one operation</em> at a time</Fragment>
-    </SectionHeader>
+    <h2 class="case-title" id="ll-lab-h">Try row reduction</h2>
+        <p class="measure">A final answer doesn’t tell you where a calculation went wrong. I rebuilt my browser calculator with AI assistance so each step keeps both matrices. You can go back to the exact point where your working differs.</p>
     <DemoFrame title="Exact RREF lab" kind="port" class="llw-demo">
       <Lab />
       <Fragment slot="fallback">
@@ -147,9 +98,7 @@ const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
   </section>
 
   <section class="section container" aria-labelledby="ll-notes">
-    <SectionHeader sheet={s(3)} kicker="Engineering notes" id="ll-notes" mixed>
-      <Fragment slot="title">Why the maths stays <em>exact</em></Fragment>
-    </SectionHeader>
+    <h2 class="case-title" id="ll-notes">Why fractions matter</h2>
     <div class="llw-compare">
       <figure class="llw-compare__card" data-kind="float">
         <figcaption class="t-label">Floating point</figcaption>
@@ -166,70 +115,22 @@ const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
     </div>
     <div class="grid llw-notes">
       <div class="span-5 prose" data-reveal="fade">
-        {challenges.map((p) => <p>{inlineParts(p).map((x) => (x.code ? <code>{x.text}</code> : x.text))}</p>)}
+        <p>A rounding error can turn zero into a possible pivot. My TypeScript solver stores each fraction as two integers, so even a decimal like 0.75 becomes exactly 3/4.</p>
+        <p>The Next.js interface passes fractions as strings. The maths layer converts them to BigInt values and records each operation for React to replay.</p>
       </div>
       <div class="span-6 start-7">
         <ArchitectureDiagram
           graph={ARCHITECTURE}
           id="ll-architecture"
           title="LinearLab solver"
-          caption="The original app, from the repository"
+        caption="From matrix input to a replayable solution"
         />
       </div>
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="ll-contrib">
-    <SectionHeader sheet={s(4)} kicker="Contribution" id="ll-contrib" mixed>
-      <Fragment slot="title">Who built <em>what</em></Fragment>
-    </SectionHeader>
-    <div class="llw-contrib">
-      <div class="llw-contrib__col">
-        <h3 class="llw-h3">Personal</h3>
-        <ul role="list">
-          {
-            d.contribution.personal.map((c) => (
-              <li>
-                <p>{c.text}</p>
-                <EvidenceChip kind={c.status} />
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <div class="llw-contrib__col" data-kind="ai">
-        <h3 class="llw-h3">AI-assisted</h3>
-        <ul role="list">
-          {
-            d.contribution.ai.map((c) => (
-              <li>
-                <p>{c.text}</p>
-                <div class="cluster">
-                  <EvidenceChip kind="ai" label="AI-assisted" />
-                  <EvidenceChip kind={c.status} />
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
-
   <section class="section container" aria-labelledby="ll-links">
-    <SectionHeader sheet={s(5)} kicker="Outcome and links" id="ll-links" mixed>
-      <Fragment slot="title">Live, and <em>open</em> to read</Fragment>
-    </SectionHeader>
-    <div class="grid">
-      <div class="span-5 prose">
-        <h3 class="llw-h3">Outcome</h3>
-        {outcome.map((p) => <p>{p}</p>)}
-      </div>
-      <div class="span-6 start-7 prose">
-        <h3 class="llw-h3">Lessons</h3>
-        {lessons.map((p) => <p>{p}</p>)}
-      </div>
-    </div>
+    <h2 class="case-title" id="ll-links">Project links</h2>
     <div class="cluster llw-links">
       {live && <Button href={live} class="llw-btn">Open the live site</Button>}
       {repo && <Button href={repo} variant="secondary">Source on GitHub</Button>}
@@ -238,6 +139,5 @@ const exact = Fraction.ONE.sub(Fraction.from('1/49').mul(Fraction.from('49')));
       {next && <Button href={projectHref(next)} variant="link">Next: {next.data.name}</Button>}
       <Button href="/work/" variant="link">All projects</Button>
     </div>
-    <p class="t-label llw-back"><a href={withBase('/work/')}>← Exit to index</a></p>
   </section>
 </WorldLayout>

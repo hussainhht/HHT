@@ -28,135 +28,18 @@
 
 .hj-hero {
   display: grid;
-  gap: clamp(var(--s-6), 4vw, var(--s-8));
-  padding-block: clamp(var(--s-8), 10vw, var(--s-10)) var(--s-8);
-}
-
-.hj-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3) var(--s-5);
+  gap: var(--s-6);
   align-items: center;
+  padding-block: clamp(2rem, 5vw, 5rem);
 }
-
-.hj-hero__title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-5);
+.hj-intro { display: grid; gap: var(--s-5); }
+.hj-hero__title { font-size: clamp(2.6rem, 7vw, 7rem); }
+.hj-product a { display: block; cursor: zoom-in; }
+.hj-product img { width: 100%; height: auto; }
+.hj-product figcaption { margin-top: .6rem; color: var(--hj-muted); }
+@media (min-width: 860px) {
+  .hj-hero { grid-template-columns: 5fr 6fr; }
 }
-
-.hj-hero__title {
-  font-size: clamp(2.75rem, 1rem + 8vw, 9rem);
-  max-width: 10ch;
-}
-
-.hj-hero__brace {
-  display: inline-grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid var(--hj-line-strong);
-  background: var(--hj-surface);
-  font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--hj-accent-bright);
-  flex: none;
-}
-
-.hj-hero__grid {
-  align-items: end;
-}
-
-.hj-hero__chips {
-  justify-content: flex-start;
-}
-
-@media (min-width: 768px) {
-  .hj-hero__chips {
-    justify-content: flex-end;
-  }
-}
-
-/* ── Overview & Footprint Table ──────────────────────────────────────────── */
-
-.hj-overview-grid {
-  display: grid;
-  gap: var(--s-7);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 960px) {
-  .hj-overview-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: start;
-  }
-}
-
-.hj-metrics-row {
-  display: grid;
-  gap: var(--s-5);
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-}
-
-.hj-modules-card {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  border: 1px solid var(--hj-line-strong);
-  background: var(--hj-surface);
-  padding: var(--s-5);
-  display: grid;
-  gap: var(--s-4);
-}
-
-.hj-table {
-  width: 100%;
-  table-layout: fixed;
-  font-size: var(--fs-sm);
-}
-
-.hj-table th:first-child {
-  width: 36%;
-}
-
-.hj-table th.is-num {
-  width: 5.5rem;
-}
-
-.hj-table th {
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hj-muted);
-  padding: 0 0 var(--s-2);
-  border-bottom: 1px solid var(--hj-line-strong);
-}
-
-.hj-table td {
-  overflow-wrap: anywhere;
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--hj-line);
-  vertical-align: top;
-}
-
-.hj-table td.is-num,
-.hj-table th.is-num {
-  text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  padding-inline-start: var(--s-3);
-}
-
-.hj-table tr:last-child td {
-  border-bottom: 0;
-}
-
-/* ── Framework Lab ───────────────────────────────────────────────────────── */
 
 .hj-lab {
   display: grid;
@@ -679,3 +562,12 @@
 .hj-next-back a {
   text-decoration: none;
 }
+
+.hj-shots-grid a { display: block; cursor: zoom-in; }
+.hj-shots-grid img { width: 100%; height: auto; }
+.hj-shots-grid figcaption { margin-top: var(--s-2); color: var(--muted); }
+.hj-viewer { margin: auto; width: min(96vw, 100rem); padding: 1rem; background: var(--hj-bg); color: var(--hj-fg); border: 1px solid var(--hj-line-strong); }
+.hj-viewer::backdrop { background: #03070be6; }
+.hj-viewer__bar, .hj-viewer__bar div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.hj-viewer button { color: var(--hj-accent-bright); padding: .75rem; }
+.hj-viewer img { object-fit: contain; max-height: 76dvh; }

@@ -1,32 +1,25 @@
 ---
 /**
- * The Other Me — Tier 2 Dual-Timeline World.
- * Sections: TitleBlock → overview → time seam → causality → what I built / team credit → AI disclosure → gallery → links.
+ * The Other Me: dual-timeline 3D co-op puzzle prototype built in Godot 4.
+ * Leads with gameplay, role, team/AI attribution, and the interactive Signal Laboratory time seam.
  */
-import { Picture } from 'astro:assets';
-import { render } from 'astro:content';
+import { Image, Picture } from 'astro:assets';
 import WorldLayout from '@/layouts/WorldLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
-import MetricStat from '@/components/MetricStat.astro';
-import DemoFrame from '@/components/DemoFrame.astro';
-import ScreenshotFrame from '@/components/ScreenshotFrame.astro';
 import Button from '@/components/Button.astro';
+import DemoFrame from '@/components/DemoFrame.astro';
+import EvidenceChip from '@/components/EvidenceChip.astro';
 import CausalityDiagram from './CausalityDiagram.astro';
+import Screenshots from './Screenshots.astro';
 import pastOverviewImg from '@/assets/projects/the-other-me/past-overview.jpg';
 import futureOverviewImg from '@/assets/projects/the-other-me/future-overview.jpg';
 import frequencyDialImg from '@/assets/projects/the-other-me/frequency-dial.jpg';
 import mainMenuImg from '@/assets/projects/the-other-me/main-menu.jpg';
 import {
   OM_DEFAULT_SEAM_PERCENT,
-  OM_FUTURE_PALETTE,
-  OM_PAST_PALETTE,
   OM_TIMELINE_GAP_YEARS,
   computeSeamBlend,
 } from '@/lib/data/the-other-me/seam';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
-import { withBase } from '@/lib/url';
+import { projectHref, type Project } from '@/lib/projects';
 import './world.css';
 
 interface Props {
@@ -35,149 +28,133 @@ interface Props {
   position: { n: number; of: number };
 }
 
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
-const { Content } = await render(project);
-const P = d.world.prefix;
-const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
-
+const repo = d.repo?.visibility === 'public' ? d.repo.url : undefined;
+const commitRoot = repo && `${repo}/blob/6de1eb1`;
 const initialBlend = computeSeamBlend(OM_DEFAULT_SEAM_PERCENT);
 
-const rows = [
-  { label: 'Project', value: d.name },
-  { label: 'Role', value: d.role },
-  { label: 'Team', value: 'Co-developed · 2 humans (Bader Alafoo & Hussain) + AI-assisted' },
-  { label: 'Event', value: 'Reboot CHECKPOINT Game Jam 2026 (theme: TWO)' },
-  { label: 'Stack', value: d.stack.join(' · ') },
-  { label: 'Year', value: String(d.year) },
-  { label: 'Status', value: STATUS_LABEL[d.status] },
-  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
-];
+const buildParts = [
+  {
+    title: 'Asymmetric puzzles',
+    body: 'The Student can turn the dials but only the Professor can see the target waveform. They have to talk each other through tuning the signal.',
+  },
+  {
+    title: 'Keeping players in sync',
+    body: 'The host checks each action and broadcasts the accepted change to both players. Session IDs keep an old puzzle state from leaking into a new room.',
+  },
+  {
+    title: 'Team & AI attribution',
+    body: 'I integrated the timed finale and built the gameplay tests. Bader Alafoo worked on device inspection and the corridor. Claude contributed dialogue, transitions and objectives.',
+  },
+] as const;
 
-const pastSwatches = [
-  { label: 'BG', hex: OM_PAST_PALETTE.bg },
-  { label: 'SCREEN', hex: OM_PAST_PALETTE.screen },
-  { label: 'FRAME', hex: OM_PAST_PALETTE.frame },
-  { label: 'BODY', hex: OM_PAST_PALETTE.body },
-  { label: 'TOP', hex: OM_PAST_PALETTE.top },
-  { label: 'PAPER', hex: OM_PAST_PALETTE.paper },
-  { label: 'SIGNAL', hex: OM_PAST_PALETTE.signal },
-  { label: 'ACCENT', hex: OM_PAST_PALETTE.accent },
-];
+const stackGroups = [
+  { group: 'Engine', items: ['Godot', 'GDScript', 'GL Compatibility'] },
+  { group: 'Physics & net', items: ['Jolt Physics', 'ENet'] },
+  { group: 'Testing & tools', items: ['Integration tests', 'Recording harness', 'Blender / Python'] },
+] as const;
 
-const futureSwatches = [
-  { label: 'BG', hex: OM_FUTURE_PALETTE.bg },
-  { label: 'SCREEN', hex: OM_FUTURE_PALETTE.screen },
-  { label: 'FRAME', hex: OM_FUTURE_PALETTE.frame },
-  { label: 'BODY', hex: OM_FUTURE_PALETTE.body },
-  { label: 'TOP', hex: OM_FUTURE_PALETTE.top },
-  { label: 'PAPER', hex: OM_FUTURE_PALETTE.paper },
-  { label: 'SIGNAL', hex: OM_FUTURE_PALETTE.signal },
-  { label: 'ACCENT', hex: OM_FUTURE_PALETTE.accent },
-];
+const shots = [
+  {
+    image: frequencyDialImg,
+    title: 'Frequency dial.',
+    caption: 'Diegetic tuning interface used to lock the 67 MHz / 70% first-contact signal.',
+    alt: 'Close-up of the tuning interface in The Other Me used to solve the frequency puzzle',
+  },
+  {
+    image: pastOverviewImg,
+    title: 'Past timeline.',
+    caption: 'The Student’s intact Signal Laboratory lit with the warm amber palette.',
+    alt: 'Intact Signal Laboratory in The Other Me, lit with the warm Past palette',
+  },
+  {
+    image: futureOverviewImg,
+    title: 'Future timeline.',
+    caption: 'The same room 31 years later in the Professor’s cool, damaged facility.',
+    alt: 'Damaged Signal Laboratory in The Other Me, rendered in the cool Future palette',
+  },
+  {
+    image: mainMenuImg,
+    title: 'Title menu.',
+    caption: 'Development build capture showing solo exploration mode entry.',
+    alt: 'The Other Me title menu captured in the development build with solo mode only',
+  },
+] as const;
+
+const results = [
+  { value: '3 levels', label: 'Signal Laboratory, Maintenance Corridor, and Reactor Finale' },
+  { value: `${OM_TIMELINE_GAP_YEARS} years`, label: 'separating the Student’s intact Past from the Professor’s Future' },
+  { value: '150 s', label: 'reactor finale countdown with a 5-second sync window and four outcomes' },
+] as const;
 ---
 
-<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title={d.name}>
-  <!-- OM-00 · Hero & Title Block -->
+<WorldLayout
+  slug={project.id}
+  name={d.name}
+  theme={d.world.theme}
+  description={d.summary}
+  title="The Other Me — Dual-timeline Godot 4 co-op puzzle game"
+>
   <section class="om-hero container" aria-labelledby="world-title">
-    <div class="om-hero__meta t-label">
-      <span class="t-accent">{s(0)}</span>
-      <span>{DOMAIN_LABEL[d.domain]}</span>
-      <span>Tier {d.tier} · Reboot CHECKPOINT Game Jam 2026</span>
-    </div>
-    <h1 class="om-hero__title" id="world-title" data-reveal="lines">
-      <span class="om-hero__split-word">The Other</span>{' '}
-      <span class="om-hero__split-word--future">Me</span>
-    </h1>
-    <div class="om-hero__grid grid">
-      <p class="t-lg span-6">{d.tagline}</p>
-      <div class="span-5 start-8 om-hero__chips cluster">
+    <div class="om-hero__copy">
+      <div class="om-hero__chips cluster">
         <EvidenceChip kind="team" size={d.team.size} />
-        <EvidenceChip kind="verified" />
         <EvidenceChip kind="ai" label="AI-assisted" />
       </div>
-    </div>
-    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
-  </section>
-
-  <!-- OM-01 · Overview & Dual Timeline Palettes -->
-  <section class="section container" aria-labelledby="om-overview">
-    <SectionHeader sheet={s(1)} kicker="Overview" title="Two timelines, one canonical truth" id="om-overview" mixed />
-    <div class="grid om-overview">
-      <div class="span-7 stack" style="gap: var(--s-6);" data-reveal="fade">
-        <p class="t-lg">{d.summary}</p>
-        <div class="om-timelines">
-          <div class="om-palette-card om-palette-card--past">
-            <div class="om-palette-card__head">
-              <span style={`color:${OM_PAST_PALETTE.accent}`}>I / Past · The Student</span>
-              <span class="t-mono" style={`color:${OM_PAST_PALETTE.signal}`}>INTACT FACILITY</span>
-            </div>
-            <div class="om-palette-swatches">
-              {
-                pastSwatches.map((sw) => (
-                  <span class="om-swatch">
-                    <span class="om-swatch__chip" style={`background:${sw.hex}`} aria-hidden="true" />
-                    <span>
-                      {sw.label} {sw.hex}
-                    </span>
-                  </span>
-                ))
-              }
-            </div>
-          </div>
-
-          <div class="om-palette-card om-palette-card--future">
-            <div class="om-palette-card__head">
-              <span style={`color:${OM_FUTURE_PALETTE.accent}`}>II / Future · The Professor</span>
-              <span class="t-mono" style={`color:${OM_FUTURE_PALETTE.signal}`}>+31 YEARS LATER</span>
-            </div>
-            <div class="om-palette-swatches">
-              {
-                futureSwatches.map((sw) => (
-                  <span class="om-swatch">
-                    <span class="om-swatch__chip" style={`background:${sw.hex}`} aria-hidden="true" />
-                    <span>
-                      {sw.label} {sw.hex}
-                    </span>
-                  </span>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="span-4 start-9 om-metrics-stack">
-        <div class="om-span-card">
-          <span class="om-dseg om-span-card__num">{OM_TIMELINE_GAP_YEARS}</span>
-          <div class="om-span-card__meta">
-            <span class="t-label">Years apart</span>
-            <span class="t-mono t-muted">Student → Professor</span>
-          </div>
-        </div>
-        <MetricStat value="3" unit="levels" label="Signal Lab · Corridor · Reactor" status="verified" />
-        <MetricStat value="150" unit="seconds" label="Reactor finale countdown" status="verified" />
+      <h1 class="om-hero__title" id="world-title">
+        <span class="om-hero__split-word">The Other</span>{' '}
+        <span class="om-hero__split-word--future">Me</span>
+      </h1>
+      <p class="om-hero__lead">
+        Two players explore the same lab 31 years apart. What the Student changes in the past determines what the Professor can reach in the future.
+      </p>
+      <p class="om-hero__context">
+        Co-developer, Reboot CHECKPOINT Game Jam 2026 (theme: TWO), with Bader Alafoo and AI
+        assistance from Claude. I integrated the reactor finale, wrote the gameplay integration
+        tests, added audio tracking and the recording harness, and merged the nine pull requests.
+      </p>
+      <div class="om-actions">
+        <a class="om-btn om-btn--accent" href="#om-time-seam">Try the Time Seam</a>
+        {
+          repo && (
+            <a class="om-btn" href={repo} target="_blank" rel="noopener noreferrer">
+              GitHub repository
+            </a>
+          )
+        }
       </div>
     </div>
+
+    <figure class="om-hero__shot">
+      <Image
+        src={frequencyDialImg}
+        alt="Close-up of the tuning interface in The Other Me used to solve the frequency puzzle"
+        format="webp"
+        quality={88}
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 58vw, 94vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>
+        <strong>Signal Laboratory tuning dial</strong>
+        <span>Godot 4 prototype capture · commit 6de1eb1</span>
+      </figcaption>
+    </figure>
   </section>
 
-  <!-- OM-02 · Signature Interactive: Time Seam -->
-  <section class="section container" aria-labelledby="om-seam-sec">
-    <SectionHeader
-      sheet={s(2)}
-      kicker="Signature interactive"
-      title="Signal Laboratory time seam"
-      id="om-seam-sec"
-      mixed
-    >
-      <span slot="aside" class="t-label">Drag or use arrow keys</span>
-    </SectionHeader>
+  <section class="om-section container" id="om-time-seam" aria-labelledby="om-seam-h">
+    <div class="om-head">
+      <h2 id="om-seam-h">Signal Laboratory time seam</h2>
+      <p>Drag, use arrow keys, or pick a split to blend both timelines and recolor the page live</p>
+    </div>
 
     <DemoFrame title="Signal Laboratory · Past vs. Future split" kind="simulation" id="om-time-seam-frame">
       <div class="om-seam-lab" data-om-seam>
         <div class="om-seam__hud">
           <div class="om-seam__role">
-            <span class="om-seam__tag om-seam__tag--past">I / Past · Student</span>
+            <span class="om-seam__tag om-seam__tag--past">Past · Student</span>
             <span class="om-seam__pct" data-om-past-pct>{initialBlend.pastPercent}%</span>
           </div>
 
@@ -188,7 +165,7 @@ const futureSwatches = [
 
           <div class="om-seam__role om-seam__role--future">
             <span class="om-seam__pct" data-om-future-pct>{initialBlend.futurePercent}%</span>
-            <span class="om-seam__tag om-seam__tag--future">II / Future · Professor</span>
+            <span class="om-seam__tag om-seam__tag--future">Future · Professor</span>
           </div>
         </div>
 
@@ -281,145 +258,114 @@ const futureSwatches = [
 
       <div slot="fallback">
         <p>
-          The Signal Laboratory splits one fixed-angle facility across two timelines 31 years apart: the Student's warm
-          intact Past (<code>#E4BF7F</code>) and the Professor's damaged Future (<code>#86C9D1</code>). Enable
-          JavaScript to drag or arrow-key the seam.
+          The Signal Laboratory splits one fixed-angle facility across two timelines 31 years apart:
+          the Student’s warm intact Past (<code>#E4BF7F</code>) and the Professor’s damaged Future
+          (<code>#86C9D1</code>). Enable JavaScript to drag or arrow-key the seam.
         </p>
       </div>
       <span slot="caption">
-        Matched Godot 4 Signal Laboratory captures from <code>hussainhht/Past-Future@6de1eb1</code> · Seam blends world
-        accent and instrument colors live.
+        Compare two captures of the same room from the Godot prototype.
       </span>
     </DemoFrame>
   </section>
 
-  <!-- OM-03 · Causality Diagram (SVG) -->
-  <section class="section container" aria-labelledby="om-causality-sec">
-    <SectionHeader
-      sheet={s(3)}
-      kicker="Causality"
-      title="How Past actions unlock Future access"
-      id="om-causality-sec"
-      mixed
-    />
+  <section class="om-section container" aria-labelledby="om-build-h">
+    <h2 id="om-build-h">Gameplay, networking &amp; roles</h2>
+    <div class="om-build">
+      {
+        buildParts.map((part) => (
+          <div>
+            <h3>{part.title}</h3>
+            <p>{part.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="om-section container" id="om-causality" aria-labelledby="om-causality-h">
+    <div class="om-head">
+      <h2 id="om-causality-h">How Past actions unlock the Future</h2>
+      <p>Select a link to inspect its host validation rule</p>
+    </div>
     <CausalityDiagram />
   </section>
 
-  <!-- OM-04 · What I built / Team credit & Case Study Prose -->
-  <section class="section container" aria-labelledby="om-contrib-sec">
-    <SectionHeader sheet={s(4)} kicker="Contribution & engineering" title="What I built & team credit" id="om-contrib-sec" mixed />
-    <div class="om-contrib-grid">
-      <div class="stack" style="gap: var(--s-6);">
-        <div>
-          <h3 class="t-label" style="margin-bottom: var(--s-3);">Personal contribution · Hussain Ali Hassan</h3>
-          <ul role="list" class="om-contrib-list">
-            {
-              d.contribution.personal.map((c) => (
-                <li class="om-contrib-item">
-                  <p>{c.text}</p>
-                  <EvidenceChip kind="personal" />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="t-label" style="margin-bottom: var(--s-3);">Co-development credit · Bader Alafoo</h3>
-          <ul role="list" class="om-contrib-list">
-            {
-              d.contribution.team.map((c) => (
-                <li class="om-contrib-item">
-                  <p>{c.text}</p>
-                  <EvidenceChip kind="team" size={d.team.size} />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-
-      <div class="prose" data-reveal="fade">
-        <Content />
-      </div>
-    </div>
-  </section>
-
-  <!-- OM-05 · AI Disclosure -->
-  <section class="section container" aria-labelledby="om-ai-sec">
-    <SectionHeader sheet={s(5)} kicker="AI disclosure" title="Verified commit & branch provenance" id="om-ai-sec" mixed />
-    <div class="om-ai-card">
-      <div class="cluster" style="justify-content: space-between; align-items: center;">
-        <EvidenceChip kind="ai" label="AI-assisted" />
-        <span class="t-mono t-muted">git shortlog · hussainhht/Past-Future@6de1eb1</span>
-      </div>
+  <section class="om-section om-split container" aria-labelledby="om-stack-h">
+    <h2 id="om-stack-h">Technology stack</h2>
+    <dl class="om-stack">
       {
-        d.contribution.ai.map((item) => (
-          <p class="t-lg">{item.text}</p>
+        stackGroups.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>
+              <ul role="list">
+                {items.map((item) => <li>{item}</li>)}
+              </ul>
+            </dd>
+          </div>
         ))
       }
-      <div class="om-commit-split" aria-label="Commit distribution across 92 tracked commits">
-        <div class="om-commit-bar" aria-hidden="true">
-          <span class="om-commit-bar__hht" style="width: 47.8%"></span>
-          <span class="om-commit-bar__bader" style="width: 27.2%"></span>
-          <span class="om-commit-bar__ai" style="width: 25%"></span>
-        </div>
-        <div class="om-commit-legend">
-          <span>44 commits · Hussain Ali Hassan identities</span>
-          <span>25 commits · Bader Alafoo</span>
-          <span>23 commits · Claude branches &amp; commits</span>
-        </div>
+    </dl>
+  </section>
+
+  <section class="om-section container" id="om-gallery" aria-labelledby="om-gallery-h">
+    <div class="om-head">
+      <h2 id="om-gallery-h">Inside the prototype</h2>
+      <p>Select a screenshot to enlarge it</p>
+    </div>
+    <Screenshots shots={shots} />
+  </section>
+
+  <section class="om-section container" aria-labelledby="om-results-h">
+    <h2 id="om-results-h">Prototype limits</h2>
+    <dl class="om-results">
+      {
+        results.map((r) => (
+          <div>
+            <dt>{r.value}</dt>
+            <dd>{r.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="om-commit-split" aria-label="Commit distribution across 92 tracked commits">
+      <div class="om-commit-bar" aria-hidden="true">
+        <span class="om-commit-bar__hht" style="width: 47.8%"></span>
+        <span class="om-commit-bar__bader" style="width: 27.2%"></span>
+        <span class="om-commit-bar__ai" style="width: 25%"></span>
+      </div>
+      <div class="om-commit-legend">
+        <span>44 commits · Hussain Ali Hassan</span>
+        <span>25 commits · Bader Alafoo</span>
+        <span>23 commits · Claude (AI-assisted branches)</span>
       </div>
     </div>
-  </section>
 
-  <!-- OM-06 · Gallery -->
-  <section class="section container" aria-labelledby="om-gallery-sec">
-    <SectionHeader sheet={s(6)} kicker="Repository captures" title="Prototype screenshots" id="om-gallery-sec" mixed />
-    <div class="om-gallery">
-      <ScreenshotFrame
-        src={frequencyDialImg}
-        alt="Close-up of the tuning interface in The Other Me used to solve the frequency puzzle"
-        caption="Frequency tuning interaction (067 MHz target)"
-        source="github.com/hussainhht/Past-Future (6de1eb1)"
-        index="FIG 01"
-      />
-      <ScreenshotFrame
-        src={mainMenuImg}
-        alt="The Other Me title menu captured in the development build with solo mode only"
-        caption="Title menu, development capture"
-        source="github.com/hussainhht/Past-Future (6de1eb1)"
-        index="FIG 02"
-      />
-      <ScreenshotFrame
-        src={pastOverviewImg}
-        alt="Intact Signal Laboratory in The Other Me, lit with the warm Past palette"
-        caption="Past timeline: intact Signal Laboratory"
-        source="github.com/hussainhht/Past-Future (6de1eb1)"
-        index="FIG 03"
-      />
-      <ScreenshotFrame
-        src={futureOverviewImg}
-        alt="Damaged Signal Laboratory in The Other Me, rendered in the cool Future palette"
-        caption="Future timeline: damaged Signal Laboratory"
-        source="github.com/hussainhht/Past-Future (6de1eb1)"
-        index="FIG 04"
-      />
-    </div>
-  </section>
-
-  <!-- OM-09 · Links & Next Orbit -->
-  <section class="section container" aria-labelledby="om-next">
-    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="om-next" />
-    <div class="cluster">
-      {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
-      <Button href="/work/" variant="secondary">All projects</Button>
-      {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
-    </div>
-    <p class="t-label om-next-back">
-      <a href={withBase('/work/')}>← Exit to index</a>
+    <p class="om-limits">
+      Unpublished jam prototype built 19–22 October 2026 (no public binary or browser build). Solo
+      exploration and local ENet loopback are verified; physical two-PC LAN testing, remote play,
+      and the normal corridor-to-finale transition remain open gaps documented in the repository.
     </p>
+
+    <div class="om-links">
+      {repo && <a href={repo} target="_blank" rel="noopener noreferrer">GitHub repository</a>}
+      {
+        commitRoot && (
+          <>
+            <a href={`${commitRoot}/docs/technical/ARCHITECTURE.md`} target="_blank" rel="noopener noreferrer">Architecture doc</a>
+            <a href={`${commitRoot}/docs/internal/project_context/13_AI_HANDOVER.md`} target="_blank" rel="noopener noreferrer">AI handover record</a>
+          </>
+        )
+      }
+    </div>
   </section>
+
+  <nav class="om-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
 </WorldLayout>
 
 <script>
@@ -435,7 +381,6 @@ const futureSwatches = [
       cleanup = mountTimeSeam(el);
     };
 
-    // Mount immediately if in viewport or on interaction/intersection
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {

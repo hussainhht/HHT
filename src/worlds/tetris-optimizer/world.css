@@ -27,77 +27,30 @@
 
 /* ── Hero ────────────────────────────────────────────────────────────────── */
 
-.to-hero {
+ .to-hero {
   display: grid;
-  gap: clamp(var(--s-6), 4vw, var(--s-8));
-  padding-block: clamp(var(--s-8), 10vw, var(--s-10)) var(--s-8);
-}
-
-.to-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-4) var(--s-5);
+  gap: var(--s-6);
   align-items: center;
+  padding-block: clamp(2rem, 5vw, 5rem);
 }
 
-.to-hero__title {
-  font-size: clamp(2.25rem, 0.75rem + 7.2vw, 8.25rem);
-  max-width: 11ch;
-  overflow-wrap: normal;
-}
-
-.to-hero__grid {
-  align-items: end;
-}
-
-.to-hero__chips {
-  justify-content: flex-start;
-}
-
-@media (min-width: 768px) {
-  .to-hero__chips {
-    justify-content: flex-end;
-  }
-}
-
-/* ── Overview ────────────────────────────────────────────────────────────── */
-
-.to-overview {
+.to-intro { display: grid; gap: var(--s-5); min-width: 0; }
+.to-intro p { max-width: 48ch; }
+.to-hero__title { font-size: clamp(2rem, 7vw, 6.25rem); max-width: 11ch; }
+.to-sample { justify-self: center; width: min(62vw, 20rem); }
+.to-sample__board { display: grid; gap: 3px; }
+.to-sample__board span {
   display: grid;
-  gap: var(--s-7);
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--to-bg);
+  font: 600 1rem var(--font-mono);
 }
-
-.to-hues-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2) var(--s-4);
-  padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--to-grid);
-  background: var(--to-surface);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--to-muted);
+.to-sample figcaption { margin-top: .8rem; color: var(--to-muted); text-align: center; }
+@media (min-width: 800px) {
+  .to-hero { grid-template-columns: 3fr 2fr; }
+  .to-sample { width: min(26vw, 20rem); }
 }
-
-.to-hue-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.to-hue-chip__box {
-  width: 11px;
-  height: 11px;
-  display: inline-block;
-}
-
-@media (max-width: 520px) {
-  .to-aside {
-    display: none;
-  }
-}
-
-/* ── Backtracking Visualiser ─────────────────────────────────────────────── */
 
 .to-vis {
   background: var(--to-bg);

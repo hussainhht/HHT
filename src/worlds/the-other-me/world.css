@@ -1,6 +1,6 @@
 /* ==========================================================================
-   The Other Me World — Dual-Timeline Signal Laboratory
-   Scoped to [data-world="the-other-me"]
+   The Other Me — Dual-Timeline Signal Laboratory
+   Scoped to [data-world='the-other-me']
    ========================================================================== */
 @import '@fontsource-variable/oxanium/wght.css';
 @import '@fontsource/dseg7-classic/400.css';
@@ -53,7 +53,13 @@
 }
 
 [data-world='the-other-me'] main {
+  --bg: var(--om-blend-bg);
+  --surface: var(--om-blend-surface);
   --surface-2: color-mix(in srgb, var(--om-blend-surface) 82%, var(--om-blend-frame));
+  --fg: var(--om-blend-fg);
+  --muted: var(--om-blend-muted);
+  --accent: var(--om-blend-accent);
+  --accent-text: var(--om-blend-accent);
   --line-strong: rgb(227 219 182 / 0.24);
   background-image:
     linear-gradient(rgb(227 219 182 / 0.025) 1px, transparent 1px),
@@ -61,121 +67,241 @@
   background-size: 48px 48px;
 }
 
-/* ── Hero ────────────────────────────────────────────────────────────────── */
-
-.om-hero {
-  display: grid;
-  gap: clamp(var(--s-6), 4vw, var(--s-8));
-  padding-block: clamp(var(--s-8), 10vw, var(--s-10)) var(--s-8);
+[data-world='the-other-me'] :focus-visible {
+  outline: 2px solid var(--om-blend-signal);
+  outline-offset: 2px;
 }
 
-.om-hero__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3) var(--s-5);
-  align-items: center;
+/* ───────────── Layout ───────────── */
+
+[data-world='the-other-me'] .om-section {
+  padding-block: clamp(36px, 4.8vw, 64px);
 }
 
-.om-hero__title {
+[data-world='the-other-me'] .om-section h2 {
   font-family: var(--om-font-ui);
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-size: clamp(2.5rem, 0.9rem + 7.5vw, 8.75rem);
-  max-width: 12ch;
-  overflow-wrap: normal;
+  line-height: 1.15;
 }
 
-.om-hero__split-word {
-  color: var(--om-past-accent);
+[data-world='the-other-me'] .om-section h3 {
+  font-family: var(--om-font-ui);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.om-hero__split-word--future {
-  color: var(--om-future-accent);
+[data-world='the-other-me'] .om-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: clamp(18px, 2.2vw, 28px);
 }
 
-.om-hero__grid {
-  align-items: end;
+[data-world='the-other-me'] .om-head p {
+  color: var(--om-blend-muted);
 }
 
-.om-hero__chips {
-  justify-content: flex-start;
+[data-world='the-other-me'] .om-split > h2 {
+  margin-bottom: 18px;
 }
 
-@media (min-width: 768px) {
-  .om-hero__chips {
-    justify-content: flex-end;
+@media (min-width: 900px) {
+  [data-world='the-other-me'] .om-split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 32px;
   }
 }
 
-/* ── Overview & Dual Palette ─────────────────────────────────────────────── */
+/* ───────────── Hero ───────────── */
 
-.om-overview {
+[data-world='the-other-me'] .om-hero {
   display: grid;
-  gap: var(--s-7);
+  gap: 32px;
+  padding-block: clamp(28px, 4vw, 56px) clamp(28px, 3.4vw, 44px);
 }
 
-.om-timelines {
-  display: grid;
-  gap: var(--s-4);
+@media (min-width: 1024px) {
+  [data-world='the-other-me'] .om-hero {
+    grid-template-columns: minmax(0, 4.7fr) minmax(0, 7.3fr);
+    gap: 52px;
+    align-items: center;
+  }
 }
 
-.om-palette-card {
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  padding: var(--s-4);
-  display: grid;
-  gap: var(--s-3);
+[data-world='the-other-me'] .om-hero__chips {
+  margin-bottom: 16px;
 }
 
-.om-palette-card--past {
-  background: var(--om-past-bg);
-  border-color: var(--om-past-frame);
-}
-
-.om-palette-card--future {
-  background: var(--om-future-bg);
-  border-color: var(--om-future-frame);
-}
-
-.om-palette-card__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s-3);
+[data-world='the-other-me'] .om-hero__title {
+  margin-bottom: 18px;
   font-family: var(--om-font-ui);
-  font-size: 0.78rem;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.4rem);
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+
+[data-world='the-other-me'] .om-hero__split-word {
+  color: var(--om-past-accent);
+}
+
+[data-world='the-other-me'] .om-hero__split-word--future {
+  color: var(--om-future-accent);
+}
+
+[data-world='the-other-me'] .om-hero__lead {
+  max-width: 34ch;
+  font-size: clamp(1.15rem, 1.04rem + 0.55vw, 1.42rem);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+[data-world='the-other-me'] .om-hero__context {
+  max-width: 48ch;
+  margin-block: 14px 26px;
+  color: var(--om-blend-muted);
+  line-height: 1.55;
+}
+
+[data-world='the-other-me'] .om-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+[data-world='the-other-me'] .om-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--om-blend-fg);
+  font-family: var(--om-font-ui);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+[data-world='the-other-me'] .om-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--om-blend-accent);
+}
+
+[data-world='the-other-me'] .om-btn--accent {
+  background: var(--om-blend-accent);
+  border-color: var(--om-blend-accent);
+  color: #101618;
+  font-weight: 700;
+}
+
+[data-world='the-other-me'] .om-btn--accent:hover {
+  filter: brightness(1.06);
+}
+
+[data-world='the-other-me'] .om-hero__shot {
+  margin: 0;
+  padding: clamp(6px, 1vw, 12px);
+  border: 1px solid var(--om-blend-frame);
+  border-radius: 8px;
+  background: var(--om-blend-surface);
+}
+
+[data-world='the-other-me'] .om-hero__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+[data-world='the-other-me'] .om-hero__shot figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 10px 4px 2px;
+  color: var(--om-blend-muted);
+  font-size: var(--fs-sm);
+}
+
+[data-world='the-other-me'] .om-hero__shot figcaption strong {
+  color: var(--om-blend-fg);
+  font-family: var(--om-font-ui);
+}
+
+/* ───────────── 3-Column Highlights & Stack ───────────── */
+
+[data-world='the-other-me'] .om-build {
+  display: grid;
+  gap: 28px clamp(28px, 4vw, 56px);
+  margin-top: 22px;
+}
+
+@media (min-width: 900px) {
+  [data-world='the-other-me'] .om-build {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+[data-world='the-other-me'] .om-build h3 {
+  color: var(--om-blend-accent);
+}
+
+[data-world='the-other-me'] .om-build p {
+  max-width: 60ch;
+  margin-top: 8px;
+  color: var(--om-blend-muted);
+  line-height: 1.62;
+}
+
+[data-world='the-other-me'] .om-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  [data-world='the-other-me'] .om-stack {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+[data-world='the-other-me'] .om-stack dt {
+  margin-bottom: 10px;
+  color: var(--om-blend-signal);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.om-palette-swatches {
+[data-world='the-other-me'] .om-stack dd {
+  margin: 0;
+}
+
+[data-world='the-other-me'] .om-stack ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-2);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.om-swatch {
-  display: grid;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--muted);
+[data-world='the-other-me'] .om-stack li {
+  font-weight: 600;
 }
 
-.om-swatch__chip {
-  height: 16px;
-  border: 1px solid rgb(255 255 255 / 0.16);
-}
+/* ───────────── 7-Segment DSEG7 Readouts ───────────── */
 
-.om-metrics-stack {
-  display: grid;
-  gap: var(--s-5);
-}
-
-/* ── 7-Segment DSEG7 Readouts ────────────────────────────────────────────── */
-
-.om-dseg {
+[data-world='the-other-me'] .om-dseg {
   font-family: var(--om-font-seg);
   font-style: normal;
   font-variant-numeric: tabular-nums;
@@ -183,30 +309,9 @@
   line-height: 1;
 }
 
-.om-span-card {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-4);
-  padding: var(--s-4);
-  border: 1px solid var(--line-strong);
-  background: var(--om-past-screen);
-}
+/* ───────────── Signature Interactive: Time Seam ───────────── */
 
-.om-span-card__num {
-  font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem);
-  color: var(--om-blend-signal);
-}
-
-.om-span-card__meta {
-  display: grid;
-  gap: 2px;
-  text-align: right;
-}
-
-/* ── Signature Interactive: Time Seam ────────────────────────────────────── */
-
-.om-seam-lab {
+[data-world='the-other-me'] .om-seam-lab {
   display: grid;
   background: var(--om-blend-bg);
   color: var(--om-blend-fg);
@@ -214,7 +319,7 @@
   max-width: 100%;
 }
 
-.om-seam__hud {
+[data-world='the-other-me'] .om-seam__hud {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
@@ -225,30 +330,30 @@
 }
 
 @media (min-width: 720px) {
-  .om-seam__hud {
+  [data-world='the-other-me'] .om-seam__hud {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
 
-.om-seam__role {
+[data-world='the-other-me'] .om-seam__role {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-2) var(--s-3);
 }
 
-.om-seam__role--future {
+[data-world='the-other-me'] .om-seam__role--future {
   justify-content: flex-start;
 }
 
 @media (min-width: 720px) {
-  .om-seam__role--future {
+  [data-world='the-other-me'] .om-seam__role--future {
     justify-content: flex-end;
     text-align: right;
   }
 }
 
-.om-seam__tag {
+[data-world='the-other-me'] .om-seam__tag {
   font-family: var(--om-font-ui);
   font-size: 0.78rem;
   font-weight: 700;
@@ -256,21 +361,21 @@
   text-transform: uppercase;
 }
 
-.om-seam__tag--past {
+[data-world='the-other-me'] .om-seam__tag--past {
   color: var(--om-past-accent);
 }
 
-.om-seam__tag--future {
+[data-world='the-other-me'] .om-seam__tag--future {
   color: var(--om-future-accent);
 }
 
-.om-seam__pct {
+[data-world='the-other-me'] .om-seam__pct {
   font-family: var(--om-font-seg);
   font-size: 1.05rem;
   color: var(--om-blend-fg);
 }
 
-.om-seam__clock {
+[data-world='the-other-me'] .om-seam__clock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -280,12 +385,12 @@
   background: var(--om-blend-bg);
 }
 
-.om-seam__clock-num {
+[data-world='the-other-me'] .om-seam__clock-num {
   font-size: 1.4rem;
   color: var(--om-blend-signal);
 }
 
-.om-seam__clock-label {
+[data-world='the-other-me'] .om-seam__clock-label {
   font-family: var(--om-font-ui);
   font-size: 0.7rem;
   letter-spacing: 0.09em;
@@ -293,7 +398,7 @@
   color: var(--om-blend-top);
 }
 
-.om-seam__stage {
+[data-world='the-other-me'] .om-seam__stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -305,15 +410,15 @@
   --om-seam: 60%;
 }
 
-.om-seam__layer {
+[data-world='the-other-me'] .om-seam__layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.om-seam__layer :global(picture),
-.om-seam__layer :global(img) {
+[data-world='the-other-me'] .om-seam__layer picture,
+[data-world='the-other-me'] .om-seam__layer img {
   display: block;
   width: 100%;
   height: 100%;
@@ -321,57 +426,12 @@
   pointer-events: none;
 }
 
-.om-seam__layer--past {
+[data-world='the-other-me'] .om-seam__layer--past {
   clip-path: inset(0 calc(100% - var(--om-seam)) 0 0);
   z-index: 2;
 }
 
-.om-seam__badge {
-  position: absolute;
-  top: var(--s-3);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  font-family: var(--om-font-ui);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
-  border: 1px solid;
-}
-
-.om-seam__badge--past {
-  left: var(--s-3);
-  background: rgb(26 23 18 / 0.88);
-  color: var(--om-past-paper);
-  border-color: var(--om-past-accent);
-}
-
-.om-seam__badge--future {
-  right: var(--s-3);
-  background: rgb(10 20 24 / 0.88);
-  color: var(--om-future-paper);
-  border-color: var(--om-future-accent);
-}
-
-.om-seam__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.om-seam__dot--past {
-  background: var(--om-past-signal);
-}
-
-.om-seam__dot--future {
-  background: var(--om-future-signal);
-}
-
-.om-seam__divider {
+[data-world='the-other-me'] .om-seam__divider {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -383,7 +443,7 @@
   pointer-events: none;
 }
 
-.om-seam__handle {
+[data-world='the-other-me'] .om-seam__handle {
   position: absolute;
   top: 50%;
   left: var(--om-seam);
@@ -404,28 +464,7 @@
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.55);
 }
 
-.om-seam__handle:focus-visible {
-  outline: 2px solid var(--om-blend-signal);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .om-seam__dot {
-    animation: om-signal-blink 2.4s ease-in-out infinite;
-  }
-}
-
-@keyframes om-signal-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.om-seam__footer {
+[data-world='the-other-me'] .om-seam__footer {
   display: grid;
   gap: var(--s-4);
   padding: var(--s-4);
@@ -433,7 +472,7 @@
   background: var(--om-blend-surface);
 }
 
-.om-seam__controls {
+[data-world='the-other-me'] .om-seam__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -441,13 +480,13 @@
   gap: var(--s-3);
 }
 
-.om-seam__presets {
+[data-world='the-other-me'] .om-seam__presets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
 }
 
-.om-seam__btn {
+[data-world='the-other-me'] .om-seam__btn {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--om-blend-frame);
@@ -458,27 +497,28 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  cursor: pointer;
 }
 
-.om-seam__btn:hover,
-.om-seam__btn[aria-pressed='true'] {
+[data-world='the-other-me'] .om-seam__btn:hover,
+[data-world='the-other-me'] .om-seam__btn[aria-pressed='true'] {
   border-color: var(--om-blend-accent);
   background: color-mix(in srgb, var(--om-blend-accent) 18%, var(--om-blend-bg));
 }
 
-.om-seam__blend-bar {
+[data-world='the-other-me'] .om-seam__blend-bar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
 }
 
 @media (min-width: 720px) {
-  .om-seam__blend-bar {
+  [data-world='the-other-me'] .om-seam__blend-bar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.om-blend-chip {
+[data-world='the-other-me'] .om-blend-chip {
   display: flex;
   align-items: center;
   gap: var(--s-2);
@@ -489,51 +529,52 @@
   font-size: 0.7rem;
 }
 
-.om-blend-chip__dot {
+[data-world='the-other-me'] .om-blend-chip__dot {
   width: 14px;
   height: 14px;
   flex: none;
   border: 1px solid rgb(255 255 255 / 0.25);
 }
 
-.om-blend-chip__text {
+[data-world='the-other-me'] .om-blend-chip__text {
   display: grid;
   min-width: 0;
 }
 
-.om-blend-chip__k {
+[data-world='the-other-me'] .om-blend-chip__k {
   font-size: 0.62rem;
   color: var(--om-blend-top);
   text-transform: uppercase;
 }
 
-.om-blend-chip__v {
+[data-world='the-other-me'] .om-blend-chip__v {
   color: var(--om-blend-fg);
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Causality Diagram (SVG) ─────────────────────────────────────────────── */
+/* ───────────── Causality Diagram (SVG) ───────────── */
 
-.om-causality {
+[data-world='the-other-me'] .om-causality {
   display: grid;
   gap: var(--s-5);
   border: 1px solid var(--line-strong);
+  border-radius: 8px;
   background: var(--surface);
   padding: clamp(var(--s-4), 3vw, var(--s-6));
 }
 
-.om-causality__svg-wrap {
+[data-world='the-other-me'] .om-causality__svg-wrap {
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 
-.om-causality__svg {
+[data-world='the-other-me'] .om-causality__svg {
   width: 100%;
   min-width: 640px;
   height: auto;
 }
 
-.om-causality__col-head {
+[data-world='the-other-me'] .om-causality__col-head {
   font-family: var(--om-font-ui);
   font-size: 11px;
   font-weight: 700;
@@ -541,65 +582,61 @@
   text-transform: uppercase;
 }
 
-.om-causality__row {
+[data-world='the-other-me'] .om-causality__row {
   cursor: pointer;
   outline: none;
 }
 
-.om-causality__box {
+[data-world='the-other-me'] .om-causality__box {
   stroke-width: 1;
   transition: stroke 160ms var(--ease-out), fill 160ms var(--ease-out);
 }
 
-.om-causality__box--past {
+[data-world='the-other-me'] .om-causality__box--past {
   fill: #1a1712;
   stroke: #4b5b55;
 }
 
-.om-causality__box--rule {
+[data-world='the-other-me'] .om-causality__box--rule {
   fill: #152d36;
   stroke: #405557;
 }
 
-.om-causality__box--future {
+[data-world='the-other-me'] .om-causality__box--future {
   fill: #0a1418;
   stroke: #304c59;
 }
 
-.om-causality__row:hover .om-causality__box--past,
-.om-causality__row.is-active .om-causality__box--past,
-.om-causality__row:focus-visible .om-causality__box--past {
+[data-world='the-other-me'] .om-causality__row:hover .om-causality__box--past,
+[data-world='the-other-me'] .om-causality__row.is-active .om-causality__box--past {
   stroke: var(--om-past-accent);
   stroke-width: 1.75;
 }
 
-.om-causality__row:hover .om-causality__box--rule,
-.om-causality__row.is-active .om-causality__box--rule,
-.om-causality__row:focus-visible .om-causality__box--rule {
+[data-world='the-other-me'] .om-causality__row:hover .om-causality__box--rule,
+[data-world='the-other-me'] .om-causality__row.is-active .om-causality__box--rule {
   stroke: var(--om-blend-signal);
   stroke-width: 1.75;
 }
 
-.om-causality__row:hover .om-causality__box--future,
-.om-causality__row.is-active .om-causality__box--future,
-.om-causality__row:focus-visible .om-causality__box--future {
+[data-world='the-other-me'] .om-causality__row:hover .om-causality__box--future,
+[data-world='the-other-me'] .om-causality__row.is-active .om-causality__box--future {
   stroke: var(--om-future-accent);
   stroke-width: 1.75;
 }
 
-.om-causality__wire {
+[data-world='the-other-me'] .om-causality__wire {
   fill: none;
   stroke: var(--om-blend-frame);
   stroke-width: 1.25;
 }
 
-.om-causality__row.is-active .om-causality__wire,
-.om-causality__row:focus-visible .om-causality__wire {
+[data-world='the-other-me'] .om-causality__row.is-active .om-causality__wire {
   stroke: var(--om-blend-accent);
   stroke-width: 2;
 }
 
-.om-causality__code {
+[data-world='the-other-me'] .om-causality__code {
   font-family: var(--om-font-ui);
   font-size: 11px;
   font-weight: 700;
@@ -607,24 +644,47 @@
   fill: var(--om-past-signal);
 }
 
-.om-causality__label {
+[data-world='the-other-me'] .om-causality__label {
   font-family: var(--om-font-ui);
   font-size: 12.5px;
   font-weight: 600;
   fill: var(--om-past-paper);
 }
 
-.om-causality__label--future {
+[data-world='the-other-me'] .om-causality__label--future {
   fill: var(--om-future-paper);
 }
 
-.om-causality__sub {
+[data-world='the-other-me'] .om-causality__sub {
   font-family: var(--font-mono);
   font-size: 10.5px;
   fill: var(--om-blend-top);
 }
 
-.om-causality__readout {
+[data-world='the-other-me'] .om-causality__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+[data-world='the-other-me'] .om-causality__tab {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--om-blend-bg);
+  color: var(--om-blend-fg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+[data-world='the-other-me'] .om-causality__tab[aria-pressed='true'] {
+  border-color: var(--om-blend-accent);
+  background: color-mix(in srgb, var(--om-blend-accent) 20%, var(--om-blend-bg));
+}
+
+[data-world='the-other-me'] .om-causality__readout {
   display: grid;
   gap: var(--s-3);
   padding: var(--s-4);
@@ -632,29 +692,7 @@
   background: var(--om-blend-bg);
 }
 
-.om-causality__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
-.om-causality__tab {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-}
-
-.om-causality__tab[aria-pressed='true'] {
-  border-color: var(--om-blend-accent);
-  background: color-mix(in srgb, var(--om-blend-accent) 20%, var(--om-blend-bg));
-}
-
-.om-causality__readout-head {
+[data-world='the-other-me'] .om-causality__readout-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -662,19 +700,19 @@
   gap: var(--s-2);
 }
 
-.om-causality__readout-grid {
+[data-world='the-other-me'] .om-causality__readout-grid {
   display: grid;
   gap: var(--s-3);
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 768px) {
-  .om-causality__readout-grid {
+  [data-world='the-other-me'] .om-causality__readout-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.om-causality__cell {
+[data-world='the-other-me'] .om-causality__cell {
   padding: var(--s-3);
   border: 1px solid var(--line);
   background: var(--surface);
@@ -682,64 +720,174 @@
   gap: 4px;
 }
 
-/* ── Contribution, Team & AI Disclosure ──────────────────────────────────── */
+/* ───────────── Screenshots & Native Dialog Viewer ───────────── */
 
-.om-contrib-grid {
+[data-world='the-other-me'] .om-shots {
   display: grid;
-  gap: var(--s-6);
-  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (min-width: 900px) {
-  .om-contrib-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: start;
+[data-world='the-other-me'] .om-shot figure {
+  margin: 0;
+}
+
+[data-world='the-other-me'] .om-shot a {
+  display: block;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: border-color 150ms var(--ease-out);
+}
+
+[data-world='the-other-me'] .om-shot a:hover {
+  border-color: var(--om-blend-accent);
+}
+
+[data-world='the-other-me'] .om-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (min-width: 760px) {
+  [data-world='the-other-me'] .om-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.om-contrib-list {
-  display: grid;
-  gap: var(--s-4);
+[data-world='the-other-me'] .om-shot figcaption {
+  margin-top: 10px;
+  color: var(--om-blend-muted);
+  line-height: 1.5;
 }
 
-.om-contrib-item {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-  padding: var(--s-4);
+[data-world='the-other-me'] .om-shot strong {
+  color: var(--om-blend-fg);
+}
+
+[data-world='the-other-me'] .om-viewer {
+  width: min(96vw, 1360px);
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--om-blend-frame);
+  border-radius: 8px;
+  background: var(--om-blend-surface);
+  color: var(--om-blend-fg);
+}
+
+[data-world='the-other-me'] .om-viewer::backdrop {
+  background: rgb(10 16 18 / 0.88);
+}
+
+[data-world='the-other-me'] .om-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+[data-world='the-other-me'] .om-viewer__bar span {
+  color: var(--om-blend-muted);
+}
+
+[data-world='the-other-me'] .om-viewer__bar div {
+  display: flex;
+  gap: 8px;
+}
+
+[data-world='the-other-me'] .om-viewer button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: 6px;
+  background: var(--om-blend-bg);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.om-ai-card {
-  border: 1px dashed var(--line-strong);
-  background: var(--om-past-bg);
-  padding: clamp(var(--s-4), 3vw, var(--s-6));
+[data-world='the-other-me'] .om-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(96dvh - 130px);
+  object-fit: contain;
+}
+
+[data-world='the-other-me'] .om-viewer__caption {
+  padding: 12px 14px 14px;
+  color: var(--om-blend-muted);
+}
+
+/* ───────────── Status, Commit Split & Links ───────────── */
+
+[data-world='the-other-me'] .om-results {
   display: grid;
-  gap: var(--s-4);
+  gap: 24px clamp(20px, 3vw, 40px);
+  margin: 22px 0 26px;
 }
 
-.om-commit-split {
+@media (min-width: 560px) {
+  [data-world='the-other-me'] .om-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  [data-world='the-other-me'] .om-results {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+[data-world='the-other-me'] .om-results dt {
+  color: var(--om-blend-accent);
+  font-family: var(--om-font-ui);
+  font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+[data-world='the-other-me'] .om-results dd {
+  max-width: 34ch;
+  margin: 8px 0 0;
+  color: var(--om-blend-muted);
+  line-height: 1.5;
+}
+
+[data-world='the-other-me'] .om-commit-split {
   display: grid;
   gap: var(--s-2);
+  max-width: 72ch;
+  margin-bottom: 20px;
 }
 
-.om-commit-bar {
+[data-world='the-other-me'] .om-commit-bar {
   display: flex;
   height: 10px;
   border: 1px solid var(--line-strong);
   overflow: hidden;
 }
 
-.om-commit-bar__hht {
+[data-world='the-other-me'] .om-commit-bar__hht {
   background: var(--om-past-accent);
 }
 
-.om-commit-bar__bader {
+[data-world='the-other-me'] .om-commit-bar__bader {
   background: var(--om-future-accent);
 }
 
-.om-commit-bar__ai {
+[data-world='the-other-me'] .om-commit-bar__ai {
   background: repeating-linear-gradient(
     -45deg,
     var(--om-past-frame),
@@ -749,33 +897,41 @@
   );
 }
 
-.om-commit-legend {
+[data-world='the-other-me'] .om-commit-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-3) var(--s-5);
+  gap: var(--s-2) var(--s-5);
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--muted);
+  color: var(--om-blend-muted);
 }
 
-/* ── Gallery ─────────────────────────────────────────────────────────────── */
-
-.om-gallery {
-  display: grid;
-  gap: var(--s-6);
-  grid-template-columns: minmax(0, 1fr);
+[data-world='the-other-me'] .om-limits {
+  max-width: 72ch;
+  color: var(--om-blend-muted);
+  line-height: 1.6;
 }
 
-@media (min-width: 840px) {
-  .om-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+[data-world='the-other-me'] .om-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin-top: 24px;
 }
 
-.om-next-back {
-  margin-top: var(--s-6);
+[data-world='the-other-me'] .om-links a {
+  padding-block: 6px;
+  color: var(--om-blend-signal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
-.om-next-back a {
-  text-decoration: none;
+[data-world='the-other-me'] .om-links a:hover {
+  text-decoration-thickness: 2px;
+}
+
+[data-world='the-other-me'] .om-next {
+  padding-block: 12px clamp(48px, 6vw, 80px);
 }

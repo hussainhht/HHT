@@ -12,20 +12,20 @@ const initialStep = initialTrace.steps[0]!;
 const initialRows = rowsTouchedThrough(initialTrace, 0);
 
 const SVG_BANDS = [
-  { label: 'L1 · PROTOCOL', y: 12, h: 86 },
-  { label: 'L2 · DOMAIN', y: 114, h: 86 },
-  { label: 'L3 · DATA', y: 216, h: 86 },
-  { label: 'L4 · PRESENTATION', y: 318, h: 96 },
+  { label: 'PROTOCOL', y: 12, h: 86 },
+  { label: 'DOMAIN', y: 114, h: 86 },
+  { label: 'DATA', y: 216, h: 86 },
+  { label: 'PRESENTATION', y: 318, h: 96 },
 ] as const;
 
 const SVG_NODES = [
-  { id: 'http', num: '01', line1: 'net/http ServeMux', line2: '(:7777 router)', x: 24, y: 38, w: 280, h: 48 },
-  { id: 'api', num: '02', line1: 'Internal/api handlers', line2: '& Server.TempBlocks', x: 356, y: 38, w: 296, h: 48 },
-  { id: 'svc', num: '03', line1: 'Internal/service', line2: '(bcrypt, Chroma, tx)', x: 180, y: 140, w: 296, h: 48 },
-  { id: 'query', num: '04', line1: 'Internal/query', line2: 'parameterized SQL', x: 24, y: 242, w: 280, h: 48 },
-  { id: 'db', num: '05', line1: 'SQLite forum.db', line2: '(8 tables · CGO)', x: 344, y: 242, w: 264, h: 48 },
-  { id: 'demo', num: '07', line1: 'live-demo JS adapter', line2: '(GitHub Pages)', x: 24, y: 348, w: 280, h: 48 },
-  { id: 'tmpl', num: '06', line1: 'html/template', line2: '+ dynamic CSS vars', x: 356, y: 348, w: 296, h: 48 },
+  { id: 'http', line1: 'net/http ServeMux', line2: '(:7777 router)', x: 24, y: 38, w: 280, h: 48 },
+  { id: 'api', line1: 'Internal/api handlers', line2: '& Server.TempBlocks', x: 356, y: 38, w: 296, h: 48 },
+  { id: 'svc', line1: 'Internal/service', line2: '(bcrypt, Chroma, tx)', x: 180, y: 140, w: 296, h: 48 },
+  { id: 'query', line1: 'Internal/query', line2: 'parameterized SQL', x: 24, y: 242, w: 280, h: 48 },
+  { id: 'db', line1: 'SQLite forum.db', line2: '(8 tables · CGO)', x: 344, y: 242, w: 264, h: 48 },
+  { id: 'demo', line1: 'live-demo JS adapter', line2: '(GitHub Pages)', x: 24, y: 348, w: 280, h: 48 },
+  { id: 'tmpl', line1: 'html/template', line2: '+ dynamic CSS vars', x: 356, y: 348, w: 296, h: 48 },
 ] as const;
 
 const SVG_EDGES = [
@@ -40,7 +40,7 @@ const SVG_EDGES = [
 
 <DemoFrame
   id="np-lifecycle-demo"
-  title="Simulated request trace — no server"
+  title="Simulated request trace (no server)"
   kind="simulation"
   resettable={true}
 >
@@ -86,7 +86,7 @@ const SVG_EDGES = [
     <div class="np-stepper__sim-banner">
       <div class="np-stepper__sim-label">
         <EvidenceChip kind="simulation" />
-        <span class="t-mono np-stepper__sim-text">Simulated request trace — no server</span>
+        <span class="t-mono np-stepper__sim-text">Browser simulation, no live Go server</span>
       </div>
       <span class="t-label np-stepper__hint">Use buttons or <kbd>←</kbd> <kbd>→</kbd> keys to step across layers</span>
     </div>
@@ -178,10 +178,9 @@ const SVG_EDGES = [
                       data-primary={isPrimary ? '' : undefined}
                     >
                       <rect class="np-arch__node-box" x={node.x} y={node.y} width={node.w} height={node.h} rx="3" />
-                      <text class="np-arch__node-num" x={node.x + 10} y={node.y + 16}>{node.num}</text>
                       <circle class="np-arch__node-dot" cx={node.x + node.w - 13} cy={node.y + 13} r="3.5" />
-                      <text class="np-arch__node-title" x={node.x + 10} y={node.y + 32}>{node.line1}</text>
-                      <text class="np-arch__node-sub" x={node.x + 10} y={node.y + 43}>{node.line2}</text>
+                      <text class="np-arch__node-title" x={node.x + 12} y={node.y + 22}>{node.line1}</text>
+                      <text class="np-arch__node-sub" x={node.x + 12} y={node.y + 38}>{node.line2}</text>
                     </g>
                   );
                 })
@@ -213,7 +212,7 @@ const SVG_EDGES = [
                   data-np-goto={String(idx)}
                   aria-current={idx === 0 ? 'step' : undefined}
                 >
-                  {String(idx + 1).padStart(2, '0')} · {st.stage}
+                  {st.stage}
                 </button>
               ))
             }
@@ -242,7 +241,7 @@ const SVG_EDGES = [
         <div class="np-trace-panel" data-np-sql-panel>
           <div class="np-trace-panel__head">
             <span class="t-label">Parameterized SQLite shape</span>
-            <span class="np-sql-badge t-mono" data-np-sql-status>SCHEDULED · STEP 05</span>
+            <span class="np-sql-badge t-mono" data-np-sql-status>SCHEDULED (STEP 5)</span>
           </div>
           <pre class="np-code-box np-code-box--sql" data-scroll-x><code data-np-sql>{initialTrace.featuredSql.statement}</code></pre>
           <p class="np-sql-meta t-mono" data-np-sql-meta>
@@ -276,7 +275,7 @@ const SVG_EDGES = [
             <span class="t-mono np-pill" data-np-rows-count>{initialRows.length} ops so far</span>
           </div>
           <ul class="np-rows-list" role="list" data-np-rows>
-            <li class="np-rows-empty">No SQLite tables queried yet at step 01 (ServeMux route match).</li>
+            <li class="np-rows-empty">No SQLite tables queried yet at step 1 (ServeMux route match).</li>
           </ul>
         </div>
       </div>
@@ -365,7 +364,7 @@ const SVG_EDGES = [
         btn.type = 'button';
         btn.className = 'np-dot-btn';
         btn.dataset.npGoto = String(idx);
-        btn.textContent = `${String(idx + 1).padStart(2, '0')} · ${st.stage}`;
+        btn.textContent = st.stage;
         if (idx === currentIdx) btn.setAttribute('aria-current', 'step');
         dotsWrap.appendChild(btn);
       });
@@ -456,7 +455,7 @@ const SVG_EDGES = [
             sqlStatusEl.textContent = 'EXECUTED';
             sqlStatusEl.dataset.state = 'done';
           } else {
-            sqlStatusEl.textContent = `SCHEDULED · STEP 0${queryIdx + 1}`;
+            sqlStatusEl.textContent = `SCHEDULED (STEP ${queryIdx + 1})`;
             sqlStatusEl.dataset.state = 'pending';
           }
         }
@@ -483,8 +482,8 @@ const SVG_EDGES = [
           li.className = 'np-rows-empty';
           li.textContent =
             trace.guardTriggered && step.responseReady
-              ? '0 SQLite rows touched — guard redirected before database access.'
-              : `No SQLite tables queried yet at step 0${currentIdx + 1}.`;
+              ? '0 SQLite rows touched (guard redirected before database access).'
+              : `No SQLite tables queried yet at step ${currentIdx + 1}.`;
           rowsListEl.appendChild(li);
         } else {
           for (const row of touched) {

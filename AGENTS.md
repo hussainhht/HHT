@@ -3,6 +3,7 @@
 Static portfolio for **Hussain Ali Hassan — Full-Stack Developer** (brand HHT, identity "The Crimson Architect").
 
 ## Read (only what your task needs)
+- Before creating or modifying any portfolio project page, read and follow docs/standards/PROJECT_PAGE_STANDARD.md and use PROJECT_PAGE_TEMPLATE.md as the content reference.
 - `.project-memory/MISSION.md` — non-negotiables (1 page). **Always read.**
 - `.project-memory/ARCHITECTURE.md` — stack, routes, layout, budgets, quality gates.
 - `.project-memory/DESIGN_SYSTEM.md` — tokens, type, motion, components, worlds, voice.

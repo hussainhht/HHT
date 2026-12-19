@@ -1,10 +1,14 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const PATH = 'work/real-time-forum/';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('pageerror', (error) => {
+    if (/ViewTransition opt-in disabled/i.test(error.message)) return;
+    errors.push(`pageerror: ${error.message}`);
+  });
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });
@@ -12,20 +16,39 @@ function collectErrors(page: Page): string[] {
 }
 
 test.describe('Real-Time Forum world', () => {
-  test('loads both synthetic clients and the labelled simulation without console errors', async ({ page }) => {
+  test('loads concise case study, team roles, disclosures, and synthetic clients without errors', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto(PATH);
+    await page.goto(PATH, { waitUntil: 'networkidle' });
 
     await expect(page.getByRole('heading', { level: 1, name: 'Real-Time Forum' })).toBeVisible();
-    await expect(page.getByText('Browser simulation — no server.')).toBeVisible();
+    await expect(page.getByText('Browser simulation, no server.')).toBeVisible();
     await expect(page.locator('[data-rt-client="mira"]')).toBeVisible();
     await expect(page.locator('[data-rt-client="tomas"]')).toBeVisible();
     await expect(page.locator('[data-rt-client="mira"] [data-rt-window]')).toHaveText('ids 15–24 of 24');
+
+    const repo = 'https://github.com/hussainhht/real-time-forum';
+    await expect(page.locator(`main a[href="${repo}"]`).first()).toBeVisible();
+
+    const text = await page.locator('main').innerText();
+    expect(text).toMatch(/@NawraaSayed/);
+    expect(text).toMatch(/No typing indicators/i);
+    expect(text).not.toMatch(/RT-\d\d/);
+    expect(text).not.toMatch(/Sheet \d+/i);
 
     const log = page.locator('[data-rt-frames]');
     await expect(log).toContainText('"type":"connected"');
     await expect(log).toContainText('"ts":"2026-');
     await expect(log).not.toContainText('typing');
+
+    const steps = page.getByTestId('rt-architecture').getByRole('heading', { level: 3 });
+    await expect(steps).toHaveText([
+      'Chat view',
+      'HTTP handlers',
+      'Message handler',
+      'SQLite database',
+      'WebSocket hub',
+      'WebSocket client',
+    ]);
 
     expect(errors).toEqual([]);
   });
@@ -103,7 +126,6 @@ test.describe('Real-Time Forum world', () => {
     const older = mira.locator('[data-rt-older]');
     await expect(mira.locator('[data-rt-window]')).toHaveText('ids 15–24 of 24');
 
-    // Two synchronous clicks: the second lands inside the 200 ms leading edge.
     await older.evaluate((button: HTMLButtonElement) => {
       button.click();
       button.click();
@@ -121,12 +143,39 @@ test.describe('Real-Time Forum world', () => {
     await expect(older.locator('[data-rt-older-label]')).toHaveText('Start of history');
   });
 
-  test('applies presence changes instantly under reduced motion', async ({ page }) => {
+  test('renders both screenshots and enlarges them in a dialog viewer', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(PATH, { waitUntil: 'networkidle' });
+
+    const gallery = page.getByTestId('rt-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    const thumbs = gallery.locator('.rt-shot img');
+    await expect(thumbs).toHaveCount(2);
+    for (const img of await thumbs.all()) {
+      await expect(img).toBeVisible();
+      expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    }
+
+    const links = gallery.getByRole('link', { name: /Enlarge screenshot/ });
+    await links.first().click();
+    const dialog = gallery.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('1 / 2');
+    await dialog.getByRole('button', { name: 'Next screenshot' }).click();
+    await expect(dialog).toContainText('2 / 2');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(links.nth(1)).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test('applies presence changes instantly under reduced motion, passes axe, and avoids overflow', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(PATH);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PATH, { waitUntil: 'networkidle' });
 
     const duration = await page
-      .locator('.btn')
+      .locator('.rt-btn')
       .first()
       .evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(Number.parseFloat(duration)).toBeLessThan(0.02);
@@ -134,14 +183,13 @@ test.describe('Real-Time Forum world', () => {
     await page.locator('[data-rt-client="mira"] [data-rt-presence]').click();
     await expect(page.locator('[data-rt-client="mira"] [data-rt-presence-label]')).toHaveText('Offline');
     await expect(page.locator('[data-rt-frames]')).toContainText('"type":"user_offline"');
-  });
 
-  test('has no horizontal overflow at 390 px', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile', 'checked at the mobile viewport');
-    await page.goto(PATH);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
-    expect(overflow).toBeLessThanOrEqual(1);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    const axe = await new AxeBuilder({ page }).include('main').analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
   });
 });

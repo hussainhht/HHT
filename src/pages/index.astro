@@ -16,8 +16,11 @@ const roomPoster = withBase('/previews/room/poster-1280.webp');
 const roomPosterWide = withBase('/previews/room/poster-1920.webp');
 
 const previews: Record<string, {
+  subtitle?: string;
   description: string;
   technologies: string[];
+  ctaLabel?: string;
+  showRepo?: boolean;
   demo?: { fragment: string; label: string };
   image?: ProjectCover;
 }> = {
@@ -37,6 +40,13 @@ const previews: Record<string, {
   guidely: {
     description: 'An enterprise RAG knowledge assistant combining BM25, BGE-M3 dense/sparse, and Gemini retrieval with verbatim citation verification and a Retrieval Lab.',
     technologies: ['Python', 'FastAPI', 'React', 'ChromaDB'],
+  },
+  procurely: {
+    subtitle: 'AI-Powered Procurement Intelligence Assistant',
+    description: 'Translates natural-language questions about 346,018 California purchase order records into validated MongoDB queries with inspectable execution evidence.',
+    technologies: ['Python', 'FastAPI', 'LangGraph', 'MongoDB', 'React', 'Gemini'],
+    ctaLabel: 'View Project',
+    showRepo: true,
   },
 };
 ---

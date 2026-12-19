@@ -6,18 +6,33 @@ import Crosshair from './Crosshair.astro';
 
 interface Props {
   project: Project;
+  subtitle?: string;
   description?: string;
   technologies?: readonly string[];
   image?: ProjectCover;
   demo?: { fragment: string; label: string };
+  ctaLabel?: string;
+  showRepo?: boolean;
   featured?: boolean;
   flip?: boolean;
 }
 
-const { project, description, technologies, image, demo, featured = false, flip = false } = Astro.props;
-const { name, role, stack, tagline, liveDemo } = project.data;
+const {
+  project,
+  subtitle,
+  description,
+  technologies,
+  image,
+  demo,
+  ctaLabel = 'Read the case study',
+  showRepo = false,
+  featured = false,
+  flip = false,
+} = Astro.props;
+const { name, role, stack, tagline, liveDemo, repo } = project.data;
 const href = projectHref(project);
 const cover = image ?? getProjectCover(project);
+const repoUrl = showRepo && repo?.visibility === 'public' ? repo.url : undefined;
 ---
 
 <article
@@ -44,6 +59,7 @@ const cover = image ?? getProjectCover(project);
 
   <div class="home-project__text">
     <h3 id={`home-project-${project.id}`} class="home-project__title t-2xl">{name}</h3>
+    {subtitle && <p class="home-project__subtitle">{subtitle}</p>}
     <p class="home-project__description">{description ?? tagline}</p>
     <p class="home-project__role">{role}</p>
     <ul class="home-project__stack t-mono cluster" aria-label="Primary technologies" role="list">
@@ -51,15 +67,19 @@ const cover = image ?? getProjectCover(project);
     </ul>
     <div class="home-project__actions cluster">
       <Button href={href} variant="link" class="home-project__case-link">
-        Read the case study<span class="visually-hidden"> for {name}</span>
+        {ctaLabel}<span class="visually-hidden"> for {name}</span>
       </Button>
       {liveDemo ? (
         <Button href={liveDemo.url} variant="link" class="home-project__demo-link">
           Open live demo<span class="visually-hidden"> for {name}</span>
         </Button>
-      ) : demo && (
+      ) : demo ? (
         <Button href={`${href}#${demo.fragment}`} variant="link" class="home-project__demo-link">
           {demo.label}
+        </Button>
+      ) : repoUrl && (
+        <Button href={repoUrl} variant="link" class="home-project__demo-link">
+          GitHub repository<span class="visually-hidden"> for {name}</span>
         </Button>
       )}
     </div>
@@ -107,6 +127,13 @@ const cover = image ?? getProjectCover(project);
   .home-project__title {
     font-size: clamp(1.75rem, 1.05rem + 1.75vw, 3.25rem);
     overflow-wrap: break-word;
+  }
+
+  .home-project__subtitle {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--accent-text);
+    letter-spacing: 0.01em;
   }
 
   .home-project__description {

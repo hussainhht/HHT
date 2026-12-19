@@ -1,0 +1,48 @@
+---
+/**
+ * Verified Reboot Guild Hall data path drawn from src/services/auth.js, src/services/graphql.js,
+ * and src/hooks/useProfileData.js. Pure CSS flow, no numbering clutter.
+ */
+const ARCH_STEPS = [
+  {
+    id: 'app',
+    name: 'React login and pages',
+    tech: 'React · Vite',
+    role: 'Sign-in screen plus overview, chronicle, skills, and project journey views.',
+  },
+  {
+    id: 'api',
+    name: 'Reboot01 auth and GraphQL',
+    tech: 'Basic auth → JWT',
+    role: 'Exchanges credentials for a JWT, then serves bearer-authenticated GraphQL queries.',
+    highlight: true,
+  },
+  {
+    id: 'data',
+    name: 'Profile hook and transforms',
+    tech: 'useProfileData.js',
+    role: 'Resolves the current user id, launches six parallel reads, and drops stale responses on retry.',
+  },
+  {
+    id: 'charts',
+    name: 'Cards and inline SVG',
+    tech: 'No chart library',
+    role: 'Draws cumulative XP, monthly activity, skill radars, audit ratio ring, and the quest road.',
+  },
+] as const;
+---
+
+<ol class="gh-flow" role="list" data-testid="gh-architecture">
+  {
+    ARCH_STEPS.map((step) => (
+      <li class:list={['gh-step', `gh-step--${step.id}`, { 'gh-step--highlight': 'highlight' in step && step.highlight }]}>
+        <div class="gh-step__box">
+          <p class="gh-step__tech">{step.tech}</p>
+          <h3>{step.name}</h3>
+          <p>{step.role}</p>
+        </div>
+        <span class="gh-arrow" aria-hidden="true" />
+      </li>
+    ))
+  }
+</ol>

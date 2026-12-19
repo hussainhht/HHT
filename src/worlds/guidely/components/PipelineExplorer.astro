@@ -1,0 +1,110 @@
+---
+/**
+ * Interactive Ask retrieval-effort explorer. Server-rendered so all presets remain readable
+ * without JavaScript; progressive enhancement lets visitors switch presets live.
+ */
+import { EFFORT_PRESETS } from '../data';
+---
+
+<div class="gd-explorer" data-gd-presets data-testid="guidely-pipeline">
+  <div class="gd-explorer__bar">
+    <div class="gd-explorer__query">
+      <span class="gd-eyebrow">Worked query</span>
+      <p>“How often is access recertified?”</p>
+    </div>
+    <div class="gd-tablist" role="tablist" aria-label="Ask retrieval effort presets">
+      {
+        EFFORT_PRESETS.map((preset) => (
+          <button
+            type="button"
+            role="tab"
+            id={`gd-tab-${preset.id}`}
+            aria-controls={`gd-panel-${preset.id}`}
+            aria-selected={preset.id === 'medium' ? 'true' : 'false'}
+            class:list={['gd-tab', { 'is-active': preset.id === 'medium' }]}
+            data-preset-tab={preset.id}
+          >
+            {preset.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    EFFORT_PRESETS.map((preset) => (
+      <div
+        class="gd-preset-panel"
+        id={`gd-panel-${preset.id}`}
+        role="tabpanel"
+        aria-labelledby={`gd-tab-${preset.id}`}
+        data-preset-panel={preset.id}
+        hidden={preset.id !== 'medium'}
+      >
+        <div class="gd-preset-panel__meta">
+          <div>
+            <h3>{preset.label} · {preset.subtitle}</h3>
+            <p class="gd-muted">{preset.note}</p>
+          </div>
+          <span class:list={['gd-badge', preset.cloud ? 'gd-badge--warn' : 'gd-badge--ok']}>
+            {preset.cloud ? 'Cloud query (opt-in)' : '100% local'}
+          </span>
+        </div>
+
+        <dl class="gd-preset-stats">
+          <div>
+            <dt>Active signals</dt>
+            <dd>
+              <ul class="gd-tags" role="list">
+                {preset.methods.map((m) => <li>{m}</li>)}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>Held-out Retrieval@3</dt>
+            <dd>{preset.retrievalAt3}</dd>
+          </div>
+          <div>
+            <dt>Retrieval latency</dt>
+            <dd>{preset.latency}</dd>
+          </div>
+        </dl>
+
+        <div class="gd-preset-trace">
+          <div>
+            <span class="gd-eyebrow">Ranking path</span>
+            <p>{preset.rankTrace}</p>
+          </div>
+          <div>
+            <span class="gd-eyebrow">Verified citation</span>
+            <p>
+              <code>trust-governance-and-data-protection-standard.md</code> — “Access recertification runs every 90 days.”
+            </p>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gd-presets]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-preset-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-preset-panel]')];
+    const select = (id: string) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.presetTab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.classList.toggle('is-active', active);
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.presetPanel !== id;
+      }
+    };
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.presetTab) select(tab.dataset.presetTab);
+      });
+    }
+  }
+</script>

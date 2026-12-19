@@ -1,26 +1,19 @@
 ---
-/**
- * Tetris Optimizer — Tier 2 Blueprint Terminal World.
- * Sequence: TitleBlock → overview → visualiser → how backtracking works → contribution → links.
- */
-import { render } from 'astro:content';
+
 import WorldLayout from '@/layouts/WorldLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
-import EvidenceChip from '@/components/EvidenceChip.astro';
-import MetricStat from '@/components/MetricStat.astro';
+
 import DemoFrame from '@/components/DemoFrame.astro';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram.astro';
 import Button from '@/components/Button.astro';
+import { solve, parseTetrominoes } from '@/lib/algorithms/tetris';
 import type { DiagramGraph } from '@/lib/diagram/layout';
 import {
+  pieceHue,
   TO_FIXTURES,
   TO_MAX_STEPS_OPTIONS,
-  TO_PIECE_HUES,
   TO_THEME,
 } from '@/lib/data/tetris-optimizer/fixtures';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
-import { withBase } from '@/lib/url';
+import { DOMAIN_LABEL, projectHref, type Project } from '@/lib/projects';
 import './world.css';
 
 interface Props {
@@ -29,26 +22,13 @@ interface Props {
   position: { n: number; of: number };
 }
 
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
-const { Content } = await render(project);
-const P = d.world.prefix;
-const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
-
-const rows = [
-  { label: 'Project', value: d.name },
-  { label: 'Role', value: d.role },
-  { label: 'Team', value: 'Solo' },
-  { label: 'Stack', value: d.stack.join(' · ') },
-  { label: 'Year', value: String(d.year) },
-  { label: 'Status', value: STATUS_LABEL[d.status] },
-  ...(d.repo && d.repo.visibility === 'public' ? [{ label: 'Source', value: 'GitHub repository', href: d.repo.url }] : []),
-];
 
 const graph: DiagramGraph = {
   nodes: [
     { id: 'cli', label: 'CLI / input file', layer: 'interface', detail: 'Reads LF-separated 4×4 blocks and prints the solved board.' },
-    { id: 'parse', label: 'Validation & normalisation', layer: 'domain', detail: 'Checks 5k−1 lines, 4-cell count, neighbour sum 6 or 8, shifts to (0,0).' },
+      { id: 'parse', label: 'Validate pieces', layer: 'domain', detail: 'Check that four cells connect, then shift the piece to the origin.' },
     { id: 'search', label: 'Backtracking search', layer: 'domain', detail: 'Starts at ceil(sqrt(4n)), scans row-major, places and undoes 4 cells.' },
     { id: 'board', label: 'Square board / stdout', layer: 'output', detail: 'Prints A..Z labels and periods, or ERROR detail on invalid input.' },
   ],
@@ -60,76 +40,41 @@ const graph: DiagramGraph = {
 };
 
 const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_FIXTURES[0]!;
+const sample = solve(parseTetrominoes(defaultFixture.input));
 ---
 
 <WorldLayout slug={project.id} name={d.name} theme={TO_THEME} description={d.summary} title={d.name}>
-  <!-- TO-00 · Hero & Title Block -->
+
   <section class="to-hero container" aria-labelledby="world-title">
-    <div class="to-hero__meta t-label">
-      <span class="t-accent">{s(0)}</span>
-      <span>{DOMAIN_LABEL[d.domain]}</span>
-      <span>Tier {d.tier} · Blueprint Terminal</span>
-    </div>
-    <h1 class="to-hero__title t-display" id="world-title" data-reveal="lines">
-      {d.name}
-    </h1>
-    <div class="to-hero__grid grid">
-      <p class="t-lg span-6">{d.tagline}</p>
-      <div class="span-5 start-8 to-hero__chips cluster">
-        <EvidenceChip kind="personal" />
-        <EvidenceChip kind="verified" />
-        <EvidenceChip kind="port" label="TypeScript port · capped" />
+    <div class="to-intro">
+      <span class="t-label">{DOMAIN_LABEL[d.domain]} · Go</span>
+      <h1 class="to-hero__title t-display" id="world-title">{d.name}</h1>
+      <p class="t-lg">Can you fit every piece into the smallest square without rotating any of them? I wrote a Go solver to try each placement and undo dead ends.</p>
+      <div class="cluster">
+        <Button href="#to-demo" variant="secondary">Run the solver</Button>
+        {d.repo?.visibility === 'public' && <Button href={d.repo.url} variant="link">GitHub</Button>}
       </div>
     </div>
-    <TitleBlock rows={rows} title={d.name} sheet={position} cols={4} />
-  </section>
-
-  <!-- TO-01 · Overview -->
-  <section class="section container" aria-labelledby="to-overview">
-    <SectionHeader sheet={s(1)} kicker="Overview" title="Smallest square by backtracking" id="to-overview" mixed />
-    <div class="grid to-overview">
-      <div class="span-7 prose" data-reveal="fade">
-        <p class="t-lg">{d.summary}</p>
-        <Content />
-      </div>
-      <div class="span-4 start-9 stack" style="align-content: start; gap: var(--s-6);">
-        <MetricStat value="26" unit="× 26 max" label="Largest board side the solver tries" status="verified" />
-        <div class="to-hues-strip" aria-label="Blueprint terminal piece palette">
-          <span class="t-label" style="width:100%;">7 muted piece hues + crimson probe cursor</span>
-          {
-            TO_PIECE_HUES.map((hex, i) => (
-              <span class="to-hue-chip">
-                <span class="to-hue-chip__box" style={`background:${hex}`} aria-hidden="true"></span>
-                <span>{String.fromCharCode(65 + i)}</span>
-              </span>
-            ))
-          }
-          <span class="to-hue-chip">
-            <span class="to-hue-chip__box" style="background:var(--to-cursor)" aria-hidden="true"></span>
-            <span>CURSOR</span>
+    <figure class="to-sample">
+      <div class="to-sample__board" style={`grid-template-columns: repeat(${sample.size}, 1fr)`} aria-hidden="true">
+        {sample.board.join('').split('').map(cell => (
+          <span style={{ backgroundColor: cell === '.' ? 'var(--to-cell)' : pieceHue(cell) }}>
+            {cell === '.' ? '' : cell}
           </span>
-        </div>
+        ))}
       </div>
-    </div>
+      <figcaption>{defaultFixture.pieceCount} pieces fit a {sample.size} × {sample.size} square</figcaption>
+    </figure>
   </section>
 
-  <!-- TO-02 · Signature Interactive: Backtracking Visualiser -->
   <section class="section container" aria-labelledby="to-demo">
-    <SectionHeader
-      sheet={s(2)}
-      kicker="Signature interactive"
-      title="Backtracking visualiser"
-      id="to-demo"
-      mixed
-    >
-      <span slot="aside" class="t-label to-aside">Time-sliced · Capped search</span>
-    </SectionHeader>
+    <h2 class="case-title" id="to-demo">Watch the search</h2>
 
     <DemoFrame title="TypeScript port of the original Go solver" kind="port" id="to-visualiser">
       <div class="to-vis" data-to-vis>
         <div class="to-vis__bar">
           <div class="to-vis__title-group">
-            <span class="to-vis__prompt">$ tetris-optimizer --trace</span>
+        <span class="to-vis__prompt">Placement trace</span>
             <span class="t-label">Fixed orientation · Row-major</span>
           </div>
           <span class="to-vis__badge" data-to-badge data-state="ready">READY</span>
@@ -137,7 +82,7 @@ const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_F
 
         <div class="to-vis__controls" role="group" aria-label="Solver controls">
           <label class="to-field">
-            <span class="to-field__label">Fixture preset</span>
+        <span class="to-field__label">Sample puzzle</span>
             <select class="to-select" data-to-fixture aria-label="Fixture preset">
               {
                 TO_FIXTURES.map((f) => (
@@ -150,7 +95,7 @@ const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_F
           </label>
 
           <label class="to-field">
-            <span class="to-field__label">Step cap (maxSteps)</span>
+        <span class="to-field__label">Step limit</span>
             <select class="to-select" data-to-cap aria-label="Maximum step cap">
               {
                 TO_MAX_STEPS_OPTIONS.map((cap) => (
@@ -258,89 +203,32 @@ const defaultFixture = TO_FIXTURES.find((f) => f.id === 'goodexample02') ?? TO_F
         </p>
       </div>
       <span slot="caption">
-        TypeScript port of the original Go solver · Large inputs (such as <code>example/hardexample.txt</code>) are bounded by <code>maxSteps</code> and time-sliced so the UI stays responsive.
+The browser runs the search in short batches. If it reaches the step limit, the puzzle may still have a solution.
       </span>
     </DemoFrame>
   </section>
 
-  <!-- TO-03 · How backtracking works here -->
   <section class="section container" aria-labelledby="to-how">
-    <SectionHeader sheet={s(3)} kicker="Mechanism" title="How backtracking works here" id="to-how" mixed />
-    <div class="to-mech-grid">
-      <article class="to-mech-card">
-        <span class="to-mech-card__num">01 / LOWER BOUND &amp; GROWTH</span>
-        <h3 class="t-xl t-mixed">Smallest possible square</h3>
-        <div class="to-mech-card__formula">side = ceil(sqrt(4 × n)) .. 26</div>
-        <p class="t-muted">
-          Because every tetromino occupies 4 cells, <em>n</em> pieces require at least 4<em>n</em> cells. The solver starts at that square side and increments by 1 whenever a size exhausts all placements.
-        </p>
-      </article>
-
-      <article class="to-mech-card">
-        <span class="to-mech-card__num">02 / NORMALISATION &amp; SCAN</span>
-        <h3 class="t-xl t-mixed">Row-major first-fit</h3>
-        <div class="to-mech-card__formula">for y in 0..side, x in 0..side</div>
-        <p class="t-muted">
-          Each piece is shifted to origin (0, 0) during parsing and keeps its input orientation. Pieces are tried strictly in input order A, B, C without rotation or reordering.
-        </p>
-      </article>
-
-      <article class="to-mech-card">
-        <span class="to-mech-card__num">03 / CHECK &amp; UNDO</span>
-        <h3 class="t-xl t-mixed">Exact 4-cell rollback</h3>
-        <div class="to-mech-card__formula">fits(4 cells) → paint → recurse → clear</div>
-        <p class="t-muted">
-          All four target cells are verified free before writing any cell. On backtrack, clearing those exact four offsets restores the board in constant time without copying grids.
-        </p>
-      </article>
-    </div>
-
+    <h2 class="case-title" id="to-how">How backtracking works</h2>
+        <div class="prose"><p>Four pieces need sixteen cells, so the smallest board worth trying is 4 × 4. The solver grows the square only after exhausting every placement at the current size.</p>
+        <p>Each piece keeps its original orientation. When the next piece won’t fit, the solver clears just the four cells it last filled and tries another position. That saves copying the whole board at every step.</p></div>
     <div style="margin-top: var(--s-7);">
       <ArchitectureDiagram
         graph={graph}
         id="to-arch-diagram"
         title="Tetris Optimizer pipeline"
-        caption="Standard-library Go CLI pipeline mirrored in src/lib/algorithms/tetris."
+        caption="The Go command-line tool reads a puzzle and prints the first square that fits."
       />
     </div>
   </section>
 
-  <!-- TO-04 · Contribution -->
-  <section class="section container" aria-labelledby="to-contrib">
-    <SectionHeader sheet={s(4)} kicker="My contribution" title="Verified solo build" id="to-contrib" mixed />
-    <div class="to-case-grid">
-      <ul role="list" class="to-contrib-list span-7">
-        {
-          d.contribution.personal.map((c) => (
-            <li class="to-contrib-item">
-              <p>{c.text}</p>
-              <EvidenceChip kind={c.status} />
-            </li>
-          ))
-        }
-      </ul>
-      <div class="span-5 to-mech-card">
-        <span class="to-mech-card__num">REPOSITORY NOTES</span>
-        <h3 class="t-xl t-mixed">Honest scope</h3>
-        <p class="t-muted">
-          The Go repository includes valid, invalid, and hard fixtures plus a Bash example runner, with no Go unit tests. The 46 Vitest assertions covering Go parity live in this portfolio’s TypeScript port.
-        </p>
-        <EvidenceChip kind="verified" />
-      </div>
-    </div>
-  </section>
-
-  <!-- TO-09 · Next Orbit & Links -->
   <section class="section container" aria-labelledby="to-next">
-    <SectionHeader sheet={s(9)} kicker="Next orbit" title={next ? next.data.name : 'Back to the index'} id="to-next" />
+    <h2 class="case-title" id="to-next">Project links</h2>
     <div class="cluster">
       {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
       <Button href="/work/" variant="secondary">All projects</Button>
       {d.repo && d.repo.visibility === 'public' && <Button href={d.repo.url} variant="link">Source on GitHub</Button>}
     </div>
-    <p class="t-label to-next-back">
-      <a href={withBase('/work/')}>← Exit to index</a>
-    </p>
   </section>
 </WorldLayout>
 

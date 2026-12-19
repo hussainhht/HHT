@@ -1,0 +1,89 @@
+---
+name: Procurely
+tier: 1
+order: 5
+tagline: AI-powered procurement intelligence assistant translating natural-language questions into validated MongoDB queries.
+summary: >-
+  A conversational analytics platform built for the Penny Software AI Engineering Technical Assessment.
+  Procurely translates natural-language questions about California state purchasing (346,018 records,
+  $151.24B net recorded procurement) into strict Pydantic analytical plans, compiles read-only MongoDB
+  aggregations in Python, and returns explainable, data-grounded results with charts, tables, and evidence.
+status: prototype
+year: 2026
+role: Solo AI & Full-Stack Engineer
+team:
+  kind: solo
+  status: verified
+contribution:
+  personal:
+    - text: Conducted forensic exploratory data analysis across 346,018 California DGS procurement lines (155.84 MB CSV) and established business rules BR-01 through BR-08.
+      status: verified
+      source: "repo:Procurely docs/data-analysis/SUMMARY.md"
+    - text: Engineered a streaming, idempotent Python ETL pipeline into authenticated MongoDB 8 with Decimal128 precision, SHA-256 duplicate flagging, compound index optimization, and zero-tolerance reconciliation.
+      status: verified
+      source: "repo:Procurely docs/data-engineering/results.md"
+    - text: Built the FastAPI + LangGraph agentic backend with Gemini structured planning, a trusted Python MongoDB query compiler, bounded conversation memory, local follow-up resolution, and token/request budget enforcement.
+      status: verified
+      source: "repo:Procurely docs/ai-agent/README.md"
+    - text: Designed and implemented the React 19 + TypeScript + Recharts conversational workspace with light/dark themes, interactive charts/tables, explainable evidence drawer, and saved evaluation dashboard.
+      status: verified
+      source: "repo:Procurely docs/frontend/README.md"
+  team: []
+  ai: []
+domain: research-ai
+stack: [Python, FastAPI, LangGraph, MongoDB, PyMongo, Pydantic, React, TypeScript, Vite, Recharts, Google Gemini API]
+languages: [Python, TypeScript]
+categories: [AI Engineering, Agentic AI, Data Engineering, Full-Stack Development]
+repo:
+  url: https://github.com/hussainhht/Procurely
+  visibility: public
+  status: verified
+recognition: []
+metrics:
+  - label: Procurement line records reconciled
+    value: "346,018"
+    unit: 204,002 distinct PO identities
+    status: verified
+    source: "repo:Procurely docs/evaluation.md"
+  - label: Net recorded procurement amount
+    value: "$151.24B"
+    unit: 111 California departments
+    status: verified
+    source: "repo:Procurely docs/evaluation.md"
+  - label: Indexed June query speedup
+    value: "7.2x"
+    unit: 444.48 ms to 61.56 ms median
+    status: verified
+    source: "repo:Procurely docs/evaluation.md"
+  - label: Passing offline automated tests
+    value: "62"
+    unit: 20 DB benchmarks · 24 scripted scenarios
+    status: verified
+    source: "repo:Procurely docs/evaluation.md"
+world:
+  prefix: PR
+  theme:
+    bg: "#101721"
+    surface: "#161F2C"
+    fg: "#F2F5FA"
+    muted: "#AFBECE"
+    accent: "#FFB300"
+    accent2: "#5ED6C5"
+    line: "#354254"
+  hasDemo: false
+sources:
+  - https://github.com/hussainhht/Procurely
+  - repo:Procurely Readme.md
+  - repo:Procurely docs/assessment.md
+  - repo:Procurely docs/evaluation.md
+  - repo:Procurely docs/setup.md
+draft: false
+---
+
+## Overview
+
+Procurely is an independently developed AI engineering technical assessment prototype built for the Penny Software AI Engineering Technical Assessment (not an official Penny Software product). It enables non-technical and analytical users to explore California state procurement records from July 2012 through June 2015 in natural language without writing MongoDB aggregation pipelines.
+
+## Architecture and verification
+
+User questions pass through a React and TypeScript interface to a FastAPI backend and LangGraph workflow. Gemini generates a strict Pydantic analytical plan—never raw MongoDB syntax—which a trusted Python compiler translates into bounded read-only aggregations over MongoDB 8 using Decimal128 financial precision. Unambiguous period follow-ups resolve locally without another LLM request (158 ms measured on a June 2015 follow-up), while all 62 selected offline tests, 20 database benchmarks, 24 scripted agent scenarios, and 3/3 mandatory Gemini Flash Lite examples passed recorded verification.

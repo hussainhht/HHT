@@ -9,126 +9,112 @@ function collectErrors(page: Page): string[] {
     if (m.type() === 'error') errors.push(m.text());
   });
   page.on('pageerror', (e) => {
-    // Chromium headless fires a benign ViewTransition abort on MPA navigation when opt-in settles late
     if (/ViewTransition opt-in disabled/i.test(e.message)) return;
     errors.push(e.message);
   });
   return errors;
 }
 
-test.describe('Guidely flagship case study', () => {
-  test('renders real Guidely content, verified stats, and zero obsolete simulation copy', async ({ page }) => {
+test.describe('Guidely project page', () => {
+  test('introduces Guidely honestly with disclosures, links, and concise copy', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(ROUTE, { waitUntil: 'networkidle' });
 
     await expect(page.getByRole('heading', { level: 1, name: 'Guidely' })).toBeVisible();
-    await expect(page.locator('a[href="https://github.com/hussainhht/Guidely"]').first()).toBeVisible();
-    await expect(page.locator('.gd-stat-card')).toHaveCount(4);
+    const repo = 'https://github.com/hussainhht/Guidely';
+    for (const href of [
+      repo,
+      `${repo}/tree/master/docs`,
+      `${repo}/blob/master/AUDIT_READINESS_REPORT.md`,
+      `${repo}/blob/master/INDEX_MANAGEMENT_REPORT.md`,
+      `${repo}/blob/master/docs/PHASE_05_BENCHMARK_RESULTS.md`,
+    ]) {
+      await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
+    }
 
-    // Ensure old outdated content is completely gone
-    const bodyText = await page.locator('main').innerText();
-    expect(bodyText).not.toMatch(/Meridian Works/i);
-    expect(bodyText).not.toMatch(/Simplified browser model/i);
-    expect(bodyText).not.toMatch(/No public repository/i);
-
-    // Verify Dr. Hussain AI Technologies synthetic disclosure and headline facts
-    expect(bodyText).toContain('Dr. Hussain AI Technologies');
-    expect(bodyText).toContain('91.7%');
-    expect(bodyText).toContain('386');
-    expect(bodyText).toContain('120');
-    expect(bodyText).toContain('synthetic');
-
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/Meridian Works/i);
+    expect(text).not.toMatch(/Simplified browser model/i);
+    expect(text).not.toMatch(/No public repository/i);
+    expect(text).not.toMatch(/GU-\d\d/);
+    expect(text).toContain('Dr. Hussain AI Technologies');
+    expect(text).toMatch(/100% synthetic/i);
+    expect(text).toMatch(/pretrained models/i);
+    expect(text).toMatch(/missed/i);
+    expect(text).toContain('91.7%');
+    expect(text).toContain('386');
     expect(errors).toEqual([]);
   });
 
-  test('product showcase opens screenshots in an accessible lightbox and supports navigation', async ({ page }) => {
+  test('architecture lists the verified pipeline stages in order', async ({ page }) => {
+    await page.goto(ROUTE);
+    const steps = page.getByTestId('guidely-architecture').getByRole('heading', { level: 3 });
+    await expect(steps).toHaveText([
+      'Workspace UI',
+      'API & contracts',
+      'Manifest & indexer',
+      'Vector & snapshot store',
+      'Hybrid retrieval',
+      'Answer generation',
+      'Quote validator',
+      'Cited answer',
+    ]);
+  });
+
+  test('retrieval effort presets and benchmark views switch interactively', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(ROUTE, { waitUntil: 'networkidle' });
 
-    const showcase = page.getByTestId('product-showcase');
-    await showcase.scrollIntoViewIfNeeded();
-    await expect(showcase).toHaveAttribute('data-hydrated', 'true');
-    await expect(showcase.locator('.gd-shot-card')).toHaveCount(6);
+    const pipeline = page.getByTestId('guidely-pipeline');
+    await expect(pipeline).toContainText('89.4% (118 / 132)');
 
-    const firstTrigger = showcase.getByRole('button', { name: /Expand screenshot:/ }).first();
-    await firstTrigger.click();
+    await pipeline.getByRole('tab', { name: 'Low' }).click();
+    await expect(pipeline).toContainText('0.42 ms median CPU');
 
-    const dialog = showcase.locator('dialog.gd-lightbox');
+    await pipeline.getByRole('tab', { name: 'High', exact: true }).click();
+    await expect(pipeline).toContainText('91.7% (121 / 132)');
+
+    await pipeline.getByRole('tab', { name: 'X-High' }).click();
+    await expect(pipeline).toContainText('Cloud query (opt-in)');
+
+    const benchmarks = page.getByTestId('guidely-benchmarks');
+    await expect(benchmarks).toContainText('91.7%');
+    await benchmarks.getByRole('tab', { name: /MRR@5/ }).click();
+    await expect(benchmarks).toContainText('MRR 0.8557');
+    await benchmarks.getByRole('tab', { name: /CPU Latency/ }).click();
+    await expect(benchmarks).toContainText('0.42 ms');
+    expect(errors).toEqual([]);
+  });
+
+  test('every screenshot renders, stays rendered, and enlarges', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto(ROUTE, { waitUntil: 'networkidle' });
+
+    const gallery = page.getByTestId('guidely-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    const thumbs = gallery.locator('.gd-shot img');
+    await expect(thumbs).toHaveCount(6);
+    for (const img of await thumbs.all()) {
+      await expect(img).toBeVisible();
+      expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    }
+
+    const links = gallery.getByRole('link', { name: /Enlarge screenshot:/ });
+    await links.first().click();
+    const dialog = gallery.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('1 / 6');
-
-    await dialog.getByRole('button', { name: 'Next screenshot' }).click();
-    await expect(dialog).toContainText('2 / 6');
-
+    for (let n = 1; n <= 6; n++) {
+      await expect(dialog).toContainText(`${n} / 6`);
+      await expect
+        .poll(() => dialog.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+        .toBeGreaterThan(0);
+      if (n < 6) await dialog.getByRole('button', { name: 'Next screenshot' }).click();
+    }
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog).toContainText('5 / 6');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-    expect(errors).toEqual([]);
-  });
-
-  test('interactive system architecture inspector updates on component selection', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto(ROUTE, { waitUntil: 'networkidle' });
-
-    const arch = page.getByTestId('architecture-explorer');
-    await arch.scrollIntoViewIfNeeded();
-    await expect(arch).toHaveAttribute('data-hydrated', 'true');
-
-    const inspector = page.getByTestId('arch-inspector');
-    await expect(inspector).toContainText('Hybrid Retrieval & Fusion Engine');
-
-    await arch.getByRole('button', { name: 'ChromaDB & Published Snapshot Store', exact: true }).click();
-    await expect(inspector).toContainText('ChromaDB & Published Snapshot Store');
-    await expect(inspector).toContainText('backend/indexing/vector_store.py');
-    expect(errors).toEqual([]);
-  });
-
-  test('interactive RAG pipeline switches workflows and steps through stages', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto(ROUTE, { waitUntil: 'networkidle' });
-
-    const pipeline = page.getByTestId('rag-pipeline');
-    await pipeline.scrollIntoViewIfNeeded();
-    await expect(pipeline).toHaveAttribute('data-hydrated', 'true');
-
-    const detail = page.getByTestId('pipeline-stage-detail');
-    await expect(detail).toContainText('Document Ingestion & Allowlist');
-
-    await pipeline.getByRole('button', { name: /Next stage/ }).click();
-    await expect(detail).toContainText('Overlapping Token Chunking');
-
-    await pipeline.getByRole('tab', { name: /Retrieval & Generation Workflow/ }).click();
-    await expect(detail).toContainText('Query Validation & Effort Resolution');
-
-    await pipeline.getByRole('button', { name: /Weighted RRF Fusion/ }).click();
-    await expect(detail).toContainText('backend/retrieval/fusion.py');
-    expect(errors).toEqual([]);
-  });
-
-  test('AI model comparator filters models and evaluation charts switch views', async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto(ROUTE, { waitUntil: 'networkidle' });
-
-    const models = page.getByTestId('model-comparator');
-    await models.scrollIntoViewIfNeeded();
-    await expect(models).toHaveAttribute('data-hydrated', 'true');
-    await expect(models.locator('.gd-model-card')).toHaveCount(6);
-
-    await models.getByRole('tab', { name: /Embedding Models/ }).click();
-    await expect(models.locator('.gd-model-card')).toHaveCount(3);
-
-    await models.getByRole('tab', { name: /Local LLM/ }).click();
-    await expect(models.locator('.gd-model-card')).toHaveCount(1);
-    await expect(models).toContainText('qwen3:4b-instruct');
-
-    const evalSection = page.getByTestId('evaluation-charts');
-    await evalSection.scrollIntoViewIfNeeded();
-    await expect(evalSection).toHaveAttribute('data-hydrated', 'true');
-    await expect(evalSection).toContainText('91.7%');
-    await expect(evalSection).toContainText('Missed');
-    await expect(evalSection).toContainText('Human review open');
-
-    await evalSection.getByRole('tab', { name: /CPU Latency/ }).click();
-    await expect(evalSection).toContainText('0.42 ms median');
+    await expect(links.nth(4)).toBeFocused();
     expect(errors).toEqual([]);
   });
 
@@ -172,9 +158,10 @@ test.describe('Guidely flagship case study', () => {
     const page = await context.newPage();
     await page.goto(ROUTE);
     await expect(page.getByRole('heading', { level: 1, name: 'Guidely' })).toBeVisible();
-    await expect(page.getByTestId('architecture-explorer')).toBeVisible();
-    await expect(page.getByTestId('rag-pipeline')).toBeVisible();
-    await expect(page.getByTestId('evaluation-charts')).toBeVisible();
+    await expect(page.getByTestId('guidely-architecture')).toBeVisible();
+    await expect(page.getByTestId('guidely-pipeline')).toBeVisible();
+    await expect(page.getByTestId('guidely-gallery').locator('.gd-shot img')).toHaveCount(6);
+    await expect(page.getByTestId('guidely-benchmarks')).toBeVisible();
     await context.close();
   });
 });

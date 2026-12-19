@@ -1,0 +1,229 @@
+---
+/**
+ * Procurely: natural-language procurement analytics. A short showcase built around the product
+ * itself; the technical record lives in https://github.com/hussainhht/Procurely.
+ */
+import { getImage, Image } from 'astro:assets';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import Button from '@/components/Button.astro';
+import { projectHref, type Project } from '@/lib/projects';
+
+import workspaceImg from '@/assets/projects/procurely/workspace.png';
+import darkImg from '@/assets/projects/procurely/dark.png';
+import quarterImg from '@/assets/projects/procurely/quarter.png';
+import conversationImg from '@/assets/projects/procurely/conversation.png';
+import evidenceImg from '@/assets/projects/procurely/evidence.png';
+import datasetImg from '@/assets/projects/procurely/dataset.png';
+import evaluationImg from '@/assets/projects/procurely/evaluation.png';
+import posterImg from '@/assets/projects/procurely/demo-poster.png';
+
+import Architecture from './components/Architecture.astro';
+import DemoVideo from './components/DemoVideo.astro';
+import Screenshots from './components/Screenshots.astro';
+import { BUILD_PARTS, DEMO_VIDEO_PATH, PROCURELY_LINKS, RESULTS, STACK } from './data';
+import { TECH_ICONS } from './icons';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next } = Astro.props;
+const d = project.data;
+const poster = await getImage({ src: posterImg, format: 'webp', width: 1600, quality: 88 });
+
+const shots = [
+  {
+    image: quarterImg,
+    title: 'Charts.',
+    caption: 'Rankings come back as a chart, with the exact table one click away.',
+    alt: 'Procurely answering which fiscal quarter had the highest spending, with a bar chart of the top three quarters',
+  },
+  {
+    image: conversationImg,
+    title: 'Conversation.',
+    caption: '“What about 2015?” keeps the month and the measure from the question before it.',
+    alt: 'A Procurely chat counting 10,222 purchase orders in June 2014, then 9,064 for June 2015 after a short follow-up',
+  },
+  {
+    image: evidenceImg,
+    title: 'Evidence.',
+    caption: 'The plan, database rows, and timings behind an answer.',
+    alt: 'Procurely evidence drawer listing the validated plan, database results, and processing times',
+  },
+  {
+    image: datasetImg,
+    title: 'Dataset.',
+    caption: 'What the data covers and how orders are counted.',
+    alt: 'Procurely dataset drawer describing the California purchase order extract and its fiscal calendar',
+  },
+  {
+    image: evaluationImg,
+    title: 'Evaluation.',
+    caption: 'Saved test results, including the partial and failed ones.',
+    alt: 'Procurely evaluation drawer listing live test questions marked passed, partial, or provider unavailable',
+  },
+];
+---
+
+<WorldLayout
+  slug={project.id}
+  name={d.name}
+  theme={d.world.theme}
+  description={d.summary}
+  title="Procurely: ask procurement data in plain English"
+>
+  <section class="pr-hero container" aria-labelledby="world-title">
+    <div>
+      <div class="pr-brand">
+        <svg viewBox="0 0 31 34" fill="none" aria-hidden="true">
+          <path fill="#FFB300" d="M2 2h16a11 11 0 010 22h-5v-7h5a4 4 0 000-8H2Z"></path>
+          <path fill="currentColor" d="M2 12h8v15l-8 5Z"></path>
+          <path fill="#CC8F00" d="M2 2l8 7H2Z"></path>
+        </svg>
+        <h1 id="world-title">Procurely</h1>
+      </div>
+      <p class="pr-hero__lead">
+        Ask about California’s state purchasing in plain English and get an answer you can check.
+      </p>
+      <p class="pr-hero__context">
+        Solo project, 2026. Designed and built for Penny Software’s AI engineering assessment;
+        it is not an official Penny Software product.
+      </p>
+      <div class="pr-actions">
+        <a class="pr-btn pr-btn--gold" href="#pr-demo-video">Watch Demo</a>
+        <a class="pr-btn" href={PROCURELY_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </div>
+    <div class="pr-hero__shot">
+      <Image
+        class="pr-on-dark"
+        src={darkImg}
+        alt="Procurely’s workspace: a question box with suggested questions about state purchasing"
+        format="webp"
+        quality={88}
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 60vw, 94vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <Image
+        class="pr-on-light"
+        src={workspaceImg}
+        alt="Procurely’s workspace: a question box with suggested questions about state purchasing"
+        format="webp"
+        quality={88}
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 60vw, 94vw"
+        loading="lazy"
+      />
+    </div>
+  </section>
+
+  <section class="pr-section pr-split container" aria-labelledby="pr-about-h">
+    <h2 id="pr-about-h">About the project</h2>
+    <div class="pr-prose">
+      <p>
+        California publishes its state purchase orders, but the file has 346,018 rows. Answering
+        “which quarter had the highest spending?” takes a database query, which many buyers,
+        analysts, and auditors don’t write. Procurely lets them type the question instead.
+      </p>
+      <p>
+        I built it for the assessment, around one problem: using a language model with financial
+        data without trusting it to do the math. The model interprets the question. Ordinary code
+        runs the query and reports the numbers, and every answer shows how it was produced.
+      </p>
+    </div>
+  </section>
+
+  <section class="pr-section pr-section--video container" id="pr-demo-video" aria-labelledby="pr-video-h">
+    <div class="pr-head">
+      <h2 id="pr-video-h">Project demo</h2>
+      <p>6½-minute walkthrough with captions</p>
+    </div>
+    <DemoVideo src={DEMO_VIDEO_PATH} poster={poster.src} />
+  </section>
+
+  <section class="pr-section container" aria-labelledby="pr-build-h">
+    <h2 id="pr-build-h">How I built it</h2>
+    <div class="pr-build">
+      {
+        BUILD_PARTS.map((part) => (
+          <div>
+            <h3>{part.title}</h3>
+            <p>{part.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="pr-section container" aria-labelledby="pr-arch-h">
+    <div class="pr-head">
+      <h2 id="pr-arch-h">System architecture</h2>
+      <p>The model proposes. Code decides what runs.</p>
+    </div>
+    <Architecture />
+  </section>
+
+  <section class="pr-section pr-split container" aria-labelledby="pr-stack-h">
+    <h2 id="pr-stack-h">Technology stack</h2>
+    <dl class="pr-stack">
+      {
+        STACK.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>
+              <ul role="list">
+                {items.map((name) => (
+                  <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TECH_ICONS[name]} /></svg>
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="pr-section container" id="pr-gallery" aria-labelledby="pr-gallery-h">
+    <div class="pr-head">
+      <h2 id="pr-gallery-h">Inside the app</h2>
+      <p>Select a screenshot to enlarge it</p>
+    </div>
+    <Screenshots shots={shots} />
+  </section>
+
+  <section class="pr-section container" aria-labelledby="pr-results-h">
+    <h2 id="pr-results-h">Results</h2>
+    <dl class="pr-results">
+      {
+        RESULTS.map((r) => (
+          <div>
+            <dt>{r.value}</dt>
+            <dd>{r.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="pr-limits">
+      These were measured locally. The benchmarks test the database, not how well Gemini
+      understands questions. Live Gemini testing covered only 5 of the 20: three passed, one left a
+      group out of its summary, and one hit a provider outage.
+    </p>
+    <div class="pr-links">
+      <a href={PROCURELY_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+      <a href={PROCURELY_LINKS.setup} target="_blank" rel="noopener noreferrer">Technical documentation</a>
+      <a href={PROCURELY_LINKS.evaluation} target="_blank" rel="noopener noreferrer">Evaluation report</a>
+    </div>
+  </section>
+
+  <nav class="pr-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
+</WorldLayout>

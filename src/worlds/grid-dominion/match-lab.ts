@@ -289,7 +289,7 @@ export function mountMatchLab(root: HTMLElement): () => void {
       if (isActive) btn.classList.add('is-active');
 
       btn.setAttribute(
-        'aria-label',
+        'aria-description',
         `Rank ${cand.rank}, origin column ${cand.x} row ${cand.y}, territory lead ${cand.lead}, distance ${formatDistance(cand.distance)}, ${cand.fresh} fresh cells`,
       );
 

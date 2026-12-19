@@ -1,10 +1,8 @@
 ---
 import Button from '@/components/Button.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import type { Project } from '@/lib/projects';
 import { withBase } from '@/lib/url';
-import { teamLabel } from '@/lib/world';
 
 interface Props {
   project: Project;
@@ -13,12 +11,6 @@ interface Props {
 const { project } = Astro.props;
 const { data } = project;
 const repo = data.repo?.visibility === 'public' ? data.repo.url : undefined;
-const facts = [
-  { label: 'Role', value: data.role },
-  { label: 'Team', value: teamLabel(data.team) },
-  { label: 'Year', value: String(data.year) },
-  { label: 'Stack', value: data.stack.join(' · ') },
-];
 ---
 
 <WorldLayout slug={project.id} name={data.name} theme={data.world.theme} description={data.summary}>
@@ -28,13 +20,15 @@ const facts = [
     </a>
     <div class="archive-project-nav__links">
       {repo && <Button href={repo} variant="link">GitHub repository</Button>}
-      {data.liveDemo && <Button href={data.liveDemo.url} variant="link">Live demo</Button>}
+      {data.liveDemo && <Button href={data.liveDemo.url} variant="link">{project.id === 'ascii-art-web' ? 'Theme preview' : 'Live demo'}</Button>}
     </div>
   </nav>
   <slot />
-  <div class="container archive-project-facts">
-    <TitleBlock rows={facts} cols={4} />
-  </div>
+  <footer class="container archive-project-facts cluster">
+    <span class="t-label">{data.stack.join(' · ')}</span>
+    {repo && <Button href={repo} variant="link">View source</Button>}
+    <Button href="/work/#archive-heading" variant="link">More archive projects</Button>
+  </footer>
 </WorldLayout>
 
 <style>
@@ -76,6 +70,8 @@ const facts = [
   }
 
   .archive-project-facts {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
     padding-block: var(--s-4) clamp(var(--s-7), 7vw, var(--s-9));
   }
 </style>

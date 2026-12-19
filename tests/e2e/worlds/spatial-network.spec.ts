@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const world = 'work/spatial-network/';
@@ -9,32 +10,50 @@ test.use({
   },
 });
 
-test('loads the case study and synchronizes keyboard theme selection across the world', async ({ page }) => {
+test('loads the concise case study, honest disclosures, and synchronized keyboard theme selection', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => {
+    if (/ViewTransition opt-in disabled/i.test(error.message)) return;
+    errors.push(error.message);
+  });
 
-  await page.goto(world);
-  await expect(page.getByRole('heading', { name: 'Spatial Network', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What I built', exact: true })).toBeVisible();
+  await page.goto(world, { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Spatial Network', exact: true })).toBeVisible();
   await expect(page.locator('main')).toHaveCSS('background-color', 'rgb(5, 8, 22)');
   await expect(page.locator('#sn-planet-scene')).toHaveAttribute('data-scene-state', 'ready');
-  const hero = page.getByRole('group', { name: 'Hero planet' });
-  const themes = page.getByRole('group', { name: 'Planet theme' });
-  const earth = hero.getByRole('radio', { name: 'Earth' });
+
+  for (const href of [
+    'https://hussainhht.github.io/Spacial-Network/',
+    'https://github.com/hussainhht/Spacial-Network',
+    'https://showroom.reboot01.com/projects/social-network-hussainali7',
+  ]) {
+    await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
+  }
+
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/SN-\d\d/);
+  expect(text).toMatch(/shortlisted \(not winner\)/i);
+  expect(text).toMatch(/four-agent/i);
+  expect(text).toMatch(/procedural/i);
+  expect(text).toContain('53 of 58');
+
+  const picker = page.getByRole('group', { name: 'Planet theme' });
+  const earth = picker.getByRole('radio', { name: 'Earth' });
   await expect(earth).toBeChecked();
   await earth.focus();
-  await expect(hero.getByRole('radio', { name: 'Mars' })).toBeEnabled();
+  await expect(picker.getByRole('radio', { name: 'Mars' })).toBeEnabled();
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
-  await expect(hero.getByRole('radio', { name: 'Mars' })).toBeFocused();
-  await expect(themes.getByRole('radio', { name: 'Mars' })).toBeChecked();
+  await expect(picker.getByRole('radio', { name: 'Mars' })).toBeFocused();
+  await expect(picker.getByRole('radio', { name: 'Mars' })).toBeChecked();
+  await expect(page.locator('[data-sn-accent-value]')).toHaveText('#D8794E');
   const accent = () => page.locator('html').evaluate((root) => getComputedStyle(root).getPropertyValue('--w-accent').trim());
   await expect.poll(accent).toBe('#d8794e');
 
   await page.reload();
-  await expect(hero.getByRole('radio', { name: 'Mars' })).toBeChecked();
+  await expect(picker.getByRole('radio', { name: 'Mars' })).toBeChecked();
   await expect.poll(accent).toBe('#d8794e');
   await expect(page.locator('#sn-planet-scene')).toHaveAttribute('data-scene-state', 'ready');
   expect(errors).toEqual([]);
@@ -92,7 +111,42 @@ test('keeps planet controls usable without WebGL', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('draws stills under reduced motion and fits the 390px viewport', async ({ page }) => {
+test('every screenshot renders and enlarges in the viewer', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto(world, { waitUntil: 'networkidle' });
+
+  const gallery = page.getByTestId('spatial-network-gallery');
+  await gallery.scrollIntoViewIfNeeded();
+  const thumbs = gallery.locator('.sn-shot img');
+  await expect(thumbs).toHaveCount(5);
+  for (const img of await thumbs.all()) {
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  }
+
+  const links = gallery.getByRole('link', { name: /Enlarge screenshot:/ });
+  await links.first().click();
+  const dialog = gallery.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  for (let n = 1; n <= 5; n++) {
+    await expect(dialog).toContainText(`${n} / 5`);
+    await expect
+      .poll(() => dialog.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+      .toBeGreaterThan(0);
+    if (n < 5) await dialog.getByRole('button', { name: 'Next screenshot' }).click();
+  }
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog).toContainText('4 / 5');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(links.nth(3)).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('draws stills under reduced motion, passes axe, and fits the 390px viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     const original = WebGL2RenderingContext.prototype.drawElements;
@@ -104,7 +158,7 @@ test('draws stills under reduced motion and fits the 390px viewport', async ({ p
       return original.apply(this, args);
     };
   });
-  await page.goto(world);
+  await page.goto(world, { waitUntil: 'networkidle' });
 
   const canvas = page.locator('#sn-planet-scene canvas');
   await expect(page.locator('#sn-planet-scene')).toHaveAttribute('data-scene-state', 'ready');
@@ -113,15 +167,29 @@ test('draws stills under reduced motion and fits the 390px viewport', async ({ p
   const after = await canvas.evaluate((element) => new Promise<string | null>((resolve) => {
     window.setTimeout(() => resolve(element.getAttribute('data-test-draws')), 280);
   }));
-  // One initial ResizeObserver callback can redraw the first still.
   expect(Number(after) - Number(before)).toBeLessThanOrEqual(2);
-  await page.getByRole('group', { name: 'Hero planet' }).getByRole('radio', { name: 'Sun' }).press('Space');
+  await page.getByRole('group', { name: 'Planet theme' }).getByRole('radio', { name: 'Sun' }).press('Space');
   await expect(page.locator('html')).toHaveAttribute('data-sn-planet', 'sun');
   await expect.poll(async () => Number(await canvas.getAttribute('data-test-draws'))).toBeGreaterThan(Number(after));
+
   const width = await page.evaluate(() => ({
     viewport: window.innerWidth,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   }));
   expect(width.viewport).toBe(390);
   expect(width.overflow).toBeLessThanOrEqual(0);
+
+  const axe = await new AxeBuilder({ page }).include('main').analyze();
+  const serious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(serious).toEqual([]);
+});
+
+test('remains readable with JavaScript disabled', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
+  const page = await context.newPage();
+  await page.goto(world);
+  await expect(page.getByRole('heading', { level: 1, name: 'Spatial Network' })).toBeVisible();
+  await expect(page.locator('#sn-system')).toBeVisible();
+  await expect(page.getByTestId('spatial-network-gallery').locator('.sn-shot img')).toHaveCount(5);
+  await context.close();
 });

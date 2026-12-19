@@ -1,66 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AI_MODELS,
-  ALGORITHMS,
-  ARCH_NODES,
-  AUDIT_TARGETS,
-  CHALLENGES,
-  CORPUS_CLASSIFICATIONS,
-  DEPARTMENTS,
-  ENTERPRISE_RETRIEVAL_BENCHMARKS,
-  EVAL_QUESTION_CATEGORIES,
-  HERO_STATS,
-  PIPELINE_STAGES,
-  SYNTHETIC_PRODUCTS,
-  TECH_STACK,
-} from './data';
+import { ARCH_STEPS, BENCHMARKS, BUILD_PARTS, EFFORT_PRESETS, GUIDELY_LINKS, RESULTS, STACK } from './data';
 
-describe('Guidely case study verified data invariants', () => {
-  it('matches the synthetic enterprise dataset headcount, classifications, and question sums', () => {
-    expect(DEPARTMENTS).toHaveLength(16);
-    expect(DEPARTMENTS.reduce((sum, d) => sum + d.headcount, 0)).toBe(120);
-
-    expect(SYNTHETIC_PRODUCTS).toHaveLength(8);
-    expect(CORPUS_CLASSIFICATIONS.reduce((sum, c) => sum + c.count, 0)).toBe(386);
-    expect(EVAL_QUESTION_CATEGORIES.reduce((sum, c) => sum + c.count, 0)).toBe(200);
+describe('Guidely case study data', () => {
+  it('keeps verified architecture, effort presets, benchmarks, stack, and results within compact bounds', () => {
+    expect(BUILD_PARTS).toHaveLength(3);
+    expect(ARCH_STEPS).toHaveLength(8);
+    expect(ARCH_STEPS.filter((s) => s.model).map((s) => s.id)).toEqual(['llm']);
+    expect(EFFORT_PRESETS.map((p) => p.id)).toEqual(['low', 'medium', 'high', 'x-high']);
+    expect(BENCHMARKS).toHaveLength(7);
+    expect(BENCHMARKS.find((b) => b.config === 'bge+sparse+bm25')?.at3Pct).toBe(91.7);
+    expect(STACK).toHaveLength(4);
+    expect(RESULTS).toHaveLength(4);
   });
 
-  it('has complete architecture links, pipeline phases, models, benchmarks, and stack', () => {
-    const nodeIds = new Set(ARCH_NODES.map((n) => n.id));
-    for (const node of ARCH_NODES) {
-      for (const target of node.connectsTo) {
-        expect(nodeIds.has(target), `Unknown arch target ${target}`).toBe(true);
-      }
+  it('links only to the public Guidely repository and contains no PII', () => {
+    for (const url of Object.values(GUIDELY_LINKS)) {
+      expect(url.startsWith('https://github.com/hussainhht/Guidely')).toBe(true);
     }
-
-    expect(PIPELINE_STAGES.filter((s) => s.phase === 'indexing')).toHaveLength(7);
-    expect(PIPELINE_STAGES.filter((s) => s.phase === 'retrieval')).toHaveLength(6);
-    expect(HERO_STATS).toHaveLength(4);
-    expect(ALGORITHMS.length).toBeGreaterThanOrEqual(6);
-    expect(AI_MODELS).toHaveLength(6);
-    expect(ENTERPRISE_RETRIEVAL_BENCHMARKS).toHaveLength(7);
-    expect(AUDIT_TARGETS.some((t) => t.status === 'met')).toBe(true);
-    expect(AUDIT_TARGETS.some((t) => t.status === 'missed')).toBe(true);
-    expect(AUDIT_TARGETS.some((t) => t.status === 'unverified')).toBe(true);
-    expect(CHALLENGES.length).toBeGreaterThanOrEqual(6);
-    expect(TECH_STACK).toHaveLength(6);
-  });
-
-  it('contains no phone numbers or email addresses in serialized data', () => {
-    const blob = JSON.stringify({
-      HERO_STATS,
-      DEPARTMENTS,
-      EVAL_QUESTION_CATEGORIES,
-      SYNTHETIC_PRODUCTS,
-      ARCH_NODES,
-      PIPELINE_STAGES,
-      ALGORITHMS,
-      AI_MODELS,
-      ENTERPRISE_RETRIEVAL_BENCHMARKS,
-      AUDIT_TARGETS,
-      CHALLENGES,
-      TECH_STACK,
-    });
+    const blob = JSON.stringify({ BUILD_PARTS, ARCH_STEPS, EFFORT_PRESETS, BENCHMARKS, STACK, RESULTS });
     expect(blob).not.toMatch(/\+973\s?\d/);
     expect(blob).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });

@@ -1,0 +1,20 @@
+---
+/** Request path as an ordered list: a two-row loop on wide screens, a vertical flow on small ones. */
+import { ARCH_STEPS } from '../data';
+---
+
+<ol class="pr-flow" role="list" data-testid="procurely-architecture">
+  {
+    ARCH_STEPS.map((step) => (
+      <li class:list={['pr-step', `pr-step--${step.id}`, { 'pr-step--model': step.model }]}>
+        <div class="pr-step__box">
+          <p class="pr-step__tech">{step.tech}</p>
+          <h3>{step.name}</h3>
+          <p>{step.role}</p>
+        </div>
+        {step.id === 'graph' && <p class="pr-skip">Simple follow-ups skip the model</p>}
+        <span class="pr-arrow" aria-hidden="true" />
+      </li>
+    ))
+  }
+</ol>

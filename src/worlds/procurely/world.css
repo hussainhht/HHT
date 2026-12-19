@@ -1,0 +1,664 @@
+/* ==========================================================================
+   Procurely
+   Tokens extracted directly from Procurely/frontend/src/style.css
+   Supports both dark (#101721) and light (#F6F8FA) themes via data-theme.
+   ========================================================================== */
+
+[data-world='procurely'] {
+  --p-bg: #101721;
+  --p-surface: #161f2c;
+  --p-raised: #1f2b3b;
+  --p-ink: #f2f5fa;
+  --p-muted: #afbece;
+  --p-border: #354254;
+  --p-border-soft: #263242;
+  --p-gold: #ffb300;
+  --p-gold-hover: #e5a100;
+  --p-gold-ink: #ffd075;
+  --p-gold-bg: rgb(255 179 0 / 0.13);
+  --p-on-gold: #131b26;
+  --p-teal: #5ed6c5;
+  --p-teal-bar: #2bb5a3;
+  --p-teal-bg: rgb(94 214 197 / 0.12);
+  --p-warn: #ffd075;
+  --p-warn-bg: rgb(255 208 117 / 0.12);
+  --p-danger: #ffa296;
+  --p-danger-bg: rgb(255 162 150 / 0.12);
+  --p-focus: #8ed1fc;
+  --p-band: #121b27;
+
+  --w-bg: var(--p-bg);
+  --w-surface: var(--p-surface);
+  --w-fg: var(--p-ink);
+  --w-muted: var(--p-muted);
+  --w-accent: var(--p-gold);
+  --w-accent-2: var(--p-teal);
+  --w-line: var(--p-border);
+  --w-font-display: var(--font-display);
+  --w-font-mono: var(--font-mono);
+}
+
+:root[data-theme='light'][data-world='procurely'] {
+  --p-bg: #f6f8fa;
+  --p-surface: #ffffff;
+  --p-raised: #eef2f6;
+  --p-ink: #192332;
+  --p-muted: #516071;
+  --p-border: #d4dce4;
+  --p-border-soft: #e3e8ee;
+  --p-gold: #ffb300;
+  --p-gold-hover: #e5a100;
+  --p-gold-ink: #7a4b00;
+  --p-gold-bg: rgb(255 179 0 / 0.18);
+  --p-on-gold: #131b26;
+  --p-teal: #0f766e;
+  --p-teal-bar: #0f766e;
+  --p-teal-bg: rgb(15 118 110 / 0.09);
+  --p-warn: #865200;
+  --p-warn-bg: rgb(255 179 0 / 0.15);
+  --p-danger: #a52b27;
+  --p-danger-bg: rgb(165 43 39 / 0.1);
+  --p-focus: #08786d;
+  --p-band: #f0f4f8;
+
+  --w-bg: var(--p-bg);
+  --w-surface: var(--p-surface);
+  --w-fg: var(--p-ink);
+  --w-muted: var(--p-muted);
+  --w-accent: var(--p-gold);
+  --w-accent-2: var(--p-teal);
+  --w-line: var(--p-border);
+}
+
+[data-world='procurely'] main {
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+  --bg: var(--p-bg);
+  --surface: var(--p-surface);
+  --surface-2: var(--p-raised);
+  --fg: var(--p-ink);
+  --muted: var(--p-muted);
+  --line: var(--p-border-soft);
+  --line-strong: var(--p-border);
+  --accent: var(--p-gold);
+  --accent-text: var(--p-teal);
+}
+
+[data-world='procurely'] :focus-visible {
+  outline: 2px solid var(--p-focus);
+  outline-offset: 2px;
+}
+
+/* ───────────── Layout ───────────── */
+
+[data-world='procurely'] .pr-section {
+  padding-block: clamp(40px, 5vw, 68px);
+}
+
+[data-world='procurely'] .pr-section h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+[data-world='procurely'] .pr-section h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+[data-world='procurely'] .pr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+}
+
+[data-world='procurely'] .pr-head p {
+  color: var(--p-muted);
+}
+
+[data-world='procurely'] .pr-split > h2 {
+  margin-bottom: 18px;
+}
+
+@media (min-width: 900px) {
+  [data-world='procurely'] .pr-split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 32px;
+  }
+}
+
+/* ───────────── Hero ───────────── */
+
+[data-world='procurely'] .pr-hero {
+  display: grid;
+  gap: 32px;
+  padding-block: clamp(28px, 4vw, 56px) clamp(28px, 3.4vw, 44px);
+}
+
+@media (min-width: 1024px) {
+  [data-world='procurely'] .pr-hero {
+    grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
+    gap: 52px;
+    align-items: center;
+  }
+}
+
+[data-world='procurely'] .pr-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+[data-world='procurely'] .pr-brand svg {
+  width: clamp(36px, 3.4vw, 46px);
+  flex: none;
+}
+
+[data-world='procurely'] .pr-brand h1 {
+  font-size: clamp(2.3rem, 1.7rem + 2.3vw, 3.5rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+[data-world='procurely'] .pr-hero__lead {
+  max-width: 30ch;
+  font-size: clamp(1.2rem, 1.08rem + 0.6vw, 1.5rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+[data-world='procurely'] .pr-hero__context {
+  max-width: 44ch;
+  margin-block: 14px 26px;
+  color: var(--p-muted);
+  line-height: 1.55;
+}
+
+[data-world='procurely'] .pr-hero__shot img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+}
+
+/* The hero shows the app in whichever theme the visitor is using. */
+[data-world='procurely'] .pr-hero__shot .pr-on-light {
+  display: none;
+}
+
+:root[data-theme='light'][data-world='procurely'] .pr-hero__shot .pr-on-dark {
+  display: none;
+}
+
+:root[data-theme='light'][data-world='procurely'] .pr-hero__shot .pr-on-light {
+  display: block;
+}
+
+[data-world='procurely'] .pr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+[data-world='procurely'] .pr-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid var(--p-border);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+
+[data-world='procurely'] .pr-btn:hover {
+  background: var(--p-raised);
+}
+
+[data-world='procurely'] .pr-btn--gold {
+  background: var(--p-gold);
+  border-color: var(--p-gold);
+  color: var(--p-on-gold);
+}
+
+[data-world='procurely'] .pr-btn--gold:hover {
+  background: var(--p-gold-hover);
+}
+
+/* ───────────── About, build ───────────── */
+
+[data-world='procurely'] .pr-prose {
+  display: grid;
+  gap: 16px;
+  max-width: 66ch;
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+[data-world='procurely'] .pr-build {
+  display: grid;
+  gap: 28px clamp(28px, 4vw, 56px);
+  margin-top: 24px;
+}
+
+@media (min-width: 900px) {
+  [data-world='procurely'] .pr-build {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+[data-world='procurely'] .pr-build p {
+  max-width: 62ch;
+  margin-top: 8px;
+  color: var(--p-muted);
+  line-height: 1.62;
+}
+
+/* ───────────── Video ───────────── */
+
+[data-world='procurely'] .pr-section--video {
+  padding-top: 12px;
+  scroll-margin-top: -16px; /* the page already scroll-pads for the header */
+}
+
+/* Fit heading and player in one screen, so the controls are visible after "Watch Demo". */
+[data-world='procurely'] .pr-section--video > * {
+  width: min(100%, max(560px, (100svh - 176px) * 16 / 9));
+  margin-inline: auto;
+}
+
+[data-world='procurely'] .pr-video {
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: #071523;
+}
+
+/* ───────────── Architecture ───────────── */
+
+[data-world='procurely'] .pr-flow {
+  --gap: 44px;
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-world='procurely'] .pr-step {
+  position: relative;
+  display: grid;
+}
+
+[data-world='procurely'] .pr-step__box {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: var(--p-surface);
+}
+
+[data-world='procurely'] .pr-step__box > p:last-child {
+  margin-top: 6px;
+  color: var(--p-muted);
+  font-size: 0.95rem;
+  line-height: 1.48;
+}
+
+[data-world='procurely'] .pr-step__tech {
+  margin-bottom: 4px;
+  color: var(--p-teal);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+[data-world='procurely'] .pr-step--model .pr-step__box {
+  border-color: var(--p-gold);
+}
+
+[data-world='procurely'] .pr-step--model .pr-step__tech {
+  color: var(--p-gold-ink);
+}
+
+/* A shaft and head centred in the gap it crosses, then rotated. Points down by default. */
+[data-world='procurely'] .pr-arrow {
+  position: absolute;
+  top: calc(100% + var(--gap) / 2 - 5px);
+  left: calc(50% - (var(--gap) - 12px) / 2);
+  width: calc(var(--gap) - 12px);
+  height: 10px;
+  rotate: 90deg;
+}
+
+[data-world='procurely'] .pr-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 4px 7px 4px 0;
+  background: var(--p-muted);
+}
+
+[data-world='procurely'] .pr-arrow::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 9px;
+  background: var(--p-muted);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+[data-world='procurely'] .pr-skip {
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 2px dashed var(--p-teal);
+  color: var(--p-teal);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 999px) {
+  [data-world='procurely'] .pr-step--results .pr-arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  [data-world='procurely'] .pr-flow {
+    --row: 104px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--row) var(--gap);
+  }
+
+  [data-world='procurely'] .pr-step--validation {
+    grid-area: 2 / 4;
+  }
+
+  [data-world='procurely'] .pr-step--compiler {
+    grid-area: 2 / 3;
+  }
+
+  [data-world='procurely'] .pr-step--mongodb {
+    grid-area: 2 / 2;
+  }
+
+  [data-world='procurely'] .pr-step--results {
+    grid-area: 2 / 1;
+  }
+
+  [data-world='procurely'] .pr-arrow {
+    top: calc(50% - 5px);
+    left: calc(100% + 6px);
+    rotate: none;
+  }
+
+  [data-world='procurely'] .pr-step--validation .pr-arrow,
+  [data-world='procurely'] .pr-step--compiler .pr-arrow,
+  [data-world='procurely'] .pr-step--mongodb .pr-arrow {
+    left: calc(6px - var(--gap));
+    rotate: 180deg;
+  }
+
+  [data-world='procurely'] .pr-step--gemini .pr-arrow,
+  [data-world='procurely'] .pr-step--results .pr-arrow {
+    top: calc(100% + var(--row) / 2 - 5px);
+    left: calc(50% - (var(--row) - 12px) / 2);
+    width: calc(var(--row) - 12px);
+    rotate: 90deg;
+  }
+
+  [data-world='procurely'] .pr-step--results .pr-arrow {
+    top: calc(0px - var(--row) / 2 - 5px);
+    rotate: -90deg;
+  }
+
+  /* Shortcut from the workflow box into the arrow between Gemini and validation. */
+  [data-world='procurely'] .pr-skip {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: flex;
+    align-items: flex-end;
+    width: calc(100% + var(--gap) - 2px);
+    height: calc(var(--row) / 2);
+    margin: 0;
+    padding: 0 12px 8px;
+    border-bottom: 2px dashed var(--p-teal);
+  }
+}
+
+/* ───────────── Stack ───────────── */
+
+[data-world='procurely'] .pr-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  [data-world='procurely'] .pr-stack {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+[data-world='procurely'] .pr-stack dt {
+  margin-bottom: 12px;
+  color: var(--p-muted);
+}
+
+[data-world='procurely'] .pr-stack dd {
+  margin: 0;
+}
+
+[data-world='procurely'] .pr-stack ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-world='procurely'] .pr-stack li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+[data-world='procurely'] .pr-stack svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: var(--p-teal);
+}
+
+/* ───────────── Screenshots ───────────── */
+
+[data-world='procurely'] .pr-shots {
+  display: grid;
+  gap: 36px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-world='procurely'] .pr-shot figure {
+  margin: 0;
+}
+
+[data-world='procurely'] .pr-shot a {
+  display: block;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+[data-world='procurely'] .pr-shot a:hover {
+  border-color: var(--p-teal);
+}
+
+[data-world='procurely'] .pr-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (min-width: 760px) {
+  [data-world='procurely'] .pr-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Wide slot: the answer sits in the upper part of the window, so crop the empty middle. */
+  [data-world='procurely'] .pr-shot:first-child {
+    grid-column: 1 / -1;
+  }
+
+  [data-world='procurely'] .pr-shot:first-child img {
+    aspect-ratio: 16 / 6.5;
+  }
+}
+
+[data-world='procurely'] .pr-shot figcaption {
+  margin-top: 12px;
+  color: var(--p-muted);
+  line-height: 1.5;
+}
+
+[data-world='procurely'] .pr-shot strong {
+  color: var(--p-ink);
+}
+
+[data-world='procurely'] .pr-viewer {
+  width: min(96vw, 1440px);
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+
+[data-world='procurely'] .pr-viewer::backdrop {
+  background: rgb(8 12 18 / 0.88);
+}
+
+[data-world='procurely'] .pr-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+[data-world='procurely'] .pr-viewer__bar span {
+  color: var(--p-muted);
+}
+
+[data-world='procurely'] .pr-viewer__bar div {
+  display: flex;
+  gap: 8px;
+}
+
+[data-world='procurely'] .pr-viewer button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--p-border);
+  border-radius: 6px;
+  background: var(--p-raised);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-world='procurely'] .pr-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(96dvh - 130px);
+  object-fit: contain;
+}
+
+[data-world='procurely'] .pr-viewer__caption {
+  padding: 12px 14px 14px;
+  color: var(--p-muted);
+}
+
+/* ───────────── Results, links ───────────── */
+
+[data-world='procurely'] .pr-results {
+  display: grid;
+  gap: 28px clamp(24px, 3vw, 44px);
+  margin: 24px 0 28px;
+}
+
+@media (min-width: 560px) {
+  [data-world='procurely'] .pr-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  [data-world='procurely'] .pr-results {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+[data-world='procurely'] .pr-results dt {
+  color: var(--p-gold-ink);
+  font-size: clamp(1.6rem, 1.35rem + 0.9vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+[data-world='procurely'] .pr-results dd {
+  max-width: 34ch;
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+[data-world='procurely'] .pr-limits {
+  max-width: 72ch;
+  color: var(--p-muted);
+  line-height: 1.6;
+}
+
+[data-world='procurely'] .pr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 26px;
+}
+
+[data-world='procurely'] .pr-links a {
+  padding-block: 6px;
+  color: var(--p-teal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+[data-world='procurely'] .pr-links a:hover {
+  text-decoration-thickness: 2px;
+}
+
+[data-world='procurely'] .pr-next {
+  padding-block: 12px clamp(48px, 6vw, 80px);
+}

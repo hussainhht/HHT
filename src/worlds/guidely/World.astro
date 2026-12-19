@@ -1,18 +1,13 @@
 ---
 /**
- * GU · Guidely — Flagship AI Engineering Case Study.
- * Built directly from https://github.com/hussainhht/Guidely using Guidely's real
- * dark & crimson design system, verified architecture, synthetic enterprise dataset,
- * authentic screenshots, and recorded evaluation benchmarks.
+ * Guidely: local-first enterprise RAG knowledge assistant. Concise case study built
+ * from https://github.com/hussainhht/Guidely; full audit and benchmark logs live in the repo.
  */
-import { getImage, Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
+import Technology from '@/components/world/Technology.astro';
 import WorldLayout from '@/layouts/WorldLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import TitleBlock from '@/components/TitleBlock.astro';
 import Button from '@/components/Button.astro';
-import { DOMAIN_LABEL, projectHref, STATUS_LABEL, type Project } from '@/lib/projects';
-import { teamLabel } from '@/lib/world';
-import { withBase } from '@/lib/url';
+import { projectHref, type Project } from '@/lib/projects';
 
 import askLiveImg from '@/assets/projects/guidely/ask-live-evidence.png';
 import docsManagerImg from '@/assets/projects/guidely/documents-manager.png';
@@ -21,24 +16,11 @@ import repoComparisonImg from '@/assets/projects/guidely/repo-comparison.png';
 import repoLabImg from '@/assets/projects/guidely/repo-lab.png';
 import repoRanksImg from '@/assets/projects/guidely/repo-ranks.png';
 
-import ProductLightbox, { type ShowcaseShot } from './components/ProductLightbox';
-import ArchitectureExplorer from './components/ArchitectureExplorer';
-import RagPipelineVisualizer from './components/RagPipelineVisualizer';
-import ModelComparator from './components/ModelComparator';
-import EvaluationCharts from './components/EvaluationCharts';
-import {
-  ALGORITHMS,
-  CHALLENGES,
-  COMPANY_METRICS,
-  COMPANY_PROFILE,
-  CORPUS_CLASSIFICATIONS,
-  DEPARTMENTS,
-  EVAL_QUESTION_CATEGORIES,
-  GUIDELY_LINKS,
-  HERO_STATS,
-  SYNTHETIC_PRODUCTS,
-  TECH_STACK,
-} from './data';
+import Architecture from './components/Architecture.astro';
+import Benchmarks from './components/Benchmarks.astro';
+import PipelineExplorer from './components/PipelineExplorer.astro';
+import Screenshots from './components/Screenshots.astro';
+import { BUILD_PARTS, GUIDELY_LINKS, RESULTS, STACK } from './data';
 import './world.css';
 
 interface Props {
@@ -46,731 +28,195 @@ interface Props {
   next?: Project | undefined;
   position: { n: number; of: number };
 }
-
-const { project, next, position } = Astro.props;
+const { project, next } = Astro.props;
 const d = project.data;
-const P = d.world.prefix;
-const s = (n: number) => `${P}-${String(n).padStart(2, '0')}`;
 
-const theme = {
-  bg: '#0B0B0D',
-  surface: '#121217',
-  fg: '#F5F5F5',
-  muted: '#AAAAB4',
-  accent: '#C1121F',
-  accent2: '#FF7883',
-  line: '#24242B',
-};
-
-const titleRows = [
-  { label: 'Project', value: d.name },
-  { label: 'Role', value: d.role },
-  { label: 'Team', value: teamLabel(d.team) },
-  { label: 'Program', value: 'Reboot01 Bahrain' },
-  { label: 'Core Stack', value: 'Python · FastAPI · React 19 · ChromaDB' },
-  { label: 'AI Runtime', value: 'BGE-M3 · Ollama (Qwen3) · Gemini API' },
-  { label: 'Status', value: STATUS_LABEL[d.status] },
-  { label: 'Source', value: 'github.com/hussainhht/Guidely', href: GUIDELY_LINKS.repo },
-];
-
-// Optimize screenshots via astro:assets so paths automatically respect BASE_PATH (/ and /HHT)
-const [optAsk, optDocs, optComp, optLab, optIdx, optRanks] = await Promise.all([
-  getImage({ src: askLiveImg, format: 'webp', width: 1440 }),
-  getImage({ src: docsManagerImg, format: 'webp', width: 1440 }),
-  getImage({ src: repoComparisonImg, format: 'webp', width: 1280 }),
-  getImage({ src: repoLabImg, format: 'webp', width: 1280 }),
-  getImage({ src: indexMgmtImg, format: 'webp', width: 1440 }),
-  getImage({ src: repoRanksImg, format: 'webp', width: 1280 }),
-]);
-
-const showcaseShots: ShowcaseShot[] = [
+const shots = [
   {
-    id: 'ask-evidence',
-    src: optAsk.src,
-    width: Number(optAsk.attributes.width ?? 1440),
-    height: Number(optAsk.attributes.height ?? 900),
-    title: 'Ask Interface, Source Attribution & Effort/Model Controls',
-    category: 'Ask + Evidence',
-    capability: 'Citation pills · Verbatim highlight drawer · Medium effort · Model picker',
-    caption:
-      'Staff ask natural-language questions, choose retrieval depth independently of the generation model, and click numbered citations to inspect the exact quoted passage in its original chunk.',
-    provenance: 'Current Phase 9 React UI',
-    alt: 'Guidely dark-mode Ask view answering How often is access recertified with numbered citations, model attribution, effort and model selectors, and the Evidence drawer highlighting Access recertification runs every 90 days',
+    image: askLiveImg,
+    title: 'Ask & evidence.',
+    caption: 'Numbered citations open the exact highlighted quotation inside its source chunk.',
+    alt: 'Guidely dark-mode Ask view answering How often is access recertified with numbered citations and the Evidence drawer highlighting Access recertification runs every 90 days',
   },
   {
-    id: 'documents-manager',
-    src: optDocs.src,
-    width: Number(optDocs.attributes.width ?? 1440),
-    height: Number(optDocs.attributes.height ?? 900),
-    title: 'Knowledge Base Manager & Per-Method Coverage',
-    category: 'Documents',
-    capability: '379 visible enterprise rows · Per-method status · Upload & create',
-    caption:
-      'Knowledge owners upload or create UTF-8 Markdown/text files, filter by status or search method, edit with optimistic version checks, and inspect per-method index health across BM25, BGE-M3 Dense, BGE-M3 Sparse, and Gemini Dense.',
-    provenance: 'Current Phase 9 React UI',
-    alt: 'Guidely Documents view showing 379 total indexed enterprise documents, 100 percent coverage bars for BM25, BGE-M3 Dense, BGE-M3 Sparse, and Gemini Dense, search filters, and New Document and Upload buttons',
+    image: docsManagerImg,
+    title: 'Documents.',
+    caption: 'Upload or edit Markdown files with optimistic version checks and per-method index bars.',
+    alt: 'Guidely Documents view showing 379 visible enterprise documents and 100 percent coverage bars for BM25, BGE-M3 Dense, BGE-M3 Sparse, and Gemini Dense',
   },
   {
-    id: 'lab-comparison',
-    src: optComp.src,
-    width: Number(optComp.attributes.width ?? 1280),
-    height: Number(optComp.attributes.height ?? 800),
-    title: 'Retrieval Lab — Side-by-Side Configuration Diff',
-    category: 'Retrieval Lab',
-    capability: 'A/B retrieval runs · Rank movement arrows · Raw + RRF + TinyBERT scores',
-    caption:
-      'Compares Configuration A (BM25) against Configuration B (BM25 + BGE-M3 Dense) on the same query, showing how the Trust Governance Standard rises from #2 to #1 once semantic similarity is fused.',
-    provenance: 'Verified repo asset · docs/phase-06',
-    alt: 'Guidely Retrieval Lab comparing BM25 against BM25 plus BGE-M3 Dense, showing rank movement arrows and raw BM25, BGE Dense, RRF, and TinyBERT scores',
+    image: repoComparisonImg,
+    title: 'Side-by-side diff.',
+    caption: 'Compare two retrieval configs on the same query and inspect rank movement.',
+    alt: 'Guidely Retrieval Lab comparing BM25 against BM25 plus BGE-M3 Dense with rank movement arrows and raw, RRF, and TinyBERT scores',
   },
   {
-    id: 'lab-inspector',
-    src: optLab.src,
-    width: Number(optLab.attributes.width ?? 1280),
-    height: Number(optLab.attributes.height ?? 800),
-    title: 'Retrieval Inspector — Multi-Method Pipeline Controls',
-    category: 'Lab Inspector',
-    capability: 'BM25 · BGE-M3 Dense · BGE-M3 Sparse · Gemini Dense · Advanced RRF/Rerank',
-    caption:
-      'Runs retrieval without invoking an LLM so engineers can isolate retrieval misses from generation failures, tune RRF k, per-method weights, reranking, and score thresholds.',
-    provenance: 'Verified repo asset · docs/phase-06',
-    alt: 'Guidely Retrieval Inspector displaying checkboxes for BM25, BGE-M3 Dense, BGE-M3 Sparse, and Gemini Dense alongside the sequential pipeline stage rail',
+    image: repoLabImg,
+    title: 'Retrieval Lab.',
+    caption: 'Tune retrieval signals, RRF weights, and thresholds without invoking a language model.',
+    alt: 'Guidely Retrieval Inspector displaying checkboxes for BM25, BGE-M3 Dense, BGE-M3 Sparse, and Gemini Dense alongside the pipeline stage rail',
   },
   {
-    id: 'index-management',
-    src: optIdx.src,
-    width: Number(optIdx.attributes.width ?? 1440),
-    height: Number(optIdx.attributes.height ?? 900),
-    title: 'Settings & Automatic Index Management',
-    category: 'Index Lifecycle',
-    capability: 'Live/Demo switch · Auto-indexing · Method coverage · Cloud consent',
-    caption:
-      'Centralizes bulk re-indexing, per-method coverage diagnostics, background automatic indexing toggles, and explicit user confirmation before any document text is sent to Gemini.',
-    provenance: 'Current Phase 9 React UI',
-    alt: 'Guidely Settings dialog showing Dark, Light, and System appearance, Demo and Live mode switch, and Index management coverage bars for all four retrieval methods with automatic indexing enabled',
+    image: indexMgmtImg,
+    title: 'Index lifecycle.',
+    caption: 'Automatic background indexing, per-method health, and explicit consent before cloud calls.',
+    alt: 'Guidely Settings dialog showing Dark, Light, and System themes, Demo and Live mode switch, and per-method index coverage bars',
   },
   {
-    id: 'rank-evolution',
-    src: optRanks.src,
-    width: Number(optRanks.attributes.width ?? 1280),
-    height: Number(optRanks.attributes.height ?? 800),
-    title: 'Rank Evolution Matrix & Light Theme Support',
-    category: 'Evaluation UI',
-    capability: 'Stage-by-stage rank table · BM25 -> Dense -> Fused -> TinyBERT -> Final',
-    caption:
-      'Traces every candidate chunk across retrieval, RRF fusion, and optional TinyBERT reranking—demonstrating both full scoring transparency and Guidely’s built-in light palette.',
-    provenance: 'Verified repo asset · docs/phase-06',
-    alt: 'Guidely Retrieval Lab in light mode displaying the Rank evolution table across BM25, BGE-M3 Dense, Fused, TinyBERT, and Final columns alongside ranked passage cards',
+    image: repoRanksImg,
+    title: 'Rank evolution.',
+    caption: 'Stage-by-stage scoring from BM25 through RRF and optional TinyBERT in light mode.',
+    alt: 'Guidely Retrieval Lab in light mode displaying the Rank evolution table across BM25, BGE-M3 Dense, Fused, TinyBERT, and Final columns',
   },
 ];
-
-const maxHeadcount = Math.max(...DEPARTMENTS.map((dept) => dept.headcount));
-const maxQuestionCount = Math.max(...EVAL_QUESTION_CATEGORIES.map((q) => q.count));
 ---
 
 <WorldLayout
   slug={project.id}
   name={d.name}
-  theme={theme}
+  theme={d.world.theme}
   description={d.summary}
-  title={`${d.name} — Enterprise RAG Case Study`}
+  title="Guidely: evidence-first enterprise RAG"
 >
-  <!-- ═══════════════════ SECTION 4 · HERO ═══════════════════ -->
   <section class="gd-hero container" aria-labelledby="world-title">
-    <div class="gd-hero__top">
-      <div class="gd-hero__copy">
-        <div class="gd-brand-row">
-          <svg class="gd-brand-logo" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#ee3344" d="M2 10 21.8 18v24L2 33.5zM46 10 26.2 18v24L46 33.5z"></path>
-            <path fill="#b4233c" d="M2 20 21.8 30v12L2 33.5zM46 20 26.2 30v12L46 33.5z"></path>
-            <path fill="#ee3344" d="M12 9 24 3l12 6-12 5z"></path>
-          </svg>
-          <div class="gd-brand-meta">
-            <span class="gd-pill gd-pill--accent">{s(0)} · {DOMAIN_LABEL[d.domain]}</span>
-            <span class="gd-pill">Solo Project · Reboot01 Bahrain</span>
-          </div>
-        </div>
-
-        <h1 class="gd-hero__title" id="world-title">Guidely</h1>
-        <p class="gd-hero__tagline">
-          An enterprise knowledge assistant that answers questions with passages you can inspect.
-        </p>
-        <p class="gd-hero__desc">
-          Guidely combines hybrid lexical, dense, and learned-sparse retrieval with strict citation
-          validation, background incremental indexing, and a retrieval diagnostics lab—evaluated against
-          a synthetic 386-document enterprise corpus for <strong>Dr. Hussain AI Technologies</strong>.
-        </p>
-
-        <div class="gd-hero__actions">
-          <a
-            class="gd-btn-primary"
-            href={GUIDELY_LINKS.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub Repository <span aria-hidden="true">↗</span>
-          </a>
-          <a
-            class="gd-btn-ghost"
-            href={GUIDELY_LINKS.docs}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Technical Docs <span aria-hidden="true">↗</span>
-          </a>
-          <a class="gd-btn-ghost" href="#gd-architecture">
-            Explore Architecture <span aria-hidden="true">↓</span>
-          </a>
-        </div>
-
-        <p class="gd-hero__note t-mono">
-          Local-first FastAPI + ChromaDB + React app (no hosted public demo; includes an offline
-          frontend Demo mode in the repository for inspecting the interface without API keys).
-        </p>
+    <div>
+      <div class="gd-brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path fill="#ee3344" d="M2 10 21.8 18v24L2 33.5zM46 10 26.2 18v24L46 33.5z"></path>
+          <path fill="#b4233c" d="M2 20 21.8 30v12L2 33.5zM46 20 26.2 30v12L46 33.5z"></path>
+          <path fill="#ee3344" d="M12 9 24 3l12 6-12 5z"></path>
+        </svg>
+        <h1 id="world-title">Guidely</h1>
       </div>
-
-      <figure class="gd-hero__visual">
-        <div class="gd-window-bar t-mono">
-          <span class="gd-window-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span>Guidely · Ask &amp; Evidence Panel</span>
-          <span>Live mode · Medium effort</span>
-        </div>
-        <Picture
-          src={askLiveImg}
-          alt="Guidely application showing a cited answer to How often is access recertified with the Evidence panel highlighting Access recertification runs every 90 days"
-          formats={['avif', 'webp']}
-          widths={[640, 960, 1440]}
-          sizes="(min-width: 1040px) 54vw, 94vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <figcaption class="t-mono">
-          <span>Actual Guidely React 19 UI · Verbatim citation highlighting + independent effort &amp; model pickers</span>
-          <a href="#gd-showcase">View all 6 screens →</a>
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="gd-hero-stats" aria-label="Verified project metrics">
-      {
-        HERO_STATS.map((stat) => (
-          <div class="gd-stat-card">
-            <span class="gd-stat-card__val">{stat.value}</span>
-            <span class="gd-stat-card__label">{stat.label}</span>
-            <p class="gd-stat-card__detail">{stat.detail}</p>
-          </div>
-        ))
-      }
-    </div>
-
-    <TitleBlock rows={titleRows} title="GUIDELY · SPECIFICATION SHEET" sheet={position} cols={4} />
-  </section>
-
-  <!-- ═══════════════════ SECTION 5 · PROJECT OVERVIEW ═══════════════════ -->
-  <section class="gd-section container" id="gd-overview" aria-labelledby="gd-overview-h">
-    <SectionHeader sheet={s(1)} kicker="Project overview" id="gd-overview-h" mixed>
-      <Fragment slot="title">Evidence-first retrieval over <em class="serif">internal</em> knowledge</Fragment>
-    </SectionHeader>
-
-    <div class="gd-overview-grid">
-      <div class="gd-prose">
-        <p class="gd-lead">
-          Internal policies, operational runbooks, project briefs, and commercial records evolve
-          faster than any pretrained language model can track. Guidely is a full-stack Retrieval-Augmented
-          Generation (RAG) application built to answer staff questions from local Markdown and text
-          corpora while keeping every factual claim traceable to an exact source quotation.
-        </p>
-
-        <div class="gd-callout">
-          <span class="t-mono gd-kicker-sm">The real retrieval problem</span>
-          <h3>Finding the topic is not the same as finding the answer</h3>
-          <p class="gd-muted-text">
-            When an employee asks <em>“How often is access recertified?”</em>, the
-            <code>employee-handbook.md</code> mentions periodic recertification under POL-004—but
-            omits the interval. The missing fact (<em>“Access recertification runs every 90 days.”</em>)
-            lives in <code>trust-governance-and-data-protection-standard.md</code>. Guidely fuses
-            exact keyword search with neural embeddings so the governing clause surfaces first, then
-            forces the answer model to cite it verbatim.
-          </p>
-        </div>
-
-        <p>
-          <strong>Why RAG instead of fine-tuning:</strong> Updating a company policy requires
-          only saving or uploading a Markdown file—an incremental index sync makes the revision
-          searchable within seconds without retraining weights, and lets readers inspect the exact
-          paragraph behind every sentence or see explicitly when evidence is insufficient.
-        </p>
-
-        <p>
-          <strong>My role:</strong> I designed and engineered Guidely end-to-end as a solo project
-          for Reboot01 Bahrain—spanning the synthetic 395-document enterprise knowledge base,
-          deterministic token chunking, persistent ChromaDB vector isolation, multi-signal hybrid
-          retrieval (BM25, BGE-M3 dense/sparse, Gemini dense, RRF), FastAPI contracts, grounding
-          validation, quota accounting, evaluation harnesses, and the React 19 interface. I built on
-          pretrained models (BGE-M3, Qwen3, Gemini, TinyBERT) rather than training foundation models.
-        </p>
-      </div>
-
-      <aside class="gd-compare-panel" aria-label="How Guidely differs from a conventional chatbot">
-        <div>
-          <span class="t-mono gd-kicker-sm">System design contrast</span>
-          <h3>How Guidely differs from a conventional chatbot</h3>
-        </div>
-        <div class="gd-compare-list">
-          <div class="gd-compare-item">
-            <strong>Server- &amp; client-verified quote provenance</strong>
-            <p class="gd-muted-text">
-              Every factual claim must reference a verbatim substring inside a single retrieved chunk;
-              unverified drafts trigger at most one repair pass or fail safely with HTTP 502 instead
-              of silently hallucinating.
-            </p>
-          </div>
-          <div class="gd-compare-item">
-            <strong>Explicit abstention &amp; conflict detection</strong>
-            <p class="gd-muted-text">
-              Returns typed <code>insufficient_evidence</code> or <code>conflicting</code> states
-              when sources disagree or lack support—never fabricating citations.
-            </p>
-          </div>
-          <div class="gd-compare-item">
-            <strong>Independent retrieval depth &amp; model selection</strong>
-            <p class="gd-muted-text">
-              Users pick retrieval effort (Low through X-High) separately from the answer LLM
-              (local Ollama Qwen3 or cloud Gemini), with zero silent cloud fallback.
-            </p>
-          </div>
-          <div class="gd-compare-item">
-            <strong>Built-in Retrieval Lab &amp; index health</strong>
-            <p class="gd-muted-text">
-              Engineers can inspect raw per-method rankings without calling an LLM, compare two
-              retrieval configs side-by-side, and monitor per-method vector coverage.
-            </p>
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <div class="gd-users-grid" aria-label="Target users">
-      <article class="gd-role-card">
-        <span class="t-mono gd-kicker-sm">Target Users · 01</span>
-        <h3>Employees &amp; Support Teams</h3>
-        <p class="gd-muted-text">
-          Look up expense deadlines, access recertification intervals, escalation windows, and
-          continuity procedures in Ask—then open the highlighted quote before acting.
-        </p>
-      </article>
-      <article class="gd-role-card">
-        <span class="t-mono gd-kicker-sm">Target Users · 02</span>
-        <h3>Knowledge Owners</h3>
-        <p class="gd-muted-text">
-          Upload or edit Markdown procedures in Documents with version conflict checks, inspect
-          published token chunks, and recover failed or outdated index methods in Settings.
-        </p>
-      </article>
-      <article class="gd-role-card">
-        <span class="t-mono gd-kicker-sm">Target Users · 03</span>
-        <h3>AI Engineers &amp; Reviewers</h3>
-        <p class="gd-muted-text">
-          Compare BM25, BGE-M3 Dense, BGE-M3 Sparse, Gemini Dense, and TinyBERT rankings in Lab to
-          separate retrieval misses from unsupported generated claims.
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <!-- ═══════════════════ SECTION 6 · DR. HUSSAIN AI TECHNOLOGIES ═══════════════════ -->
-  <section class="gd-section container" id="gd-company" aria-labelledby="gd-company-h">
-    <SectionHeader sheet={s(2)} kicker="Synthetic Enterprise Knowledge Base" id="gd-company-h" mixed>
-      <Fragment slot="title">Dr. Hussain AI <em class="serif">Technologies</em></Fragment>
-      <span slot="aside" class="gd-pill gd-pill--warn">100% Synthetic Evaluation Corpus</span>
-    </SectionHeader>
-
-    <div class="gd-synth-banner" role="note">
-      <p>
-        <strong>Synthetic dataset disclosure:</strong> {COMPANY_PROFILE.name} ({COMPANY_PROFILE.headquarters},
-        fictional formation {COMPANY_PROFILE.formationDate}, snapshot reference date {COMPANY_PROFILE.referenceDate})
-        is an entirely fictional organization authored specifically for realistic, repeatable enterprise
-        RAG evaluation. Its staff profiles, customer accounts, BHD financial ledgers, and internal policies
-        are synthetic test fixtures—not real legal or corporate records.
+      <p class="gd-hero__lead">
+        Ask questions across internal documents and inspect the verbatim passage behind every claim.
       </p>
-      <span class="t-mono gd-pill">{COMPANY_PROFILE.packagedFiles} packaged files · {COMPANY_PROFILE.packagedBytes}</span>
+      <p class="gd-hero__context">
+        I built Guidely at Reboot01 Bahrain using pretrained models. It runs locally, with an offline demo included in the repository.
+      </p>
+      <div class="gd-actions">
+        <a class="gd-btn gd-btn--primary" href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">
+          GitHub Repository
+        </a>
+        <a class="gd-btn" href={GUIDELY_LINKS.docs} target="_blank" rel="noopener noreferrer">
+          Technical Docs
+        </a>
+        <a class="gd-btn" href="#gd-pipeline">Explore Pipeline</a>
+      </div>
     </div>
 
-    <div class="gd-company-grid" aria-label="Verified synthetic dataset inventory">
+    <div class="gd-hero__shot">
+      <Image
+        src={askLiveImg}
+        alt="Guidely Ask interface answering How often is access recertified with numbered citations and the Evidence drawer highlighting Access recertification runs every 90 days"
+        format="webp"
+        quality={88}
+        widths={[640, 960, 1440]}
+        sizes="(min-width: 1024px) 60vw, 94vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </section>
+
+  <section class="gd-section gd-split container" aria-labelledby="gd-about-h">
+    <h2 id="gd-about-h">About the project</h2>
+    <div class="gd-prose">
+      <p>
+        The employee handbook mentions access reviews but leaves out the deadline. A separate policy says they happen every 90 days. I built Guidely so someone asking about the interval can check the exact clause behind the answer.
+      </p>
+      <p>
+        I tested it with a <strong>100% synthetic</strong> company, <em>Dr. Hussain AI Technologies</em>. Its 386 active documents and 200 labeled questions let me test retrieval without using private employee records.
+      </p>
+    </div>
+  </section>
+
+  <section class="gd-section container" aria-labelledby="gd-build-h">
+    <h2 id="gd-build-h">How I built it</h2>
+    <div class="gd-build">
       {
-        COMPANY_METRICS.map((m) => (
-          <div class="gd-kb-tile">
-            <span class="gd-kb-tile__val">{m.value}</span>
-            <span class="gd-kb-tile__label">{m.label}</span>
-            <p class="gd-kb-tile__note">{m.note}</p>
+        BUILD_PARTS.map((part) => (
+          <div>
+            <h3>{part.title}</h3>
+            <p>{part.body}</p>
           </div>
         ))
       }
     </div>
-
-    <div class="gd-org-split">
-      <div class="gd-panel">
-        <div>
-          <span class="t-mono gd-kicker-sm">Organizational structure · 120 Bahraini employees</span>
-          <h3>Headcount Across 16 Departments</h3>
-        </div>
-        <div class="gd-dept-bars" role="list" aria-label="Department headcounts">
-          {
-            DEPARTMENTS.map((dept) => (
-              <div class="gd-dept-row" role="listitem">
-                <span class="gd-dept-name" title={dept.name}>{dept.name}</span>
-                <div class="gd-mini-track" aria-hidden="true">
-                  <div class="gd-mini-fill" style={`width:${(dept.headcount / maxHeadcount) * 100}%`} />
-                </div>
-                <span class="gd-dept-val t-mono">{dept.headcount}</span>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="gd-panel">
-        <div>
-          <span class="t-mono gd-kicker-sm">Benchmark taxonomy · 200 labeled questions</span>
-          <h3>Evaluation Questions by Category</h3>
-        </div>
-        <div class="gd-qcat-list">
-          {
-            EVAL_QUESTION_CATEGORIES.map((q) => (
-              <div class="gd-qcat-item">
-                <div class="gd-qcat-head">
-                  <strong>{q.category}</strong>
-                  <span class="t-mono gd-muted-text">{q.count} prompts</span>
-                </div>
-                <div class="gd-mini-track" aria-hidden="true">
-                  <div
-                    class={`gd-mini-fill ${q.category === 'Unanswerable' ? 'gd-mini-fill--mint' : ''}`}
-                    style={`width:${(q.count / maxQuestionCount) * 100}%`}
-                  />
-                </div>
-                <p class="gd-muted-text" style="font-size:0.78rem">{q.purpose}</p>
-              </div>
-            ))
-          }
-        </div>
-
-        <div style="padding-top:12px;border-top:1px solid var(--g-border);display:grid;gap:8px;">
-          <span class="t-mono gd-kicker-sm">Active corpus classifications (386 indexed docs)</span>
-          <div class="gd-file-chips">
-            {
-              CORPUS_CLASSIFICATIONS.map((c) => (
-                <span class="gd-method-tag t-mono" title={c.note}>
-                  {c.label}: {c.count}
-                </span>
-              ))
-            }
-          </div>
-          <p class="gd-muted-text" style="font-size:0.78rem">
-            The Documents view hides 7 Restricted files (379 visible rows), while all 386 Active
-            manifest paths enter the recorded 415-chunk index. Hiding rows is not retrieval authorization.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="gd-panel">
-      <div>
-        <span class="t-mono gd-kicker-sm">Synthetic product portfolio · Separate from Guidely’s runtime models</span>
-        <h3>Eight Fictional Enterprise Products Modeled in the Corpus</h3>
-        <p class="gd-muted-text">
-          Cross-referenced across 24 internal projects (such as <em>Saffron Context</em> on cited
-          token budgets) and 25 customer accounts (such as <em>Mirsa Quay Logistics</em>) to support
-          realistic multi-document and disambiguation queries.
-        </p>
-      </div>
-      <div class="gd-products-grid">
-        {
-          SYNTHETIC_PRODUCTS.map((prod) => (
-            <div class="gd-prod-card">
-              <div class="gd-prod-card__top">
-                <strong>{prod.name}</strong>
-                <span class="t-mono gd-shot-prov">{prod.domain} · v{prod.version}</span>
-              </div>
-              <p>{prod.capability}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
   </section>
 
-  <!-- ═══════════════════ SECTION 7 · PRODUCT SHOWCASE ═══════════════════ -->
-  <section class="gd-section container" id="gd-showcase" aria-labelledby="gd-showcase-h">
-    <SectionHeader sheet={s(3)} kicker="Implemented product interface" id="gd-showcase-h" mixed>
-      <Fragment slot="title">Inside the real <em class="serif">Guidely</em> application</Fragment>
-      <span slot="aside" class="t-mono gd-muted-text">Click any screen to expand</span>
-    </SectionHeader>
-
-    <ProductLightbox client:visible={{ rootMargin: '600px' }} shots={showcaseShots} />
-  </section>
-
-  <!-- ═══════════════════ SECTION 8 · INTERACTIVE SYSTEM ARCHITECTURE ═══════════════════ -->
   <section class="gd-section container" id="gd-architecture" aria-labelledby="gd-arch-h">
-    <SectionHeader sheet={s(4)} kicker="Interactive system architecture" id="gd-arch-h" mixed>
-      <Fragment slot="title">How every <em class="serif">layer</em> works together</Fragment>
-    </SectionHeader>
-
-    <ArchitectureExplorer client:visible={{ rootMargin: '600px' }} />
+    <div class="gd-head">
+      <h2 id="gd-arch-h">System architecture</h2>
+      <p>Indexing prepares the documents in advance. Questions search the saved index.</p>
+    </div>
+    <Architecture />
   </section>
 
-  <!-- ═══════════════════ SECTION 9 · RAG PIPELINE VISUALIZATION ═══════════════════ -->
   <section class="gd-section container" id="gd-pipeline" aria-labelledby="gd-pipeline-h">
-    <SectionHeader sheet={s(5)} kicker="Interactive RAG pipeline" id="gd-pipeline-h" mixed>
-      <Fragment slot="title">Indexing &amp; retrieval, <em class="serif">step by step</em></Fragment>
-    </SectionHeader>
-
-    <RagPipelineVisualizer client:visible={{ rootMargin: '600px' }} />
+    <div class="gd-head">
+      <h2 id="gd-pipeline-h">Ask retrieval presets</h2>
+      <p>Retrieval depth is chosen independently of the generation model.</p>
+    </div>
+    <PipelineExplorer />
   </section>
 
-  <!-- ═══════════════════ SECTION 10 · ENGINEERING & ALGORITHMS ═══════════════════ -->
-  <section class="gd-section container" id="gd-algorithms" aria-labelledby="gd-algo-h">
-    <SectionHeader sheet={s(6)} kicker="Engineering & algorithms" id="gd-algo-h" mixed>
-      <Fragment slot="title">Core algorithms verified in <em class="serif">source code</em></Fragment>
-    </SectionHeader>
-
-    <div class="gd-algo-grid">
+  <section class="gd-section gd-split container" aria-labelledby="gd-stack-h">
+    <h2 id="gd-stack-h">Technology stack</h2>
+    <dl class="gd-stack">
       {
-        ALGORITHMS.map((algo) => (
-          <article class="gd-algo-card" id={`algo-${algo.id}`}>
-            <div>
-              <span class="t-mono gd-kicker-sm">{algo.tag}</span>
-              <h3>{algo.title}</h3>
-            </div>
-
-            <dl class="gd-algo-triad">
-              <div>
-                <dt>Problem addressed</dt>
-                <dd>{algo.problem}</dd>
-              </div>
-              <div>
-                <dt>How it works</dt>
-                <dd>{algo.mechanism}</dd>
-              </div>
-              <div>
-                <dt>Why it matters</dt>
-                <dd>{algo.whyItMatters}</dd>
-              </div>
-            </dl>
-
-            {algo.formula && (
-              <div class="gd-formula" tabindex="0" role="region" aria-label={`Formula for ${algo.title}`}>
-                {algo.formula}
-              </div>
-            )}
-
-            {algo.code && (
-              <div class="gd-code-wrap">
-                <div class="gd-code-bar">{algo.codeFile ?? algo.tag}</div>
-                <pre tabindex="0" aria-label={`Code excerpt from ${algo.codeFile ?? algo.tag}`}><code>{algo.code}</code></pre>
-              </div>
-            )}
-          </article>
+        STACK.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>
+              <ul role="list">
+                {items.map((name) => <li><Technology name={name} /></li>)}
+              </ul>
+            </dd>
+          </div>
         ))
       }
+    </dl>
+  </section>
+
+  <section class="gd-section container" id="gd-gallery" aria-labelledby="gd-gallery-h">
+    <div class="gd-head">
+      <h2 id="gd-gallery-h">Inside the app</h2>
+      <p>Select a screenshot to enlarge it</p>
     </div>
+    <Screenshots shots={shots} />
   </section>
 
-  <!-- ═══════════════════ SECTION 11 · AI MODELS ═══════════════════ -->
-  <section class="gd-section container" id="gd-models" aria-labelledby="gd-models-h">
-    <SectionHeader sheet={s(7)} kicker="AI models & runtime support" id="gd-models-h" mixed>
-      <Fragment slot="title">Supported vs <em class="serif">measured</em> models</Fragment>
-    </SectionHeader>
-
-    <ModelComparator client:visible={{ rootMargin: '600px' }} />
-  </section>
-
-  <!-- ═══════════════════ SECTION 12 · RESEARCH & EVALUATION ═══════════════════ -->
-  <section class="gd-section container" id="gd-evaluation" aria-labelledby="gd-eval-h">
-    <SectionHeader sheet={s(8)} kicker="Research & evaluation" id="gd-eval-h" mixed>
-      <Fragment slot="title">Measured benchmarks, <em class="serif">targets</em> &amp; gaps</Fragment>
-    </SectionHeader>
-
-    <EvaluationCharts client:visible={{ rootMargin: '600px' }} />
-  </section>
-
-  <!-- ═══════════════════ SECTION 13 · ENGINEERING CHALLENGES & DECISIONS ═══════════════════ -->
-  <section class="gd-section container" id="gd-challenges" aria-labelledby="gd-challenges-h">
-    <SectionHeader sheet={s(9)} kicker="Engineering challenges & decisions" id="gd-challenges-h" mixed>
-      <Fragment slot="title">Production bugs found &amp; <em class="serif">resolved</em></Fragment>
-    </SectionHeader>
-
-    <div class="gd-challenge-grid">
+  <section class="gd-section container" aria-labelledby="gd-results-h">
+    <h2 id="gd-results-h">Results and evidence</h2>
+    <dl class="gd-results">
       {
-        CHALLENGES.map((item) => (
-          <article class="gd-challenge-card">
-            <div class="gd-challenge-head">
-              <span class="gd-pill gd-pill--accent">{item.category}</span>
-              <code class="gd-file-chip">{item.evidence}</code>
-            </div>
-            <h3>{item.title}</h3>
-            <dl class="gd-algo-triad">
-              <div>
-                <dt>Root cause</dt>
-                <dd>{item.problem}</dd>
-              </div>
-              <div>
-                <dt>Engineering fix</dt>
-                <dd>{item.solution}</dd>
-              </div>
-            </dl>
-            <p class="gd-challenge-outcome">
-              <strong>Verified outcome:</strong> {item.outcome}
-            </p>
-          </article>
+        RESULTS.map((r) => (
+          <div>
+            <dt>{r.value}</dt>
+            <dd>{r.label}</dd>
+          </div>
         ))
       }
+    </dl>
+
+    <Benchmarks />
+
+    <p class="gd-limits">
+      Gemini missed the three-second median target, taking 5.27 seconds on the enterprise set. It declined all four unanswerable questions in that run. Human review of citation quality is still open. Restricted files are hidden in the document list but can still appear in search.
+    </p>
+
+    <div class="gd-links">
+      <a href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+      <a href={GUIDELY_LINKS.docs} target="_blank" rel="noopener noreferrer">Technical documentation</a>
+      <a href={GUIDELY_LINKS.auditReport} target="_blank" rel="noopener noreferrer">Audit readiness report</a>
+      <a href={GUIDELY_LINKS.indexReport} target="_blank" rel="noopener noreferrer">Index concurrency report</a>
+      <a href={GUIDELY_LINKS.benchmarkReport} target="_blank" rel="noopener noreferrer">Benchmark results</a>
     </div>
   </section>
 
-  <!-- ═══════════════════ SECTION 14 · TECHNOLOGY STACK ═══════════════════ -->
-  <section class="gd-section container" id="gd-stack" aria-labelledby="gd-stack-h">
-    <SectionHeader sheet={s(10)} kicker="Technology stack" id="gd-stack-h" mixed>
-      <Fragment slot="title">Actual tools &amp; <em class="serif">declared</em> versions</Fragment>
-    </SectionHeader>
-
-    <div class="gd-stack-grid">
-      {
-        TECH_STACK.map((group) => (
-          <section class="gd-stack-card" aria-labelledby={`stack-${group.id}`}>
-            <header class="gd-stack-card__head">
-              <span class="gd-stack-icon" aria-hidden="true">
-                {group.id === 'frontend' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="4" width="18" height="14" rx="2" />
-                    <path d="M8 20h8M12 18v2" />
-                  </svg>
-                )}
-                {group.id === 'backend' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="4" width="18" height="6" rx="1" />
-                    <rect x="3" y="14" width="18" height="6" rx="1" />
-                    <path d="M7 7h.01M7 17h.01" />
-                  </svg>
-                )}
-                {group.id === 'ai-ml' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
-                  </svg>
-                )}
-                {group.id === 'storage' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <ellipse cx="12" cy="5" rx="8" ry="3" />
-                    <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
-                  </svg>
-                )}
-                {group.id === 'infra' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a2 2 0 1 0 2.8 2.8l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.2 2.2-2.8-2.8 2.2-2.2z" />
-                  </svg>
-                )}
-                {group.id === 'testing' && (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 11l3 3L22 4" />
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                  </svg>
-                )}
-              </span>
-              <h3 id={`stack-${group.id}`}>{group.title}</h3>
-            </header>
-            <ul class="gd-stack-list" role="list">
-              {
-                group.items.map((item) => (
-                  <li class="gd-stack-item">
-                    <div class="gd-stack-item__top">
-                      <strong>{item.name}</strong>
-                      <span class="gd-stack-ver t-mono">{item.version}</span>
-                    </div>
-                    <p>{item.role}</p>
-                  </li>
-                ))
-              }
-            </ul>
-          </section>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- ═══════════════════ SECTION 15 · PROJECT CONCLUSION ═══════════════════ -->
-  <section class="gd-section container" id="gd-conclusion" aria-labelledby="gd-conclusion-h">
-    <SectionHeader sheet={s(11)} kicker="Summary & roadmap" id="gd-conclusion-h" mixed>
-      <Fragment slot="title">What was built, <em class="serif">limitations</em> &amp; next steps</Fragment>
-    </SectionHeader>
-
-    <div class="gd-conclusion-grid">
-      <div class="gd-panel">
-        <span class="t-mono gd-kicker-sm">Delivered engineering outcomes</span>
-        <h3>What Was Built &amp; Demonstrated</h3>
-        <ul class="gd-bullet-list">
-          <li>
-            End-to-end enterprise RAG system combining four retrieval signals (BM25, BGE-M3 Dense,
-            BGE-M3 Sparse, Gemini Dense), weighted RRF fusion, and verifiable citation highlighting.
-          </li>
-          <li>
-            Production-grade storage guarantees: SHA-256 content+settings caching (100% repeat reuse),
-            model-isolated ChromaDB collections, atomic snapshot publication, and guarded SQLite/Chroma concurrency.
-          </li>
-          <li>
-            Disciplined AI systems engineering: cross-process SQLite Gemini quota gating, strict
-            server + client provenance validation, offline socket-blocked test suites (429 backend + 112 frontend),
-            and transparent benchmark reporting.
-          </li>
-        </ul>
-      </div>
-
-      <div class="gd-panel">
-        <span class="t-mono gd-kicker-sm">Honest boundaries</span>
-        <h3>Current Limitations &amp; Future Improvements</h3>
-        <ul class="gd-bullet-list">
-          <li>
-            <strong>Latency targets missed:</strong> Warm end-to-end Gemini medians (3.85 s sample,
-            5.27 s enterprise) and local CPU Qwen (~124 s) exceed the &lt;3 s median / &lt;5 s p95 audit goals.
-          </li>
-          <li>
-            <strong>Open human review:</strong> Automated quote provenance passed 100%, but human
-            grading of semantic reference accuracy (&ge;90%) and 10-snippet highlight precision (&ge;80%) remains open.
-          </li>
-          <li>
-            <strong>Planned next steps:</strong> Complete human rubric scoring, add retrieval-time
-            document authorization before multi-user deployment, add heading-aware chunking + PDF/DOCX extraction,
-            and profile GPU/faster local inference paths.
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="gd-links-bar" aria-label="Guidely repository and documentation links">
-      <a class="gd-btn-primary" href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">
-        GitHub Repository ↗
-      </a>
-      <a class="gd-btn-ghost" href={GUIDELY_LINKS.readme} target="_blank" rel="noopener noreferrer">
-        Project README ↗
-      </a>
-      <a class="gd-btn-ghost" href={GUIDELY_LINKS.docs} target="_blank" rel="noopener noreferrer">
-        Technical Documentation ↗
-      </a>
-      <a class="gd-btn-ghost" href={GUIDELY_LINKS.auditReport} target="_blank" rel="noopener noreferrer">
-        Audit Readiness Report ↗
-      </a>
-      <a class="gd-btn-ghost" href={GUIDELY_LINKS.indexReport} target="_blank" rel="noopener noreferrer">
-        Index Concurrency Report ↗
-      </a>
-    </div>
-
-    <div class="gd-next-bar">
-      <div class="cluster">
-        {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
-        <Button href="/work/" variant="secondary">All projects</Button>
-      </div>
-      <a class="t-label" href={withBase('/work/')}>← Exit to index</a>
-    </div>
-  </section>
+  <nav class="gd-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
 </WorldLayout>

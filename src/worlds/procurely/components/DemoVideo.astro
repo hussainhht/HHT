@@ -1,0 +1,27 @@
+---
+/**
+ * Walkthrough player. `src` is required, so a missing path is a type error rather than
+ * a section that quietly disappears. Nothing downloads until the visitor presses play.
+ */
+import { withBase } from '@/lib/url';
+
+interface Props {
+  src: string;
+  poster: string;
+}
+const url = withBase(Astro.props.src);
+---
+
+<video
+  class="pr-video"
+  controls
+  playsinline
+  preload="none"
+  width="1920"
+  height="1080"
+  poster={Astro.props.poster}
+  aria-label="Procurely walkthrough video"
+>
+  <source src={url} type="video/mp4" />
+  <a href={url}>Download the walkthrough video</a>
+</video>

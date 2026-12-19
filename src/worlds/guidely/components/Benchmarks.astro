@@ -1,0 +1,133 @@
+---
+/**
+ * Compact 7-configuration enterprise retrieval benchmark viewer.
+ * Server-rendered with a lightweight metric switcher (Retrieval@3, MRR@5, CPU Latency).
+ */
+import { BENCHMARKS } from '../data';
+
+const maxLatency = Math.max(...BENCHMARKS.map((b) => b.p95Ms));
+---
+
+<div class="gd-bench" data-gd-bench data-testid="guidely-benchmarks">
+  <div class="gd-bench__head">
+    <p class="gd-muted">
+      Held-out enterprise split (n = 132 answerable, AMD Ryzen 7 5700U CPU, 386 active docs / 415 chunks).
+    </p>
+    <div class="gd-tablist" role="tablist" aria-label="Benchmark metric view">
+      <button
+        type="button"
+        role="tab"
+        id="gd-bench-tab-at3"
+        aria-controls="gd-bench-panel-at3"
+        aria-selected="true"
+        class="gd-tab is-active"
+        data-bench-tab="at3"
+      >
+        Retrieval@3 (%)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="gd-bench-tab-mrr5"
+        aria-controls="gd-bench-panel-mrr5"
+        aria-selected="false"
+        class="gd-tab"
+        data-bench-tab="mrr5"
+      >
+        MRR@5 &amp; Recall@5
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="gd-bench-tab-latency"
+        aria-controls="gd-bench-panel-latency"
+        aria-selected="false"
+        class="gd-tab"
+        data-bench-tab="latency"
+      >
+        CPU Latency (ms)
+      </button>
+    </div>
+  </div>
+
+  <div class="gd-bench__rows" id="gd-bench-panel-at3" role="tabpanel" aria-labelledby="gd-bench-tab-at3" data-bench-panel="at3">
+    {
+      BENCHMARKS.map((row) => (
+        <div class:list={['gd-bench__row', { 'is-highlight': row.highlight }]}>
+          <div class="gd-bench__label">
+            <strong>{row.label}</strong>
+            <span>{row.note}</span>
+          </div>
+          <div class="gd-bench__track" aria-hidden="true">
+            <div class="gd-bench__fill" style={`width:${row.at3Pct}%`} />
+          </div>
+          <div class="gd-bench__val">
+            <strong>{row.at3Pct.toFixed(1)}%</strong>
+            <span>{row.at3} / 132</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="gd-bench__rows" id="gd-bench-panel-mrr5" role="tabpanel" aria-labelledby="gd-bench-tab-mrr5" data-bench-panel="mrr5" hidden>
+    {
+      BENCHMARKS.map((row) => (
+        <div class:list={['gd-bench__row', { 'is-highlight': row.highlight }]}>
+          <div class="gd-bench__label">
+            <strong>{row.label}</strong>
+            <span>{row.note}</span>
+          </div>
+          <div class="gd-bench__track" aria-hidden="true">
+            <div class="gd-bench__fill" style={`width:${(row.mrr5 * 100).toFixed(1)}%`} />
+          </div>
+          <div class="gd-bench__val">
+            <strong>MRR {row.mrr5.toFixed(4)}</strong>
+            <span>Recall@5 {row.recall5.toFixed(4)}</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="gd-bench__rows" id="gd-bench-panel-latency" role="tabpanel" aria-labelledby="gd-bench-tab-latency" data-bench-panel="latency" hidden>
+    {
+      BENCHMARKS.map((row) => (
+        <div class:list={['gd-bench__row', { 'is-highlight': row.highlight }]}>
+          <div class="gd-bench__label">
+            <strong>{row.label}</strong>
+            <span>{row.note}</span>
+          </div>
+          <div class="gd-bench__track" aria-hidden="true">
+            <div class="gd-bench__fill gd-bench__fill--latency" style={`width:${Math.max(2, (row.medianMs / maxLatency) * 100).toFixed(1)}%`} />
+          </div>
+          <div class="gd-bench__val">
+            <strong>{row.medianMs.toFixed(2)} ms</strong>
+            <span>p95 {row.p95Ms.toFixed(1)} ms</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gd-bench]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-bench-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-bench-panel]')];
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.benchTab;
+        if (!key) return;
+        for (const t of tabs) {
+          const active = t.dataset.benchTab === key;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('is-active', active);
+        }
+        for (const p of panels) {
+          p.hidden = p.dataset.benchPanel !== key;
+        }
+      });
+    }
+  }
+</script>

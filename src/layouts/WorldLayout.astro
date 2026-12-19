@@ -45,6 +45,7 @@ const css = worldCss(slug, theme);
   }
 
   [data-world] main {
+    --section-y: clamp(2rem, 4vw, 3.75rem);
     --bg: var(--w-bg);
     --surface: var(--w-surface);
     --fg: var(--w-fg);
@@ -55,5 +56,18 @@ const css = worldCss(slug, theme);
     --font-display: var(--w-font-display);
     background-color: var(--bg);
     color: var(--fg);
+  }
+
+  [data-world] .case-title {
+    font: 650 clamp(1.5rem, 1.15rem + 1.5vw, 2.5rem) / 1.12 var(--font-display);
+    letter-spacing: -0.03em;
+    margin: 0 0 var(--s-5);
+    text-wrap: balance;
+  }
+
+  [data-world] .case-title + :is(.prose, .measure) {
+    margin-bottom: var(--s-5);
+    max-width: 65ch;
+    line-height: 1.65;
   }
 </style>

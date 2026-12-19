@@ -73,6 +73,11 @@ const COVER_MAP: Record<string, CoverCandidate> = {
     alt: 'Guidely dark-mode Ask workspace showing a cited enterprise answer, effort and model selectors, and the highlighted Evidence drawer',
     caption: 'Ask interface & Evidence panel',
   },
+  procurely: {
+    file: 'procurely/dark.png',
+    alt: 'Procurely dark-mode procurement intelligence workspace with the California Capitol mark, model selector, and suggested analytical questions',
+    caption: 'Conversational procurement workspace',
+  },
   'the-other-me': {
     file: 'the-other-me/past-overview.jpg',
     alt: 'Intact Signal Laboratory in The Other Me, lit with the warm Past palette',

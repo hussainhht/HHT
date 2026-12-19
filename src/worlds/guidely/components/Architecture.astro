@@ -1,0 +1,20 @@
+---
+/** Verified indexing and query flow as an ordered list: two-row loop on wide screens, vertical on mobile. */
+import { ARCH_STEPS } from '../data';
+---
+
+<ol class="gd-flow" role="list" data-testid="guidely-architecture">
+  {
+    ARCH_STEPS.map((step) => (
+      <li class:list={['gd-step', `gd-step--${step.id}`, { 'gd-step--model': step.model }]}>
+        <div class="gd-step__box">
+          <p class="gd-step__tech">{step.tech}</p>
+          <h3>{step.name}</h3>
+          <p class="gd-step__role">{step.role}</p>
+          {step.id === 'retrieve' && <p class="gd-skip">Retrieval Lab stops here (no LLM)</p>}
+        </div>
+        <span class="gd-arrow" aria-hidden="true" />
+      </li>
+    ))
+  }
+</ol>
