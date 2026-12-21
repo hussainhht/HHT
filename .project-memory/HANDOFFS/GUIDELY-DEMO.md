@@ -1,0 +1,24 @@
+# Handoff: GUIDELY-DEMO
+
+- **Status:** Complete and pushed to `origin/master`
+- **Task:** Add verified live demo URL (`https://hussainhht.github.io/Guidely/`) to the Guidely portfolio entry following existing `liveDemo` structure across the site.
+- **Files changed:**
+  - `src/content/projects/guidely.mdx` — added `liveDemo` (`url: https://hussainhht.github.io/Guidely/`, `kind: original`, `verifiedAt: "2026-12-21"`). Automatically wires demo links into homepage Selected Work, `/work/` catalog cards, and filter facets.
+  - `src/worlds/guidely/World.astro` — updated hero context line, added primary `Open offline demo` action in `.gd-actions` (demoting `GitHub Repository` to secondary when `d.liveDemo` is set), and added `GitHub Pages offline demo` to `.gd-links`.
+  - `tests/e2e/worlds/guidely.spec.ts` — asserted hero and bottom demo links plus homepage Selected Work demo link point to `https://hussainhht.github.io/Guidely/`.
+  - `tests/e2e/pages/core.spec.ts` — updated Selected Work `Open live demo for` link count expectation from `2` to `3`.
+  - `.project-memory/LIVE_DEMOS.md` — recorded verified HTTP 200 status, title (`Guidely · Demo Mode`), and offline CSP (`connect-src 'none'`).
+- **Decisions:**
+  - Labelled the demo accurately as an offline demo (`Open offline demo` / `GitHub Pages offline demo`) per `PROJECT_PAGE_STANDARD.md` because the live page reports `<title>Guidely · Demo Mode</title>` and `connect-src 'none'`.
+  - Left `world.hasDemo` unchanged (`false`) and left unrelated unstaged modifications (`about.astro`, `achievements.astro`, `contact.astro`, `index.astro`) untouched and unstaged.
+- **Verification:**
+  - HTTP check: `HEAD https://hussainhht.github.io/Guidely/` -> `200 OK`; `GET` verified `<title>Guidely · Demo Mode</title>` and `connect-src 'none'`.
+  - `npm run check`: 0 errors, 0 warnings.
+  - `npm run test`: 33/33 files, 470 passed, 2 skipped.
+  - `npm run build` + `npm run check:links`: 26 pages, 1927 internal URLs, 0 broken.
+  - `npx playwright test tests/e2e/worlds/guidely.spec.ts tests/e2e/pages/core.spec.ts`: passed.
+  - `npm run build:subpath` + `npm run check:links:subpath`: 26 pages, 1927 internal URLs, 0 broken.
+  - `npm run test:e2e:subpath -- guidely core`: 47 passed, 5 skipped.
+- **Risks:**
+  - Unrelated unstaged edits in `src/pages/{about,achievements,contact,index}.astro` were present in the working tree during verification and remain uncommitted.
+  - Full `test:e2e` suite on non-modified worlds was not re-run; GitHub Pages `deploy-pages.yml` will run the full gate suite on push to `master`.

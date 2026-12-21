@@ -92,10 +92,15 @@ const shots = [
         Ask questions across internal documents and inspect the verbatim passage behind every claim.
       </p>
       <p class="gd-hero__context">
-        I built Guidely at Reboot01 Bahrain using pretrained models. It runs locally, with an offline demo included in the repository.
+        I built Guidely at Reboot01 Bahrain using pretrained models. It runs locally, with an offline demo hosted on GitHub Pages.
       </p>
       <div class="gd-actions">
-        <a class="gd-btn gd-btn--primary" href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">
+        {d.liveDemo && (
+          <a class="gd-btn gd-btn--primary" href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+            Open offline demo
+          </a>
+        )}
+        <a class={d.liveDemo ? 'gd-btn' : 'gd-btn gd-btn--primary'} href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">
           GitHub Repository
         </a>
         <a class="gd-btn" href={GUIDELY_LINKS.docs} target="_blank" rel="noopener noreferrer">
@@ -207,6 +212,9 @@ const shots = [
     </p>
 
     <div class="gd-links">
+      {d.liveDemo && (
+        <a href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">GitHub Pages offline demo</a>
+      )}
       <a href={GUIDELY_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub repository</a>
       <a href={GUIDELY_LINKS.docs} target="_blank" rel="noopener noreferrer">Technical documentation</a>
       <a href={GUIDELY_LINKS.auditReport} target="_blank" rel="noopener noreferrer">Audit readiness report</a>

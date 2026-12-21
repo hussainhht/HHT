@@ -39,7 +39,7 @@ test.describe('Home & 3D room entrance', () => {
     await expect(work.getByRole('article')).toHaveCount(5);
     await expect(work.getByRole('article').getByRole('img')).toHaveCount(5);
     await expect(work.getByRole('link', { name: /^(Read the case study|View Project) for/ })).toHaveCount(5);
-    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(2);
+    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(3);
     await expect(work.getByRole('list', { name: 'More builds' }).getByRole('listitem')).toHaveCount(8);
     await expect(work).not.toContainText(/pull requests merged by me|time to first playable build|rust unit tests|verified · repo/i);
     await expect(work.getByRole('article', { name: 'Devil Patrick' })).toContainText('built entirely by AI agents');

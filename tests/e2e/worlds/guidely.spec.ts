@@ -22,7 +22,11 @@ test.describe('Guidely project page', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Guidely' })).toBeVisible();
     const repo = 'https://github.com/hussainhht/Guidely';
+    const demo = 'https://hussainhht.github.io/Guidely/';
+    await expect(page.getByRole('link', { name: 'Open offline demo' })).toHaveAttribute('href', demo);
+    await expect(page.getByRole('link', { name: 'GitHub Pages offline demo' })).toHaveAttribute('href', demo);
     for (const href of [
+      demo,
       repo,
       `${repo}/tree/master/docs`,
       `${repo}/blob/master/AUDIT_READINESS_REPORT.md`,
@@ -121,6 +125,9 @@ test.describe('Guidely project page', () => {
   test('navigates cleanly from homepage Selected Work to /work/guidely/', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('', { waitUntil: 'networkidle' });
+
+    const guidelyDemo = page.getByRole('link', { name: /Open live demo for Guidely/i });
+    await expect(guidelyDemo).toHaveAttribute('href', 'https://hussainhht.github.io/Guidely/');
 
     const guidelyLink = page.getByRole('link', { name: /Read the case study for Guidely/i });
     await expect(guidelyLink).toBeVisible();

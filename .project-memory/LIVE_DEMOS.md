@@ -17,6 +17,7 @@ Checked 2026-12-07 (UTC, ISO stamps in PROJECT_INVENTORY.json `liveDemo.checkedA
 | https://hussainali7.netlify.app/ | Reboot-Guild-Hall | 200 | `graphql` (default Vite title) | full app (login wall) | Playwright: "REBOOT GUILD HALL — Enter the hall, traveler", username/password form, "THE CHRONICLES ENDURE". Confirms it **is** the Guild Hall app; needs a Reboot01 account for data. Handle `hussainali7` = his Reboot01/Netlify/git-author name (≠ GitHub login `hussainhht`; GitHub account `Hussainali7` created 2019 is UNVERIFIED as his). |
 | https://widing-app.vercel.app/ | widing-app (PRIVATE) | 200 | Zomoroda | full app (login wall: Admin/Reception) | Wedding guest management; repo private → `ownerDecisionNeeded`. |
 | https://hussainhht.github.io/GameRevive/ | GameRevive (PRIVATE repo) | 200 | GameRevive — Reverse. Restore. Replay. | full app (static) | Public Pages from a private repo; features "LEGO Ninjago Tournament — ARM64 Edition" → IP risk, `ownerDecisionNeeded`. |
+| https://hussainhht.github.io/Guidely/ | Guidely | 200 | Guidely · Demo Mode | static preview (offline demo) | Checked 2026-12-21 via HTTP HEAD (200 OK) + GET HTML: `<title>Guidely · Demo Mode</title>`, CSP `connect-src 'none'`. |
 
 ## Broken / absent
 
