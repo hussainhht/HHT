@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+// Headless Chromium draws the room in software: one 3D page at a time, or they starve each other into timeouts.
+test.describe.configure({ mode: 'default' });
+
 const root = (page: Page) => page.locator('[data-room]');
 const entrance = (page: Page) => page.getByRole('button', { name: 'Enter 3D Experience' });
 const classicLink = (page: Page) => page.getByRole('link', { name: 'Back to Classic Portfolio' });
@@ -110,14 +113,14 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   if (isMobile) await objects.tap();
   else await page.keyboard.press('Enter');
   const list = page.getByRole('dialog', { name: 'Objects' });
-  const monitor = list.locator('[data-object="monitor"]');
-  if (isMobile) await monitor.tap();
+  const laptop = list.locator('[data-object="laptop"]');
+  if (isMobile) await laptop.tap();
   else {
-    await monitor.focus();
+    await laptop.focus();
     await page.keyboard.press('Enter');
   }
   await expect(root(page)).toHaveAttribute('data-room-state', 'monitor');
-  const screen = page.locator('iframe[title="Portfolio on the room monitor"]');
+  const screen = page.locator('iframe[title="Portfolio on the room laptop"]');
   await expect(screen).toHaveAttribute('src', /\/\?embed=1$/);
   await expect(page.locator('[data-room-screen]')).not.toHaveAttribute('data-fullscreen', '');
   const portfolio = screen.contentFrame();
@@ -141,7 +144,7 @@ test('keyboard and touch controls open the real portfolio and Escape returns foc
   await expect(screen).toHaveCount(0);
   await expect(objects).toBeFocused();
   await objects.click();
-  await list.locator('[data-object="bookshelf"]').click();
+  await list.locator('[data-object="tablet"]').click();
   await expect(page.getByRole('dialog', { name: 'Education' }).getByText('University of Bahrain')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -222,7 +225,13 @@ test('intro can be skipped and lighting/audio controls have live effects', async
   await objects.click();
   await page.locator('[data-object="remote"]').click();
   const lighting = page.getByRole('dialog', { name: 'Lighting' });
+  await expect(lighting.getByRole('button', { name: 'Purple RGB' })).toHaveAttribute('aria-pressed', 'true');
+  for (const [name, mode] of [['Neutral daylight', 'day'], ['Warm study', 'study'], ['Night', 'night'], ['RGB off', 'off'], ['Purple RGB', 'purple']]) {
+    await lighting.getByRole('button', { name: name! }).click();
+    await expect(root(page)).toHaveAttribute('data-room-mode', mode!);
+  }
   await lighting.getByLabel('LED colour').selectOption('#6ba5ff');
+  await expect(root(page)).toHaveAttribute('data-room-mode', 'custom');
   await expect(root(page)).toHaveAttribute('data-room-led', '#6ba5ff');
   await lighting.getByRole('button', { name: 'All lights off' }).click();
   await expect(root(page)).toHaveAttribute('data-room-led-level', '0');
@@ -239,6 +248,132 @@ test('intro can be skipped and lighting/audio controls have live effects', async
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('the monitor, panels, tour and moving furniture all work from the Objects list', async ({ page, isMobile }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await enter(page);
+  const objects = page.getByRole('button', { name: 'Objects', exact: true });
+  const open = async (id: string) => {
+    await objects.click();
+    await page.locator(`[data-object="${id}"]`).click();
+  };
+  const closePanel = (name: string) => page.getByRole('dialog', { name }).getByRole('button', { name: 'Close' }).click();
+  await open('monitor');
+  const screen = page.locator('iframe[title="Projects on the room monitor"]');
+  await expect(screen).toHaveAttribute('src', /\/work\/\?embed=1$/);
+  await expect(screen.contentFrame().getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to room' }).click();
+  await expect(screen).toHaveCount(0);
+  for (const [id, heading, text] of [
+    ['bookshelf', 'Skills and learning', 'TypeScript'], ['ps5', 'Games I built', 'The Other Me'], ['controllers', 'Games I built', 'Devil Patrick'],
+    ['reboot', 'Reboot01', 'Reboot Coding Institute'], ['wain', 'Wain Garagna', 'prototype'], ['microphone', 'Contact', 'h.anwdry@gmail.com'],
+  ] as const) {
+    await open(id);
+    await expect(page.getByRole('dialog', { name: heading }).getByText(text).first()).toBeVisible();
+    await closePanel(heading);
+  }
+  const caption = page.locator('[data-room-caption]');
+  await open('desk');
+  await expect(root(page)).toHaveAttribute('data-room-desk', 'raised');
+  await caption.getByRole('button', { name: 'Lower desk' }).click();
+  await expect(root(page)).toHaveAttribute('data-room-desk', 'lowered');
+  await page.keyboard.press('Escape');
+  await expect(caption).toBeHidden();
+  await expect(objects).toBeFocused();
+  await open('chair');
+  await expect(root(page)).toHaveAttribute('data-room-chair-turns', '1');
+  await caption.getByRole('button', { name: 'Back to room' }).click();
+  await open('lamp');
+  await expect(root(page)).toHaveAttribute('data-room-lamp', '0.8');
+  await caption.getByRole('button', { name: 'Turn lamp off' }).click();
+  await expect(root(page)).toHaveAttribute('data-room-lamp', '0');
+  await caption.getByRole('button', { name: 'Back to room' }).click();
+  for (const id of ['artwork', 'collectibles', 'musashi', 'calligraphy', 'camera']) {
+    await open(id);
+    await expect(root(page)).toHaveAttribute('data-room-inspect', id);
+    await caption.getByRole('button', { name: 'Back to room' }).click();
+  }
+  await page.getByRole('button', { name: 'Guided tour' }).click();
+  const next = caption.getByRole('button', { name: 'Next' });
+  await expect(next).toBeFocused();
+  while (await next.isEnabled()) await next.click();
+  await expect(caption).toContainText('7 of 7');
+  await caption.getByRole('button', { name: 'Back to room' }).click();
+  if (isMobile) await page.getByRole('button', { name: 'More controls' }).click();
+  await page.getByRole('button', { name: 'Hide controls' }).click();
+  await expect(objects).toBeHidden();
+  await page.getByRole('button', { name: 'Show controls' }).click();
+  await expect(objects).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Walk around' }).click();
+    await expect(root(page)).toHaveAttribute('data-room-walk', 'active');
+    await expect(page.locator('[data-room-stick]')).toBeVisible();
+    await page.getByRole('button', { name: 'Stop walking' }).click();
+    await expect(root(page)).toHaveAttribute('data-room-walk', 'idle');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('furniture can be picked straight from the 3D view', async ({ page, isMobile }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await enter(page);
+  const view = (await page.locator('[data-room-render] canvas').boundingBox())!;
+  const at = (x: number, y: number) => [view.x + view.width * x, view.y + view.height * y] as const;
+  const caption = page.locator('[data-room-caption]');
+  if (isMobile) {
+    // In portrait the canvas of Ace hangs to the right of the monitor.
+    await page.touchscreen.tap(...at(0.87, 0.26));
+    await expect(root(page)).toHaveAttribute('data-room-inspect', 'artwork');
+    return;
+  }
+  // Sweep the opening view: every large object must answer, not only the screens.
+  const hint = page.locator('[data-room-hint]');
+  const found = new Map<string, readonly [number, number]>();
+  const expected = [/chair/i, /shelf|book/i, /ps5/i, /ace/i, /lamp/i, /monitor/i];
+  const complete = () => expected.every((name) => [...found.keys()].some((label) => name.test(label)));
+  for (let row = 1; row < 9 && !complete(); row += 1) {
+    for (let column = 1; column < 14 && !complete(); column += 1) {
+      const spot = at(column / 14, row / 10);
+      await page.mouse.move(...spot);
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      if (await hint.isVisible()) found.set((await hint.textContent())!, spot);
+    }
+  }
+  const labels = [...found.keys()].join(' | ');
+  for (const name of expected) expect(labels).toMatch(name);
+  const chair = [...found].find(([label]) => /chair/i.test(label))![1];
+  await page.mouse.click(...chair);
+  await expect(root(page)).toHaveAttribute('data-room-inspect', 'chair');
+  await expect(caption).toContainText('DEVO gaming chair');
+});
+
+test('leaving with moved furniture starts the next visit fresh, and screens fit a raised desk', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Same code path on both layouts.');
+  test.slow();
+  await enter(page);
+  const objects = page.getByRole('button', { name: 'Objects', exact: true });
+  const frameTop = async () => {
+    await objects.click();
+    await page.locator('[data-object="laptop"]').click();
+    await expect(root(page)).toHaveAttribute('data-room-state', 'monitor');
+    const { y, height } = (await page.locator('iframe[title="Portfolio on the room laptop"]').boundingBox())!;
+    await page.getByRole('button', { name: 'Back to room' }).click();
+    return y + height / 2;
+  };
+  const resting = await frameTop();
+  await objects.click();
+  await page.locator('[data-object="desk"]').click();
+  await expect(root(page)).toHaveAttribute('data-room-desk', 'raised');
+  await page.getByRole('button', { name: 'Back to room' }).click();
+  // The desk may still be travelling: the page must sit on the screen as it does at rest.
+  expect(Math.abs(await frameTop() - resting)).toBeLessThan(4);
+  await page.getByRole('button', { name: 'Exit 3D' }).click();
+  await expect(root(page)).not.toHaveAttribute('data-room-desk', /./);
+});
+
 test('axe passes for the static room and the interactive object dialog', async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -246,6 +381,17 @@ test('axe passes for the static room and the interactive object dialog', async (
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await entrance(page).click();
   await expect(root(page)).toHaveAttribute('data-room-state', 'ready', { timeout: 40_000 });
-  await page.getByRole('button', { name: 'Objects', exact: true }).click();
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+  const audit = async () => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+  const objects = page.getByRole('button', { name: 'Objects', exact: true });
+  await objects.click();
+  await audit();
+  await page.locator('[data-object="bookshelf"]').click();
+  await audit();
+  await page.getByRole('dialog', { name: 'Skills and learning' }).getByRole('button', { name: 'Close' }).click();
+  await objects.click();
+  await page.locator('[data-object="remote"]').click();
+  await audit();
+  await page.getByRole('dialog', { name: 'Lighting' }).getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Guided tour' }).click();
+  await audit();
 });

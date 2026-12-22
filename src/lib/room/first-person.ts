@@ -2,6 +2,7 @@ import type { PerspectiveCamera } from 'three';
 import { stepWalk, turnWalk, walkFrameTime, WALK_EYE_HEIGHT, WALK_SPAWN, type WalkPose } from './walk-physics';
 
 export type FirstPersonState = 'idle' | 'requesting' | 'active' | 'unavailable';
+export type WalkMode = 'lock' | 'touch';
 type FirstPersonOptions = { onStateChange?: (state: FirstPersonState) => void };
 type LockRequest = { legacy: boolean };
 
@@ -10,8 +11,11 @@ const mouseLookSpeed = 0.002;
 const keyboardLookSpeed = 1.65;
 const walkFov = 60;
 
+const touchLookSpeed = 0.0042;
+
 /**
- * Desktop walking on the existing room camera. Call start() in a user gesture
+ * First-person walking on the existing room camera, with a locked mouse and WASD
+ * or with a touch stick and drag-to-look. Call start() in a user gesture
  * and update() with elapsed seconds on the render loop. The room runtime owns
  * orbit controls, interactions, and restoring the authored camera on exit.
  */
@@ -21,6 +25,8 @@ export class FirstPersonController {
   private readonly keys = new Set<string>();
   private currentState: FirstPersonState = 'idle';
   private currentPose: WalkPose | null = null;
+  private mode: WalkMode = 'lock';
+  private stick = { forward: 0, strafe: 0 };
   private lastPose = WALK_SPAWN;
   private request: LockRequest | undefined;
   private disposed = false;
@@ -50,8 +56,10 @@ export class FirstPersonController {
   get state(): FirstPersonState { return this.currentState; }
 
   get active(): boolean {
-    return this.state === 'active' && this.document.pointerLockElement === this.element;
+    return this.state === 'active' && (this.mode === 'touch' || this.document.pointerLockElement === this.element);
   }
+
+  get touch(): boolean { return this.active && this.mode === 'touch'; }
 
   /** Null while idle, awaiting permission, or after pointer lock is lost. */
   get pose(): WalkPose | null { return this.active ? this.currentPose : null; }
@@ -61,8 +69,13 @@ export class FirstPersonController {
   }
 
   /** Returns whether a lock request was submitted. Activation arrives via onStateChange. */
-  start(): boolean {
+  start(mode: WalkMode = 'lock'): boolean {
     if (this.disposed || this.request || this.active) return false;
+    this.mode = mode;
+    if (mode === 'touch') {
+      this.begin();
+      return true;
+    }
     if (!this.supported || this.document.pointerLockElement) {
       this.transition('unavailable');
       return false;
@@ -85,8 +98,27 @@ export class FirstPersonController {
     }
   }
 
+  private begin(): void {
+    this.currentPose = this.lastPose;
+    this.applyPose(this.currentPose);
+    this.transition('active');
+  }
+
+  /** Touch stick deflection, each axis from -1 to 1. */
+  move(forward: number, strafe: number): void { this.stick = { forward, strafe }; }
+
+  /** Touch drag in CSS pixels; the view follows the finger. */
+  look(dx: number, dy: number): void {
+    const pose = this.pose;
+    if (!pose) return;
+    const scale = this.sensitivity * touchLookSpeed;
+    this.currentPose = turnWalk(pose, dx * scale, dy * scale);
+    this.applyPose(this.currentPose);
+  }
+
   stop = (): void => {
     this.keys.clear();
+    this.move(0, 0);
     if (this.currentPose) this.lastPose = this.currentPose;
     this.currentPose = null;
     if (this.document.pointerLockElement === this.element && this.state === 'active') {
@@ -108,8 +140,8 @@ export class FirstPersonController {
     const pitch = Number(this.keys.has('ArrowUp')) - Number(this.keys.has('ArrowDown'));
     if (yaw || pitch) pose = turnWalk(pose, yaw * look, pitch * look);
 
-    const forward = Number(this.keys.has('KeyW')) - Number(this.keys.has('KeyS'));
-    const strafe = Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'));
+    const forward = Number(this.keys.has('KeyW')) - Number(this.keys.has('KeyS')) + this.stick.forward;
+    const strafe = Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA')) + this.stick.strafe;
     this.currentPose = stepWalk(pose, { forward, strafe }, duration);
     this.applyPose(this.currentPose);
   }
@@ -141,15 +173,13 @@ export class FirstPersonController {
 
   private onLockChange = (): void => {
     if (this.document.pointerLockElement !== this.element) {
-      if (this.state === 'active') this.stop();
+      if (this.state === 'active' && this.mode === 'lock') this.stop();
       return;
     }
     if (!this.request) return;
     this.finishRequest();
     if (this.state === 'requesting') {
-      this.currentPose = this.lastPose;
-      this.applyPose(this.currentPose);
-      this.transition('active');
+      this.begin();
     } else {
       this.document.exitPointerLock();
     }
@@ -165,7 +195,7 @@ export class FirstPersonController {
 
   private onMouseMove = (event: MouseEvent): void => {
     const pose = this.pose;
-    if (!pose) return;
+    if (!pose || this.mode === 'touch') return;
     const scale = this.sensitivity * mouseLookSpeed;
     this.currentPose = turnWalk(pose, -event.movementX * scale, -event.movementY * scale);
     this.applyPose(this.currentPose);

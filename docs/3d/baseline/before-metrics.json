@@ -1,0 +1,79 @@
+{
+  "capturedAt": "2026-12-08T20:04:26.512Z",
+  "baseURL": "http://127.0.0.1:4399/",
+  "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "presets": {
+    "low": {
+      "applyMs": 383,
+      "preset": "low",
+      "lod": "2",
+      "model": "room-lod2.glb",
+      "texture": "512",
+      "tex": "512",
+      "lightingMode": "baked",
+      "atlases": "5",
+      "pr": "0.65",
+      "aa": "off",
+      "passes": "direct",
+      "hiddenDetail": "13",
+      "overlayText": "30 fps · 33.3 ms\n216 draws · 71,446 tris\n14 textures · 205 geometries\nDPR 0.65 · LOW"
+    },
+    "medium": {
+      "applyMs": 697,
+      "preset": "medium",
+      "lod": "1",
+      "model": "room-lod1.glb",
+      "texture": "1024",
+      "tex": "1024",
+      "lightingMode": "baked",
+      "atlases": "5",
+      "pr": "0.80",
+      "aa": "fxaa",
+      "passes": "render bloom-0.15-tight output fxaa",
+      "hiddenDetail": "8",
+      "overlayText": "60 fps · 16.7 ms\n266 draws · 171,192 tris\n28 textures · 246 geometries\nDPR 0.80 · MEDIUM"
+    },
+    "high": {
+      "applyMs": 1196,
+      "preset": "high",
+      "lod": "0",
+      "model": "room-lod0.glb",
+      "texture": "2048",
+      "tex": "2048",
+      "lightingMode": "baked",
+      "atlases": "5",
+      "pr": "1.00",
+      "aa": "smaa",
+      "passes": "render gtao-8 bloom-0.3-wide output smaa",
+      "hiddenDetail": "0",
+      "overlayText": "60 fps · 16.7 ms\n544 draws · 650,433 tris\n38 textures · 262 geometries\nDPR 1.00 · HIGH"
+    },
+    "ultra": {
+      "applyMs": 1217,
+      "preset": "ultra",
+      "lod": "0",
+      "model": "room-lod0.glb",
+      "texture": "4096",
+      "tex": "2048",
+      "lightingMode": "baked",
+      "atlases": "5",
+      "pr": "1.15",
+      "aa": "msaa",
+      "passes": "render gtao-16 bloom-0.3-wide output",
+      "hiddenDetail": "0",
+      "overlayText": "55 fps · 18.2 ms\n541 draws · 650,430 tris\n34 textures · 262 geometries\nDPR 1.15 · ULTRA"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "initialLoadMs": 2152,
+  "pageLoadMs": 679,
+  "mobile": {
+    "preset": "auto",
+    "lod": "2",
+    "model": "room-lod2.glb",
+    "tex": "512",
+    "lightingMode": "baked",
+    "pr": "0.65"
+  }
+}

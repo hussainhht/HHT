@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { stepWalk, turnWalk, WALK_EYE_HEIGHT, WALK_MAX_STEP, WALK_SPAWN, type WalkPose } from '../../src/lib/room/walk-physics';
 
 // Authored monitor screen centre and the runtime's mouse-look radians per pixel (sensitivity 1).
-const MONITOR = { x: 3.0, y: 1.18, z: -3.25 };
+const MONITOR = { x: 1.15, y: 1.15, z: -3.33 };
 const LOOK_PER_PIXEL = 0.002;
 
 /** Mouse movement (px) that turns `pose` to look at the monitor screen centre. */
@@ -48,7 +48,9 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   test.setTimeout(240_000); // software WebGL on CI renders a few frames a second at 1440×900
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  // Chromium 159 reports this on most page changes of the whole site, for example About to Projects.
+  const siteWide = 'ViewTransition opt-in disabled';
+  page.on('pageerror', (error) => { if (!error.message.includes(siteWide)) errors.push(error.message); });
   const room = page.locator('[data-room]');
   const canvas = room.locator('[data-room-render] canvas');
   const walk = room.getByRole('button', { name: 'Walk around' });
@@ -95,14 +97,14 @@ test('fullscreen walking reaches the live portfolio monitor and releases native 
   const look = lookAtMonitor(rest);
   await lockedMouseMove(page, look);
   await expect(room).toHaveAttribute('data-room-aim', 'monitor', { timeout: 12_000 });
-  await expect(room.locator('[data-room-hint]')).toHaveText('E · Portfolio monitor');
+  await expect(room.locator('[data-room-hint]')).toHaveText('E · Monitor: selected projects');
   await page.screenshot({ path: info.outputPath('walk-monitor-aim.png') });
   await page.keyboard.press('KeyE');
   await expect.poll(() => pointerLocked(page)).toBe(false);
   await expect(room).toHaveAttribute('data-room-state', 'monitor');
-  const screen = page.locator('iframe[title="Portfolio on the room monitor"]');
-  await expect(screen).toHaveAttribute('src', /\/\?embed=1$/);
-  await expect(screen.contentFrame().getByRole('heading', { level: 1 })).toHaveAccessibleName('Hussain Ali H. Hameed');
+  const screen = page.locator('iframe[title="Projects on the room monitor"]');
+  await expect(screen).toHaveAttribute('src', /\/work\/\?embed=1$/);
+  await expect(screen.contentFrame().getByRole('heading', { level: 1 })).toHaveAccessibleName('Projects');
   await page.screenshot({ path: info.outputPath('walk-live-monitor.png') });
 
   await room.getByRole('button', { name: 'Back to room' }).click();

@@ -13,19 +13,18 @@ const BODY_RADIUS = 0.18;
 const CONTACT_EPSILON = 1e-9;
 
 // Blender (x, y, z) exports to Three.js (x, z, -y). The floor is at y = 0.
-// Retain the manifest's horizontal clearance from the 3.6 m × 3.4 m shell.
-// These footprints enclose the major geometry across the three shipped GLBs.
+// The shell is 3.30 m x 3.60 m; these footprints enclose the furniture in every GLB.
+export const walkObstacles = {
+  desk: { minX: 0.45, maxX: 1.88, minZ: -3.60, maxZ: -2.86 },
+  chair: { minX: 0.10, maxX: 1.00, minZ: -2.84, maxZ: -1.96 }, // The swept circle, so turning it never traps anyone
+  bookshelf: { minX: 0, maxX: 0.32, minZ: -3.60, maxZ: -2.76 },
+  side_table: { minX: 1.99, maxX: 2.51, minZ: -3.26, maxZ: -2.75 },
+  curtain: { minX: 3.14, maxX: 3.31, minZ: -3.60, maxZ: -1.26 },
+} as const satisfies Record<string, Footprint>;
+
 const roomWorld: WalkWorld = {
-  bounds: { minX: 0.20, maxX: 3.40, minZ: -3.20, maxZ: -0.20 },
-  obstacles: [
-    { minX: -0.01, maxX: 1.04, minZ: -2.05, maxZ: 0 }, // Bed and quilt
-    { minX: 1.90, maxX: 3.55, minZ: -3.38, maxZ: -2.69 }, // Desk and desktop props
-    { minX: 2.11, maxX: 2.79, minZ: -2.46, maxZ: -1.80 }, // Chair
-    { minX: 0.81, maxX: 1.82, minZ: -3.38, maxZ: -2.98 }, // Bookshelf and hanging plant
-    { minX: 0.23, maxX: 0.66, minZ: -3.03, maxZ: -2.59 }, // Floor plant
-    { minX: 0, maxX: 0.22, minZ: -2.21, maxZ: -0.89 }, // Window sill
-    { minX: 2.54, maxX: 3.56, minZ: -0.10, maxZ: 0 }, // Closed door and handle
-  ].map(({ minX, maxX, minZ, maxZ }) => ({
+  bounds: { minX: 0.23, maxX: 3.08, minZ: -3.38, maxZ: -0.22 },
+  obstacles: Object.values(walkObstacles).map(({ minX, maxX, minZ, maxZ }) => ({
     minX: minX - BODY_RADIUS,
     maxX: maxX + BODY_RADIUS,
     minZ: minZ - BODY_RADIUS,
@@ -33,8 +32,8 @@ const roomWorld: WalkWorld = {
   })),
 };
 
-// The authored hero camera starts in the front-right aisle looking into the room.
-export const WALK_SPAWN: WalkPose = Object.freeze({ x: 3.25, z: -0.4, yaw: 0.65, pitch: -0.18 });
+// Just inside the room, looking at the desk.
+export const WALK_SPAWN: WalkPose = Object.freeze({ x: 1.9, z: -0.75, yaw: 0.293, pitch: -0.12 });
 
 type Contact = { time: number; x: number | undefined; z: number | undefined };
 

@@ -25,10 +25,3 @@ export function nodeNames(object: Object3D): string[] {
   }
   return names;
 }
-
-export function visibleInRoom(object: Object3D): boolean {
-  for (let node: Object3D | null = object; node; node = node.parent) {
-    if (!node.visible) return false;
-  }
-  return true;
-}

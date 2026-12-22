@@ -5,19 +5,19 @@ import RoomDialogs from '@/components/room/RoomDialogs.astro';
 import { withBase } from '@/lib/url';
 import '@/components/room/room.css';
 
-const description = 'Explore Hussain Ali Hassan’s workspace in 3D, or return to the classic full-stack developer portfolio.';
+const description = 'Walk through Hussain Ali Hassan’s real room, rebuilt in 3D: the desk, the bookshelf and the portfolio running on the laptop.';
 const posterPath = '/previews/room/poster-1280.webp';
 const poster = withBase(posterPath);
 const posterWide = withBase('/previews/room/poster-1920.webp');
 ---
 
 <BaseLayout title="The Crimson Room" description={description} immersive
-  image={posterPath} imageAlt="Blender preview of the Crimson Room workspace">
+  image={posterPath} imageAlt="Hussain’s room in 3D, with a desk, PS5, monitor and laptop in purple light">
   <div class="room" data-room data-room-state="idle">
     <section class="room-experience" aria-label="3D room" data-room-experience>
       <header class="room-intro">
         <h1>The Crimson <span class="serif">Room</span></h1>
-        <p class="room-lede">Explore my workspace.</p>
+        <p class="room-lede">My real room and desk, rebuilt in 3D.</p>
         <div class="room-actions">
           <Button data-room-enter data-room-entry hidden>Enter 3D Experience</Button>
           <Button href="/" variant="secondary" icon="external">Back to Classic Portfolio</Button>
@@ -44,6 +44,8 @@ const posterWide = withBase('/previews/room/poster-1920.webp');
         <div class="room-screen" data-room-screen hidden></div>
         <div class="room-render" data-room-render></div>
         <div class="room-reticle" aria-hidden="true"></div>
+        <div class="room-stick" data-room-stick aria-hidden="true"><span></span></div>
+        <button class="room-walk-exit" type="button" data-room-walk-exit>Stop walking</button>
         <div class="room-loading" data-room-loading hidden>
           <p data-room-progress-label>Preparing the room</p>
           <progress data-room-progress aria-label="Room loading progress"></progress>
@@ -55,12 +57,27 @@ const posterWide = withBase('/previews/room/poster-1920.webp');
       <div class="room-controls room-actions" data-room-controls hidden>
         <button type="button" data-room-walk-button hidden>Walk around</button>
         <button type="button" data-room-open-objects>Objects</button>
+        <button type="button" data-room-tour>Guided tour</button>
+        <button type="button" data-room-exit>Exit 3D</button>
+        <button class="room-more" type="button" data-room-more aria-expanded="false">More controls</button>
         <button type="button" data-room-overview>Reset view</button>
         <button type="button" data-room-open-settings>Graphics settings</button>
+        <button type="button" data-room-hide-interface>Hide controls</button>
         <button type="button" data-room-fullscreen-room hidden>Fullscreen room</button>
-        <button type="button" data-room-exit>Exit 3D</button>
         <a class="room-classic" href={withBase('/')}>Classic portfolio</a>
       </div>
+      <button class="room-show" type="button" data-room-show-interface hidden>Show controls</button>
+      <section class="room-caption" data-room-caption aria-labelledby="room-caption-title" hidden>
+        <h2 id="room-caption-title" data-room-caption-title></h2>
+        <p data-room-caption-text></p>
+        <div class="room-actions">
+          <button type="button" data-room-caption-action hidden></button>
+          <button type="button" data-room-tour-previous hidden>Previous</button>
+          <button type="button" data-room-tour-next hidden>Next</button>
+          <button type="button" data-room-caption-close>Back to room</button>
+          <span data-room-caption-count></span>
+        </div>
+      </section>
       <p class="room-instructions" data-room-instructions hidden>Drag to look around. Scroll or pinch to zoom.</p>
       <p class="room-instructions room-walk-instructions">WASD to move · Mouse or arrows to look · E to interact · Esc to release mouse</p>
       <p class="room-walk-notice" role="status" data-room-walk-notice hidden></p>
