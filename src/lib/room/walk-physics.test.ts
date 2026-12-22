@@ -58,13 +58,13 @@ describe('Crimson Room walking physics', () => {
   });
 
   it.each([
-    ['bed', { x: 1.50, z: -1.1, yaw: Math.PI / 2 }, 'x', 1.22],
-    ['desk via the right aisle', { x: WALK_SPAWN.x, z: WALK_SPAWN.z, yaw: 0 }, 'z', -2.51],
-    ['chair', { x: 2.45, z: -1.4, yaw: 0 }, 'z', -1.62],
-    ['bookshelf', { x: 1.55, z: -2.5, yaw: 0 }, 'z', -2.80],
-    ['floor plant', { x: 0.55, z: -2.25, yaw: 0 }, 'z', -2.41],
-    ['door', { x: WALK_SPAWN.x, z: WALK_SPAWN.z, yaw: Math.PI }, 'z', -0.28],
-    ['right wall', { x: 3.10, z: -0.6, yaw: -Math.PI / 2 }, 'x', 3.40],
+    ['desk', { x: 1.4, z: -2, yaw: 0 }, 'z', -2.68],
+    ['side table straight ahead of the spawn', { x: WALK_SPAWN.x, z: WALK_SPAWN.z, yaw: 0 }, 'z', -2.57],
+    ['chair', { x: 0.6, z: -1, yaw: 0 }, 'z', -1.78],
+    ['side table', { x: 2.25, z: -2, yaw: 0 }, 'z', -2.57],
+    ['curtain', { x: 2.7, z: -2, yaw: -Math.PI / 2 }, 'x', 2.96],
+    ['wardrobe', { x: 1.5, z: -1.4, yaw: Math.PI / 2 }, 'x', 0.23],
+    ['near wall', { x: WALK_SPAWN.x, z: WALK_SPAWN.z, yaw: Math.PI }, 'z', -0.22],
   ] as const)('stops the player at the %s', (_, start, axis, boundary) => {
     expect(walkForward({ ...WALK_SPAWN, ...start })[axis]).toBeCloseTo(boundary);
   });

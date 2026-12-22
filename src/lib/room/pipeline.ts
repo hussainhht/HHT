@@ -1,6 +1,6 @@
 import {
-  AgXToneMapping, HalfFloatType, NeutralToneMapping, PMREMGenerator, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
-  type PerspectiveCamera, type Scene,
+  CineonToneMapping, HalfFloatType, PMREMGenerator, Scene, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  type Object3D, type PerspectiveCamera,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -10,7 +10,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
-import type { Tone } from './manifest';
+import type { Triple } from './manifest';
+import type { Lighting } from './materials';
 import { detectTier, presetRenderCap, renderRatio, type Settings, type Tier } from './settings';
 
 export class Pipeline {
@@ -26,21 +27,28 @@ export class Pipeline {
   private composer: EffectComposer | undefined;
   private fxaa: ShaderPass | undefined;
   private reflections: WebGLRenderTarget | undefined;
+  /** Kept for the life of the room: its shaders would otherwise be rebuilt at every lighting change. */
+  private readonly prefilter: PMREMGenerator;
   private settings: Settings | undefined;
   private width = 1;
   private height = 1;
   private pixelRatio = 1;
 
-  constructor(private readonly scene: Scene, private readonly camera: PerspectiveCamera, host: HTMLElement, tone?: Tone) {
+  constructor(
+    private readonly scene: Scene, private readonly camera: PerspectiveCamera, host: HTMLElement,
+    private readonly lighting: Lighting, exposure: number, private readonly probe: Triple,
+  ) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'default' });
     if (!context) throw new Error('The 3D room requires WebGL 2. The classic portfolio is available.');
     this.renderer = new WebGLRenderer({ canvas, context, alpha: true });
     this.renderer.setClearColor('#100b12', 0);
-    this.renderer.toneMapping = tone?.mapping === 'agx' ? AgXToneMapping : NeutralToneMapping;
-    this.renderer.toneMappingExposure = tone?.exposure ?? 0.7071;
+    // A per-channel film curve: saturated violet LEDs clip to magenta and then white, as they do in the photographs.
+    this.renderer.toneMapping = CineonToneMapping;
+    this.renderer.toneMappingExposure = exposure;
     this.renderer.info.autoReset = false;
+    this.prefilter = new PMREMGenerator(this.renderer);
     const ext = context.getExtension('WEBGL_debug_renderer_info');
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     this.detected = detectTier({
@@ -73,12 +81,13 @@ export class Pipeline {
       const samples = settings.ao === 'high' ? (high ? 16 : 12) : 8;
       ao.updateGtaoMaterial({ radius: 0.22, thickness: 0.85, samples });
       ao.updatePdMaterial({ radius: high ? 8 : 4, samples: high ? 16 : 8, rings: 2 });
-      ao.blendIntensity = settings.ao === 'high' ? 0.8 : 0.6;
+      // The bake already holds the large-scale occlusion; this only tightens contacts.
+      ao.blendIntensity = settings.ao === 'high' ? 0.5 : 0.4;
       composer.addPass(ao);
       this.passes.push(`gtao-${samples}`);
     }
     if (settings.bloom > 0) {
-      composer.addPass(new UnrealBloomPass(new Vector2(1, 1), settings.bloom * 0.65, high ? 0.42 : 0.24, 1.4));
+      composer.addPass(new UnrealBloomPass(new Vector2(1, 1), settings.bloom * 0.65, high ? 0.42 : 0.24, 3));
       this.passes.push(`bloom-${settings.bloom}-${high ? 'wide' : 'tight'}`);
     }
     composer.addPass(new OutputPass());
@@ -94,20 +103,61 @@ export class Pipeline {
     this.resize(this.width, this.height, this.pixelRatio);
   }
 
+  /** Readies everything that does not depend on the model, so it can happen while the model downloads. */
+  prime(settings: Settings): void {
+    this.configure(settings);
+    this.render(false);
+    if (settings.reflections !== 'off') this.photograph(new Scene(), settings.reflections).dispose();
+  }
+
+  /**
+   * Builds every shader a model needs before it is first drawn. Drawing straight away makes the browser finish
+   * them one by one with the page frozen; asked for together, the graphics driver builds them side by side.
+   */
+  async warm(model: Object3D, { reflections, post }: Settings, signal: AbortSignal): Promise<void> {
+    const { renderer, camera } = this;
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+    // Stands in for the room: a shader depends on where it draws and on whether there are reflections.
+    const stage = new Scene();
+    let blank: WebGLRenderTarget | undefined;
+    const issue = (output: WebGLRenderTarget | null) => {
+      renderer.setRenderTarget(output);
+      renderer.compile(model, camera, stage);
+    };
+    try {
+      if (reflections !== 'off') {
+        issue(target);
+        blank = this.photograph(stage, reflections);
+        stage.environment = blank.texture;
+      }
+      if (post !== 'off') issue(target);
+      // Straight to the canvas: the whole room without post-processing, and any room behind an open screen.
+      issue(null);
+      const building = () => renderer.info.programs?.some((program) => !(program as unknown as { isReady(): boolean }).isReady());
+      while (building()) {
+        await new Promise((resolve) => { setTimeout(resolve, 10); });
+        signal.throwIfAborted();
+      }
+    } finally {
+      renderer.setRenderTarget(null);
+      target.dispose();
+      blank?.dispose();
+    }
+  }
+
   /** One static cube capture of the room itself, prefiltered for specular reflections. */
   capture(quality: Settings['reflections']): void {
     this.releaseEnvironment();
     if (quality === 'off') return;
-    const size = quality === 'high' ? 256 : 128;
-    const pmrem = new PMREMGenerator(this.renderer);
-    try {
-      this.reflections = pmrem.fromScene(this.scene, 0.045, 0.08, 12, { size, position: new Vector3(2.2, 1.17, -1.65) });
-      this.scene.environment = this.reflections.texture;
-      this.scene.environmentIntensity = 0.5;
-      this.environmentSize = size;
-    } finally {
-      pmrem.dispose();
-    }
+    this.reflections = this.photograph(this.scene, quality);
+    this.scene.environment = this.reflections.texture;
+    this.environmentSize = this.reflections.width;
+  }
+
+  private photograph(scene: Scene, quality: Settings['reflections']): WebGLRenderTarget {
+    return this.prefilter.fromScene(scene, 0.045, 0.08, 12, {
+      size: quality === 'high' ? 256 : 128, position: new Vector3(...this.probe),
+    });
   }
 
   ratio(resolution: number, adaptation: number, tier: Tier): number {
@@ -128,7 +178,9 @@ export class Pipeline {
   /** The monitor view renders directly so the screen's transparent opening survives. */
   render(monitor: boolean): void {
     this.renderer.info.reset();
-    if (this.composer && !monitor) this.composer.render();
+    const composed = !!this.composer && !monitor;
+    this.lighting.uniforms.roomPost.value = Number(composed);
+    if (this.composer && composed) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
   }
 
@@ -151,6 +203,7 @@ export class Pipeline {
   dispose(): void {
     this.clearPost();
     this.releaseEnvironment();
+    this.prefilter.dispose();
     this.renderer.dispose();
     if (!this.renderer.getContext().isContextLost()) this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

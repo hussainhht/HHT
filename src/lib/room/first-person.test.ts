@@ -129,4 +129,21 @@ describe('first-person camera', () => {
     expect(modern.controller.pose).toBeNull();
     modern.controller.dispose();
   });
+
+  it('walks by touch without a pointer lock', () => {
+    const { camera, controller, states, look } = setup();
+    expect(controller.start('touch')).toBe(true);
+    expect(controller.touch).toBe(true);
+    controller.move(1, 0);
+    controller.update(0.05);
+    expect(camera.position.z).toBeLessThan(WALK_SPAWN.z);
+    controller.look(-50, 0);
+    expect(controller.pose!.yaw).toBeLessThan(WALK_SPAWN.yaw);
+    const turned = controller.pose;
+    look(400, 0);
+    expect(controller.pose).toEqual(turned);
+    controller.stop();
+    expect(controller.active).toBe(false);
+    expect(states).toEqual(['active', 'idle']);
+  });
 });

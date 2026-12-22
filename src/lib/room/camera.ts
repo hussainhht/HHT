@@ -1,11 +1,13 @@
-import { Box3, PerspectiveCamera, Spherical, Vector3, type Object3D } from 'three';
+import { Box3, PerspectiveCamera, Spherical, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import gsap from 'gsap';
-import type { CameraPose, RoomManifest } from './manifest';
-import { isMesh, meta } from './nodes';
+import { boxOf } from './assets';
+import type { CameraPose, RoomManifest, Triple } from './manifest';
+
+const solid = ['desk', 'chair', 'bookshelf', 'side_table', 'curtain'] as const;
 
 export class RoomCamera {
-  readonly camera = new PerspectiveCamera(52, 1, 0.045, 14);
+  readonly camera = new PerspectiveCamera(52, 1, 0.03, 12);
   readonly controls: OrbitControls;
   private readonly safe: Box3;
   private readonly obstacles = new Map<string, Box3>();
@@ -13,24 +15,30 @@ export class RoomCamera {
   private readonly exempt = new Set<Box3>();
   private readonly last = new Vector3();
   private tween: gsap.core.Tween | undefined;
+  private shiftTween: gsap.core.Tween | undefined;
+  private readonly shift = { x: 0, y: 0 };
   private dragging = false;
   private reduced = false;
   private motion = true;
   private fov = 52;
   private width = 1;
   private height = 1;
-  private monitorFrame: { width: number; height: number } | undefined;
+  private screenFrame: { width: number; height: number } | undefined;
 
   constructor(private readonly manifest: RoomManifest, element: HTMLElement) {
-    this.safe = new Box3(new Vector3(...manifest.bounds.min), new Vector3(...manifest.bounds.max));
+    this.safe = boxOf(manifest.bounds);
+    for (const name of solid) {
+      const box = manifest.assets[name];
+      if (box) this.obstacles.set(name, boxOf(box).expandByScalar(0.04));
+    }
     this.controls = new OrbitControls(this.camera, element);
     this.controls.enablePan = false;
-    this.controls.minDistance = 0.42;
-    this.controls.maxDistance = 3.65;
+    this.controls.minDistance = 0.2;
+    this.controls.maxDistance = 3.3;
     this.controls.minPolarAngle = 0.37;
-    this.controls.maxPolarAngle = Math.PI * 0.63;
-    this.controls.minAzimuthAngle = -Math.PI * 0.60;
-    this.controls.maxAzimuthAngle = Math.PI * 0.65;
+    this.controls.maxPolarAngle = Math.PI * 0.68;
+    this.controls.minAzimuthAngle = -Math.PI * 0.72;
+    this.controls.maxAzimuthAngle = Math.PI * 0.72;
     this.controls.dampingFactor = 0.1;
     this.controls.enabled = false;
     this.controls.addEventListener('start', () => { this.dragging = true; });
@@ -46,21 +54,10 @@ export class RoomCamera {
     if (reduced || !motion) this.finish();
   }
 
-  setModel(model: Object3D): void {
-    this.obstacles.clear();
-    const box = new Box3();
-    model.traverse((object) => {
-      if (!isMesh(object)) return;
-      const asset = meta(object, 'asset');
-      if (!(asset === 'bed' || asset === 'desk' || asset === 'chair' || asset === 'bookshelf')) return;
-      box.setFromObject(object);
-      if (box.isEmpty()) return;
-      const existing = this.obstacles.get(asset);
-      if (existing) existing.union(box);
-      else this.obstacles.set(asset, box.clone());
-    });
-    for (const obstacle of this.obstacles.values()) obstacle.expandByScalar(0.055);
-    this.settle();
+  /** The desk is motorised: its collision box grows with it. */
+  setDeskHeight(offset: number): void {
+    const box = this.manifest.assets.desk;
+    if (box) this.obstacles.get('desk')!.max.y = box.max[1] + offset + 0.04;
   }
 
   private settle(): void {
@@ -91,10 +88,22 @@ export class RoomCamera {
     this.last.copy(next);
   }
 
+  /** Shift the picture away from a panel docked on one side, or centre it again. */
+  makeRoom(side?: 'right' | 'bottom'): void {
+    this.shiftTween?.kill();
+    this.shiftTween = gsap.to(this.shift, {
+      x: side === 'right' ? 0.17 : 0, y: side === 'bottom' ? 0.24 : 0,
+      duration: this.reduced || !this.motion ? 0 : 0.45, ease: 'power2.out', onUpdate: () => this.fieldOfView(),
+    });
+  }
+
   private fieldOfView(): void {
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
-    const frame = this.monitorFrame;
+    const { x, y } = this.shift;
+    if (x || y) this.camera.setViewOffset(this.width, this.height, x * this.width, y * this.height, this.width, this.height);
+    else this.camera.clearViewOffset();
+    const frame = this.screenFrame;
     if (frame) {
       const distance = this.camera.position.distanceTo(this.controls.target);
       const visibleFraction = Math.min(0.76, Math.max(0.46, 1 - 130 / this.height));
@@ -119,8 +128,12 @@ export class RoomCamera {
     this.camera.lookAt(this.controls.target);
   }
 
-  pose(name: string): CameraPose {
-    return this.manifest.cameras[name] ?? this.manifest.cameras.cam_hero!;
+  /** `raise` follows objects standing on the raised desk. */
+  pose(name: string, raise = 0): CameraPose {
+    const pose = this.manifest.cameras[name] ?? this.manifest.cameras.cam_hero!;
+    if (!raise) return pose;
+    const lift = ([x, y, z]: Triple): Triple => [x, y + raise, z];
+    return { ...pose, position: lift(pose.position), target: lift(pose.target) };
   }
 
   to(pose: CameraPose, duration: number, after?: () => void, frame?: { width: number; height: number }): void {
@@ -132,7 +145,7 @@ export class RoomCamera {
     const startTarget = this.controls.target.clone();
     const endTarget = new Vector3(...pose.target);
     const fov = this.fov;
-    this.monitorFrame = undefined;
+    this.screenFrame = undefined;
     const step = (t: number) => {
       this.camera.position.lerpVectors(start, end, t).clamp(this.safe.min, this.safe.max);
       this.controls.target.lerpVectors(startTarget, endTarget, t);
@@ -142,7 +155,7 @@ export class RoomCamera {
     };
     const finish = () => {
       this.tween = undefined;
-      this.monitorFrame = frame;
+      this.screenFrame = frame;
       step(1);
       this.settle();
       this.controls.enabled = !frame;
@@ -156,14 +169,12 @@ export class RoomCamera {
     this.tween = gsap.to(progress, { t: 1, duration, ease: 'power2.inOut', onUpdate: () => step(progress.t), onComplete: finish });
   }
 
-  target(objects: Object3D[]): CameraPose | undefined {
-    if (!objects.length) return;
-    const bounds = new Box3();
-    for (const object of objects) bounds.expandByObject(object);
-    const target = bounds.getCenter(new Vector3());
-    const span = bounds.getSize(new Vector3()).length();
-    const position = target.clone().add(new Vector3(-0.22, 0.46, Math.max(0.6, span * 0.67)));
-    return { position: position.toArray(), target: target.toArray(), fov: 47 };
+  /** Straight in front of a display, wherever the desk or its hinge has put it. */
+  facing([a, b, c, d]: Vector3[], distance: number): CameraPose {
+    const target = a!.clone().lerp(c!, 0.5);
+    const normal = b!.clone().sub(a!).cross(d!.clone().sub(a!)).normalize();
+    if (normal.z < 0) normal.negate();
+    return { position: target.clone().addScaledVector(normal, distance).toArray(), target: target.toArray(), fov: 40 };
   }
 
   /** Keyboard look and zoom, inside the same limits as pointer input. */
@@ -186,6 +197,7 @@ export class RoomCamera {
   pause(paused: boolean): void { this.tween?.paused(paused); }
   dispose(): void {
     this.tween?.kill();
+    this.shiftTween?.kill();
     this.controls.dispose();
   }
 }
