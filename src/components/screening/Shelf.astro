@@ -1,0 +1,56 @@
+---
+/**
+ * The rest of the work as an index. The entry you point at, or read past, lights up and its picture opens in the
+ * frame beside the list; on small screens each entry carries its own picture.
+ */
+import { Picture } from 'astro:assets';
+import Credits from './Credits.astro';
+import { indexPicture } from '@/lib/screening/pictures';
+import { facetAttrs, projectHref, type Project } from '@/lib/projects';
+import { isExternal, withBase } from '@/lib/url';
+
+interface Props {
+  projects: Project[];
+  headingId: string;
+  heading: string;
+  note?: string;
+  stack: number;
+  /** Smaller type and pictures, for the part of the list that matters less. */
+  quiet?: boolean;
+}
+const { projects, headingId, heading, note, stack, quiet = false } = Astro.props;
+const entries = projects.map((project) => ({ project, href: projectHref(project), picture: indexPicture(project.id) }));
+---
+
+<section class:list={['shelf', quiet && 'shelf--quiet']} data-shelf data-filter-section aria-labelledby={headingId}>
+  <header class="shelf__head">
+    <h2 id={headingId} class="shelf__title">{heading}</h2>
+    {note && <p class="shelf__note">{note}</p>}
+  </header>
+  <ol class="shelf__list" role="list">
+    {entries.map(({ project, href, picture }) => (
+      <li class="entry" data-entry={project.id} data-filter-item {...facetAttrs(project)}>
+        {picture && (
+          <div class="entry__picture"><Picture src={picture.src} alt={picture.alt} formats={['avif', 'webp']} widths={[360, 640, 800]} sizes="(min-width: 700px) 340px, calc(100vw - 32px)" loading="lazy" /></div>
+        )}
+        <h3 class="entry__name">
+          <a href={withBase(href)} {...(isExternal(href) && { target: '_blank', rel: 'noopener noreferrer' })}>
+            {project.data.name}{isExternal(href) && <span class="visually-hidden"> (repository, opens in a new tab)</span>}
+          </a>
+        </h3>
+        <p class="entry__line">{project.data.tagline}</p>
+        <Credits project={project} stack={stack} external={isExternal(href)} />
+      </li>
+    ))}
+  </ol>
+  <div class="shelf__side" aria-hidden="true">
+    <div class="frame" data-frame>
+      {entries.map(({ project, picture }) => picture && (
+        <figure class="frame__shot" data-shot={project.id}>
+          <Picture src={picture.src} alt="" formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1000px) 46vw, 1px" loading="lazy" />
+          <figcaption>{picture.say}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

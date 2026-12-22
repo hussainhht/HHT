@@ -1,0 +1,6 @@
+desktop shifts []
+desktop {"frames":393,"median":"16.7","p95":"33.3","max":"50.1","over33":3}
+desktop 4x slower CPU shifts []
+desktop 4x slower CPU {"frames":269,"median":"16.7","p95":"33.4","max":"116.7","over33":11}
+phone 4x slower CPU shifts []
+phone 4x slower CPU {"frames":225,"median":"33.3","p95":"49.9","max":"83.4","over33":13}

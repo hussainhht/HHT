@@ -1,0 +1,67 @@
+---
+/**
+ * One featured project as a film. In plain flow it is a picture with its text; src/lib/screening/reel.ts puts
+ * all of them on one wall of openings that scrolling opens in turn.
+ */
+import Button from '@/components/Button.astro';
+import Credits from './Credits.astro';
+import { FILMS } from '@/lib/screening/films';
+import { PORTRAIT, SIZES, stills } from '@/lib/screening/stills';
+import { facetAttrs, projectHref, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const film = FILMS[project.id];
+if (!film) throw new Error(`No film for ${project.id}`);
+const href = projectHref(project);
+
+const [slit, wide, tall] = await Promise.all([stills(project.id, 'slit'), stills(project.id, 'wide'), stills(project.id, 'tall')]);
+---
+
+<article
+  class="film"
+  id={project.id}
+  data-film={withBase(`/films/${project.id}`)}
+  data-level={film.level}
+  data-from={film.from.join()}
+  data-until={film.until}
+  data-filter-item
+  {...facetAttrs(project)}
+  style={`--night:${film.night};--day:${film.day}`}
+  aria-labelledby={`name-${project.id}`}
+>
+  <div class="film__pane" data-pane>
+    <div class="film__lens" data-lens>
+      <picture>
+        <source media={PORTRAIT} type="image/avif" srcset={tall.avif.srcSet.attribute} sizes={SIZES.tall} />
+        <source media={PORTRAIT} type="image/webp" srcset={tall.webp.srcSet.attribute} sizes={SIZES.tall} />
+        <source type="image/avif" srcset={wide.avif.srcSet.attribute} sizes={SIZES.wide} />
+        <img src={wide.webp.src} srcset={wide.webp.srcSet.attribute} sizes={SIZES.wide} width={wide.width} height={wide.height} alt={film.alt} loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="film__lens film__lens--slit" data-slit>
+      <picture>
+        <source type="image/avif" srcset={slit.avif.srcSet.attribute} sizes={SIZES.slit} />
+        <img src={slit.webp.src} srcset={slit.webp.srcSet.attribute} sizes={SIZES.slit} width={slit.width} height={slit.height} alt="" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <a class="film__hit" href={withBase(href)} tabindex="-1" aria-hidden="true" title={d.name} data-hit></a>
+  </div>
+
+  <div class="film__card" data-card>
+    <h3 class="film__name" id={`name-${project.id}`}><a href={withBase(href)}><span>{d.name}</span></a></h3>
+    <p class="film__line">{d.tagline}</p>
+    <div class="film__facts">
+      <Credits project={project} stack={5}>
+        <Button href={href} size="sm" icon="none">Read the case study<span class="visually-hidden"> about {d.name}</span></Button>
+      </Credits>
+    </div>
+    <p class="film__say">{film.say}</p>
+  </div>
+
+  <p class="film__tag" data-tag aria-hidden="true"><b>{d.name}</b><span>{d.tagline}</span></p>
+</article>

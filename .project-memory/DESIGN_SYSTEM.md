@@ -58,6 +58,15 @@ Button (primary = crimson fill/platinum text, square; secondary = hairline outli
 ## HHT monogram
 Original geometric mark built like a **facade**: three vertical pillars (H-stem, shared H/T stem, H-stem) under a single **lintel** (the T's crossbar), with the two H crossbars as floor slabs at different heights (asymmetric — reads as H·H and as a structure). Lintel in crimson, pillars in platinum. Optional thin orbit ellipse passing behind with one node. Must work at 16px (favicon: drop the orbit), 32px, and as a large hero/footer watermark. Deliver `src/components/Monogram.astro` (inline SVG, `currentColor` + `--c-crimson`), `public/favicon.svg`, `public/apple-touch-icon.png` (180), `public/og/default.png` (1200×630).
 
+## Projects — the screening
+Five openings in one wall, each with real footage of a featured project. Scrolling opens one at a time while the others close to slivers; the rest of the work is an index whose picture appears beside the entry you are on.
+- **The picture is the page.** Text never sits on footage. It stands on the ground below, tinted per film (`night` and `day` in `films.ts`).
+- **Openings move, pictures do not squash.** The narrow cut grows into the wide one; the open film keeps 16:9.
+- **One entrance**: five lines of light widen into five films, once, only when arriving at the top.
+- **Type**: Archivo wide bold for names, sentence case, no labels above headings, no numbering.
+- **Index**: the entry being read is in full colour, the others muted but AA. An entry without a picture lights only when pointed at. On small screens each entry carries its own picture, small in the Archive.
+- **Simulated, scripted and recorded footage says so** beside the film.
+
 ## Home — the monument
 The identity taken literally: the HHT monogram is a crimson plaster building standing in the sea, and the page walks through it (La Muralla Roja, Barragán, view-camera photography).
 - **One loud thing.** The building carries all colour, scale and motion. The page around it is flat, sharp-edged plates in the theme's surface colour, sentence case, no labels above headings.

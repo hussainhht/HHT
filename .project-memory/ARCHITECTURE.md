@@ -22,7 +22,7 @@ No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on b
 | Route | Purpose |
 |---|---|
 | `/` | Home: a scroll-driven walk through the monogram built as a monument: hero, about, five project rooms, more builds, the 3D room, contact (see "The monument") |
-| `/work/` | Full catalog (T1+T2+T3) with filters: technology, category, language, status, solo/team, live demo |
+| `/work/` | Full catalog (T1+T2+T3) as five films and two indexes, with filters: technology, category, language, status, solo/team, live demo |
 | `/work/[slug]/` | Project world. T1 and T2 use bespoke worlds or the themed template. T3 gets a route when its world exists. |
 | `/about/` | Story, engineering mindset, skill→project map, education, languages |
 | `/achievements/` | Recognition, competitions, hackathons, leadership, community/volunteering, speaking, certifications (only if evidenced) |
@@ -64,6 +64,15 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 - Worlds: Three.js chunk loaded lazily after first paint; DPR clamp ≤ 1.75 (≤ 1.25 on mobile); pause render loop when offscreen/tab hidden; dispose geometry/material/texture/renderer on `pagehide`.
 - Images: `astro:assets` `<Image>`/`<Picture>` → AVIF/WebP, explicit sizes. LCP image eager + `fetchpriority=high`.
 - Lighthouse targets (desktop & mobile, documented conditions): Perf ≥ 90 home/catalog, ≥ 80 3D worlds; A11y ≥ 95; BP ≥ 95; SEO ≥ 95.
+
+## The screening (`/work/`)
+- **Page**: `src/pages/work/index.astro` is ordinary HTML: five films (`components/screening/Film.astro`), then two indexes (`Shelf.astro`). `data-layout` on `[data-reel]` is `row`, `column` or `static`.
+- **Who gets the wall**: scripts on, motion allowed, no filter active, window at least 480 px high, not framed. Everyone else, and every filtered view, gets the same markup in plain flow.
+- **Runtime** (`src/lib/screening/`): `aperture.ts` the arithmetic (pure, tested) · `reel.ts` layout, drawing, playback, toolbar, input · `footage.ts` one video · `shelf.ts` the frame beside an index · `films.ts` and `pictures.ts` words, grounds and start times · `index.ts` wiring and scroll restoration.
+- **Per frame only transforms and opacity are written.** Positions snap to device pixels, otherwise a neighbour's picture shows through the seams.
+- **Three cuts per film** in `public/films/`: `slit` (4:9, overview and slivers), `wide` (16:9, open), `tall` (4:5, portrait screens). AV1 with an H.264 fallback. A still always comes first; footage is fetched 400 ms after load and never under Save-Data or reduced motion.
+- **Decoding is the cost**, not the script: all five play only while the overview rests; from then on one film, two during a change.
+- **Adding a featured project** needs three cuts, three stills and an entry in `films.ts`. The build fails without them. An index picture is optional.
 
 ## The monument (`/`)
 - **Page**: `src/pages/index.astro` is ordinary HTML, one `[data-stop]` per stop. `src/styles/home.css` pins it over the scene when `html.walk` is set; otherwise every stop shows a rendered still (`components/monument/Still.astro`).
