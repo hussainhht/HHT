@@ -58,9 +58,15 @@ Button (primary = crimson fill/platinum text, square; secondary = hairline outli
 ## HHT monogram
 Original geometric mark built like a **facade**: three vertical pillars (H-stem, shared H/T stem, H-stem) under a single **lintel** (the T's crossbar), with the two H crossbars as floor slabs at different heights (asymmetric — reads as H·H and as a structure). Lintel in crimson, pillars in platinum. Optional thin orbit ellipse passing behind with one node. Must work at 16px (favicon: drop the orbit), 32px, and as a large hero/footer watermark. Deliver `src/components/Monogram.astro` (inline SVG, `currentColor` + `--c-crimson`), `public/favicon.svg`, `public/apple-touch-icon.png` (180), `public/og/default.png` (1200×630).
 
-## Hero — "The Orrery of Work"
-Name (display, expanded) · "Full-Stack Developer" · *Always building. Always evolving.* · CTAs (Explore my work / View GitHub / Download résumé).
-The orrery (SVG, vanilla TS, ~10 KB): projected 3D ellipses (tilted plane). **Rings = years** (2024 inner → 2026/now outer). **Angular sectors = domains** (Systems & Backend · Web & Real-time · Algorithms · Games & 3D · Research & AI). **Nodes = real projects** from the content collection, placed by year (ring) and primary domain (sector), sized by tier. Thin constellation lines connect projects sharing a key technology when a node or a tech filter is hovered/focused. Current/in-development work glows crimson on the outer ring. Nodes are real `<a>` links (focusable, labelled). Pointer: subtle parallax tilt (±4°) + crosshair cursor. Slow rotation (≈1 rev / 4 min). Mobile: static-ish, tap a node → label card. Reduced motion: no rotation. No-JS: SVG renders server-side with nodes positioned (Astro computes layout at build).
+## Home — the monument
+The identity taken literally: the HHT monogram is a crimson plaster building standing in the sea, and the page walks through it (La Muralla Roja, Barragán, view-camera photography).
+- **One loud thing.** The building carries all colour, scale and motion. The page around it is flat, sharp-edged plates in the theme's surface colour, sentence case, no labels above headings.
+- **Rooms are made of facts.** Each featured project's room is built from its own numbers, and the crimson foot of its plate says which. Never add decoration to a room that does not come from the project.
+- **Camera**: level, verticals stay vertical, lens shift instead of tilt, so the subject stands beside the plate. Every stop is composed twice, wide and portrait. A figure in a long coat gives the scale.
+- **Theme = time of day.** Dark walks from dusk into night, light from morning to late afternoon. Switching the theme moves the sun.
+- **Lettering** on the building is cast in its own plaster, never a contrasting sign.
+- **One entrance**: the sun rises on the gate while the name lifts in. Plates open when the camera arrives; nothing else animates by itself except water, planets, the match and the documents.
+- The 5% crimson rule applies to the page, not to the building.
 
 ## Project worlds (each scoped under `[data-world="<slug>"]` with `--w-*` tokens)
 `--w-bg --w-surface --w-fg --w-muted --w-accent --w-accent-2 --w-line --w-font-display --w-font-mono`

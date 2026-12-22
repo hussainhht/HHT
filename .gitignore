@@ -37,3 +37,6 @@ __pycache__/
 
 # Real-room pipeline intermediates (rebuildable)
 3d-source/real-room/out/
+
+# Monument pipeline intermediates (rebuildable)
+3d-source/monument/out/

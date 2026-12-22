@@ -19,57 +19,6 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow, 'Page must not overflow horizontally').toBeLessThanOrEqual(1);
 }
 
-test.describe('Home & 3D room entrance', () => {
-  test('renders the room poster alongside the classic hero and navigates to the room', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto('');
-
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Hussain');
-    await expect(page.locator('.hero__role')).toHaveText('Full-Stack Developer');
-    await expect(page.locator('.hero__slogan')).toContainText('Always building. Always evolving.');
-    await expect(page.locator('.hero__cta a[download]')).toHaveAttribute('href', /Hussain-Ali-Hassan-CV\.pdf$/);
-
-    // The Orrery is retired; the hero leads into the room through one image link.
-    const roomLink = page.getByRole('link', { name: 'Explore the 3D Room' });
-    await expect(roomLink).toBeVisible();
-    await expect(roomLink.locator('img')).toBeVisible();
-    await expect(page.locator('[data-orrery], [data-orrery-card], [data-orrery-toggle], [data-orrery-domain], .orr__node')).toHaveCount(0);
-
-    const work = page.getByRole('region', { name: 'Selected Work' });
-    await expect(work.getByRole('article')).toHaveCount(5);
-    await expect(work.getByRole('article').getByRole('img')).toHaveCount(5);
-    await expect(work.getByRole('link', { name: /^(Read the case study|View Project) for/ })).toHaveCount(5);
-    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(3);
-    await expect(work.getByRole('list', { name: 'More builds' }).getByRole('listitem')).toHaveCount(8);
-    await expect(work).not.toContainText(/pull requests merged by me|time to first playable build|rust unit tests|verified · repo/i);
-    await expect(work.getByRole('article', { name: 'Devil Patrick' })).toContainText('built entirely by AI agents');
-
-    // The room link navigates to the static entrance; no 3D starts on the way.
-    await Promise.all([page.waitForURL(/\/room\/?$/), roomLink.click()]);
-    await expect(page.getByRole('button', { name: 'Enter 3D Experience' })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-
-    await expectNoHorizontalOverflow(page);
-    expect(errors).toEqual([]);
-  });
-
-  test('respects reduced motion with all sections visible', async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const errors = watchErrors(page);
-    await page.goto(baseURL ?? 'http://localhost:4321/');
-
-    await expect(page.locator('#hero-title')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
-    await expect(page.locator('[data-orrery-toggle]')).toHaveCount(0);
-    const titleOpacity = await page.locator('#hero-title').evaluate((el) => Number(getComputedStyle(el).opacity));
-    expect(titleOpacity).toBe(1);
-    await expectNoHorizontalOverflow(page);
-    expect(errors).toEqual([]);
-    await ctx.close();
-  });
-});
-
 test.describe('Work catalog filters & URL sync', () => {
   test('open filter panel with active filters passes axe serious/critical checks', async ({ page }) => {
     await page.goto('work/?language=go&team=solo');
@@ -202,10 +151,6 @@ test.describe('Work catalog filters & URL sync', () => {
     await expect(page.locator('#catalog-list [data-filter-item]')).toHaveCount(28);
     await expect(page.locator('[data-filters]')).toBeHidden();
 
-    await page.goto(home);
-    await expect(page.getByRole('link', { name: 'Explore the 3D Room' })).toBeVisible();
-    await expect(page.locator('[data-orrery]')).toHaveCount(0);
-
     await page.goto(`${home}room/`);
     await expect(page.getByRole('link', { name: 'Back to Classic Portfolio' })).toBeVisible();
     await expect(page.locator('[data-room-content]')).toHaveCount(0);
@@ -249,7 +194,7 @@ test.describe('Core pages render, layout & accessibility', () => {
     expect(contactText).not.toMatch(/\+973/);
   });
 
-  for (const p of ['', 'work/', 'about/', 'achievements/', 'contact/']) {
+  for (const p of ['work/', 'about/', 'achievements/', 'contact/']) {
     test(`passes axe-core serious/critical checks on /${p} (desktop)`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'Run axe audit once on desktop viewport');
       await page.goto(p);

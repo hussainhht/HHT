@@ -21,7 +21,7 @@ No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on b
 ## Routes
 | Route | Purpose |
 |---|---|
-| `/` | Home: hero orbit, selected work, about teaser, skills map, journey, achievements teaser, contact |
+| `/` | Home: a scroll-driven walk through the monogram built as a monument: hero, about, five project rooms, more builds, the 3D room, contact (see "The monument") |
 | `/work/` | Full catalog (T1+T2+T3) with filters: technology, category, language, status, solo/team, live demo |
 | `/work/[slug]/` | Project world. T1 and T2 use bespoke worlds or the themed template. T3 gets a route when its world exists. |
 | `/about/` | Story, engineering mindset, skill→project map, education, languages |
@@ -60,10 +60,20 @@ scripts/             deterministic checks: link-check, asset-inventory, overflow
 Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/work/[slug].astro` resolves bespoke worlds via `src/worlds/index.ts`, with the themed T2 template as fallback for tiers 1 and 2. Archive worlds use `ArchiveProjectLayout.astro` for source links, project facts and the return link to the Archive.
 
 ## Performance budgets (per route, gzip)
-- Initial JS on `/` ≤ 60 KB (no React, no Three on home). Fonts ≤ 180 KB total, preload ≤ 2 files.
+- Initial JS on `/` ≤ 60 KB (no React; Three.js, the model and the light load after first paint, only when the live scene can run). Fonts ≤ 180 KB total, preload ≤ 2 files.
 - Worlds: Three.js chunk loaded lazily after first paint; DPR clamp ≤ 1.75 (≤ 1.25 on mobile); pause render loop when offscreen/tab hidden; dispose geometry/material/texture/renderer on `pagehide`.
 - Images: `astro:assets` `<Image>`/`<Picture>` → AVIF/WebP, explicit sizes. LCP image eager + `fetchpriority=high`.
 - Lighthouse targets (desktop & mobile, documented conditions): Perf ≥ 90 home/catalog, ≥ 80 3D worlds; A11y ≥ 95; BP ≥ 95; SEO ≥ 95.
+
+## The monument (`/`)
+- **Page**: `src/pages/index.astro` is ordinary HTML, one `[data-stop]` per stop. `src/styles/home.css` pins it over the scene when `html.walk` is set; otherwise every stop shows a rendered still (`components/monument/Still.astro`).
+- **Who gets the live scene**: motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed in the 3D room. `?scene=on|off` overrides it (tests, support). Any failure drops back to the stills.
+- **Runtime** (`src/lib/monument/`): `index.ts` page logic and gating · `journey.ts` scroll ↔ walk position · `path.ts` camera keys (wide and portrait) · `hours.ts` light by position and theme · `scene.ts` renderer · `glsl.ts` shaders · `props.ts` what stands in the rooms · `model.ts` loader · `match.ts` the GridDominion match, played at build time.
+- **Assets**: `3d-source/monument/` builds the model in Blender (`build.py`), bakes sky, sun bounce and lamps separately (`bake.sh`), packs them (`pack.py`) and renders the stills (`stills.mjs`) into `public/monument/`.
+- **Numbers in the building are project facts** (386 slabs, 111 columns, 8 planet themes, 8 tier-2 windows). `build.py` asserts the first two; if a fact changes, change the building.
+- **Cost controls**: DPR ≤ 1.75 (1.25 on touch) and falling when frames are slow, half rate when nothing moves, no drawing behind the full-bleed room picture or in hidden tabs, everything disposed on `pagehide`.
+- **Start-up order matters**: wait for the first paint entry, open one WebGL context (`context.ts`; it is both the capability test and the canvas), then set up, upload textures and compile shaders one per turn. `outputColorSpace` stays linear because the shaders encode sRGB themselves; naming sRGB compiles every program twice.
+- **Known gap**: Lighthouse mobile performance is 73–87, under the 90 target for `/`. The rest is first layout and the 3.6 s sunrise. See `HANDOFFS/HOME-MONUMENT.md`.
 
 ## Resilience
 - `prefers-reduced-motion`: no scroll-scrubbed motion, no auto-rotation, instant reveals; 3D shows a still frame.

@@ -1,388 +1,233 @@
 ---
+/**
+ * Home: a walk through the monogram. HHT is built as a crimson monument standing in the sea, and scrolling walks
+ * through it; each featured project has a room made from its own numbers. The live scene is src/lib/monument/.
+ *
+ * Every word and link is ordinary HTML in normal flow. `html.walk` (set before first paint, below) pins the text
+ * over the live scene; without it each stop shows a rendered still and nothing moves.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
 import Button from '@/components/Button.astro';
-import HomeProjectCard from '@/components/HomeProjectCard.astro';
-import { getProjects, projectHref, type ProjectCover } from '@/lib/projects';
+import FloorPlan from '@/components/monument/FloorPlan.astro';
+import Placard from '@/components/monument/Placard.astro';
+import Still from '@/components/monument/Still.astro';
+import { replay } from '@/lib/monument/match';
+import { getProjects, projectHref } from '@/lib/projects';
 import { SITE } from '@/lib/site';
 import { withBase } from '@/lib/url';
+import '@/styles/home.css';
 
 const projects = await getProjects();
 const featured = projects.filter(({ data }) => data.tier === 1);
 const moreBuilds = projects.filter(({ data }) => data.tier === 2);
 
-// Static poster of the 3D room, shown in the hero and linked to /room/.
 const roomPoster = withBase('/previews/room/poster-1280.webp');
 const roomPosterWide = withBase('/previews/room/poster-1920.webp');
+const first = (theme: string, shape: string) => `url("${withBase(`/monument/still/dawn-${theme}-${shape}.webp`)}")`;
 
-const previews: Record<string, {
-  subtitle?: string;
+interface Room {
+  side: 'left' | 'right';
   description: string;
   technologies: string[];
+  room: string;
+  play?: string;
   ctaLabel?: string;
   showRepo?: boolean;
   demo?: { fragment: string; label: string };
-  image?: ProjectCover;
-}> = {
+}
+
+const rooms: Record<string, Room> = {
   'spatial-network': {
-    description: 'A social network with private groups, events and real-time chat set against an interactive solar system. The team used AI assistance during prototyping and review.',
+    side: 'left',
+    description: 'I built the groups, events and interactive solar system for our social network. We used AI for prototyping and review.',
     technologies: ['Go', 'Next.js', 'SQLite', 'Three.js'],
+    room: 'Earth, the Sun and six other planets each represent one of the app’s eight colour themes.',
+    play: 'Sweep across them to spin them.',
   },
   'devil-patrick': {
-    description: 'A 3D browser game built entirely by AI agents from my specification, as part of a software development experiment.',
+    side: 'right',
+    description: 'I designed an experiment to see how far a written specification could take a 3D browser game. The game was built entirely by AI agents.',
     technologies: ['JavaScript', 'Three.js', 'Web Audio'],
+    room: 'The lighthouse and coral trees mark Coral Row, the street where the game takes place.',
+    play: 'Touch the water.',
   },
   'grid-dominion': {
+    side: 'left',
     description: 'A Filler bot that chooses moves by scoring the territory it can reach. Step through a match in the browser port to see how it decides.',
     technologies: ['Rust', 'SDL2', 'TypeScript'],
     demo: { fragment: 'gd-match-lab', label: 'Try the browser port' },
+    room: 'These 20 by 15 tiles replay a simulated match from the port. My bot plays in blue against a greedy opponent in pink.',
   },
   guidely: {
-    description: 'An enterprise RAG knowledge assistant combining BM25, BGE-M3 dense/sparse, and Gemini retrieval with verbatim citation verification and a Retrieval Lab.',
+    side: 'right',
+    description: 'I built a search assistant for company documents. It combines keyword and semantic search, then checks each quoted passage against the source.',
     technologies: ['Python', 'FastAPI', 'React', 'ChromaDB'],
+    room: 'Each slab stands for one of 386 synthetic documents. Three slide out to show how I tested the top three search results.',
+    play: 'Move your pointer across the wall.',
   },
   procurely: {
-    subtitle: 'AI-Powered Procurement Intelligence Assistant',
+    side: 'left',
     description: 'Translates natural-language questions about 346,018 California purchase order records into validated MongoDB queries with inspectable execution evidence.',
     technologies: ['Python', 'FastAPI', 'LangGraph', 'MongoDB', 'React', 'Gemini'],
     ctaLabel: 'View Project',
     showRepo: true,
+    room: 'Each of the 111 columns represents a California department in the data. A pulse of light traces a query through the hall.',
+    play: 'Point at the floor to send one.',
   },
 };
 ---
 
 <BaseLayout
   description="Portfolio of Hussain Ali Hassan, a full-stack developer in Bahrain building web applications, real-time systems and interactive tools."
+  bodyClass="home"
   compactFooter
 >
-  <section class="hero container" aria-labelledby="hero-title">
-    <div class="hero__lead">
-      <h1 class="hero__title t-display" id="hero-title" aria-label="Hussain Ali H. Hameed" data-reveal="lines">
-        <span>Hussain Ali</span>
-        <span>H. Hameed</span>
-      </h1>
-      <p class="hero__role t-xl">{SITE.jobTitle}</p>
-      <p class="hero__slogan">
-        Always <span class="serif">building</span>. Always <span class="serif">evolving</span>.
-      </p>
-      <div class="hero__cta cluster">
-        <Button href="/work/">Explore my work</Button>
-        <Button href={SITE.github} variant="secondary">View GitHub</Button>
-        <Button href={SITE.cvPath} variant="link" download>Download résumé</Button>
+  <script is:inline slot="head">
+    // The live walk needs motion, WebGL 2 and a visitor who has not asked for less data. ?scene=on|off overrides it.
+    (function () {
+      var d = document.documentElement;
+      var asked = new URLSearchParams(location.search).get('scene');
+      var link = navigator.connection;
+      var able = 'WebGL2RenderingContext' in window && 'DecompressionStream' in window && 'IntersectionObserver' in window;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (link && link.saveData) || 'embed' in d.dataset;
+      if (!able || asked === 'off' || (calm && asked !== 'on')) return;
+      d.classList.add('walk');
+      setTimeout(function () {
+        if (!d.dataset.walk) d.classList.remove('walk'); // the module never arrived: show the stills
+      }, 8000);
+    })();
+  </script>
+
+  <Fragment slot="before-main">
+    <div
+      class="scene"
+      data-scene
+      data-base={withBase('/monument/')}
+      data-picture={roomPoster}
+      data-match={JSON.stringify(replay())}
+      style={`--dark-wide:${first('dark', 'wide')};--dark-tall:${first('dark', 'tall')};--light-wide:${first('light', 'wide')};--light-tall:${first('light', 'tall')}`}
+      aria-hidden="true"
+    ></div>
+    <FloorPlan />
+    <button class="pause" type="button" data-scene-pause aria-pressed="false" aria-label="Pause the moving scenery">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path class="pause__bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" />
+        <path class="pause__play" d="M4 2l10 6-10 6z" />
+      </svg>
+    </button>
+  </Fragment>
+
+  <section class="stop stop--hero" data-stop aria-labelledby="hero-title">
+    <div class="stop__stage">
+      <Still stop="hero" />
+      <div class="hero">
+        <h1 class="hero__title" id="hero-title" aria-label="Hussain Ali H. Hameed">
+          <span class="hero__line"><span>Hussain Ali</span></span>
+          <span class="hero__line"><span>H. Hameed</span></span>
+        </h1>
+        <div class="hero__facts">
+          <p class="hero__role">{SITE.jobTitle}</p>
+          <p class="hero__slogan">Always building. Always evolving.</p>
+        </div>
+        <div class="hero__cta">
+          <Button href="/work/" icon="none">Explore my work</Button>
+          <Button href={SITE.github} variant="secondary">View GitHub</Button>
+          <Button href={SITE.cvPath} variant="link" download>Download résumé</Button>
+        </div>
+        <p class="hero__cue" aria-hidden="true">Scroll to walk in</p>
       </div>
     </div>
-
-    <a class="hero__room" href={withBase('/room/')} data-room-entry>
-      <img
-        class="hero__room-image"
-        src={roomPoster}
-        srcset={`${roomPoster} 1280w, ${roomPosterWide} 1920w`}
-        sizes="(min-width: 1440px) 740px, (min-width: 900px) 50vw, 92vw"
-        width="1280"
-        height="720"
-        alt=""
-        decoding="async"
-        fetchpriority="high"
-      />
-      <span class="hero__room-action">
-        Explore the 3D Room <span class="hero__room-arrow" aria-hidden="true">→</span>
-      </span>
-    </a>
   </section>
 
-  <section class="section section-tight container selected-work" aria-labelledby="work-title">
-    <SectionHeader sheet="A-01" title="Selected Work" id="work-title" class="home-heading" reveal />
-    <div class="work">
-      {featured.map((project, index) => (
-        <HomeProjectCard
-          project={project}
-          {...previews[project.id]}
-          featured={index === 0}
-          flip={index % 2 === 1}
+  <section class="stop stop--about" id="about" data-stop aria-labelledby="about-title">
+    <div class="stop__stage">
+      <Still stop="about" />
+      <div class="say" data-plate>
+        <h2 class="say__title" id="about-title">I build web applications, real-time systems and AI tools in Bahrain.</h2>
+        <p class="say__text">I work across Go, Python, TypeScript and React while studying computer science at the University of Bahrain and training at Reboot01.</p>
+        <Button href="/about/" variant="secondary" icon="none">Read the full story</Button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="work-title">
+    <h2 class="visually-hidden" id="work-title">Selected Work</h2>
+    {featured.map((project) => {
+      const { side, ...room } = rooms[project.id]!;
+      return (
+        <div class:list={['stop', 'stop--room', `stop--${side}`]} id={project.id} data-stop>
+          <div class="stop__stage">
+            <Still stop={project.id} />
+            <Placard project={project} {...room} />
+          </div>
+        </div>
+      );
+    })}
+
+    <div class="stop stop--room stop--right stop--builds" id="more-builds" data-stop>
+      <div class="stop__stage">
+        <Still stop="more-builds" />
+        <div class="plate plate--list" data-plate>
+          <div class="plate__body">
+            <h3 class="plate__name" id="builds-title">More builds</h3>
+            <p class="plate__text">Each lit window represents a project. The violet one opens into my room.</p>
+            <ul class="builds" role="list" aria-labelledby="builds-title">
+              {moreBuilds.map((project) => (
+                <li data-window={project.id}>
+                  <a class="builds__name" href={withBase(projectHref(project))}>{project.data.name}</a>
+                  {project.data.liveDemo && (
+                    <a class="builds__demo" href={project.data.liveDemo.url} target="_blank" rel="noopener noreferrer">
+                      Live demo<span class="visually-hidden"> for {project.data.name} (opens in a new tab)</span>
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div class="plate__links">
+              <Button href="/work/" size="sm" icon="none">See all {projects.length} projects</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop stop--window" id="the-room" data-stop data-room-entry aria-labelledby="room-title">
+    <div class="stop__stage">
+      <h2 class="visually-hidden" id="room-title">The room</h2>
+      <a class="window" href={withBase('/room/')} aria-describedby="room-note">
+        <img
+          src={roomPoster}
+          srcset={`${roomPoster} 1280w, ${roomPosterWide} 1920w`}
+          sizes="max(100vw, 178vh)"
+          width="1280"
+          height="720"
+          alt=""
+          loading="lazy"
+          decoding="async"
         />
-      ))}
+        <span class="window__label">Explore the 3D Room</span>
+      </a>
+      <p class="window__note" id="room-note">This is my real room and desk, rebuilt in 3D. You can walk around in it.</p>
     </div>
-
-    {moreBuilds.length > 0 && (
-      <div class="builds">
-        <header class="builds__head cluster">
-          <h3 class="t-xl" id="builds-title">More builds</h3>
-          <Button href="/work/" variant="link">View all projects</Button>
-        </header>
-        <ul class="builds__list" role="list" aria-labelledby="builds-title">
-          {moreBuilds.map((project) => (
-            <li>
-              <a class="builds__project" href={withBase(projectHref(project))}>{project.data.name}</a>
-              {project.data.liveDemo && (
-                <Button href={project.data.liveDemo.url} variant="link" class="builds__demo">
-                  Live demo<span class="visually-hidden"> for {project.data.name}</span>
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
   </section>
 
-  <section class="section section-tight" aria-labelledby="about-title">
-    <div class="container">
-      <SectionHeader sheet="A-02" title="About" id="about-title" class="home-heading" />
-      <div class="about stack" data-reveal="fade">
-        <p class="about__lede t-xl">I build web applications, real-time systems and interactive tools in Bahrain.</p>
-        <p class="about__copy">I study computer science at the University of Bahrain and train at Reboot01.</p>
-        <Button href="/about/" variant="link">Read the full story</Button>
+  <section class="stop stop--contact" id="contact" data-stop aria-labelledby="contact-title">
+    <div class="stop__stage">
+      <Still stop="contact" />
+      <div class="say" data-plate>
+        <h2 class="say__title" id="contact-title">Contact</h2>
+        <a class="contact__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <div class="contact__links">
+          <Button href={SITE.github} variant="secondary">GitHub</Button>
+          <Button href={SITE.linkedin} variant="secondary">LinkedIn</Button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section section-tight container" aria-labelledby="contact-title">
-    <SectionHeader sheet="A-06" title="Contact" id="contact-title" class="home-heading" reveal />
-    <a class="contact__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-    <div class="cluster">
-      <Button href={SITE.github} variant="secondary" size="sm">GitHub</Button>
-      <Button href={SITE.linkedin} variant="secondary" size="sm">LinkedIn</Button>
-    </div>
-  </section>
+  <script>
+    import { initHome } from '@/lib/monument';
+    initHome();
+  </script>
 </BaseLayout>
-
-<style>
-  .hero {
-    display: grid;
-    align-items: center;
-    column-gap: var(--col-gap);
-    row-gap: var(--s-7);
-    padding-block: clamp(var(--s-6), 5vw, var(--s-8)) clamp(var(--s-6), 4vw, var(--s-8));
-  }
-
-  .hero__lead {
-    container-type: inline-size;
-    display: grid;
-    gap: var(--s-4);
-    align-content: start;
-  }
-
-  .hero__title {
-    display: grid;
-    font-size: clamp(1.75rem, 12.5cqi, 6.25rem);
-    line-height: 0.88;
-    font-stretch: 122%;
-    margin-inline-start: -0.03em;
-  }
-
-  .hero__title {
-    white-space: nowrap;
-  }
-
-  .hero__title > span {
-    display: block;
-  }
-
-  .hero__role {
-    text-transform: uppercase;
-    margin-top: var(--s-2);
-  }
-
-  .hero__slogan {
-    font-size: var(--fs-lg);
-    color: var(--muted);
-  }
-
-  .hero__slogan .serif {
-    color: var(--fg);
-    font-size: 1.24em;
-  }
-
-  .hero__cta {
-    margin-top: var(--s-3);
-    --cluster-gap: var(--s-3) var(--s-4);
-  }
-
-  .hero__room {
-    position: relative;
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    border: var(--hairline) solid var(--line);
-    background: var(--surface);
-    text-decoration: none;
-    transition:
-      border-color var(--t-ui) var(--ease-out);
-  }
-
-  .hero__room:hover,
-  .hero__room:focus-visible {
-    border-color: var(--line-strong);
-  }
-
-  .hero__room-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    transition: transform var(--t-sm) var(--ease-out);
-  }
-
-  .hero__room:hover .hero__room-image {
-    transform: scale(1.015);
-  }
-
-  .hero__room-action {
-    position: absolute;
-    inset: auto auto var(--s-3) var(--s-3);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    padding: var(--s-2) var(--s-3);
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    border: var(--hairline) solid var(--line-strong);
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
-    font-weight: 500;
-    letter-spacing: var(--track-mono);
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .hero__room-arrow {
-    color: var(--accent-text);
-    font-size: 1.15em;
-    line-height: 1;
-    transition: transform var(--t-ui) var(--ease-out);
-  }
-
-  .hero__room:hover .hero__room-arrow {
-    transform: translateX(4px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero__room,
-    .hero__room-image,
-    .hero__room-arrow {
-      transition: none;
-    }
-
-    .hero__room:hover :is(.hero__room-image, .hero__room-arrow) {
-      transform: none;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .hero__room, .hero__room-action {
-      border-color: ButtonText;
-    }
-  }
-
-  @media (min-width: 900px) {
-    .hero {
-      grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-    }
-
-    :global(html[data-embed]) .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero__title {
-      font-size: clamp(1.75rem, 13cqi, 6.25rem);
-      font-stretch: 116%;
-    }
-  }
-
-  .home-heading {
-    gap: var(--s-4);
-    margin-block-end: clamp(var(--s-5), 3vw, var(--s-7));
-  }
-
-  .selected-work {
-    padding-block-start: clamp(var(--s-6), 5vw, var(--s-8));
-  }
-
-  .work {
-    --work-gap: clamp(var(--s-6), 4vw, var(--s-8));
-    display: grid;
-    gap: var(--work-gap);
-  }
-
-  .work > article + article {
-    border-top: 1px solid var(--line);
-    padding-top: var(--work-gap);
-  }
-
-  .builds {
-    display: grid;
-    gap: var(--s-4);
-    margin-top: clamp(var(--s-7), 6vw, var(--s-9));
-  }
-
-  .builds__head {
-    justify-content: space-between;
-  }
-
-  .builds__list {
-    display: grid;
-    column-gap: clamp(var(--s-5), 4vw, var(--s-8));
-    margin: 0;
-  }
-
-  @media (min-width: 768px) {
-    .builds__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .builds__list li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--s-4);
-    min-height: var(--s-7);
-    border-top: 1px solid var(--line);
-  }
-
-  .builds__project {
-    padding-block: var(--s-2);
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 0.2em;
-  }
-
-  .builds__project:hover {
-    text-decoration-color: var(--accent-text);
-  }
-
-  .builds__demo {
-    color: var(--muted);
-  }
-
-  .about {
-    align-items: start;
-  }
-
-  .about__lede {
-    max-width: 38ch;
-  }
-
-  .about__copy {
-    color: var(--muted);
-  }
-
-  .contact__mail {
-    display: inline-block;
-    margin-bottom: var(--s-5);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-stretch: 112%;
-    font-size: clamp(1.35rem, 0.65rem + 3vw, 3.25rem);
-    letter-spacing: -0.03em;
-    line-height: 1;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    background: linear-gradient(var(--c-red), var(--c-red)) left 100% / 0 2px no-repeat;
-    padding-bottom: 0.14em;
-    transition: background-size var(--t-lg) var(--ease-out);
-  }
-
-  .contact__mail:hover {
-    background-size: 100% 2px;
-  }
-</style>

@@ -1,0 +1,62 @@
+---
+/** The plate beside each installation: what the project is, my part in it, and what the room is built from. */
+import { Picture } from 'astro:assets';
+import Button from '@/components/Button.astro';
+import { creditParts, getProjectCover, projectHref, type Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+  description: string;
+  technologies: readonly string[];
+  /** Why the room looks the way it does. Every number in it is the project's own. */
+  room: string;
+  /** What the pointer does here; only shown with the live scene and a mouse. */
+  play?: string | undefined;
+  ctaLabel?: string | undefined;
+  showRepo?: boolean | undefined;
+  demo?: { fragment: string; label: string } | undefined;
+}
+
+const { project, description, technologies, room, play, ctaLabel = 'Read the case study', showRepo = false, demo } = Astro.props;
+const { name, role, year, liveDemo, repo } = project.data;
+const href = projectHref(project);
+const cover = getProjectCover(project);
+const repoUrl = showRepo && repo?.visibility === 'public' ? repo.url : undefined;
+// "Solo Developer. Solo" says it twice.
+const credit = [...creditParts(project).filter((part) => !(part === 'Solo' && role.startsWith('Solo'))), String(year)];
+---
+
+<article class="plate" aria-labelledby={`plate-${project.id}`} data-plate>
+  {cover && (
+    <div class="plate__shot">
+      <Picture
+        src={cover.src}
+        alt={cover.alt}
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={[400, 640, 960].filter((width) => width < cover.src.width)}
+        sizes="(min-width: 900px) 440px, 92vw"
+        loading="lazy"
+      />
+    </div>
+  )}
+  <div class="plate__body">
+    <h3 class="plate__name" id={`plate-${project.id}`}>{name}</h3>
+    <p class="plate__credit">{role}{credit.map(part => <>{'\u00a0· '}<span>{part}</span></>)}</p>
+    <p class="plate__text">{description}</p>
+    <ul class="plate__tech" aria-label="Primary technologies" role="list">
+      {technologies.map((technology) => <li>{technology}</li>)}
+    </ul>
+    <div class="plate__links">
+      <Button href={href} size="sm" icon="none">{ctaLabel}<span class="visually-hidden"> for {name}</span></Button>
+      {liveDemo ? (
+        <Button href={liveDemo.url} variant="secondary" size="sm">Open live demo<span class="visually-hidden"> for {name}</span></Button>
+      ) : demo ? (
+        <Button href={`${href}#${demo.fragment}`} variant="secondary" size="sm" icon="none">{demo.label}</Button>
+      ) : repoUrl && (
+        <Button href={repoUrl} variant="secondary" size="sm">GitHub repository<span class="visually-hidden"> for {name}</span></Button>
+      )}
+    </div>
+    <p class="plate__room">{room}{play && <span class="plate__play"> {play}</span>}</p>
+  </div>
+</article>

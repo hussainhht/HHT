@@ -30,9 +30,10 @@ async function expectFullViewportEntrance(page: Page) {
   expect(overflow.vertical, 'Static entrance must not scroll vertically').toBeLessThanOrEqual(1);
 }
 
-test('home and the static room entrance load no Three before entering', async ({ page }) => {
+test('reduced-motion home and the static room entrance load no Three before entering', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => requested.push(request.url()));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const homeEntrance = page.getByRole('link', { name: 'Explore the 3D Room' });
   await expect(homeEntrance).toBeVisible();

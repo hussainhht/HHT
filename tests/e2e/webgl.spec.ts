@@ -27,10 +27,10 @@ test.describe('lazy 3D kit', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Three.js is not requested on the home page', async ({ page }) => {
+  test('Three.js is not requested on the still home page', async ({ page }) => {
     const heavy: string[] = [];
     page.on('request', (r) => /(demo-scene|three|client\.[\w-]+\.js)/.test(r.url()) && heavy.push(r.url()));
-    await page.goto('');
+    await page.goto('?scene=off');
     await page.mouse.wheel(0, 4000);
     await page.waitForLoadState('networkidle');
     expect(heavy).toEqual([]);
