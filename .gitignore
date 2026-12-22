@@ -34,3 +34,6 @@ __pycache__/
 3d-source/blender/crimson-room-baked.blend
 # Draco decoder binaries are copied from node_modules/three at dev/build time
 /public/draco/draco_*
+
+# Real-room pipeline intermediates (rebuildable)
+3d-source/real-room/out/

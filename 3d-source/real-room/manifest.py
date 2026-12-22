@@ -1,0 +1,15 @@
+"""Collect export and bake results into public/models/room/manifest.json (schema: docs/3d/asset-contract.md)."""
+import json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from views import CAMS
+R = '3d-source/real-room/out/'; load = lambda n: json.load(open(R + n)); L = [load(f'lod{i}.json') for i in range(3)]; three = lambda p: [round(p[0], 4), round(p[2], 4), round(-p[1], 4)]
+ALIAS = dict(hero='hero', front_left='overview', shelf_front='bookshelf', desk_seat='desk', reboot='reboot', ps5_opposite='ps5', right_headset='headphones', chair_front='chair', collectibles='collectibles', ace='artwork', side_table='lamp', calligraphy='calligraphy', camera_shelf='camera', laptop_tablet='tablet')
+EXTRA = {'monitor': ((1.150, 2.62, 1.17), (1.150, 3.33, 1.152), 40), 'laptop': ((1.085, 2.66, 1.02), (1.045, 3.20, .885), 36), 'wain': ((1.05, 3.12, 1.93), (.30, 3.17, 1.92), 30), 'musashi': ((.92, 3.30, 1.40), (.25, 3.36, 1.33), 28), 'remote': ((1.62, 2.66, 1.12), (1.68, 3.02, .755), 34), 'microphone': ((.72, 2.76, 1.02), (.86, 3.09, .77), 30), 'controllers': ((.42, 2.86, 1.16), (.60, 3.27, .77), 38)}
+# the camera must stay inside the room, so wall-hugging QA cameras are left out
+cams = {'cam_' + v: CAMS[k] for k, v in ALIAS.items()} | {'cam_' + k: v for k, v in EXTRA.items()}
+m = dict(version=2, generated=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), lods={str(i): {k: l[k] for k in ('file', 'bytes', 'triangles')} for i, l in enumerate(L)},
+    bake=dict(layers=['day', 'led', 'lamp'], pattern='textures/room/{group}-{layer}-{size}.webp', groups=load('lights.json') | {g: dict(vertex=True, scale=s) for g, s in L[0]['vertex'].items()}), surfaces=dict(pattern='textures/room/surface-{name}-{size}.webp', sizes=load('surfaces.json')),
+    screens={'monitor': dict(object='monitor_screen', aspect=round(.5995 / .3405, 4), textures={'1024': 'textures/room/screen-monitor-1024.webp', '2048': 'textures/room/screen-monitor-2048.webp'}), 'laptop': dict(object='laptop_screen', aspect=1.6, textures={'1024': 'textures/room/screen-laptop-1024.webp', '2048': 'textures/room/screen-laptop-2048.webp'}), 'tablet': dict(object='tablet_screen', aspect=round(.2418 / .1533, 4), textures={'1024': 'textures/room/screen-tablet-1024.webp'})},
+    cameras={k: dict(position=three(p), target=three(t), fov=f) for k, (p, t, f) in cams.items()}, tone=dict(mapping='cineon', exposure=1.3), probe=dict(position=[1.75, 1.25, -1.75], min=[0, 0, -3.6], max=[3.3, 2.8, 0]), bounds=dict(min=[.22, .14, -3.40], max=[3.08, 2.55, -.18]),
+    rigs=dict(desk=dict(min=0, max=.30), chair=dict(pivot=[.56, 0, -2.40])), interactions=[dict(id=k, objects=v) for k, v in sorted(L[0]['interactions'].items())], assets={k: dict(min=[a[0], a[2], -b[1]], max=[b[0], b[2], -a[1]]) for k, (a, b) in L[0]['assets'].items() if k in ('desk', 'chair', 'bookshelf', 'side_table', 'curtain', 'wardrobe')})
+json.dump(m, open('public/models/room/manifest.json', 'w'), indent=1); print('manifest', len(cams), 'cameras', len(m['interactions']), 'interactions', len(m['surfaces']['sizes']), 'surfaces')

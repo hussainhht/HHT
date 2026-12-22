@@ -1,0 +1,4 @@
+"""Flat colours shared by small objects: one texture, one material, no extra draw calls."""
+C = dict(black='#101014', ink='#1a1a22', charcoal='#2a2a31', navy='#1d2547', deepblue='#1c3f9c', blue='#2f63c4', skyblue='#5e8fd8', paleblue='#a9b9dc', violet='#4b3f86', plum='#4a2546', maroon='#5e1a26', red='#c1212c', brick='#a5452c', orange='#d0672a', straw='#dfae5c', gold='#c79a35', cream='#e9e0cf', white='#ecebe8', offwhite='#d9d6d0', grey='#8b8a90', silver='#c3c4cc', skin='#f0c3a0', skin2='#e2a986', pink='#e58aa0', pink2='#d46e8b', brown='#5a3426', darkbrown='#33201a', wood='#a9794c', cork='#b88a5a', teal='#2b8f8a', green='#4c8a4a', clay='#b89573', bone='#d8d3c8', bonedark='#a29c90', bow='#6d3f22', slate='#4a5160', rope='#b3222d', leaf='#7a8a4e', denim='#3a57a0', jar='#4a1f17', beads='#3b2a22')
+N = 8
+def cell(name): i = list(C).index(name); return ((i % N + .5) / N, 1 - (i // N + .5) / N)
