@@ -1,0 +1,25 @@
+# Handoff — GUIDELY-REBUILD
+
+- **Status:** Complete (all local checks, unit tests, root + `/HHT` subpath builds, link checks, Pages budget, and desktop/mobile Playwright E2E + axe-core checks passed).
+- **Source of truth inspected:** `https://github.com/hussainhht/Guidely` (commit `1cd82f1`), including `Readme.md`, `AUDIT_READINESS_REPORT.md`, `INDEX_MANAGEMENT_REPORT.md`, `GEMINI_API_FIX_REPORT.md`, `GEMINI_DENSE_FIX_REPORT.md`, `MENTOR_AUDIT_PREPARATION.md`, `docs/PHASE_05_BENCHMARK_RESULTS.md`, `docs/PHASE_08_FINAL_REPORT.md`, `docs/PHASE_08_11_LIVE_GENERATION_AND_ENTERPRISE_VERIFICATION.md`, `docs/PHASE_08_12_MULTI_LLM_AND_LOCAL_GENERATION.md`, `backend/data/dr-hussain-ai-dataset/`, `backend/`, and `frontend/`.
+- **Removed obsolete Guidely-only code/assets:**
+  - `src/worlds/guidely/explorer/*`
+  - `src/lib/algorithms/rag/*`
+  - `src/lib/data/guidely/*`
+  - `src/lib/data/guidely-ui/{docview,map,presets,stages,guidely-ui.test}.ts` (preserved `sections.ts` used by LinearLab + added `sections.test.ts`)
+  - `src/assets/projects/guidely/pipeline-explorer.webp`
+- **Built new flagship Guidely world (`/work/guidely/`):**
+  - `src/worlds/guidely/world.css` (dark & crimson palette extracted from Guidely's `frontend/src/styles/tokens.css`)
+  - `src/worlds/guidely/World.astro` (Hero, Overview, Dr. Hussain AI Technologies synthetic enterprise KB, Product Showcase, Architecture, RAG Pipeline, Algorithms & Code, AI Models, Research & Evaluation, Engineering Challenges, Tech Stack, Conclusion)
+  - `src/worlds/guidely/data.ts` + `data.test.ts`
+  - `src/worlds/guidely/components/{ProductLightbox,ArchitectureExplorer,RagPipelineVisualizer,ModelComparator,EvaluationCharts}.tsx`
+  - Real UI screenshots in `src/assets/projects/guidely/` (Phase 9 current UI captures + verified `docs/phase-06/` repo screenshots)
+- **Updated portfolio references:** `src/content/projects/guidely.mdx`, `src/lib/projects.ts`, `src/pages/index.astro`, `src/pages/work/index.astro`, `src/pages/about.astro`, `src/content/profile/skills.json`, `tests/e2e/worlds/guidely.spec.ts`.
+- **QA evidence:** `.project-memory/QA/GUIDELY-REBUILD/{hero-1440,arch-1440,eval-1440,home-card-1440,hero-390}.png`.
+- **Gates run & passed:**
+  - `npm run check`: 0 errors, 0 warnings (276 files)
+  - `npm run test`: 32/32 files, 467 passed
+  - `npm run build` + `npm run check:links`: 25 pages, 1,888 internal URLs, 0 broken
+  - `npm run build:subpath` + `npm run check:links:subpath` + `node scripts/check-pages-budget.mjs`: 33.86 MB / 1,000 MB, 0 broken
+  - Playwright E2E (`desktop` + `mobile`, root + `/HHT` subpath): 20/20 Guidely tests + `a11y`, `layout`, `base-path`, `smoke`, `core`, `linearlab` all passed.
+- **Risks:** None blocking. External GitHub links point to `https://github.com/hussainhht/Guidely`.

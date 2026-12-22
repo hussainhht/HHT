@@ -1,0 +1,25 @@
+# Handoff — PROCURELY-CASE-STUDY
+
+- **Status:** Complete and locally verified (uncommitted, awaiting owner authorization per instructions).
+- **Source of truth inspected:** `https://github.com/hussainhht/Procurely` (`Readme.md`, `docs/assessment.md`, `docs/setup.md`, `docs/evaluation.md`, `docs/data-analysis/SUMMARY.md`, `docs/data-engineering/results.md`, `docs/phase5/README.md`, `docs/phase5/reliability.md`, `docs/ai-agent/README.md`, `docs/screenshots/*.png`, `frontend/src/style.css`, `frontend/src/Brand.tsx`, `backend/agent.py`, `backend/query.py`). Zero private API keys accessed; zero Gemini quota consumed.
+- **Files created:**
+  - `src/content/projects/procurely.mdx`
+  - `src/assets/projects/procurely/{workspace,dark,quarter,conversation,evidence,evaluation,demo-poster}.png`
+  - `public/worlds/procurely/procurely-demo.mp4` (19.63 MB, 1080p H.264/AAC `+faststart`, transcoded from `Procurely_AI_Demo.mp4` — 65% reduction from 56.41 MB)
+  - `src/worlds/procurely/{World.astro,world.css,data.ts,data.test.ts}`
+  - `src/worlds/procurely/components/{ArchitectureDiagram.tsx,ScreenshotsGallery.tsx,DemoVideo.astro}`
+  - `tests/e2e/worlds/procurely.spec.ts`
+- **Files modified:**
+  - `src/lib/projects.ts` (added `procurely` cover map entry)
+  - `src/components/HomeProjectCard.astro` (added backwards-compatible optional `subtitle`, `ctaLabel`, `showRepo` props)
+  - `src/pages/index.astro` (added Procurely featured card preview configuration)
+  - `tests/e2e/pages/core.spec.ts` (updated featured count 4->5 and catalog total 27->28)
+- **Verification run & passed:**
+  - `npm run check`: 0 errors, 0 warnings (283 files)
+  - `npm run test`: 33/33 files, 469 passed
+  - `npm run build` + `npm run check:links`: 26 pages, 2,034 internal URLs, 0 broken
+  - `npm run build:subpath` + `npm run check:links:subpath` + `node scripts/check-pages-budget.mjs`: 55.46 MB / 1,000 MB total (`procurely-demo.mp4` 19.63 MB), 0 broken
+  - Playwright E2E (`procurely.spec.ts` 18/18 passed on both `/` and `/HHT/`, plus `core.spec.ts`, `smoke.spec.ts`, `a11y.spec.ts`, `layout.spec.ts`, `base-path.spec.ts`): verifies video section `#pr-demo-video`, base-aware MP4 HTTP 200, dark & light axe-core pass, zero overflow 390px–1440px, and JS-disabled readability.
+  - External links: HTTP 200 verified on all 5 GitHub repo/doc URLs.
+- **QA screenshots:** `.project-memory/QA/PROCURELY-CASE-STUDY/{hero-dark-1440,hero-light-1440,arch-dark-1440,home-card-1440,hero-mobile-390,video-1440}.png`
+- **Git:** Uncommitted by explicit user request (*"Do not commit or publish without owner authorization."*).
