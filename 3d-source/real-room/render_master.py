@@ -11,6 +11,6 @@ def main():
         for o in list(L.objects): bpy.data.objects.remove(o)
         lights.rig(L, lights.MODES[mode]); lights.build_look(lights.MODES[mode])
     sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.render.use_persistent_data = True; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.exposure = .35
-    for c in cams.split(','): t = time.time(); sc.camera = bpy.data.objects[c]; sc.render.filepath = os.path.abspath(os.path.join(out, c + ('' if mode == 'purple' else '-' + mode) + '.png')); bpy.ops.render.render(write_still=True); say(c, f'{time.time() - t:.0f}s')
+    for c in cams.split(','): t = time.time(); sc.camera = bpy.data.objects['cam_' + c]; sc.render.filepath = os.path.abspath(os.path.join(out, c + ('' if mode == 'purple' else '-' + mode) + '.png')); bpy.ops.render.render(write_still=True); say(c, f'{time.time() - t:.0f}s')
 try: main()
 except Exception: say(traceback.format_exc()); sys.exit(1)

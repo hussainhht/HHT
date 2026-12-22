@@ -11,8 +11,10 @@ def cameras():
     from kit import Vector, math
     from views import CAMS
     c = bpy.data.collections.new('Cameras'); bpy.context.scene.collection.children.link(c)
-    for n, (p, t, f) in CAMS.items(): d = bpy.data.cameras.new(n); d.sensor_fit = 'VERTICAL'; d.angle = math.radians(f); d.clip_start = .02; o = bpy.data.objects.new(n, d); c.objects.link(o); o.location = p; o.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
-    bpy.context.scene.camera = c.objects['hero']
+    for n, (p, t, f) in CAMS.items():
+        p = (max(p[0], .04), min(p[1], 3.56), p[2])      # two views stand a few millimetres behind a wall; the website hides wall backs, Blender does not
+        d = bpy.data.cameras.new('cam_' + n); d.sensor_fit = 'VERTICAL'; d.angle = math.radians(f); d.clip_start = .02; o = bpy.data.objects.new('cam_' + n, d); c.objects.link(o); o.location = p; o.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+    bpy.context.scene.camera = c.objects['cam_hero']
 SHELLS = ('ps5_white',)      # open shells whose outside is still well defined
 def outward(o):
     """Turn inside-out parts the right way round. Renders hide them, but they bake black."""

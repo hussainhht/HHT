@@ -1,0 +1,55 @@
+{
+ "capturedAt": "2026-12-22T05:01:46.874Z",
+ "presets": {
+  "desktop-auto": {
+   "readyMs": 3336,
+   "still": {
+    "fps": 60,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8
+   },
+   "moving": {
+    "fps": 60,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8
+   },
+   "kilobytes": {
+    "models": 1979,
+    "textures": 1470,
+    "draco": 245
+   },
+   "lod": "1",
+   "pr": "0.80",
+   "passes": "render bloom-0.15-tight output fxaa",
+   "overlay": "60 fps · 16.7 ms\n124 draws · 126,420 tris\n50 textures · 160 geometries\nDPR 0.80 · AUTO / MEDIUM"
+  },
+  "phone-4x-slower-auto": {
+   "readyMs": 4411,
+   "still": {
+    "fps": 60,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8
+   },
+   "moving": {
+    "fps": 58.9,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8
+   },
+   "kilobytes": {
+    "models": 1130,
+    "textures": 491,
+    "draco": 245
+   },
+   "lod": "2",
+   "pr": "0.81",
+   "passes": "direct",
+   "overlay": "30 fps · 33.3 ms\n115 draws · 68,591 tris\n28 textures · 139 geometries\nDPR 0.81 · AUTO / LOW"
+  }
+ },
+ "errors": [],
+ "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}
