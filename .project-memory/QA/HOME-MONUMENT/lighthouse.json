@@ -1,0 +1,127 @@
+[
+  {
+    "mode": "mobile",
+    "version": "13.6.0",
+    "fetchTime": "2026-12-22T15:37:05.783Z",
+    "scores": {
+      "performance": 73,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1567.64,
+      "largest-contentful-paint": 1567.64,
+      "total-blocking-time": 1250.2699999999998,
+      "speed-index": 3823.197627624897,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 1748939
+    },
+    "modelRequested": true,
+    "failed": [
+      "speed-index",
+      "total-blocking-time",
+      "max-potential-fid",
+      "interactive",
+      "mainthread-work-breakdown",
+      "bootup-time",
+      "valid-source-maps",
+      "unused-css-rules",
+      "unused-javascript",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "mode": "mobile",
+    "version": "13.6.0",
+    "fetchTime": "2026-12-22T15:37:19.497Z",
+    "scores": {
+      "performance": 87,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1561.6638,
+      "largest-contentful-paint": 1561.6638,
+      "total-blocking-time": 493,
+      "speed-index": 2642.605636446274,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 1748939
+    },
+    "modelRequested": true,
+    "failed": [
+      "total-blocking-time",
+      "max-potential-fid",
+      "interactive",
+      "mainthread-work-breakdown",
+      "bootup-time",
+      "valid-source-maps",
+      "unused-css-rules",
+      "unused-javascript",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "mode": "mobile",
+    "version": "13.6.0",
+    "fetchTime": "2026-12-22T15:37:31.482Z",
+    "scores": {
+      "performance": 86,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 1564.1970000000001,
+      "largest-contentful-paint": 1564.1970000000001,
+      "total-blocking-time": 520.5,
+      "speed-index": 2641.067347341635,
+      "cumulative-layout-shift": 0,
+      "total-byte-weight": 1748939
+    },
+    "modelRequested": true,
+    "failed": [
+      "total-blocking-time",
+      "max-potential-fid",
+      "interactive",
+      "mainthread-work-breakdown",
+      "bootup-time",
+      "valid-source-maps",
+      "unused-css-rules",
+      "unused-javascript",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  {
+    "mode": "desktop",
+    "version": "13.6.0",
+    "fetchTime": "2026-12-22T15:37:43.799Z",
+    "scores": {
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "first-contentful-paint": 447.20775000000003,
+      "largest-contentful-paint": 747.20775,
+      "total-blocking-time": 31.220775000000003,
+      "speed-index": 1149.2098582080525,
+      "cumulative-layout-shift": 9.825650118203308e-7,
+      "total-byte-weight": 1734904
+    },
+    "modelRequested": true,
+    "failed": [
+      "valid-source-maps",
+      "unused-css-rules",
+      "unused-javascript",
+      "lcp-discovery-insight",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  }
+]

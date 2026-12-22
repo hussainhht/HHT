@@ -1,0 +1,27 @@
+{
+  "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x0000164C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "idle": {
+    "fps": 30,
+    "draws": 26,
+    "triangles": 37828,
+    "resolution": "1425x900"
+  },
+  "moving": {
+    "fps": 60,
+    "draws": 51,
+    "triangles": 75238,
+    "resolution": "1425x900"
+  },
+  "paused": {
+    "fps": 0,
+    "draws": 0,
+    "triangles": 0,
+    "resolution": "1425x900"
+  },
+  "walk": {
+    "fps": 58,
+    "draws": 46,
+    "triangles": 86248,
+    "resolution": "1425x900"
+  }
+}

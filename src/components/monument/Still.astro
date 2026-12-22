@@ -1,0 +1,19 @@
+---
+/**
+ * A rendered photograph of one stop on the walk, for every visit that does not get the live scene:
+ * no JavaScript, reduced motion, no WebGL, Save-Data, or the page framed inside the 3D room.
+ * One <picture> per theme; the hidden one is lazy, so it is never downloaded.
+ */
+import { withBase } from '@/lib/url';
+
+interface Props { stop: string }
+const { stop } = Astro.props;
+const src = (theme: string, shape: string) => withBase(`/monument/still/${stop}-${theme}-${shape}.webp`);
+---
+
+{(['dark', 'light'] as const).map((theme) => (
+  <picture class={`still still--${theme}`}>
+    <source media="(max-aspect-ratio: 9/10)" srcset={src(theme, 'tall')} width="780" height="1688" />
+    <img src={src(theme, 'wide')} width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+  </picture>
+))}

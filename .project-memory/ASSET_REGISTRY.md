@@ -121,3 +121,13 @@ Astro 6.4 (MIT). No CDN, no remote fonts, no trackers.
 | `@fontsource/dseg7-classic` | SIL OFL 1.1 | The Other Me (numerals) |
 | `@fontsource-variable/stix-two-text` | SIL OFL 1.1 | LinearLab |
 | `@fontsource/atkinson-hyperlegible` | SIL OFL 1.1 | LinearLab |
+
+## Home monument (`public/monument/`)
+
+| File | Source | Licence | Optimisation |
+|---|---|---|---|
+| `monument.bin` | `3d-source/monument/build.py` builds the HHT mark in Blender and `pack.py` packs the geometry. The lettering uses the site's Archivo font. | Original portfolio asset. Archivo under SIL OFL 1.1. | Quantised positions and light coordinates, gzip, 534 KiB |
+| `light-{gate,drum,pool,board,library,hall,tower}.webp` | `bake.py` bakes sky, bounced sunlight and lamps into separate channels in Cycles. | Original portfolio assets | WebP, 635 KiB total |
+| `still/*.webp` | `stills.mjs` renders ten views of the live scene in two themes and two orientations. | Original portfolio assets | 1600×1000 and 780×1688 WebP, 1,221 KiB total |
+
+The portfolio's AI-assisted build scripts generate the structure and lighting. Shaders draw the planets. The tower reuses the existing 3D room poster.

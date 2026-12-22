@@ -11,8 +11,7 @@ import { SITE } from '@/lib/site';
     <SectionHeader sheet="A-05" kicker="Write to me" as="h1" size="3xl" title="Contact" id="contact-title" reveal />
 
     <p class="t-lg measure contact-page__intro">
-      If you are building something that needs a backend, a real-time layer or a careful algorithm, write to me. Email is
-      the best route.
+      Hiring for a full-stack or AI engineering role, or building something that needs a reliable backend or interactive interface? Email is the fastest way to reach me.
     </p>
 
     <div class="contact-page__mailwrap">
@@ -32,8 +31,8 @@ import { SITE } from '@/lib/site';
 
     <div class="grid contact-page__grid">
       <div class="span-5 stack contact-page__notes">
-        <p class="t-lg">
-          If you’re hiring or building something you’d like to collaborate on, I’d love to hear from you.
+        <p class="t-muted">
+          Based in Bahrain (UTC+3). Open to full-stack, backend, and AI engineering work.
         </p>
         <div class="cluster contact-page__cta">
           <Button href={`mailto:${SITE.email}`}>Send an email</Button>
@@ -49,6 +48,7 @@ import { SITE } from '@/lib/site';
             { label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
             { label: 'GitHub', value: 'github.com/hussainhht', href: SITE.github },
             { label: 'LinkedIn', value: 'linkedin.com/in/hussainhht', href: SITE.linkedin },
+            { label: 'Location', value: `${SITE.location} · ${SITE.coordinates}` },
           ]}
         />
       </div>

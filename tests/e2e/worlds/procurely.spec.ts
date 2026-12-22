@@ -78,7 +78,7 @@ test.describe('Procurely project page', () => {
 
     const card = page.getByRole('article', { name: 'Procurely' });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('AI-Powered Procurement Intelligence Assistant');
+    await expect(card).toContainText('346,018 California purchase order records into validated MongoDB queries');
     await expect(card.locator('a[href="https://github.com/hussainhht/Procurely"]')).toBeVisible();
 
     const viewLink = card.getByRole('link', { name: /View Project for Procurely/i });

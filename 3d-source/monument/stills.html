@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Drives the live scene without the page around it. Served by stills.mjs, never part of the site. -->
+<meta charset="utf-8" />
+<title>loading</title>
+<style>body { margin: 0; background: #000; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+<script type="module">
+  import { createMonument } from '/src/lib/monument/scene.ts';
+  import { openContext } from '/src/lib/monument/context.ts';
+  import { replay } from '/src/lib/monument/match.ts';
+  const fail = (e) => { document.title = 'failed: ' + e.message; };
+  createMonument({ gl: openContext(true), base: '/public/monument/', picture: '/public/previews/room/poster-1920.webp', match: replay(), day: 0, dpr: 1, coarse: false }, new AbortController().signal)
+    .then(async (scene) => {
+      document.body.append(scene.canvas);
+      await scene.rest;
+      /** Settle at t for `frames` steps of 1/20 s, then leave the last one on screen. */
+      window.shoot = (t, day, dawn, frames) => new Promise((done) => {
+        scene.resize(innerWidth, innerHeight, 1);
+        scene.setDay(day); scene.setDawn(dawn); scene.seek(t);
+        for (let i = 0; i < frames; i++) scene.frame(1 / 20);
+        requestAnimationFrame(() => { scene.frame(1 / 60); done(); });
+      });
+      document.title = 'ready';
+    })
+    .catch(fail);
+</script>
