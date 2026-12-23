@@ -62,3 +62,14 @@ Evidence: `.project-memory/QA/BOMBING-BAD/`.
 ## Branch
 
 `feature/bombing-bad`, on top of `origin/master` at `598e6e3`.
+
+
+## Update, 2026-12-23: the new restaurant (game `3e79123`)
+
+Status: done locally on `feature/bombing-bad-lobby` (from `origin/master` `3d487e4`); not committed, pushed or published.
+
+- Restaurant picture, chat screenshot and both film files captured again from the new build. Room is now 2:1; crew height 11.4%.
+- The game has touch controls, so phones get "Play now" and a touch hint in the play dialog.
+- AI sentence now covers the generated restaurant art and menu music.
+- Checks: `astro check` 0 errors; vitest 603 passed, 2 skipped; builds and link checks at `/` and `/HHT`, 0 broken; Bombing Bad e2e 33 passed, 3 skipped at `/HHT`; Bombing Bad, a11y, layout, smoke and theme at `/` 247 passed, 31 skipped. Looked at the room in both themes, desktop and phone.
+- The restaurant-art tool question above is answered (OpenAI ImageGen). The homepage room and `/work/` films show the arena, which did not change.

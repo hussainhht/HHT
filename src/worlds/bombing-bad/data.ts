@@ -11,10 +11,10 @@ export const FILM = {
 
 /** Where everyone stands in the restaurant picture: feet and height, as a share of the picture. */
 export const CREW = [
-  { id: 'walter', name: 'You', frames: 6, at: 'counter', x: 44.2, y: 53.3, h: 10.5 },
-  { id: 'jesse', name: 'Jesse', frames: 6, at: 'counter', x: 55.4, y: 53.3, h: 10.5 },
-  { id: 'hank', name: 'Hank', frames: 1, at: 'tables', x: 44.2, y: 72, h: 10.5 },
-  { id: 'gus', name: 'Gus', frames: 6, at: 'tables', x: 55.4, y: 72, h: 10.5 },
+  { id: 'walter', name: 'You', frames: 6, at: 'counter', x: 44.2, y: 53.3, h: 11.4 },
+  { id: 'jesse', name: 'Jesse', frames: 6, at: 'counter', x: 55.4, y: 53.3, h: 11.4 },
+  { id: 'hank', name: 'Hank', frames: 1, at: 'tables', x: 44.2, y: 72, h: 11.4 },
+  { id: 'gus', name: 'Gus', frames: 6, at: 'tables', x: 55.4, y: 72, h: 11.4 },
 ] as const;
 
 /** Things worth saying: a greeting, a name, a question, in both languages the bots know. */

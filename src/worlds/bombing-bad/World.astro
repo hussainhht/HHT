@@ -46,11 +46,10 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-hero__in container">
       <div class="bb-hero__copy">
         <h1 id="world-title" class="bb-title">Bombing <span>Bad</span></h1>
-        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. <span class="bb-keys">Play it here against three bots.</span></p>
+        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. Play it here against three bots.</p>
         <p class="bb-hero__role">Reboot01 team project, 2026. I worked on the server, and built the restaurant lobby and this browser version.</p>
         <div class="bb-actions">
-          <a class="bb-btn bb-btn--go bb-keys" href={GAME} data-play>Play now</a>
-          <a class="bb-btn bb-btn--go bb-touch" href="#bb-film">Watch a match</a>
+          <a class="bb-btn bb-btn--go" href={GAME} data-play>Play now</a>
           <a class="bb-btn" href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>
         </div>
       </div>
@@ -117,7 +116,7 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-diner" data-diner>
       <div class="bb-room" data-room>
         <div class="bb-room__floor">
-          <Picture src={diner} alt="The restaurant from above: red booths on the left, a counter with a menu on the right" formats={['avif', 'webp']} widths={[960, 1440, 2160]} sizes="(min-width: 1360px) 1280px, (min-width: 700px) 94vw, 230vw" loading="lazy" />
+          <Picture src={diner} alt="The restaurant from above: four red booths on the left, the counter at the back, and the crew’s RV parked outside" formats={['avif', 'webp']} widths={[960, 1440, 2160]} sizes="(min-width: 1360px) 1280px, (min-width: 700px) 94vw, 230vw" loading="lazy" />
           {CREW.map((who) => (
             <div class="bb-crew" data-crew={who.id} data-at={who.at} style={`--x:${who.x}%;--y:${who.y}%;--h:${who.h}%;--n:${who.frames}`}>
               <div class="bb-crew__body"><Image src={sheets[who.id]} width={who.frames * 144} height={192} alt="" loading="lazy" densities={[1]} /></div>
@@ -212,7 +211,7 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
       </p>
       <p><strong>Built with</strong> {STACK}</p>
       <ul class="bb-links" role="list">
-        <li class="bb-keys"><a href={GAME} target="_blank" rel="noopener noreferrer">Open the game in its own tab</a></li>
+        <li><a href={GAME} target="_blank" rel="noopener noreferrer">Open the game in its own tab</a></li>
         {LINKS.map(({ href, label }) => <li><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
       </ul>
       <p class="bb-quiet">A student fan project. Breaking Bad, its characters and its names belong to their owners, who have nothing to do with this game.</p>
@@ -226,7 +225,7 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
 
   <dialog class="bb-play" aria-label="Play Bombing Bad" data-play-dialog>
     <div class="bb-play__bar">
-      <p>Move with WASD or the arrows. Space drops a bomb.</p>
+      <p><span class="bb-keys">Move with WASD or the arrows. Space drops a bomb.</span><span class="bb-touch">Move with the pad. The bomb button drops one.</span></p>
       <div>
         <a href={GAME} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
         <button type="button" data-play-close>Close</button>
