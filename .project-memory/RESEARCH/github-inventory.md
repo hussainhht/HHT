@@ -38,7 +38,7 @@ Tier proposal counts: **T1 3 · T2 11 · T3 18 · EXCLUDE 14** (leader decides).
 ## Collaborative repos outside the account (V via API)
 - `l3acler/Forum` (hussainhht 111, Coder1002 81, l3acler 66, basayed 35, shalkaabi 6), `l3acler/lem-in` (hussainhht 5), `l3acler/make-your-game` (hussainhht 2), `l3acler/Netcat`, `l3acler/ascii-art-web` — teammate-org mirrors of Reboot01 group projects; teammate `l3acler` also hosts the Spatial Network prod domain.
 - `mohaabdulla/Finding-exoplanets` (3 user commits; upstream of his fork; README doesn't say "NASA Space Apps" — U) and `MJ5-byte/fils-pay` (user PR #11 open; fork PR #1 merged).
-- `gh search prs`: 31 PRs (30 in own repos: AI-Gaming 12 from codex/*, LinearLab_ 6, Past-Future 9, Spacial-Network 2, fils-pay 1; plus upstream #11). Public events: only Spacial-Network/Devil-Patrick pushes. **No separate Spatial Network team repo exists; no "Bombing Bad"/Bomberman repo found** (searched repos, l3acler, code, GameRevive catalogue: boomtown, maze-wars-cs, ninjago-tournament, popcorn-from-the-cinema, super-nico-bros, reboot, the-other-me). Guidely: no repo found (U — probably private/internal at Reboot01).
+- `gh search prs`: 31 PRs (30 in own repos: AI-Gaming 12 from codex/*, LinearLab_ 6, Past-Future 9, Spacial-Network 2, fils-pay 1; plus upstream #11). Public events: only Spacial-Network/Devil-Patrick pushes. **No separate Spatial Network team repo exists.** Bombing Bad was not in this scan (searched repos, l3acler, code, GameRevive catalogue: boomtown, maze-wars-cs, ninjago-tournament, popcorn-from-the-cinema, super-nico-bros, reboot, the-other-me); the owner supplied it on 2026-12-23: `hussainhht/bomberman-dom`, see `projects/bombing-bad.md`. Guidely: no repo found (U — probably private/internal at Reboot01).
 
 ## Hidden gems
 LocalBeat (only mobile/Kotlin; honest vibe-coding badge) · 3d-lim-in-solver (real Go solver compiled to WASM, live) · HHT.js (framework internals, all his) · net-cat (concurrency + admin TUI) · Forum (Null Pointer: 194 commits, live static demo) · ascii-art-web (themed Go web app, live) · DATABASE-MANAGEMENT-SYSTEMS-05 (SQL/DB report) · atm-management-system (C) · shot_share (PHP+MySQL, team) · itcs214-projet (Java) · famle-tree (File System Access API) · AI-Muraqaba / wain-garagna / live-support-hub / ai-founder (breadth; weak READMEs) · GameRevive & widing-app (private but shipped; owner call).
@@ -57,7 +57,7 @@ LocalBeat (only mobile/Kotlin; honest vibe-coding badge) · 3d-lim-in-solver (re
 ## Open questions (owner/leader)
 1. Confirm `Coder1002` and `Hussainali7` accounts are his (affects authorship counts and "Contributions" claims).
 2. Spatial Network: link social.l3acler.com (teammate-hosted) or the Pages preview only? Confirm team-lead role and the four-person roster (U beyond README/profile).
-3. Guidely repo? Bombing Bad repo? NASA Space Apps 2025 team/Finding-exoplanets role? None found.
+3. Guidely repo? NASA Space Apps 2025 team/Finding-exoplanets role? None found. (Bombing Bad repo: supplied 2026-12-23.)
 4. Private-but-live: widing-app (Zomoroda) and GameRevive (LEGO restoration) — publish or hide?
 5. make-your-game README link redirects via meta-refresh with a console error; HHT.js/GridDominion have no demo — build a portfolio-native world instead of linking?
 6. Profile README says "Computer Science Student"; mission headline is Full-Stack Developer — align copy.

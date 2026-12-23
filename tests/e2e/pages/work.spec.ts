@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const FILMS = ['spatial-network', 'devil-patrick', 'grid-dominion', 'guidely', 'procurely'];
+const FILMS = ['spatial-network', 'devil-patrick', 'grid-dominion', 'guidely', 'procurely', 'bombing-bad'];
 const reel = (page: Page) => page.locator('[data-reel]');
 const laidOut = (page: Page, layout: string | RegExp) => expect(reel(page)).toHaveAttribute('data-layout', layout);
 
@@ -29,7 +29,7 @@ test.describe('Projects: the films', () => {
     await page.goto('work/');
     await laidOut(page, /row|column/);
     const sizes = await openings(page);
-    expect(sizes).toHaveLength(5);
+    expect(sizes).toHaveLength(FILMS.length);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(6);
     for (const id of FILMS) await expect(page.locator(`#${id} [data-tag]`)).toBeInViewport();
   });
@@ -78,10 +78,11 @@ test.describe('Projects: the films', () => {
     await page.waitForTimeout(1800); // the wall opens once on arrival
     const { width, height } = page.viewportSize()!;
     const before = await openings(page);
-    await page.mouse.move(width * 0.5, height * 0.4);
-    await page.mouse.move(width * 0.5 + 6, height * 0.4);
+    // The third of six openings lies just left of the middle of the wall.
+    await page.mouse.move(width * 0.42, height * 0.4);
+    await page.mouse.move(width * 0.42 + 6, height * 0.4);
     await expect.poll(async () => (await openings(page))[2]!).toBeGreaterThan(before[2]! + 40);
-    await page.mouse.click(width * 0.5, height * 0.4);
+    await page.mouse.click(width * 0.42, height * 0.4);
     await expect(page.locator('#grid-dominion')).toHaveClass(/is-on/);
     await expect(page).toHaveURL(/\/work\/$/);
     await expect.poll(async () => (await openings(page))[2]!).toBeGreaterThan(width * 0.6);
@@ -121,7 +122,7 @@ test.describe('Projects: the films', () => {
     await page.goto('work/');
     await laidOut(page, /row|column/);
     const playing = () => page.locator('[data-reel] video').evaluateAll((all) => (all as HTMLVideoElement[]).filter((v) => !v.paused).length);
-    await expect.poll(playing).toBe(5);
+    await expect.poll(playing).toBe(FILMS.length);
     expect(await page.locator('[data-reel] video').evaluateAll((all) => (all as HTMLVideoElement[]).every((v) => v.muted))).toBe(true);
     await rest(page, 3);
     await expect.poll(playing).toBe(1);

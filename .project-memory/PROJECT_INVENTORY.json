@@ -1127,7 +1127,7 @@
         "https://github.com/hussainhht/make-your-game",
         "https://hussainhht.github.io/make-your-game/"
       ],
-      "notes": "NOT a Bomberman/\"Bombing Bad\" game. No Bombing Bad repo found anywhere (searched repos, owner l3acler, code). Teammate-org copy l3acler/make-your-game: Coder1002 67, hussainhht 2 commits."
+      "notes": "NOT a Bomberman/\"Bombing Bad\" game. Bombing Bad is a separate repo, hussainhht/bomberman-dom, supplied by the owner on 2026-12-23 (RESEARCH/projects/bombing-bad.md). Teammate-org copy l3acler/make-your-game: Coder1002 67, hussainhht 2 commits."
     },
     {
       "slug": "shot-share",

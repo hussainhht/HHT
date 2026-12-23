@@ -1,7 +1,8 @@
 """The monument: the HHT monogram built at 26 m, and the five rooms behind it, standing in the sea.
    blender -b --python build.py   ->  out/monument.blend, out/facts.json
-Counts that mean something are asserted here: 386 documents (Guidely), 111 departments (Procurely), a 20 x 15 board."""
-import json, math, os, sys
+Counts that mean something are asserted here: 386 documents (Guidely), 111 departments (Procurely), a 20 x 15 board,
+the 36 rocks of Bombing Bad's desert arena."""
+import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import kit
@@ -185,11 +186,58 @@ for i in range(1, NX, 2):
     if x < 13: s.box(x - .05, x + .05, 177, 215.6, 8.9, 8.98, 'lamp', skip='t') if not hx0 < x < hx1 else [s.box(x - .05, x + .05, a, b, 8.9, 8.98, 'lamp', skip='t') for a, b in ((177, hy0 - .2), (hy1 + .2, 215.6))]
 facts['hall'] = dict(columns=[[round(x, 3), y] for x, y in cols], clearing=[hx0, hx1, hy0, hy1])
 
+# ---------------------------------------------------------------- Bombing Bad: the desert arena as a sand court, and the road beside it
+N, T, AY = 13, 1.8, 221.5                                             # 13 x 13 cells inside the border; every second one is a rock
+AX, SAND = -N * T / 2, F - .06
+RY0, RY1, EY = AY + N * T + 1.3, AY + N * T + 5.9, AY + N * T + 7.4    # the road, and the end of the court
+g, s = Part('arena'), Part('arena', 'soft')
+g.plate('z', [(-13.2, 217), (13.2, 217), (13.2, EY), (-13.2, EY)],
+        [[(AX, AY), (-AX, AY), (-AX, AY + N * T), (AX, AY + N * T)], [(-13.2, RY0), (13.2, RY0), (13.2, RY1), (-13.2, RY1)]], -.6, F, 'floor', skip='0')
+g.box(AX, -AX, AY, AY + N * T, -1, SAND, 'sand', skip='blrfk')
+g.box(-15, 15, 217, 217.4, -1, F + .15, 'floor', skip='bf')
+g.box(-23, 23, RY0, RY1, -1, F - .12, 'ink', skip='b')                 # it runs out over the water on both sides
+for x in range(-22, 22, 3):
+    g.box(x + .6, x + 2.2, (RY0 + RY1) / 2 - .07, (RY0 + RY1) / 2 + .07, F - .12, F - .11, 'sand', skip='blrfk')
+for y0, y1 in ((RY0 - .22, RY0), (RY1, RY1 + .22)):
+    for x0, x1 in ((-23, -14.2), (14.2, 23)):
+        g.box(x0, x1, y0, y1, -1, F + .1, 'rose', skip='b')
+for x0, x1 in ((-14.2, -13.2), (13.2, 14.2)):
+    g.box(x0, x1, 217, RY0 - .3, -1, 5.2, 'crimson', skip='bf', t='rose')
+    g.box(x0, x1, RY1 + .3, EY, -1, 5.2, 'crimson', skip='b', t='rose')
+g.plate('y', [(-14.2, -1), (14.2, -1), (14.2, F), (-14.2, F)], [], EY - .01, EY, 'floor', skip='0s')
+rnd = random.Random(36)
+rocks = [(i, j) for j in range(1, N, 2) for i in range(1, N, 2)]
+assert len(rocks) == 36, len(rocks)
+for i, j in rocks:
+    cx, cy, h = AX + (i + .5) * T, AY + (j + .5) * T, 1.42 + rnd.random() * .22
+    ring = lambda r, z, w: [(cx + r * a + (rnd.random() - .5) * w, cy + r * b + (rnd.random() - .5) * w, z) for a, b in
+                            ((-1, -.58), (-.62, -1), (.6, -1), (1, -.6), (1, .56), (.58, 1), (-.6, 1), (-1, .6))]
+    levels = [ring(.80, SAND - .1, .04), ring(.83, SAND + h * .52, .1), ring(.77, SAND + h * .9, .1), ring(.6, SAND + h, .1)]
+    for lo, hi in zip(levels, levels[1:]):
+        for k in range(8):
+            a, b = lo[k], lo[(k + 1) % 8]
+            c, d = hi[(k + 1) % 8], hi[k]
+            out = ((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy, .3)
+            g.face([a, b, c], 'crimson', out); g.face([a, c, d], 'crimson', out)
+    top = levels[-1]
+    for k in range(1, 7):
+        g.face([top[0], top[k], top[k + 1]], 'crimson', (0, 0, 1))
+for x0, x1 in ((-13.2, -13.1), (13.1, 13.2)):
+    s.box(x0, x1, 218, RY0 - .5, F, F + .1, 'lamp', skip='b')
+SY, SZ = EY - .9, 4.7                                                  # a roadside sign on two posts; the way on runs under it
+g.box(-11.6, 11.6, SY, SY + .5, SZ, SZ + 3.2, 'crimson')
+for x in (-8.4, 8.4):
+    g.box(x - .3, x + .3, SY + .1, SY + .45, F, SZ, 'oxblood', skip='bt')
+s.box(-11.3, 11.3, SY - .32, SY - .2, SZ + .02, SZ + .12, 'lamp', skip='')
+g.box(-11.6, 11.6, SY - .4, SY, SZ - .12, SZ, 'crimson', skip='k')
+say('BOMBING BAD', s.text('BOMBING BAD', 1.66, (0, SY, SZ + .8), 'rose', depth=.4))
+facts['arena'] = dict(x=AX, y=AY, tile=T, n=N, z=SAND, road=[round(RY0, 3), round(RY1, 3), F - .12])
+
 # ---------------------------------------------------------------- the tower: eight windows for eight more builds, and one that is home
 g, s = Part('tower'), Part('tower', 'soft')
-g.box(-2.75, 2.75, 217, 268, -1, F, 'floor', skip='bfk')
-g.box(-12, 12, 268, 270, -1, F, 'floor', skip='b')
-TY, TT, TW, TH = 254, 2.4, 9, 27
+TY, TT, TW, TH = 294, 2.4, 9, 27
+g.box(-2.75, 2.75, EY, TY + 14, -1, F, 'floor', skip='bfk')
+g.box(-12, 12, TY + 14, TY + 16, -1, F, 'floor', skip='b')
 WIN = {  # id: (centre x, centre z, width, height, splay left, right, down, up)
     'room': (-2.1, 13.9, 6.4, 3.6, .7, 1.1, .5, .9),
     'the-other-me': (5.6, 22.6, 2.2, 2.4, 1.1, .5, .4, .9), 'linearlab': (-6.3, 22.9, 1.5, 1.5, .4, .8, .4, .7),
@@ -216,10 +264,10 @@ for x, n in ((-1.1, 1), (1.1, -1)):
     g.face([(x, TY, F), (x, TY + TT, F), (x, TY + TT, 3.9), (x, TY, 3.9)], 'rose', (n, 0, 0))
 g.face([(-1.1, TY, 3.9), (1.1, TY, 3.9), (1.1, TY + TT, 3.9), (-1.1, TY + TT, 3.9)], 'rose', (0, 0, -1))
 s.face([(-1.1, TY + TT, F), (1.1, TY + TT, F), (1.1, TY + TT, 3.9), (-1.1, TY + TT, 3.9)], 'lamp', (0, -1, 0))
-g.box(-TW, TW, TY, 268, F, TH, 'crimson', skip='bf', t='rose')
-g.box(-5, 1, 259, 265, TH, TH + 3, 'crimson', skip='b', t='rose')
+g.box(-TW, TW, TY, TY + 14, F, TH, 'crimson', skip='bf', t='rose')
+g.box(-5, 1, TY + 5, TY + 11, TH, TH + 3, 'crimson', skip='b', t='rose')
 for x in (-2.75, 2.63):
-    s.box(x, x + .12, 217, 268, F, F + .07, 'lamp', skip='b')
+    s.box(x, x + .12, EY, TY + 14, F, F + .07, 'lamp', skip='b')
 facts['windows'] = W
 
 for p in list(Part.all):

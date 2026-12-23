@@ -36,13 +36,14 @@ test.describe('Home & 3D room entrance', () => {
     await expect(page.locator('[data-orrery], [data-orrery-card], [data-orrery-toggle], [data-orrery-domain], .orr__node')).toHaveCount(0);
 
     const work = page.getByRole('region', { name: 'Selected Work' });
-    await expect(work.getByRole('article')).toHaveCount(5);
-    await expect(work.getByRole('article').getByRole('img')).toHaveCount(5);
-    await expect(work.getByRole('link', { name: /^(Read the case study|View Project) for/ })).toHaveCount(5);
-    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(3);
+    await expect(work.getByRole('article')).toHaveCount(6);
+    await expect(work.getByRole('article').getByRole('img')).toHaveCount(6);
+    await expect(work.getByRole('link', { name: /^(Read the case study|View Project) for/ })).toHaveCount(6);
+    await expect(work.getByRole('link', { name: /^Open live demo for/ })).toHaveCount(4);
     await expect(work.getByRole('list', { name: 'More builds' }).getByRole('listitem')).toHaveCount(8);
     await expect(work).not.toContainText(/pull requests merged by me|time to first playable build|rust unit tests|verified · repo/i);
     await expect(work.getByRole('article', { name: 'Devil Patrick' })).toContainText('built entirely by AI agents');
+    await expect(work.getByRole('article', { name: 'Bombing Bad' })).toContainText('Team of 3');
 
     await expectNoHorizontalOverflow(page);
     await expect(page.locator('canvas')).toHaveCount(0);
@@ -72,7 +73,7 @@ async function expectStatic(page: Page) {
   const stops = page.locator('[data-stop]');
   expect(await stops.evaluateAll(nodes => nodes.map(n => n.id || 'hero'))).toEqual([
     'hero', 'about', 'spatial-network', 'devil-patrick', 'grid-dominion',
-    'guidely', 'procurely', 'more-builds', 'the-room', 'contact',
+    'guidely', 'procurely', 'bombing-bad', 'more-builds', 'the-room', 'contact',
   ]);
   const theme = await page.locator('html').getAttribute('data-theme') ?? 'dark';
   for (const stop of await stops.all()) {

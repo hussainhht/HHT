@@ -14,6 +14,7 @@ export type Uniforms = Record<string, IUniform>;
 export interface Match { turns: number; owner: number[]; turn: number[] }
 
 const m4 = new Matrix4();
+const m5 = new Matrix4();
 const q0 = new Quaternion();
 const v0 = new Vector3();
 const s0 = new Vector3();
@@ -38,6 +39,7 @@ export class Props {
     const material = new ShaderMaterial({
       vertexShader: glsl.propVertex, fragmentShader: glsl.propFragment, side: DoubleSide, uniforms: { ...shared, uAmbient: { value: new Vector3(...ambient) } },
     });
+    Object.assign(material.defaultAttributeValues, { aTint: [0, 0, 0, 0] }); // geometry without a colour of its own
     this.mesh = new InstancedMesh(geometry, material, count);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
@@ -49,6 +51,12 @@ export class Props {
   set(i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, turn = 0): void {
     q0.setFromAxisAngle(v0.set(0, 1, 0), turn);
     this.mesh.setMatrixAt(i, m4.compose(v0.set(x, y, z), q0, s0.set(sx, sy, sz)));
+  }
+
+  /** Turns an instance that is already placed about its own z axis: a wheel. */
+  roll(i: number, angle: number): void {
+    this.mesh.getMatrixAt(i, m4);
+    this.mesh.setMatrixAt(i, m4.multiply(m5.makeRotationZ(angle)));
   }
 
   paint(i: number, r: number, g: number, b: number, glow = 0, sky = 1): void {
@@ -80,7 +88,7 @@ function merge(parts: BufferGeometry[]): BufferGeometry {
 }
 
 /** One person in a long coat, 1.78 m. They give every room its size. */
-function figureGeometry(): BufferGeometry {
+export function figureGeometry(): BufferGeometry {
   const coat = new LatheGeometry(
     [[0, 0.5], [0.2, 0.5], [0.23, 0.56], [0.19, 0.95], [0.2, 1.2], [0.225, 1.38], [0.19, 1.47], [0.08, 1.52], [0.06, 1.58], [0, 1.58]].map(([x, y]) => new Vector2(x, y)),
     18,
@@ -98,7 +106,7 @@ function figureGeometry(): BufferGeometry {
 
 /** Where the visitor's companion stands: always a little ahead, looking at the work. (x, floor, y in plan, turn) */
 const PEOPLE: [number, number, number, number][] = [
-  [-4.4, 0.4, -24, 0], [-5.6, 0.42, 38.4, -1.2], [-10.6, 0.4, 62.5, -1.1], [-13.5, 9, 97, -1.6], [0.9, 0.4, 141.6, 0.2], [-1.5, 0.7, 183, 0], [0.8, 0.4, 247, 0],
+  [-4.4, 0.4, -24, 0], [-5.6, 0.42, 38.4, -1.2], [-10.6, 0.4, 62.5, -1.1], [-13.5, 9, 97, -1.6], [0.9, 0.4, 141.6, 0.2], [-1.5, 0.7, 183, 0], [-6.4, 0.4, 220, -0.3], [0.8, 0.4, 287, 0],
 ];
 
 export function createPeople(shared: Uniforms, depth: ShaderMaterial): Props {

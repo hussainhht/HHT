@@ -7,17 +7,20 @@ const chambers = [
   ['grid-dominion', 'GridDominion', 101],
   ['guidely', 'Guidely', 146],
   ['procurely', 'Procurely', 193],
-  ['more-builds', 'More builds', 229],
-  ['the-room', 'The room', 251],
-  ['contact', 'Contact', 271],
+  ['bombing-bad', 'Bombing Bad', 232],
+  ['more-builds', 'More builds', 269],
+  ['the-room', 'The room', 291],
+  ['contact', 'Contact', 311],
 ] as const;
 
 const columns = Array.from({ length: 9 * 13 }, (_, n) => ({
   i: n % 9, j: Math.floor(n / 9),
 })).filter(({ i, j }) => !((i === 5 || i === 6) && j >= 4 && j <= 6));
+// Every second cell of the 13 by 13 arena is a rock.
+const rocks = Array.from({ length: 36 }, (_, n) => ({ i: (n % 6) * 2 + 1, j: Math.floor(n / 6) * 2 + 1 }));
 ---
 <nav aria-label="Floor plan" data-plan>
-  <svg aria-hidden="true" viewBox="-20 -282 40 294" fill="none" stroke="currentColor" stroke-width="0.8">
+  <svg aria-hidden="true" viewBox="-20 -322 40 334" fill="none" stroke="currentColor" stroke-width="0.8">
     <g transform="scale(1 -1)">
       <path d="M-17 25V-5H17V25 M-14 46V118H-2.6 M14 46V118H2.6 M-14 84H14"/>
       <g fill="currentColor" stroke="none">
@@ -31,14 +34,18 @@ const columns = Array.from({ length: 9 * 13 }, (_, n) => ({
       <rect x="-12" y="91.5" width="24" height="18"/>
       <path d="M-13 118V146H13V118 M-14.2 149.4H14.2V176H-14.2Z"/>
       <rect x="-15" y="176" width="30" height="41"/>
-      <path d="M-2.75 217V268H2.75V217 M-12 270H12"/>
-      <rect x="-9" y="254" width="18" height="2.4" fill="currentColor"/>
+      <path d="M-14 217V246 M14 217V246 M-23 246.2H23 M-23 250.8H23 M-11.6 252H11.6"/>
+      <g fill="currentColor" stroke="none">
+        {rocks.map(({ i, j }) => <rect x={-11.7 + i * 1.8} y={221.5 + j * 1.8} width="1.8" height="1.8"/>)}
+      </g>
+      <path d="M-2.75 252V308H2.75V252 M-12 310H12"/>
+      <rect x="-9" y="294" width="18" height="2.4" fill="currentColor"/>
     </g>
   </svg>
   <span data-plan-marker aria-hidden="true"></span>
   <ol>
     {chambers.map(([id, name, y]) => (
-      <li style={`bottom: ${(y + 12) / 294 * 100}%`}>
+      <li style={`bottom: ${(y + 12) / 334 * 100}%`}>
         <a href={`#${id}`}><span>{name}</span></a>
       </li>
     ))}
@@ -56,7 +63,7 @@ const columns = Array.from({ length: 9 * 13 }, (_, n) => ({
       transform: translateY(-50%);
       z-index: 5;
       width: 48px;
-      height: 352.8px;
+      height: 400.8px;
       background: var(--bg);
       color: var(--fg);
     }

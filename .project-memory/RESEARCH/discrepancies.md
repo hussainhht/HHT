@@ -8,7 +8,7 @@
 | 4 | Real-Time Forum typing indicators (master prompt) | README lists as future work; not shipped | Not claimed |
 | 5 | GridDominion "71 unit tests" | 71 core (28+12+17+14) + 21 visualiser = 92 | "71 core unit tests (92 incl. visualiser)" |
 | 6 | Spatial Network live demo | CV links static Pages preview; real app on teammate domain behind login | Primary: Pages preview ("Demo mode — no backend"); secondary: "Production deployment (sign-in required)" |
-| 7 | "Bombing Bad" (master prompt) | no repo found anywhere accessible; make-your-game is a fighting game "REBOOT" | Bombing Bad omitted; REBOOT presented as itself |
+| 7 | "Bombing Bad" (master prompt) | not found in the first scan; the owner supplied `hussainhht/bomberman-dom` on 2026-12-23. make-your-game is a different game, the fighting game "REBOOT" | Bombing Bad presented (tier 1) from that repo; REBOOT presented as itself |
 | 8 | Profile README "Computer Science Student" vs headline | mission is authoritative | Headline Full-Stack Developer; student status shown under Education |
 | 9 | Guidely dataset ("395 KB docs" typo in research) | master prompt: 395 knowledge-base documents | Use "395 knowledge-base documents" (USER-REPORTED) |
 | 10 | Commit identity `Coder1002` | strong circumstantial evidence it is his older email | Treated as his; owner confirmation requested |

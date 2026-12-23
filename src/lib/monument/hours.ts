@@ -37,9 +37,10 @@ const DARK: Hour[] = [
   night,
   { ...night, t: 5, el: 44, az: 50 },
   { ...night, t: 6, az: 30 },
-  { ...night, t: 7, lamp: 1, stars: 1, az: 64, el: 30, sun: 1.25 },
-  { ...night, t: 8.4, lamp: 1.1, sun: 1.9, sky: 1, stars: 1, az: 66, el: 30, exposure: 1.4, fog: 0.0009 },
-  { ...night, t: 9.6, lamp: 1.1, sun: 1.9, sky: 1, stars: 1, az: 66, el: 30, exposure: 1.4, fog: 0.0009 },
+  { ...night, t: 7.2, az: 52, el: 32, sun: 1.1, horizon: '#7A3247', mid: '#26142C' },
+  { ...night, t: 8, lamp: 1, stars: 1, az: 64, el: 30, sun: 1.25 },
+  { ...night, t: 9.4, lamp: 1.1, sun: 1.9, sky: 1, stars: 1, az: 66, el: 30, exposure: 1.4, fog: 0.0009 },
+  { ...night, t: 10.6, lamp: 1.1, sun: 1.9, sky: 1, stars: 1, az: 66, el: 30, exposure: 1.4, fog: 0.0009 },
 ];
 
 const morning: Hour = {
@@ -54,9 +55,10 @@ const DAY: Hour[] = [
   { ...morning, t: 4.2, el: 52, az: 46 },
   { ...morning, t: 5.2, el: 38, az: 54 },
   { ...morning, t: 6.2, el: 33, az: 40, sunC: '#FFDDB0', horizon: '#F6DABF' },
-  { ...morning, t: 7.2, el: 28, az: 63, sunC: '#FFCF98', horizon: '#F7D2B0', mid: '#C6CBCB', zenith: '#6C99B8' },
-  { ...morning, t: 8.4, el: 32, az: 68, sunC: '#FFD6A6', horizon: '#F7D9BC', deep: '#5E9CA8', fog: 0.0008 },
-  { ...morning, t: 9.6, el: 32, az: 68, sunC: '#FFD6A6', horizon: '#F7D9BC', deep: '#5E9CA8', fog: 0.0008 },
+  { ...morning, t: 7.2, el: 36, az: 58, sunC: '#FFE0AE', horizon: '#F6D7AE', mid: '#CDD0C4', zenith: '#77A4B8' },
+  { ...morning, t: 8.2, el: 28, az: 63, sunC: '#FFCF98', horizon: '#F7D2B0', mid: '#C6CBCB', zenith: '#6C99B8' },
+  { ...morning, t: 9.4, el: 32, az: 68, sunC: '#FFD6A6', horizon: '#F7D9BC', deep: '#5E9CA8', fog: 0.0008 },
+  { ...morning, t: 10.6, el: 32, az: 68, sunC: '#FFD6A6', horizon: '#F7D9BC', deep: '#5E9CA8', fog: 0.0008 },
 ];
 
 function clock(hours: readonly Hour[]): (t: number) => Light {

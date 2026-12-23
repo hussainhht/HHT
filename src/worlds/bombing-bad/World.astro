@@ -1,0 +1,242 @@
+---
+/**
+ * Bombing Bad: the game's own three places in the order a player meets them. The road, where an outdoor screen shows a
+ * match and Play opens the real game; the restaurant, where the bots answer; the arena, and what one bomb goes through.
+ */
+import { getImage, Image, Picture } from 'astro:assets';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import Button from '@/components/Button.astro';
+import Screenshots from './Screenshots.astro';
+import { projectHref, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import { CREW, FILM, GAME, JOURNEY, LINKS, LOOP, OPENERS, REPO, STACK } from './data';
+import dusk from './dusk.svg?raw';
+import day from './day.svg?raw';
+import loopPoster from '@/assets/projects/bombing-bad/loop-poster.jpg';
+import filmPoster from '@/assets/projects/bombing-bad/film-poster.jpg';
+import rv from '@/assets/projects/bombing-bad/rv.webp';
+import diner from '@/assets/projects/bombing-bad/lobby-empty.jpg';
+import walter from '@/assets/projects/bombing-bad/crew-walter.webp';
+import jesse from '@/assets/projects/bombing-bad/crew-jesse.webp';
+import hank from '@/assets/projects/bombing-bad/crew-hank.webp';
+import gus from '@/assets/projects/bombing-bad/crew-gus.webp';
+import bomb from '@/assets/projects/bombing-bad/bomb.webp';
+import flame from '@/assets/projects/bombing-bad/flame.webp';
+import '@fontsource/dseg7-classic/latin-400.css';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next } = Astro.props;
+const d = project.data;
+const sheets = { walter, jesse, hank, gus };
+const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
+// The scenery fills the first screen. Inside the page it is there at once, instead of after every stylesheet.
+const sky = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
+const scenery = `:root[data-world='bombing-bad']{--b-dusk:${sky(dusk)};--b-day:${sky(day)}}`;
+const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, quality: 84 });
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title="Bombing Bad: a multiplayer Bomberman drawn in HTML and CSS">
+  <style is:inline set:html={scenery}></style>
+  <section class="bb-hero" aria-labelledby="world-title">
+    <div class="bb-hero__in container">
+      <div class="bb-hero__copy">
+        <h1 id="world-title" class="bb-title">Bombing <span>Bad</span></h1>
+        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. <span class="bb-keys">Play it here against three bots.</span></p>
+        <p class="bb-hero__role">Reboot01 team project, 2026. I worked on the server, and built the restaurant lobby and this browser version.</p>
+        <div class="bb-actions">
+          <a class="bb-btn bb-btn--go bb-keys" href={GAME} data-play>Play now</a>
+          <a class="bb-btn bb-btn--go bb-touch" href="#bb-film">Watch a match</a>
+          <a class="bb-btn" href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        </div>
+      </div>
+
+      <figure class="bb-screen" data-loop>
+        <div class="bb-screen__face">
+          <Picture src={loopPoster} alt="A match seen from above: four players among wooden crates and red rocks while bombs go off" formats={['avif', 'webp']} widths={[480, 720, 1080]} sizes="(min-width: 900px) min(44vw, 600px), 92vw" quality={42} loading="eager" fetchpriority="high" />
+          <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" data-loop-video>
+            <source data-src={withBase(`${LOOP}.av1.mp4`)} type={AV1} />
+            <source data-src={withBase(`${LOOP}.mp4`)} type="video/mp4" />
+          </video>
+          <button class="bb-screen__pause" type="button" aria-label="Pause the match" data-loop-toggle hidden>
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path class="bb-ico-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" /><path class="bb-ico-play" d="M4 2v12l9.5-6z" /></svg>
+          </button>
+        </div>
+        <figcaption class="visually-hidden">Four bots playing a real match in the browser version.</figcaption>
+      </figure>
+    </div>
+    <div class="bb-road" aria-hidden="true">
+      <div class="bb-rv" data-rv>
+        <Image src={rv} alt="" widths={[240, 440, 720, 1000]} sizes="(min-width: 900px) 360px, 210px" loading="eager" />
+        {[26.8, 79.7].map((left) => (
+          <svg class="bb-rv__wheel" style={`left:${left}%`} viewBox="-50 -50 100 100" data-wheel>
+            <g fill="none" stroke="#5a4744" stroke-width="5" stroke-linecap="round"><path d="M-14-37A40 40 0 0 1 14-37M39-7A40 40 0 0 1 25 31M-25 31A40 40 0 0 1-39-7" /></g>
+            <circle r="26" fill="#a99b94" stroke="#3a211d" stroke-width="4" />
+            <circle r="11" fill="#d2c8c0" stroke="#7d6d67" stroke-width="2.5" />
+            {[0, 72, 144, 216, 288].map((turn) => <circle cy="-18" r="3.4" fill="#4c3833" transform={`rotate(${turn})`} />)}
+          </svg>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bb-section bb-split container" aria-labelledby="bb-about">
+    <h2 id="bb-about">Three of us, one theme</h2>
+    <div class="bb-prose">
+      <p>
+        Reboot01 asked for a multiplayer Bomberman with no canvas and no WebGL: every wall, bomb and flame has to be an
+        ordinary element on the page. We borrowed the cast of <cite>Breaking Bad</cite>, so players meet in a chicken
+        restaurant, then fight in a lab or out in the desert beside an RV.
+      </p>
+      <p>
+        Bader Alafoo led the team and made the arena, the characters and the core of the match server. Qasim Alnashaba
+        wrote map generation, movement and pickups. I worked on everything around a match: the messages players may send,
+        chat, pausing, the menus, the restaurant they wait in, and the clock that keeps the server on time.
+      </p>
+      <p>
+        The version on this page is mine too. GitHub Pages can’t run a server, so I gave the game a stand-in that runs the
+        same rules inside the browser, and wrote three bots to play against.
+      </p>
+      <p class="bb-quiet">{d.contribution.ai.map((c) => c.text).join(' ')}</p>
+    </div>
+  </section>
+
+  <section class="bb-section container" aria-labelledby="bb-diner">
+    <div class="bb-head">
+      <h2 id="bb-diner">The waiting room is a restaurant</h2>
+      <p>
+        Players walk around and talk while the room fills up. When the others are bots, they answer in Arabic or English.
+        There is no language model behind them: they match words, and check where they’re standing. Say something.
+      </p>
+    </div>
+
+    <div class="bb-diner" data-diner>
+      <div class="bb-room" data-room>
+        <div class="bb-room__floor">
+          <Picture src={diner} alt="The restaurant from above: red booths on the left, a counter with a menu on the right" formats={['avif', 'webp']} widths={[960, 1440, 2160]} sizes="(min-width: 1360px) 1280px, (min-width: 700px) 94vw, 230vw" loading="lazy" />
+          {CREW.map((who) => (
+            <div class="bb-crew" data-crew={who.id} data-at={who.at} style={`--x:${who.x}%;--y:${who.y}%;--h:${who.h}%;--n:${who.frames}`}>
+              <div class="bb-crew__body"><Image src={sheets[who.id]} width={who.frames * 144} height={192} alt="" loading="lazy" densities={[1]} /></div>
+              <span class="bb-crew__name">{who.name}</span>
+              <p class="bb-bubble" dir="auto" data-bubble hidden></p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <form class="bb-say" data-say>
+        <label class="visually-hidden" for="bb-line">Say something to the crew</label>
+        <input id="bb-line" name="line" type="text" dir="auto" maxlength="80" autocomplete="off" placeholder="Say something, in Arabic or English" />
+        <button class="bb-btn bb-btn--go" type="submit">Send</button>
+      </form>
+      <ul class="bb-openers" role="list" aria-label="Suggestions">
+        {OPENERS.map(({ text, lang }) => <li><button type="button" dir="auto" lang={lang} data-opener>{text}</button></li>)}
+      </ul>
+      <p class="visually-hidden" role="log" aria-live="polite" data-log></p>
+      <noscript><p class="bb-quiet">The chat needs JavaScript. An example: “هلا شباب” gets “هلا والله! شخبارك؟” from Jesse.</p></noscript>
+    </div>
+  </section>
+
+  <section class="bb-section container" aria-labelledby="bb-server">
+    <div class="bb-head">
+      <h2 id="bb-server">One bomb, four screens</h2>
+      <p>
+        With real players, nobody’s browser gets to decide who was hit. Each one only asks. The server answers, and everyone sees
+        the same explosion.
+      </p>
+    </div>
+
+    <div class="bb-fuse" data-fuse>
+      <div class="bb-fuse__bar">
+        <button class="bb-btn" type="button" data-light hidden>Light the fuse</button>
+        <p class="bb-fuse__clock" aria-hidden="true"><span data-clock>3.0</span></p>
+      </div>
+      <ol class="bb-steps" role="list">
+        {JOURNEY.map((step, i) => (
+          <li class="bb-step" data-step>
+            <div class="bb-step__mark" aria-hidden="true">
+              {i === 0 && <kbd>Space</kbd>}
+              {i === JOURNEY.length - 1 && <><Image src={bomb} alt="" width={48} height={48} loading="lazy" /><Image class="bb-flame" src={flame} alt="" width={64} height={64} loading="lazy" /></>}
+            </div>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+            {step.wire && <code>{step.wire}</code>}
+            {i === JOURNEY.length - 1 && (
+              <div class="bb-screens" aria-hidden="true">
+                {CREW.map(() => <span><Image src={bomb} alt="" width={40} height={40} loading="lazy" /><Image class="bb-flame" src={flame} alt="" width={64} height={64} loading="lazy" /></span>)}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="bb-late">
+      <div>
+        <h3>Our five-minute match took seven</h3>
+        <p>
+          The rules move sixty times a second, but timers on Windows fire late, and every late one stretched the match. I
+          rewrote the server’s clock to work from the time each step was due and catch up in small bites. The same
+          four-player match now ends on time.
+        </p>
+      </div>
+      <dl class="bb-clocks">
+        <div class="bb-clocks__was"><dt>Before</dt><dd>07:18</dd></div>
+        <div><dt>After</dt><dd>05:00</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bb-section container" id="bb-film" aria-labelledby="bb-film-h">
+    <div class="bb-head">
+      <h2 id="bb-film-h">Watch a match</h2>
+      <p>{FILM.about}</p>
+    </div>
+    <video class="bb-film" controls playsinline preload="none" width={FILM.width} height={FILM.height} data-poster={poster.src} data-film aria-label="Bombing Bad, from the title screen to the results">
+      <source src={withBase(`${FILM.path}.av1.mp4`)} type={AV1} />
+      <source src={withBase(`${FILM.path}.mp4`)} type="video/mp4" />
+      <a href={withBase(`${FILM.path}.mp4`)}>Download the video</a>
+    </video>
+    <Screenshots />
+  </section>
+
+  <section class="bb-section bb-split container" aria-labelledby="bb-state">
+    <h2 id="bb-state">Where it stands</h2>
+    <div class="bb-prose">
+      <p>
+        The browser version is finished and online. The multiplayer version is made for friends on the same Wi-Fi: one
+        computer runs the server, and the others join with a link.
+      </p>
+      <p><strong>Built with</strong> {STACK}</p>
+      <ul class="bb-links" role="list">
+        <li class="bb-keys"><a href={GAME} target="_blank" rel="noopener noreferrer">Open the game in its own tab</a></li>
+        {LINKS.map(({ href, label }) => <li><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+      </ul>
+      <p class="bb-quiet">A student fan project. Breaking Bad, its characters and its names belong to their owners, who have nothing to do with this game.</p>
+    </div>
+  </section>
+
+  <nav class="bb-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
+
+  <dialog class="bb-play" aria-label="Play Bombing Bad" data-play-dialog>
+    <div class="bb-play__bar">
+      <p>Move with WASD or the arrows. Space drops a bomb.</p>
+      <div>
+        <a href={GAME} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        <button type="button" data-play-close>Close</button>
+      </div>
+    </div>
+    <div class="bb-play__stage" data-play-stage></div>
+  </dialog>
+</WorldLayout>
+
+<script>
+  import { start } from './page';
+  start();
+</script>

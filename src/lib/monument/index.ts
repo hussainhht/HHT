@@ -29,7 +29,7 @@ function mark(t: number): void {
   if (!plan) return;
   const { x, y } = path(Math.min(t, CUT - 0.01));
   plan.style.setProperty('--plan-x', x.toFixed(2));
-  plan.style.setProperty('--plan-y', (t >= CUT ? 271 : Math.max(-12, y)).toFixed(2));
+  plan.style.setProperty('--plan-y', (t >= CUT ? 311 : Math.max(-12, y)).toFixed(2));
   const next = Math.min(stops.length - 1, Math.floor(t + 0.4));
   if (next === current) return;
   links[current]?.removeAttribute('aria-current');

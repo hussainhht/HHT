@@ -272,17 +272,18 @@ export const waterFragment = /* glsl */ `
   }
 `;
 
-/** Instanced props: board tiles, documents, orbits, the figure. */
+/** Instanced props: board tiles, documents, crates, the figure. A part may carry a colour of its own in aTint. */
 export const propVertex = /* glsl */ `
   uniform float uMirror;
   attribute vec3 aAlbedo;
-  attribute vec2 aGlow;      // emission, share of sky light
+  attribute vec4 aTint;      // colour, and how far it replaces the instance's
+  attribute vec2 aGlow;      // emission, share of sky light; a negative share is a flame, lit by nothing else
   varying vec3 vP, vN, vAlbedo;
   varying vec2 vGlow;
   void main() {
     vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
     vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz))));
-    vAlbedo = aAlbedo;
+    vAlbedo = mix(aAlbedo, aTint.rgb, aTint.a);
     vGlow = aGlow;
     ${PROJECT}
   }
@@ -298,7 +299,7 @@ export const propFragment = /* glsl */ `
     vec3 e = (uSkyLight * (.62 + .38 * N.y) + uAmbient * uLamp * (.7 - .3 * N.y)) * vGlow.y + uBounce * .1;
     float ndl = dot(N, uSun);
     if (ndl > 0.0) e += uSunColor * ndl * sunlight(vP, N);
-    e += lightPoint(vP, N);
+    e = (e + lightPoint(vP, N)) * step(-.001, vGlow.y);
     gl_FragColor = finish(haze(vAlbedo * (e + vGlow.x), vP));
   }
 `;

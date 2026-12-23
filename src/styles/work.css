@@ -1,4 +1,4 @@
-/* Projects. Five films share one wall, scrolling opens them in turn (src/lib/screening/reel.ts); the rest is an index.
+/* Projects. Six films share one wall, scrolling opens them in turn (src/lib/screening/reel.ts); the rest is an index.
    Everything around the pictures is flat ground and plain text. */
 
 .works {
@@ -122,7 +122,7 @@
   .film__tag, .film__card { display: grid; position: absolute; left: 0; will-change: transform; }
   .film__tag { align-content: start; gap: 6px; font-size: 1rem; line-height: 1.4; color: var(--muted); cursor: pointer; }
   &[data-open] .film__tag { pointer-events: none; }
-  .film__tag b { color: var(--fg); font-family: var(--font-display); font-size: clamp(1.0625rem, 1.75vw, 2.125rem); font-weight: 750; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; }
+  .film__tag b { color: var(--fg); font-family: var(--font-display); font-size: clamp(1rem, 1.45vw, 2.125rem); font-weight: 750; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; }
   .film__card { width: var(--open); pointer-events: none; }
   .film.is-on .film__card { pointer-events: auto; }
   .film__name { white-space: nowrap; }
@@ -135,7 +135,7 @@
   .film + .film .film__pane::before { inset: 0 100% 0 -8px; }
   .film__lens--slit { display: block; }
   .film__tag, .film__card { top: var(--picture); }
-  .film__tag { width: var(--slit); padding: 16px 8px 0 var(--pad); }
+  .film__tag { width: var(--slit); padding: 16px 8px 0 var(--pad); font-size: clamp(0.875rem, 0.35rem + 0.75vw, 1rem); }
   .film__card {
     grid-template-columns: minmax(max-content, 1fr) minmax(0, 23rem);
     grid-template-rows: auto auto 1fr;
@@ -171,13 +171,18 @@
   .reel__pause { top: 0; right: 0; bottom: auto; background: var(--ground); transition: background-color 0.7s var(--ease-out); }
 }
 
+/* Six bands on a short phone: thinner name plates leave each picture its room. */
+@media (max-height: 740px) {
+  .reel[data-layout='column'] .film__tag { padding-block: 5px 9px; }
+}
+
 .reel__pause { position: absolute; z-index: 2; right: 8px; bottom: 8px; display: grid; place-items: center; width: 48px; height: 48px; }
 .reel__pause[hidden] { display: none; }
 .reel__pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .reel .reel__pause:hover { background: var(--c-crimson); color: var(--c-on-crimson); }
 .reel__pause[aria-pressed='true'] .reel__bars, .reel__pause[aria-pressed='false'] .reel__play { display: none; }
 
-/* Arriving: five lines of light widen into five films. Once. */
+/* Arriving: six lines of light widen into six films. Once. */
 .reel.is-arriving .film__pane { animation: opening 1.15s var(--ease-io) calc(var(--i) * 70ms) backwards; }
 .reel.is-arriving .film__tag { animation: arrive 0.5s linear calc(0.55s + var(--i) * 70ms) backwards; }
 .reel[data-layout='row'] .film { --shut: inset(0 calc(100% - var(--slit) / 2 - 1px) 0 calc(var(--slit) / 2 - 1px)); --ajar: inset(0 calc(100% - var(--slit)) 0 0); }

@@ -34,9 +34,9 @@ test.describe('Work catalog filters & URL sync', () => {
     await page.goto('work/');
 
     const items = page.locator('#catalog-list [data-filter-item]');
-    await expect(items).toHaveCount(28);
+    await expect(items).toHaveCount(29);
     const count = page.locator('[data-filters-count]');
-    await expect(count).toHaveText('28 projects');
+    await expect(count).toHaveText('29 projects');
     await expect(count).toHaveAttribute('aria-live', 'polite');
 
     // advanced options are hidden by default
@@ -51,7 +51,7 @@ test.describe('Work catalog filters & URL sync', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const rust = page.locator('.fopt__input[data-key="language"][data-value="rust"]');
     await rust.check();
-    await expect(count).toHaveText('1 of 28 projects');
+    await expect(count).toHaveText('1 of 29 projects');
     await expect(page).toHaveURL(/\?language=rust$/);
     await expect(page.locator('#catalog-list [data-filter-item]:visible')).toHaveCount(1);
     await expect(page.locator('[data-filters-badge]')).toHaveText('1');
@@ -78,34 +78,34 @@ test.describe('Work catalog filters & URL sync', () => {
     // removable token
     const token = page.getByRole('button', { name: 'Remove filter: Language Rust' });
     await token.click();
-    await expect(count).toHaveText('28 projects');
+    await expect(count).toHaveText('29 projects');
     await expect(page).toHaveURL(/\/work\/?$/);
 
     // search combines with facets (AND) and syncs ?q=
     await page.locator('[data-filters-search]').fill('forum');
     const forumCount = await page.locator('#catalog-list [data-filter-item]:visible').count();
     expect(forumCount).toBeGreaterThan(0);
-    expect(forumCount).toBeLessThan(28);
+    expect(forumCount).toBeLessThan(29);
     await expect(page).toHaveURL(/\?q=forum$/);
 
     // empty state + reset
     await page.locator('[data-filters-search]').fill('zzzz-no-such-project');
-    await expect(count).toHaveText('0 of 28 projects');
+    await expect(count).toHaveText('0 of 29 projects');
     await expect(page.locator('[data-filters-empty]')).toBeVisible();
     await page.locator('[data-filters-reset]').click();
-    await expect(count).toHaveText('28 projects');
+    await expect(count).toHaveText('29 projects');
     await expect(page.locator('[data-filters-search]')).toHaveValue('');
 
     // direct URL query hydrates filter + search state
     await page.goto('work/?language=go&team=solo');
     const visibleCount = await page.locator('#catalog-list [data-filter-item]:visible').count();
     expect(visibleCount).toBeGreaterThan(0);
-    expect(visibleCount).toBeLessThan(28);
+    expect(visibleCount).toBeLessThan(29);
     await expect(page.locator('.fopt__input[data-key="language"][data-value="go"]')).toBeChecked();
     await expect(page.locator('.fopt__input[data-key="team"][data-value="solo"]')).toBeChecked();
     await expect(page.getByRole('button', { name: 'Remove filter: Solo / team Solo' })).toBeVisible();
     await page.locator('[data-filters-clear]').click();
-    await expect(count).toHaveText('28 projects');
+    await expect(count).toHaveText('29 projects');
 
     await expectNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
@@ -138,17 +138,17 @@ test.describe('Work catalog filters & URL sync', () => {
     await page.locator('[data-filters-done]').click();
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/\?team=solo$/);
-    await expect(page.locator('[data-filters-count-inline]')).toHaveText(/^\d+ \/ 28$/);
+    await expect(page.locator('[data-filters-count-inline]')).toHaveText(/^\d+ \/ 29$/);
     await expectNoHorizontalOverflow(page);
   });
 
-  test('renders full 28-project catalog and the static room entrance when JavaScript is disabled', async ({ browser, baseURL }) => {
+  test('renders full 29-project catalog and the static room entrance when JavaScript is disabled', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     const home = baseURL ?? 'http://localhost:4321/';
 
     await page.goto(`${home}work/`);
-    await expect(page.locator('#catalog-list [data-filter-item]')).toHaveCount(28);
+    await expect(page.locator('#catalog-list [data-filter-item]')).toHaveCount(29);
     await expect(page.locator('[data-filters]')).toBeHidden();
 
     await page.goto(`${home}room/`);

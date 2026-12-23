@@ -1,5 +1,5 @@
 /**
- * The arithmetic of the featured films: five openings share one wall, and scrolling moves the light between them.
+ * The arithmetic of the featured films: six openings share one wall, and scrolling moves the light between them.
  * Position 0 is the overview (every opening equal); position k is film k open, the others closed to slivers.
  */
 
