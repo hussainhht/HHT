@@ -126,7 +126,7 @@
 
 [data-world='bombing-bad'] .bb-touch { display: none; }
 @media (hover: none) and (pointer: coarse) {
-  [data-world='bombing-bad'] .bb-touch { display: inline-flex; }
+  [data-world='bombing-bad'] .bb-touch { display: inline; }
   [data-world='bombing-bad'] .bb-keys { display: none; }
 }
 
@@ -250,8 +250,8 @@
 
 /* ───────────── The restaurant ───────────── */
 
-[data-world='bombing-bad'] .bb-room { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 10px; background: #d9c096; }
-[data-world='bombing-bad'] .bb-room__floor { position: absolute; left: 0; top: -9%; width: 100%; aspect-ratio: 16 / 10; }
+[data-world='bombing-bad'] .bb-room { position: relative; overflow: hidden; aspect-ratio: 2 / 1; border-radius: 10px; background: #d9c096; }
+[data-world='bombing-bad'] .bb-room__floor { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 2 / 1; }
 [data-world='bombing-bad'] .bb-room__floor > picture img { display: block; width: 100%; height: 100%; }
 
 [data-world='bombing-bad'] .bb-crew {
@@ -373,7 +373,7 @@
 @media (max-width: 699px) {
   /* A phone looks at the middle of the room, close enough to see faces. */
   [data-world='bombing-bad'] .bb-room { aspect-ratio: 4 / 5; margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
-  [data-world='bombing-bad'] .bb-room__floor { left: -65%; top: -15%; width: 230%; }
+  [data-world='bombing-bad'] .bb-room__floor { left: -74.5%; width: 250%; }
   [data-world='bombing-bad'] .bb-bubble { max-width: min(42vw, 260px); padding: 7px 11px; font-size: clamp(0.78rem, 3.55vw, 0.95rem); line-height: 1.3; }
 }
 
@@ -525,7 +525,8 @@
 
 [data-world='bombing-bad'] .bb-play { width: 100vw; height: 100dvh; max-height: none; margin: 0; }
 [data-world='bombing-bad'] .bb-play[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-[data-world='bombing-bad'] .bb-play__bar a { padding: 10px; color: #62e0d6; }
+[data-world='bombing-bad'] .bb-play__bar p { min-width: 0; font-size: 0.9rem; }
+[data-world='bombing-bad'] .bb-play__bar a { padding: 10px; color: #62e0d6; white-space: nowrap; }
 [data-world='bombing-bad'] .bb-play iframe { display: block; width: 100%; height: 100%; border: 0; }
 [data-world='bombing-bad'] .bb-play :focus-visible { outline-color: #62e0d6; }
 

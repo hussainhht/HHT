@@ -46,8 +46,8 @@ test.describe('Bombing Bad project page', () => {
     const main = page.locator('main');
     await expect(main).toContainText('Bader Alafoo led the team');
     await expect(main).toContainText('Qasim Alnashaba');
-    await expect(main).toContainText('The characters and arenas were drawn with image generators.');
-    await expect(main).toContainText('Claude co-wrote several of my last commits');
+    await expect(main).toContainText('The characters, arenas and restaurant were drawn with image generators, and the menu music was generated too.');
+    await expect(main).toContainText('Claude co-wrote several of my commits');
     await expect(main).toContainText('A student fan project. Breaking Bad, its characters and its names belong to their owners');
     await expect(page.locator(`main a[href="${REPO}"]`).first()).toBeVisible();
 
@@ -125,15 +125,15 @@ test.describe('Bombing Bad project page', () => {
     await expect(page.locator('iframe')).toHaveCount(0);
   });
 
-  test('touch screens are offered the film in place of Play', async ({ page, isMobile }) => {
+  test('touch screens can play too, and are told how', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'touch only');
     await open(page);
-    await expect(page.locator('main [data-play]')).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Open the game in its own tab' })).toBeHidden();
-    const watch = page.getByRole('link', { name: 'Watch a match' });
-    await expect(watch).toBeVisible();
-    await watch.click();
-    await expect(page.getByRole('heading', { level: 2, name: 'Watch a match' })).toBeInViewport();
+    await page.locator('main [data-play]').click();
+    const dialog = page.locator('dialog[data-play-dialog]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Move with the pad. The bomb button drops one.')).toBeVisible();
+    await expect(dialog.getByText('Move with WASD')).toBeHidden();
+    await expect(page.locator('iframe')).toHaveCount(1);
   });
 
   test('the van drives right as the page scrolls down, and back as it scrolls up', async ({ page }) => {
