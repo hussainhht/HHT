@@ -67,6 +67,15 @@ Five openings in one wall, each with real footage of a featured project. Scrolli
 - **Index**: the entry being read is in full colour, the others muted but AA. An entry without a picture lights only when pointed at. On small screens each entry carries its own picture, small in the Archive.
 - **Simulated, scripted and recorded footage says so** beside the film.
 
+## About — a film in one room
+The camera sits in Hussain's real room, and the things in it make the introduction: the desk the projects, the tablet the university, the sticker on the PS5 the training, the headset stand the name, the shelf the skills.
+- **The subject is the evidence.** A shot is there because something in it says the sentence beside it. No shot for decoration.
+- **Theme = day or night in the same room.** Light: sun through the window. Dark: the LED strips. Switching moves the light, not the page.
+- **The strips take their colour from the monitor.** Each project has one tint (`tint.ts`), all equally bright, so words on the wall stay readable. "Change the light" is the visitor's remote.
+- **Words stand on bare wall or on the page's ground, never over things.** They come up only once they are clear of the desk.
+- **The monitor shows only real footage**, the same as on the Projects page and with the same labels. A milestone without a picture gets its date.
+- **One entrance**: the strips, or the sun, come on. **One ending**: the strips go out and the bedside lamp comes on.
+
 ## Home — the monument
 The identity taken literally: the HHT monogram is a crimson plaster building standing in the sea, and the page walks through it (La Muralla Roja, Barragán, view-camera photography).
 - **One loud thing.** The building carries all colour, scale and motion. The page around it is flat, sharp-edged plates in the theme's surface colour, sentence case, no labels above headings.

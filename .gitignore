@@ -40,3 +40,6 @@ __pycache__/
 
 # Monument pipeline intermediates (rebuildable)
 3d-source/monument/out/
+
+# About page pipeline intermediates (rebuildable)
+3d-source/about/out/

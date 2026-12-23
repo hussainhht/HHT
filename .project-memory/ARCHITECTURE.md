@@ -24,7 +24,7 @@ No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on b
 | `/` | Home: a scroll-driven walk through the monogram built as a monument: hero, about, five project rooms, more builds, the 3D room, contact (see "The monument") |
 | `/work/` | Full catalog (T1+T2+T3) as five films and two indexes, with filters: technology, category, language, status, solo/team, live demo |
 | `/work/[slug]/` | Project world. T1 and T2 use bespoke worlds or the themed template. T3 gets a route when its world exists. |
-| `/about/` | Story, engineering mindset, skill→project map, education, languages |
+| `/about/` | A film in the owner's room: an introduction, lately, 21 milestones, university, Reboot01, languages, skills with the projects that use them (see "The film in the room") |
 | `/achievements/` | Recognition, competitions, hackathons, leadership, community/volunteering, speaking, certifications (only if evidenced) |
 | `/playground/` | Curated interactive lab reusing world demos (no duplicated code) |
 | `/contact/` | Direct links (email, GitHub, LinkedIn, CV). No form |
@@ -73,6 +73,16 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 - **Three cuts per film** in `public/films/`: `slit` (4:9, overview and slivers), `wide` (16:9, open), `tall` (4:5, portrait screens). AV1 with an H.264 fallback. A still always comes first; footage is fetched 400 ms after load and never under Save-Data or reduced motion.
 - **Decoding is the cost**, not the script: all five play only while the overview rests; from then on one film, two during a change.
 - **Adding a featured project** needs three cuts, three stills and an entry in `films.ts`. The build fails without them. An index picture is optional.
+
+## The film in the room (`/about/`)
+- **Page**: `src/pages/about.astro` is ordinary HTML, seven `[data-part]`s, each naming the shot it is seen in. Without the live room every part has the same picture as a still (`components/about/RoomStill.astro`), in the same place.
+- **Who gets the live room**: as on the homepage (motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed). `html.seated` is set before first paint and removed on any failure. `?scene=on|off` overrides it.
+- **No Three.js and no scene.** Six camera positions were path-traced in Blender, one picture per light: day, sun, strips, screens, bedside lamp. The browser adds the lights up in linear light, develops them (AgX) and lays each picture over a light mesh of what that camera saw, so the camera can move. Corners of the mesh beside the edge of a thing sit exactly on that edge (measured with rays in Blender), otherwise every outline would show the steps of the grid. Raw WebGL 2, about 9 KB of script.
+- **Runtime** (`src/lib/about/`): `index.ts` page logic · `shots.ts` framing and drift per shot · `camera.ts` view arithmetic (pure) · `director.ts` scroll → shot (pure) · `mesh.ts` decoder · `room.ts` and `glsl.ts` drawing · `monitor.ts` what plays on the monitor · `tint.ts` strip colours · `screens.ts` build time only: picture and film per project, reused from the screening.
+- **`shots.json` is generated** together with `public/about/` and `src/assets/about/`. Never edit it.
+- **Two ways between shots**: from the room to the desk the camera walks, and both pictures are blended by what each of them really saw. All other shots slide in behind one straight edge that follows the scroll, because no camera saw the space between them.
+- **Rebuild**: `3d-source/about/render.sh` (Blender 4.2, needs the private room master) → `pack.py final` → `encode.mjs`. Finished files are skipped: delete one to make it again. `pack.py final shape` rebuilds only the mesh. `grade.py` and `glsl.ts` hold the same sum, `MIX` and `LIGHTS_ON` the same numbers: change them together.
+- **Guards**: `mesh.test.ts` proves that no window shape, scroll position or pointer shows past the edge of a picture. `pack.py` keeps the glow behind the words under a ceiling, which is what keeps white text above 4.5:1 in every strip colour.
 
 ## The monument (`/`)
 - **Page**: `src/pages/index.astro` is ordinary HTML, one `[data-stop]` per stop. `src/styles/home.css` pins it over the scene when `html.walk` is set; otherwise every stop shows a rendered still (`components/monument/Still.astro`).

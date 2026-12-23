@@ -1,0 +1,20 @@
+---
+/** A picture of the room by night and by day; the theme decides which one is shown, and only that one is fetched. */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { SETUP, type ShotName } from '@/lib/about/shots';
+
+interface Props { shot: ShotName; widths?: number[]; sizes?: string; /** On screen at first paint. The live room starts before its strips, or the sun, come on. */ first?: boolean; /** By the bedside lamp instead. */ late?: boolean }
+const { shot, widths = [720, 1200, 1920], sizes = '(max-aspect-ratio: 6/5) max(100vw, 95svh), max(58vw, 160svh)', first = false, late = false } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/about/*.jpg', { eager: true });
+const file = (mode: string) => files[`../../assets/about/${shot}-${mode}.jpg`]!.default;
+const sides = [['night', file(late ? 'late' : 'night')], ['day', file('day')], ...(first ? [['dark', file('dark')], ['dawn', file('dawn')]] as const : [])] as const;
+const at = ([x, y]: readonly [number, number]) => `${x * 100}% ${y * 100}%`;
+const { focus, upright } = SETUP[shot];
+---
+
+<div class="still" style={`--focus: ${at(focus)}; --upright: ${at(upright)}`} aria-hidden="true">
+  {sides.map(([side, src]) => (
+    <Picture src={src} alt="" formats={['avif', 'webp']} widths={widths} sizes={sizes} quality={58} loading="lazy" decoding={first ? 'sync' : 'async'} pictureAttributes={{ class: `still__${side}` }} />
+  ))}
+</div>
