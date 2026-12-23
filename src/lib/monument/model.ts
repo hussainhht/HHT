@@ -8,6 +8,8 @@ export interface Facts {
   board: { x: number; y: number; tile: number; cols: number; rows: number; z: number };
   library: { y: number; depth: number; slots: [number, number][] };
   hall: { columns: [number, number][]; clearing: [number, number, number, number] };
+  /** The desert arena: its near left corner, a cell, the sand, and the road behind it (near edge, far edge, height). */
+  arena: { x: number; y: number; tile: number; n: number; z: number; road: [number, number, number] };
   windows: { id: string; x: number; y: number; z: number; w: number; h: number; color: string }[];
 }
 

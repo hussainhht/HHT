@@ -1,6 +1,6 @@
 # The HHT monument
 
-The homepage ships the packed model, seven lighting textures and forty stills in `public/monument/`. A normal Astro build uses these files directly. Blender and Python are only needed to change the building.
+The homepage ships the packed model, eight lighting textures and forty-four stills in `public/monument/`. A normal Astro build uses these files directly. Blender and Python are only needed to change the building.
 
 ## Change the building
 
@@ -12,7 +12,7 @@ blender -b --factory-startup --python-exit-code 1 --python 3d-source/monument/bu
 blender -b --factory-startup --python-exit-code 1 --python 3d-source/monument/bake.py -- gate 1024 64 6
 ```
 
-Repeat the last command for `drum`, `pool`, `board`, `library`, `hall` and `tower`. The last three arguments set the texture size, samples and CPU threads. Raise the sample count for the shadowed columns in the hall. On Windows, Git Bash can bake two parts at once with `bash 3d-source/monument/bake.sh 1024 64`.
+Repeat the last command for `drum`, `pool`, `board`, `library`, `hall`, `arena` and `tower`. The last three arguments set the texture size, samples and CPU threads. Raise the sample count for the shadowed columns in the hall. On Windows, Git Bash can bake two parts at once with `bash 3d-source/monument/bake.sh 1024 64`.
 
 ```sh
 python 3d-source/monument/pack.py

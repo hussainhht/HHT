@@ -6,24 +6,24 @@ const sum = (v: readonly number[]) => v.reduce((a, b) => a + b, 0);
 
 describe('openings', () => {
   it('share the wall equally in the overview', () => {
-    const w = openings(0, 5, room);
+    const w = openings(0, 6, room);
     expect(new Set(w.map((v) => v.toFixed(3))).size).toBe(1);
   });
   it('leave slivers beside the film on show', () => {
-    expect(openings(3, 5, room)).toEqual([14, 14, 1440 - 16 - 56, 14, 14]);
+    expect(openings(3, 6, room)).toEqual([14, 14, 1440 - 20 - 70, 14, 14, 14]);
   });
   it('fill the wall at every position, with or without a pointer', () => {
-    for (let n = 1; n <= 5; n++)
+    for (let n = 1; n <= 6; n++)
       for (let p = 0; p <= n; p += 0.13)
         for (const lead of [-1, 0, n - 1]) expect(sum(openings(p, n, room, lead)) + 4 * (n - 1)).toBeCloseTo(1440, 6);
   });
   it('widen the film under the pointer', () => {
-    const w = openings(0, 5, room, 2);
+    const w = openings(0, 6, room, 2);
     expect(w[2]! / w[0]!).toBeCloseTo(1.35);
   });
   it('move only the two films that trade places', () => {
-    const w = openings(2.4, 5, room);
-    expect([w[0], w[3], w[4]]).toEqual([14, 14, 14]);
+    const w = openings(2.4, 6, room);
+    expect([w[0], w[3], w[4], w[5]]).toEqual([14, 14, 14, 14]);
     expect(w[1]).toBeGreaterThan(w[2]!);
   });
   it('start where the previous one and its gap end', () => {
@@ -33,25 +33,25 @@ describe('openings', () => {
 
 describe('scroll', () => {
   it('starts on the overview and ends on the last film', () => {
-    expect(positionAt(0, 5)).toBe(0);
-    expect(positionAt(reelLength(5), 5)).toBe(5);
-    expect(positionAt(99, 5)).toBe(5);
+    expect(positionAt(0, 6)).toBe(0);
+    expect(positionAt(reelLength(6), 6)).toBe(6);
+    expect(positionAt(99, 6)).toBe(6);
   });
   it('never runs backwards', () => {
     let last = -1;
-    for (let y = 0; y < reelLength(5); y += 0.01) {
-      const p = positionAt(y, 5);
+    for (let y = 0; y < reelLength(6); y += 0.01) {
+      const p = positionAt(y, 6);
       expect(p).toBeGreaterThanOrEqual(last);
       last = p;
     }
   });
   it('holds every film still for a while', () => {
-    for (let k = 1; k <= 5; k++) {
-      expect(positionAt(restOf(k), 5)).toBe(k);
-      expect(positionAt(restOf(k) + PACE.hold - 0.2, 5)).toBe(k);
-      expect(onShow(k, 5)).toBe(k - 1);
+    for (let k = 1; k <= 6; k++) {
+      expect(positionAt(restOf(k), 6)).toBe(k);
+      expect(positionAt(restOf(k) + PACE.hold - 0.2, 6)).toBe(k);
+      expect(onShow(k, 6)).toBe(k - 1);
     }
-    expect(onShow(0, 5)).toBe(-1);
+    expect(onShow(0, 6)).toBe(-1);
   });
 });
 

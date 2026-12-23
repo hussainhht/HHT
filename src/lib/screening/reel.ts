@@ -1,5 +1,5 @@
 /**
- * The five films on one wall. Scrolling moves the light from one opening to the next: wide rooms open left to
+ * The six films on one wall. Scrolling moves the light from one opening to the next: wide rooms open left to
  * right, tall ones top to bottom. Per frame only transforms are written. When a filter is on, motion is unwanted
  * or the window is low, `sync()` hands the same markup back to plain flow.
  */
@@ -104,7 +104,7 @@ export function createReel(root: HTMLElement, bar: HTMLElement): Reel {
 
   /**
    * Only what is worth watching moves: every film in the overview at rest, later the one on show and the one taking
-   * over. Decoding all five while the first one opens would cost frames.
+   * over. Decoding all six while the first one opens would cost frames.
    * The next film is fetched while the current one plays.
    */
   function roll(): void {

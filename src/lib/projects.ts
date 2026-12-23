@@ -78,6 +78,11 @@ const COVER_MAP: Record<string, CoverCandidate> = {
     alt: 'Procurely dark-mode procurement intelligence workspace with the California Capitol mark, model selector, and suggested analytical questions',
     caption: 'Conversational procurement workspace',
   },
+  'bombing-bad': {
+    file: 'bombing-bad/shot-desert.jpg',
+    alt: 'Bombing Bad in the desert arena: four players among wooden crates and red rocks as a bomb goes off',
+    caption: 'Desert arena',
+  },
   'the-other-me': {
     file: 'the-other-me/past-overview.jpg',
     alt: 'Intact Signal Laboratory in The Other Me, lit with the warm Past palette',

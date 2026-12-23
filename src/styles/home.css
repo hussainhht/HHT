@@ -64,7 +64,10 @@
   [data-walk='live'] .pause { top: auto; bottom: 1rem; right: 1rem; z-index: 5; width: 48px; height: 48px; background: var(--bg); }
 }
 @media (min-width: 1100px) and (min-height: 541px) {
-  [data-walk='live'] .pause { top: calc(50% + 184px); bottom: auto; }
+  [data-walk='live'] .pause { top: calc(50% + 208px); bottom: auto; }
+}
+@media (min-width: 1100px) and (max-height: 540px) {
+  [data-walk='live'] .pause { right: calc(1rem + 56px); } /* beside the plan when there is no room under it */
 }
 @media (max-width: 420px) {
   .home .hdr .hdr__brand { gap: 8px; }

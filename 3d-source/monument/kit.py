@@ -29,7 +29,7 @@ def report(kind, err, tb):
 
 sys.excepthook = report
 NAMES = list(PALETTE)
-GROUPS = ('gate', 'drum', 'pool', 'board', 'library', 'hall', 'tower')
+GROUPS = ('gate', 'drum', 'pool', 'board', 'library', 'hall', 'arena', 'tower')
 
 
 def linear(hexa):

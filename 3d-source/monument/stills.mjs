@@ -48,7 +48,7 @@ try {
     await sharp({ create: { width: columns * (w + 6), height: Math.ceil(views.length / columns) * (h + 6), channels: 3, background: '#fff' } })
       .composite(tiles).jpeg({ quality: 88 }).toFile(out);
   } else {
-    const STOPS = { dawn: 0, hero: 0, about: 1.2, 'spatial-network': 2.2, 'devil-patrick': 3.2, 'grid-dominion': 4.2, guidely: 5.2, procurely: 6.2, 'more-builds': 7.2, contact: 9 };
+    const STOPS = { dawn: 0, hero: 0, about: 1.2, 'spatial-network': 2.2, 'devil-patrick': 3.2, 'grid-dominion': 4.2, guidely: 5.2, procurely: 6.2, 'bombing-bad': 7.2, 'more-builds': 8.2, contact: 10 };
     const dir = resolve(root, 'public/monument/still');
     await mkdir(dir, { recursive: true });
     let bytes = 0;
@@ -62,7 +62,7 @@ try {
         }
       }
     }));
-    console.log(`40 stills, ${Math.round(bytes / 1024)} kB`);
+    console.log(`44 stills, ${Math.round(bytes / 1024)} kB`);
   }
 } finally {
   await browser.close();

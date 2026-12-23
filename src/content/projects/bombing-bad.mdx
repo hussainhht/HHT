@@ -1,0 +1,104 @@
+---
+name: Bombing Bad
+tier: 1
+order: 6
+tagline: A multiplayer Bomberman drawn entirely with HTML and CSS. Play it in your browser against three bots.
+summary: >-
+  A Breaking Bad themed Bomberman for two to four players, built by a team of three for Reboot01 with no canvas and no
+  WebGL. I worked on the server, built the restaurant lobby, and made the browser version you can play against bots.
+status: complete
+year: 2026
+dates:
+  start: 2026-10
+  end: 2026-12
+role: Server, lobby and browser version
+team:
+  kind: team
+  size: 3
+  status: verified
+contribution:
+  personal:
+    - text: Built the browser-only version, with a stand-in for the server, three bots and their Arabic and English chat.
+      status: verified
+      source: "repo: 3e5f276 src/client/local/ (all lines mine)"
+    - text: Built the walkable restaurant lobby, the chat panel, the in-game menu and the results screen.
+      status: verified
+      source: "repo: f4f8f9e, 400d171, 8dde15b, 3d39fca, 1b59170"
+    - text: Rewrote the server's match clock as a fixed 60 Hz scheduler, which brought a five-minute match from 438 s back to 300 s.
+      status: verified
+      source: "repo: 34bb5f9 src/server/fixed-step.ts; reports/PHASE_3_STABILITY_REPORT.md:43,191"
+    - text: Wrote the chat rules, pause voting, clock sync and most of the message checks shared by server and client.
+      status: verified
+      source: "repo: 9415660, 1b59170, c0e3807; src/shared/protocol"
+  team:
+    - text: Bader Alafoo led the team and made the arena, the characters, the first replay system and the core of the match server.
+      status: verified
+      source: "repo: README Team & Ownership; 0478334, 7aac0bb, ac83822"
+    - text: Qasim Alnashaba wrote map generation, movement and pickups.
+      status: verified
+      source: "repo: 8c12588, fde9e2d, 2f1974e"
+  ai:
+    - text: The characters and arenas were drawn with image generators.
+      status: verified
+      source: "repo: docs/art/ASSETS.md; assets/source/**/SOURCE.md"
+    - text: Claude co-wrote several of my last commits, including the sound, the invite links and the title screen.
+      status: verified
+      source: "repo: trailers on 1b8d42c, 616d3f8, f6bb11e, 0c0ae5d"
+domain: games-3d
+stack: [TypeScript, Node.js, WebSockets, CSS]
+languages: [TypeScript]
+categories: [Games, Real-time, Web, Reboot01, AI-assisted]
+repo:
+  url: https://github.com/hussainhht/bomberman-dom
+  visibility: public
+  status: verified
+liveDemo:
+  url: https://hussainhht.github.io/bomberman-dom/
+  kind: original
+  verifiedAt: "2026-12-23"
+recognition: []
+metrics:
+  - label: Five-minute match on the server clock
+    value: "300"
+    unit: seconds, down from 438 before the scheduler rewrite
+    status: verified
+    source: "repo: reports/PHASE_3_STABILITY_REPORT.md:43,191 (four players, one Windows laptop)"
+world:
+  prefix: BB
+  theme:
+    bg: "#15161c"
+    surface: "#1e2028"
+    fg: "#fbf1dc"
+    muted: "#c6bbae"
+    accent: "#ffc933"
+    accent2: "#62e0d6"
+    line: "#3a3b47"
+  hasDemo: true
+  demoLabel: The published game, against three bots
+  demoKind: live
+sources:
+  - .project-memory/RESEARCH/projects/bombing-bad.md
+draft: false
+---
+
+## Overview
+
+Bombing Bad is our team's answer to Reboot01's `bomberman-dom` assignment: a multiplayer Bomberman where every wall, bomb and flame is an ordinary element on the page. Players meet in a chicken restaurant, then fight in a lab or in the desert beside an RV. The multiplayer game runs on a Node.js server for friends on the same Wi-Fi. A second version runs entirely in the browser against three bots.
+
+## What I built
+
+I worked on what surrounds a match: the messages players may send, chat, pausing, the menus, the restaurant lobby and the clock that keeps the server on time. The browser version is mine too. GitHub Pages cannot run a server, so a local object with the same interface as the socket runs the same rules in the page, and three bots send ordinary inputs to it.
+
+## Engineering challenges
+
+The rules move sixty times a second, but Node timers on Windows fire late, and a five-minute match took 438 seconds. The new scheduler works from the time each step was due, catches up in small batches and drops a backlog it cannot recover. The same four-player match now takes 300 seconds.
+
+The bots plan from what is on the board: a map of dangerous tiles, a breadth-first search, and a rule never to place a bomb without a way out.
+
+## Outcome
+
+The browser version is finished and public. The multiplayer version is made for friends on the same Wi-Fi: one computer runs the server, and the others join with a link.
+
+## Lessons
+
+Keeping the rules free of sockets, clocks and page elements is what made a second version possible in one commit.

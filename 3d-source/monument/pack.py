@@ -9,7 +9,7 @@ from PIL import Image
 
 HERE = Path(__file__).parent
 OUT, WEB = HERE / 'out', HERE.parents[1] / 'public/monument'
-GROUPS = ('gate', 'drum', 'pool', 'board', 'library', 'hall', 'tower')
+GROUPS = ('gate', 'drum', 'pool', 'board', 'library', 'hall', 'arena', 'tower')
 LAYERS = ('sky', 'sun', 'lamp')
 SCALE = dict(sky=1.15, sun=.45, lamp=6.0)   # what the brightest texel stands for
 quality = int(sys.argv[1]) if len(sys.argv) > 1 else 82

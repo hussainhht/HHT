@@ -21,8 +21,8 @@ No backend/DB/auth/serverless/runtime AI/secrets. All demos run client-side on b
 ## Routes
 | Route | Purpose |
 |---|---|
-| `/` | Home: a scroll-driven walk through the monogram built as a monument: hero, about, five project rooms, more builds, the 3D room, contact (see "The monument") |
-| `/work/` | Full catalog (T1+T2+T3) as five films and two indexes, with filters: technology, category, language, status, solo/team, live demo |
+| `/` | Home: a scroll-driven walk through the monogram built as a monument: hero, about, six project rooms, more builds, the 3D room, contact (see "The monument") |
+| `/work/` | Full catalog (T1+T2+T3) as six films and two indexes, with filters: technology, category, language, status, solo/team, live demo |
 | `/work/[slug]/` | Project world. T1 and T2 use bespoke worlds or the themed template. T3 gets a route when its world exists. |
 | `/about/` | A film in the owner's room: an introduction, lately, 21 milestones, university, Reboot01, languages, skills with the projects that use them (see "The film in the room") |
 | `/achievements/` | Recognition, competitions, hackathons, leadership, community/volunteering, speaking, certifications (only if evidenced) |
@@ -66,12 +66,12 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 - Lighthouse targets (desktop & mobile, documented conditions): Perf ≥ 90 home/catalog, ≥ 80 3D worlds; A11y ≥ 95; BP ≥ 95; SEO ≥ 95.
 
 ## The screening (`/work/`)
-- **Page**: `src/pages/work/index.astro` is ordinary HTML: five films (`components/screening/Film.astro`), then two indexes (`Shelf.astro`). `data-layout` on `[data-reel]` is `row`, `column` or `static`.
+- **Page**: `src/pages/work/index.astro` is ordinary HTML: six films (`components/screening/Film.astro`), then two indexes (`Shelf.astro`). `data-layout` on `[data-reel]` is `row`, `column` or `static`.
 - **Who gets the wall**: scripts on, motion allowed, no filter active, window at least 480 px high, not framed. Everyone else, and every filtered view, gets the same markup in plain flow.
 - **Runtime** (`src/lib/screening/`): `aperture.ts` the arithmetic (pure, tested) · `reel.ts` layout, drawing, playback, toolbar, input · `footage.ts` one video · `shelf.ts` the frame beside an index · `films.ts` and `pictures.ts` words, grounds and start times · `index.ts` wiring and scroll restoration.
 - **Per frame only transforms and opacity are written.** Positions snap to device pixels, otherwise a neighbour's picture shows through the seams.
 - **Three cuts per film** in `public/films/`: `slit` (4:9, overview and slivers), `wide` (16:9, open), `tall` (4:5, portrait screens). AV1 with an H.264 fallback. A still always comes first; footage is fetched 400 ms after load and never under Save-Data or reduced motion.
-- **Decoding is the cost**, not the script: all five play only while the overview rests; from then on one film, two during a change.
+- **Decoding is the cost**, not the script: all six play only while the overview rests; from then on one film, two during a change.
 - **Adding a featured project** needs three cuts, three stills and an entry in `films.ts`. The build fails without them. An index picture is optional.
 
 ## The film in the room (`/about/`)
@@ -87,9 +87,9 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 ## The monument (`/`)
 - **Page**: `src/pages/index.astro` is ordinary HTML, one `[data-stop]` per stop. `src/styles/home.css` pins it over the scene when `html.walk` is set; otherwise every stop shows a rendered still (`components/monument/Still.astro`).
 - **Who gets the live scene**: motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed in the 3D room. `?scene=on|off` overrides it (tests, support). Any failure drops back to the stills.
-- **Runtime** (`src/lib/monument/`): `index.ts` page logic and gating · `journey.ts` scroll ↔ walk position · `path.ts` camera keys (wide and portrait) · `hours.ts` light by position and theme · `scene.ts` renderer · `glsl.ts` shaders · `props.ts` what stands in the rooms · `model.ts` loader · `match.ts` the GridDominion match, played at build time.
+- **Runtime** (`src/lib/monument/`): `index.ts` page logic and gating · `journey.ts` scroll ↔ walk position · `path.ts` camera keys (wide and portrait) · `hours.ts` light by position and theme · `scene.ts` renderer · `glsl.ts` shaders · `props.ts` what stands in the rooms · `model.ts` loader · `match.ts` the GridDominion match, played at build time · `arena.ts` the Bombing Bad court, with `arena.json`: one full four-bot match exported from the game's own simulation.
 - **Assets**: `3d-source/monument/` builds the model in Blender (`build.py`), bakes sky, sun bounce and lamps separately (`bake.sh`), packs them (`pack.py`) and renders the stills (`stills.mjs`) into `public/monument/`.
-- **Numbers in the building are project facts** (386 slabs, 111 columns, 8 planet themes, 8 tier-2 windows). `build.py` asserts the first two; if a fact changes, change the building.
+- **Numbers in the building are project facts** (386 slabs, 111 columns, 36 arena rocks, 8 planet themes, one tower window per tier-2 project). `build.py` asserts the first three; if a fact changes, change the building. A new tier-1 project needs a room: a group in `kit.py`, `pack.py` and `bake.sh`, a stop in `path.ts` (everything after it moves one section on), a chamber in `FloorPlan.astro` and stills. A new tier-2 project needs a window: add it to `WIN` and `GLASS` in `build.py`, bake `tower` again, pack, and take the stills. `src/lib/monument/assets.test.ts` fails until that is done.
 - **Cost controls**: DPR ≤ 1.75 (1.25 on touch) and falling when frames are slow, half rate when nothing moves, no drawing behind the full-bleed room picture or in hidden tabs, everything disposed on `pagehide`.
 - **Start-up order matters**: wait for the first paint entry, open one WebGL context (`context.ts`; it is both the capability test and the canvas), then set up, upload textures and compile shaders one per turn. `outputColorSpace` stays linear because the shaders encode sRGB themselves; naming sRGB compiles every program twice.
 - **Known gap**: Lighthouse mobile performance is 73–87, under the 90 target for `/`. The rest is first layout and the 3.6 s sunrise. See `HANDOFFS/HOME-MONUMENT.md`.

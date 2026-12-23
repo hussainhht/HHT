@@ -59,10 +59,10 @@ Button (primary = crimson fill/platinum text, square; secondary = hairline outli
 Original geometric mark built like a **facade**: three vertical pillars (H-stem, shared H/T stem, H-stem) under a single **lintel** (the T's crossbar), with the two H crossbars as floor slabs at different heights (asymmetric — reads as H·H and as a structure). Lintel in crimson, pillars in platinum. Optional thin orbit ellipse passing behind with one node. Must work at 16px (favicon: drop the orbit), 32px, and as a large hero/footer watermark. Deliver `src/components/Monogram.astro` (inline SVG, `currentColor` + `--c-crimson`), `public/favicon.svg`, `public/apple-touch-icon.png` (180), `public/og/default.png` (1200×630).
 
 ## Projects — the screening
-Five openings in one wall, each with real footage of a featured project. Scrolling opens one at a time while the others close to slivers; the rest of the work is an index whose picture appears beside the entry you are on.
+Six openings in one wall, each with real footage of a featured project. Scrolling opens one at a time while the others close to slivers; the rest of the work is an index whose picture appears beside the entry you are on.
 - **The picture is the page.** Text never sits on footage. It stands on the ground below, tinted per film (`night` and `day` in `films.ts`).
 - **Openings move, pictures do not squash.** The narrow cut grows into the wide one; the open film keeps 16:9.
-- **One entrance**: five lines of light widen into five films, once, only when arriving at the top.
+- **One entrance**: six lines of light widen into six films, once, only when arriving at the top.
 - **Type**: Archivo wide bold for names, sentence case, no labels above headings, no numbering.
 - **Index**: the entry being read is in full colour, the others muted but AA. An entry without a picture lights only when pointed at. On small screens each entry carries its own picture, small in the Archive.
 - **Simulated, scripted and recorded footage says so** beside the film.
@@ -83,7 +83,7 @@ The identity taken literally: the HHT monogram is a crimson plaster building sta
 - **Camera**: level, verticals stay vertical, lens shift instead of tilt, so the subject stands beside the plate. Every stop is composed twice, wide and portrait. A figure in a long coat gives the scale.
 - **Theme = time of day.** Dark walks from dusk into night, light from morning to late afternoon. Switching the theme moves the sun.
 - **Lettering** on the building is cast in its own plaster, never a contrasting sign.
-- **One entrance**: the sun rises on the gate while the name lifts in. Plates open when the camera arrives; nothing else animates by itself except water, planets, the match and the documents.
+- **One entrance**: the sun rises on the gate while the name lifts in. Plates open when the camera arrives; nothing else animates by itself except water, planets, the two matches and the documents.
 - The 5% crimson rule applies to the page, not to the building.
 
 ## Project worlds (each scoped under `[data-world="<slug>"]` with `--w-*` tokens)

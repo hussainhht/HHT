@@ -21,7 +21,7 @@ const [, , baseArg = 'http://localhost:4321/', ...routeArgs] = process.argv;
 const base = baseArg.endsWith('/') ? baseArg : `${baseArg}/`;
 const routes = routeArgs.length
   ? routeArgs
-  : ['', 'work/', 'about/', 'achievements/', 'contact/', 'playground/', 'work/spatial-network/', 'work/grid-dominion/', 'work/guidely/', 'work/null-pointer-forum/', 'work/devil-patrick/'];
+  : ['', 'work/', 'about/', 'achievements/', 'contact/', 'playground/', 'work/spatial-network/', 'work/bombing-bad/', 'work/grid-dominion/', 'work/guidely/', 'work/null-pointer-forum/', 'work/devil-patrick/'];
 const out = resolve('.project-memory/QA/lighthouse');
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
 const port = 9300 + Math.floor(Math.random() * 400);

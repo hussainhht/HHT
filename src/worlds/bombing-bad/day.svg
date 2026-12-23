@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#9fc9d8"/><stop offset=".42" stop-color="#c4dfe2"/><stop offset=".68" stop-color="#e9ecdc"/><stop offset=".8" stop-color="#f6e3b4"/></linearGradient>
+    <linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#e6c48f"/><stop offset="1" stop-color="#cfa76f"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#s)"/>
+  
+  <circle cx="1040" cy="560" r="120" fill="#fff8e0"/>
+  <path d="M0 560h90l40-90h150l34 60h70l24 50h180l60-34h120l36-70h190l30 76h150l40-40h90l44-66h130l36 60h86v240H0z" fill="#cf9a78"/>
+  <path d="M0 640c160-60 300-20 460-36s260-50 430-16 300 30 420-2 200-14 290 4v310H0z" fill="#dcb181"/>
+  <path d="M0 690c260-34 520 10 800-6s520-30 800 4v212H0z" fill="url(#g)"/>
+  <g fill="#7d6a3f"><path d="M1371 721q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M543 690q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M773 709q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M313 729q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M434 723q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M367 711q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M1371 718q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M1040 705q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M689 715q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M1383 706q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M426 730q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M902 702q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M458 714q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M469 727q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M668 703q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/><path d="M298 698q-7-12-12-15q8 1 12 10q1-12 0-20q5 9 4 19q5-9 13-11q-6 5-11 17z"/></g>
+</svg>

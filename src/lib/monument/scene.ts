@@ -12,6 +12,7 @@ import * as glsl from './glsl';
 import { clamp, smooth, window4 } from './curve';
 import { lightAt, linear, type RGB } from './hours';
 import { loadModel } from './model';
+import { createArena } from './arena';
 import { createPath, CUT, STOP, type Pose } from './path';
 import { createBeacon, createBoard, createDocuments, createPeople, createPlanets, createWindows, type Match, type Uniforms } from './props';
 
@@ -193,10 +194,11 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   const board = createBoard(facts, options.match, shared, propDepth);
   const documents = createDocuments(facts, shared, propDepth);
   const beacon = createBeacon(facts, shared);
+  const arena = createArena(facts, shared, propDepth);
   const picture: { value: Texture | null } = { value: blank };
   const windows = createWindows(facts, shared, picture);
-  scene.add(people.mesh, planets.group, board.props.mesh, documents.props.mesh, beacon.group, windows.group);
-  shadows.add(people.shadow, board.props.shadow, documents.props.shadow);
+  scene.add(people.mesh, planets.group, board.props.mesh, documents.props.mesh, beacon.group, windows.group, arena.group);
+  shadows.add(people.shadow, board.props.shadow, documents.props.shadow, arena.shadows);
 
   await yieldMain();
   /* ── sea and sky ── */
@@ -252,7 +254,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   function aim(): void {
     pose = path(t);
     const aspect = width / height;
-    const free = t < CUT && t > 7.9 ? 0 : 1; // the push into the window must land exactly
+    const free = t < CUT && t > STOP.room - 0.1 ? 0 : 1; // the push into the window must land exactly
     camera.position.set(pose.x + sway.x * 0.55 * free, pose.z + sway.y * 0.22 * free, -pose.y);
     camera.rotation.set((pose.pitch * Math.PI) / 180, (-pose.yaw * Math.PI) / 180 - sway.x * 0.012 * free, 0);
     camera.fov = pose.fov;
@@ -309,16 +311,20 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     } else if (near(STOP.guidely) > 0) {
       P.set(documents.center.x, documents.center.y, documents.center.z, 9);
       C.set(1, 0.42, 0.3).multiplyScalar((0.35 + 1.3 * lamps) * near(STOP.guidely) * retrieved);
-    } else if (t > 6.7 && t < CUT) {
+    } else if (t > 6.55 && t < 7.9) {
+      const { at, level, color } = arena.light;
+      P.set(at.x, at.y, at.z, at.w);
+      C.copy(color).multiplyScalar(level * (0.6 + 0.9 * lamps) * window4(6.55, 6.9, 7.6, 7.9, t));
+    } else if (t > 7.9 && t < CUT) {
       const w = facts.windows[0]!;
       P.set(w.x, w.z, -w.y + 4.5, 13);
-      C.set(0.42, 0.2, 0.9).multiplyScalar(0.8 * lamps * smooth(6.7, 7, t));
+      C.set(0.42, 0.2, 0.9).multiplyScalar(0.8 * lamps * smooth(7.9, 8.05, t));
     }
 
     // Sun camera: a square of light that follows the walk, moved in whole texels so edges do not crawl.
-    const reach = t >= CUT ? 190 : t < 1.6 ? 62 : t < 1.9 ? 46 : 38;
+    const reach = t >= CUT ? 205 : t < 1.6 ? 62 : t < 1.9 ? 46 : 38;
     const ahead = t >= CUT ? 0 : t < 1.2 ? Math.max(14, -4 - pose.y) : 20;
-    if (t >= CUT) focus.set(0, 0, -100);
+    if (t >= CUT) focus.set(0, 0, -130);
     else focus.set(pose.x * 0.5, 6, -(pose.y + ahead));
     lamp.left = lamp.bottom = -reach;
     lamp.right = lamp.top = reach;
@@ -362,6 +368,13 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     }
     beacon.group.visible = t > 2.4 && t < 4;
     if (beacon.group.visible) beacon.update(time, L * smooth(2.4, 2.9, t));
+    const court = (t > 5.6 && t < STOP.builds - 0.05) || t >= CUT;
+    arena.group.visible = court;
+    arena.shadows.visible = court && t > 6.6; // from the hall it is only a view between the columns
+    if (court) {
+      arena.aim(over && t > 6.8 && t < 7.8 ? hit(1, facts.arena.z) : null);
+      arena.update(dt, lamps, t);
+    }
     windows.group.visible = t > 5.8 || t < 2;
     windows.update(dt, L);
 
@@ -388,18 +401,18 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   let mirrorDirty = true;
   let lastSlowPass = -1;
   function draw(): void {
-    // Only the board and the shelves move in the depth pass. Water ripples do not cast shadows.
+    // Only the board, the shelves and the arena move in the depth pass. Water ripples do not cast shadows.
     const relight = !lastShadow.equals(u.uShadowMatrix.value);
     const sunriseOnly = coarse && dawn < 1 && t < 0.6;
     const throttlePass = sunriseOnly && lastSlowPass >= 0 && time - lastSlowPass < 0.05;
-    if (!throttlePass && (relight || board.props.shadow.visible || documents.props.shadow.visible)) {
+    if (!throttlePass && (relight || board.props.shadow.visible || documents.props.shadow.visible || arena.shadows.visible)) {
       renderer.setRenderTarget(shadowTarget);
       renderer.clear();
       renderer.render(shadows, lamp);
       lastShadow.copy(u.uShadowMatrix.value);
     }
 
-    const walled = t > 3.9 && t < 6.8;
+    const walled = t > 3.9 && t < 7.7;
     water.visible = false;
     for (const [mesh, z] of order) mesh.renderOrder = Math.min(690, Math.abs(z - camera.position.z));
     // At the gate the ripples distort a static reflection. Keep it until the camera or light moves.
@@ -436,7 +449,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     await yieldMain();
     if (!disposed && !signal.aborted) renderer.initTexture(texture);
   }));
-  const rest = Promise.allSettled(['pool', 'board', 'library', 'hall', 'picture'].map(async (g) => {
+  const rest = Promise.allSettled(['pool', 'board', 'library', 'hall', 'arena', 'picture'].map(async (g) => {
     const poster = g === 'picture';
     const texture = await loadImage(poster ? options.picture : `${base}light-${g}.webp`, signal, poster);
     await upload(texture);
@@ -473,6 +486,8 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
       const w = t > 5 && t < 5.8 ? hit(2, -facts.library.y) : null;
       if (w) documents.hover(w.x, w.y);
       if (t > 5.9 && t < 7) { const f = hit(1, facts.floor + 0.3); if (f) { scan.x = f.x; scan.z = f.z; scanClock = 0; } }
+      const sand = t > 6.8 && t < 7.8 ? hit(1, facts.arena.z) : null;
+      if (sand) arena.drop(sand.x, sand.z);
     },
     focusWindow(id) { windows.focus(id); },
     frame(dt) {
@@ -550,7 +565,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   }
   // Warm up offscreen room shaders in the background after the first frame is ready.
   void (async () => {
-    for (const obj of [planets.bodies[0]!, beacon.group]) {
+    for (const obj of [planets.bodies[0]!, beacon.group, arena.group]) {
       await yieldMain();
       if (disposed || signal.aborted) return;
       await renderer.compileAsync(obj, camera, scene).catch(() => {});

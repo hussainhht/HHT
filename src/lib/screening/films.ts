@@ -1,5 +1,5 @@
 /**
- * The five featured films on /work/. Every one is footage of the real project; `say` tells how it was made.
+ * The six featured films on /work/. Every one is footage of the real project; `say` tells how it was made.
  * Sources and the way they were shot are described in .project-memory/HANDOFFS/WORK-SCREENING.md.
  */
 import type { ImageMetadata } from 'astro';
@@ -17,7 +17,7 @@ export interface Film {
   level: number;
   /** Seconds the narrow, wide and tall films start from. The narrow and tall stills are those same frames. */
   from: readonly [slit: number, wide: number, tall: number];
-  /** Where the tall film turns back to its start while it is one band among five. */
+  /** Where the tall film turns back to its start while it is one band among six. */
   until: number;
 }
 
@@ -66,6 +66,15 @@ export const FILMS: Record<string, Film> = {
     level: 0.57,
     from: [1.3, 0, 3.4],
     until: 4.8,
+  },
+  'bombing-bad': {
+    alt: 'A desert Bomberman arena seen from above: bombs explode in crosses of flame among wooden crates and red rocks while four characters run between them',
+    say: 'A real match in the browser version, played by its own bots. Name tags are hidden.',
+    night: '#190d09',
+    day: '#f9eedd',
+    level: 0.78,
+    from: [0.6, 5.4, 5.4],
+    until: 11.6,
   },
 };
 

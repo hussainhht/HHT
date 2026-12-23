@@ -1,0 +1,29 @@
+---
+/** Four moments beside the film. Without JavaScript each link opens the full-size picture. */
+import { getImage, Image } from 'astro:assets';
+import ProjectViewer from '@/components/world/ProjectViewer.astro';
+import type { ImageMetadata } from 'astro';
+import { SHOTS } from './data';
+
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/bombing-bad/shot-*.jpg', { eager: true });
+const shots = await Promise.all(SHOTS.map(async (shot) => {
+  const src = pictures[`../../assets/projects/bombing-bad/shot-${shot.id}.jpg`]!.default;
+  return { ...shot, src, full: (await getImage({ src, format: 'webp', quality: 86 })).src };
+}));
+---
+
+<div class="bb-gallery" data-testid="bombing-bad-gallery">
+  <ul class="bb-shots" role="list">
+    {shots.map((shot) => (
+      <li>
+        <figure>
+          <a href={shot.full} data-shot data-title={shot.title} data-caption={shot.caption} aria-label={`Enlarge screenshot: ${shot.title}`}>
+            <Image src={shot.src} alt={shot.alt} format="webp" quality={84} widths={[480, 720, 1080]} sizes="(min-width: 1360px) 630px, (min-width: 700px) 46vw, 92vw" loading="lazy" />
+          </a>
+          <figcaption><strong>{shot.title}</strong> {shot.caption}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+  <ProjectViewer prefix="bb" />
+</div>

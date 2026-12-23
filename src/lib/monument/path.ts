@@ -1,5 +1,5 @@
 /**
- * The walk. `t` counts sections of the page: 0 hero, 1 about, 2–6 the five rooms, 7 more builds, 8 the room, 9 contact.
+ * The walk. `t` counts sections of the page: 0 hero, 1 about, 2–7 the six rooms, 8 more builds, 9 the room, 10 contact.
  * The camera behaves like a view camera on a level tripod: it hardly ever tilts, it shifts the lens (sx, sy) instead,
  * so walls stay vertical and the subject can sit beside the text rather than under it.
  *
@@ -16,11 +16,11 @@ const k = (t: number, x: number, y: number, z: number, yaw: number, pitch: numbe
 });
 
 /** Section indices, shared with the page. */
-export const STOP = { hero: 0, about: 1, spatial: 2, patrick: 3, grid: 4, guidely: 5, procurely: 6, builds: 7, room: 8, contact: 9 } as const;
+export const STOP = { hero: 0, about: 1, spatial: 2, patrick: 3, grid: 4, guidely: 5, procurely: 6, arena: 7, builds: 8, room: 9, contact: 10 } as const;
 /** While t is inside [n + HOLD[0], n + HOLD[1]] the camera drifts and the text of section n is up. */
 export const HOLD = [0.02, 0.5] as const;
 /** The cut to the aerial view happens here, behind the full-bleed picture of the room. */
-export const CUT = 8.42;
+export const CUT = 9.42;
 
 const WIDE: Key<Channel>[] = [
   k(0, 0, -80, 3.6, 0, 0, 30, 0.19, -0.12),
@@ -48,11 +48,16 @@ const WIDE: Key<Channel>[] = [
   k(6.02, 0.8, 151, 2.9, 0, 0, 60, 0.18, -0.17),
   k(6.5, 0.2, 154.4, 2.9, 0, 0, 65, 0.18, -0.17),
   k(6.68, -1.55, 178, 3.0, 0, 0, 56, 0, -0.1),
-  k(6.9, -1.55, 209, 3.1, 0, 0, 52, 0, -0.14),
-  k(7.02, -0.8, 213, 3.6, 0, 0, 47.5, -0.17, -0.265),
-  k(7.5, -0.6, 217, 3.8, 0, 0, 47.5, -0.17, -0.265),
-  k(7.8, -1.9, 236, 12.4, 0, 0, 44, 0, 0),
-  k(8, -2.1, 0, 13.9, 0, 0, 40, 0, 0), // y is solved: the pane exactly fills the frame
+  k(6.84, -1.55, 206, 3.4, 0, 0, 54, 0, -0.06),
+  k(6.94, -0.8, 214.6, 6.2, 0, -7, 56, -0.08, 0.02),
+  k(7.02, 0, 219, 9.8, 0, -18, 56, -0.2, 0.1),
+  k(7.5, 0, 220.6, 10.6, 0, -19, 56, -0.2, 0.1),
+  k(7.72, 0, 236, 5.4, 0, -5, 54, 0, 0),
+  k(7.87, -0.4, 247.4, 3.1, 0, 0, 50, 0, -0.14),
+  k(8.02, -0.8, 253, 3.6, 0, 0, 47.5, -0.17, -0.265),
+  k(8.5, -0.6, 257, 3.8, 0, 0, 47.5, -0.17, -0.265),
+  k(8.8, -1.9, 276, 12.4, 0, 0, 44, 0, 0),
+  k(9, -2.1, 0, 13.9, 0, 0, 40, 0, 0), // y is solved: the pane exactly fills the frame
   k(CUT, -2.1, 0, 13.9, 0, 0, 40, 0, 0),
 ];
 
@@ -72,11 +77,13 @@ const TALL: Record<number, Partial<Pose>> = {
   5.5: { x: -2.4, y: 120.6, fov: 84, sy: 0.06 },
   6.02: { x: 0, y: 150.9, fov: 93, sy: 0.12 },
   6.5: { x: 0, y: 152.4, fov: 96, sy: 0.12 },
-  7.02: { x: -0.4, y: 217.6, fov: 80, sy: 0.05 },
-  7.5: { x: -0.4, y: 219.4, fov: 80, sy: 0.05 },
+  7.02: { y: 216.8, z: 8.2, pitch: -21, fov: 82, sy: 0.18 },
+  7.5: { y: 218.2, z: 9, pitch: -22, fov: 82, sy: 0.18 },
+  8.02: { x: -0.4, y: 257.6, fov: 80, sy: 0.05 },
+  8.5: { x: -0.4, y: 259.4, fov: 80, sy: 0.05 },
 };
 
-const FAR = { x: -2.1, z: 13.9, w: 6.4, h: 3.6, y: 256.4 };
+const FAR = { x: -2.1, z: 13.9, w: 6.4, h: 3.6, y: 296.4 };
 
 /** Distance at which a pane of the tower covers a frame of this shape, as object-fit: cover would. */
 function coverDistance(fov: number, aspect: number): number {
@@ -88,10 +95,10 @@ export function createPath(aspect: number): (t: number) => Pose {
   const tall = aspect < 0.9;
   const keys = WIDE.map((key) => {
     const next = { ...key };
-    if (key.t >= 8) next.y = FAR.y - coverDistance(next.fov, aspect);
+    if (key.t >= 9) next.y = FAR.y - coverDistance(next.fov, aspect);
     if (tall) {
       // Portrait: the text takes the lower half, so the lens looks up and nothing is pushed sideways.
-      if (key.t < 8) {
+      if (key.t < 9) {
         const widen = clamp(1.02 / aspect, 1, 1.62);
         next.fov = (Math.atan(Math.tan((key.fov * Math.PI) / 360) * widen) * 360) / Math.PI;
         next.sy = key.sy * 0.4 + (key.t >= 2 ? 0.19 : 0);
@@ -99,21 +106,21 @@ export function createPath(aspect: number): (t: number) => Pose {
       next.sx = 0;
       Object.assign(next, TALL[key.t]);
       // Keep the full inscriptions in frame on taller phones, without backing through a wall.
-      if (aspect < 390 / 844 && key.t < 8) {
+      if (aspect < 390 / 844 && key.t < 9) {
         const widen = clamp((390 / 844) / aspect, 1, 1.2);
         next.fov = (Math.atan(Math.tan((next.fov * Math.PI) / 360) * widen) * 360) / Math.PI;
       }
     } else if (aspect < 1.35) {
       const widen = 1.35 / aspect;
-      if (key.t < 8) next.fov = (Math.atan(Math.tan((key.fov * Math.PI) / 360) * widen) * 360) / Math.PI;
+      if (key.t < 9) next.fov = (Math.atan(Math.tan((key.fov * Math.PI) / 360) * widen) * 360) / Math.PI;
     }
     return next;
   });
   const walk = tracks(keys, CHANNELS);
   const aerial = tracks<Channel>(
     tall
-      ? [k(CUT, -72.5, -180.8, 181, 14, -30, 50, -0.076, 0.173), k(9.6, -67.5, -160.6, 169, 14, -30, 50, -0.076, 0.173)]
-      : [k(CUT, -122, -96, 108, 32.5, -27, 42, 0.13, 0.015), k(9.6, -114, -102, 98, 31, -25.5, 42, 0.13, 0.015)],
+      ? [k(CUT, -72.5, -180.8, 181, 14, -30, 50, -0.076, 0.173), k(10.6, -67.5, -160.6, 169, 14, -30, 50, -0.076, 0.173)]
+      : [k(CUT, -122, -96, 108, 32.5, -27, 42, 0.13, 0.015), k(10.6, -114, -102, 98, 31, -25.5, 42, 0.13, 0.015)],
     CHANNELS,
   );
   return (t) => (t < CUT ? walk(t) : aerial(t));
