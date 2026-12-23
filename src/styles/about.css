@@ -1,0 +1,142 @@
+/* About. One room behind one column of text. `html.seated` = the room is drawn live (src/lib/about/); without it every
+   part has the same picture as a still, in the same place. */
+
+.about {
+  --edge: max(var(--gutter), (100vw - var(--max)) / 2);
+  --opening: 58%;            /* how much of the window a close-up takes; matches OPENING in src/lib/about/index.ts */
+  --ink: var(--fg);
+  --ink-soft: var(--muted);
+}
+.about .blueprint { display: none; }
+.about main { overflow: clip; }
+@supports not (overflow: clip) { .about main { overflow: visible; } }
+.about main .btn { font-family: var(--font-text); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.about .btn--secondary { background: var(--bg); }
+.js .about .hdr:not([data-scrolled]) { background: transparent; }
+.about .hdr:not([data-scrolled]) :is(.hdr__link, .hdr__sub) { color: var(--fg); }
+/* The name of the site starts out over the shelf, so it gets a plate too. The negative margin keeps it in line with the page. */
+@media (min-aspect-ratio: 6/5) { .js .about .hdr:not([data-scrolled]) .hdr__inner > .hdr__brand { margin-left: -14px; padding: 5px 14px; background: var(--bg); } }
+
+/* ── type ── */
+.about .title { font-size: clamp(2rem, 3.5vw, 3.75rem); font-weight: 800; font-stretch: 112%; line-height: 0.98; letter-spacing: -0.03em; }
+.about .title[id] { scroll-margin-top: calc(var(--header-h) + 40px); }
+.about .lead { font-size: clamp(1.1875rem, 1.5vw, 1.5rem); line-height: 1.35; }
+.part__text { color: var(--ink); font-size: clamp(1rem, 1.15vw, 1.1875rem); line-height: 1.5; }
+.part__text .quiet { color: var(--ink-soft); font-size: 1rem; }
+.part__text a:not(.btn) { text-decoration-color: currentColor; }
+.part__text a:not(.btn):hover { text-decoration-thickness: 2px; }
+
+/* ── the page ── */
+.room { position: relative; margin-top: calc(-1 * var(--header-h) - 1px); } /* and the header's hairline */
+.room__scene { display: none; }
+.part { position: relative; display: grid; grid-template-columns: var(--opening) minmax(0, 1fr); }
+.part__text { position: relative; z-index: 2; grid-column: 2; align-self: center; display: grid; gap: 16px; padding: 16svh var(--edge) 16svh clamp(24px, 3.6vw, 64px); }
+.still { overflow: hidden; }
+.still :is(picture, img) { display: block; width: 100%; height: 100%; }
+.still img { object-fit: cover; object-position: var(--focus); } /* both from src/lib/about/shots.ts */
+.still :is(.still__day, .still__dark, .still__dawn), [data-theme='light'] .still .still__night { display: none; }
+[data-theme='light'] .still .still__day { display: block; }
+.seated .part--hero .still :is(.still__night, .still__day), .seated[data-theme='light'] .part--hero .still__dark { display: none; }
+.seated .part--hero .still__dark, .seated[data-theme='light'] .part--hero .still__dawn { display: block; }
+.part > .still { position: sticky; top: var(--header-h); grid-column: 1; grid-row: 1; height: calc(100svh - var(--header-h)); }
+
+/* ── the first look, and the last ── */
+.part--wall { display: block; height: 100vh; height: 100svh; min-height: 560px; }
+.part--wall > .still { position: absolute; inset: 0; height: auto; }
+.hero { position: relative; z-index: 2; height: 100%; padding-top: calc(var(--header-h) + clamp(12px, 3.2svh, 44px)); padding-inline: 26vw var(--edge); color: var(--ink); }
+.hero__title { font-size: min(9.4vw, 19svh); font-weight: 800; font-stretch: 112%; line-height: 0.95; letter-spacing: -0.045em; margin-left: -0.05em; white-space: nowrap; }
+.hero__title--end { font-size: min(6.2vw, 13svh); }
+.hero__text { display: grid; gap: 6px; margin-top: clamp(10px, 2svh, 24px); font-size: clamp(1rem, 1.2vw, 1.25rem); line-height: 1.45; }
+.hero__lead { font-size: clamp(1.25rem, 1.75vw, 1.875rem); font-weight: 600; line-height: 1.25; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.hero__note { position: absolute; right: 16px; bottom: 20px; height: 48px; padding-inline: 14px; background: var(--bg); font-size: 1rem; line-height: 48px; } /* a plate like the tools: it stands over things */
+.hero__note a { text-decoration-color: currentColor; }
+
+/* ── the desk ── */
+.lately { display: grid; gap: 16px; }
+.hold { padding-bottom: 26svh; }
+.years { display: grid; margin-top: 8px; }
+.year { padding-block: clamp(20px, 3.4svh, 34px); }
+.year__when { color: var(--ink-soft); font-size: 1rem; }
+.year__when span::before { content: '/'; margin-inline: 0.3em 0.45em; }
+.year__title { margin-top: 4px; font-size: clamp(1.375rem, 1.9vw, 1.875rem); font-weight: 750; font-stretch: 108%; line-height: 1.1; letter-spacing: -0.022em; }
+.year__title a:not(:hover) { text-decoration: none; }
+.year__text { margin-top: 8px; }
+.year__say { margin-top: 8px; color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.4; }
+.year__picture { display: block; width: min(100%, 320px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 14px; }
+
+/* ── facts ── */
+.tongues { display: grid; gap: 10px; margin: 0; }
+.tongues div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.tongues dt { font-size: clamp(1.1875rem, 1.5vw, 1.5rem); font-weight: 650; }
+.tongues dd { margin: 0; }
+.skills { padding-top: clamp(28px, 5svh, 52px); }
+.skills__name { font-size: clamp(1.375rem, 1.9vw, 1.875rem); font-weight: 750; font-stretch: 108%; line-height: 1.1; letter-spacing: -0.022em; }
+.skills__list { display: grid; gap: 12px; margin: 16px 0 0; }
+.skills__list div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 20px; font-size: 1rem; line-height: 1.4; }
+.skills__list dt { font-weight: 650; }
+.skills__list dd { margin: 0; color: var(--ink-soft); }
+.skills__list a:not(:hover) { text-decoration: none; }
+
+/* ── live ── */
+.seated {
+  .room__scene { display: block; position: sticky; top: 0; z-index: 1; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; opacity: 0; pointer-events: none; }
+  .room__scene canvas { display: block; width: 100%; height: 100%; }
+  .part:not(.part--hero) > .still, .year__picture { display: none; }
+  .part:not(.part--hero) { min-height: 100svh; }
+  .part--hero > .still img { transform: scale(1.06); } /* where the live camera starts: TIGHT in src/lib/about/shots.ts */
+  .part__text { padding-block: 56svh; }
+  .part--hero + .part .part__text { padding-top: 62svh; }
+  [data-wall] { --ink-soft: var(--ink); }
+  [data-wall]:focus-within { opacity: 1 !important; } /* over the script's own value: what has the focus is always seen */
+  .part--end { height: 175vh; height: 175svh; }
+  .part--end .hero { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .hold { padding-bottom: 30svh; }
+  .hold::after { content: ''; display: block; height: 45svh; } /* these words stay on the wall for a while: their links play films */
+  .lately { position: sticky; top: calc(var(--header-h) + 40px); }
+}
+.seated[data-room='live'] {
+  .room__scene { opacity: 1; transition: opacity 0.7s linear; }
+  .part--hero > .still { visibility: hidden; transition: visibility 0s 0.8s; }
+}
+
+.room__tools { display: none; }
+.seated[data-room='live'] .room__tools:not([hidden]) {
+  position: sticky; z-index: 4; top: calc(100svh - 68px); display: flex; gap: 4px; width: max-content; height: 48px; margin: 0 0 -48px 16px;
+
+  button { display: inline-flex; align-items: center; gap: 10px; min-width: 48px; height: 48px; padding-inline: 14px; justify-content: center; background: var(--bg); color: var(--fg); font-size: 1rem; font-weight: 600; }
+  button:hover { background: var(--c-crimson); color: var(--c-on-crimson); }
+}
+.room__lamp { width: 16px; height: 16px; border-radius: 50%; background: var(--lamp, #8a2bff); }
+.room__tools [aria-pressed='true'] .room__bars, .room__tools [aria-pressed='false'] .room__play { display: none; }
+
+/* ── upright screens: the picture above, the words below ── */
+@media (max-aspect-ratio: 6/5) {
+  html.seated { scroll-padding-top: calc(56svh + 16px); } /* what is scrolled to, or has the focus, stays clear of the picture */
+  .about { --window: 56svh; }
+  .part { display: block; }
+  .part__text { padding: 28px var(--gutter) 64px; }
+  .part > .still { position: relative; top: 0; height: var(--window); }
+  .part--wall { height: auto; min-height: 0; }
+  .part--wall > .still { position: relative; inset: auto; height: var(--window); }
+  .still img { object-position: var(--upright); }
+  .hero { height: auto; padding: 22px var(--gutter) 40px; }
+  .hero__title { font-size: min(14.4vw, 7rem); }
+  .hero__title--end { font-size: min(8.7vw, 5rem); }
+  .hero__text { margin-top: 12px; gap: 10px; }
+  .hero__note { position: static; height: auto; margin-top: 18px; padding: 0; line-height: 1.45; }
+  .hold { padding-bottom: 40px; }
+
+  .seated {
+    .room__scene { height: var(--window); margin-bottom: calc(-1 * var(--window)); z-index: 3; background: var(--bg); }
+    .part__text { padding-block: 34svh; }
+    .part--hero + .part .part__text { padding-top: 24svh; }
+    .title[id] { scroll-margin-top: 16px; }
+    .part--end { height: auto; }
+    .part--end .hero { position: relative; height: auto; padding-block: 34svh 24svh; }
+    .hold { padding-bottom: 20svh; }
+    .hold::after { content: none; }
+    .lately { position: static; }
+  }
+  .seated[data-room='live'] .room__tools:not([hidden]) { top: calc(var(--window) - 56px); margin-left: 8px; }
+}

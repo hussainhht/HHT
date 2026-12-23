@@ -1,185 +1,52 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Filters from '@/components/Filters.astro';
-import ProjectCard from '@/components/ProjectCard.astro';
-import ProjectRow from '@/components/ProjectRow.astro';
+import Film from '@/components/screening/Film.astro';
+import Shelf from '@/components/screening/Shelf.astro';
 import { buildDimensions } from '@/lib/filters';
-import { FILTER_SPEC, getProjectCover, getProjects, projectFacets, type Project } from '@/lib/projects';
+import { FILTER_SPEC, getProjects, projectFacets } from '@/lib/projects';
+import { PORTRAIT, SIZES, stills } from '@/lib/screening/stills';
+import '@/styles/work.css';
 
 const projects = await getProjects();
 const dimensions = buildDimensions(projects.map(projectFacets), FILTER_SPEC);
-
-const featured = projects.filter((p) => p.data.tier === 1);
-const other = projects.filter((p) => p.data.tier === 2);
-const archive = projects.filter((p) => p.data.tier === 3);
-
-const coverOf = (p: Project) => getProjectCover(p);
+const tier = (n: number) => projects.filter((p) => p.data.tier === n);
+const first = tier(1)[0]!.id;
+const [tall, slit] = await Promise.all([stills(first, 'tall'), stills(first, 'slit')]);
 ---
 
 <BaseLayout
   title="Projects"
   description="Projects by Hussain Ali Hassan: web apps, games, developer tools, and coursework, each noting who built it."
+  bodyClass="works"
 >
-  <section class="container catalog" aria-labelledby="catalog-title">
-    <h1 id="catalog-title" class="catalog__title t-2xl">Projects</h1>
-
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" media={PORTRAIT} imagesrcset={tall.avif.srcSet.attribute} imagesizes={SIZES.tall} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" media={`not all and ${PORTRAIT}`} imagesrcset={slit.avif.srcSet.attribute} imagesizes={SIZES.slit} fetchpriority="high" />
+  </Fragment>
+  <div class="bar" data-bar>
+    <h1 class="bar__title">Projects</h1>
     <Filters dimensions={dimensions} target="catalog-list" total={projects.length} />
+  </div>
 
-    <div id="catalog-list" class="catalog__body">
-      <section class="catalog__group" data-filter-section aria-labelledby="featured-heading">
-        <h2 id="featured-heading" class="catalog__h2">Featured Projects</h2>
-        <div class="catalog__featured">
-          {featured.map((p, i) => <ProjectCard project={p} cover={coverOf(p)} size="lg" eager={i < 2} />)}
-        </div>
-      </section>
+  <div id="catalog-list" class="catalog">
+    <section class="reel" data-reel data-filter-section aria-labelledby="featured-heading">
+      <h2 id="featured-heading" class="visually-hidden">Featured projects</h2>
+      <div class="reel__stage" data-stage>
+        {tier(1).map((p) => <Film project={p} />)}
+        <button type="button" class="reel__pause" aria-pressed="false" data-pause hidden>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="reel__bars" d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.5" /><path class="reel__play" d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+          <span>Pause films</span>
+        </button>
+      </div>
+    </section>
 
-      <section class="catalog__group" data-filter-section aria-labelledby="other-heading">
-        <h2 id="other-heading" class="catalog__h2">Other Projects</h2>
-        <div class="catalog__other">
-          {other.map((p) => <ProjectCard project={p} cover={coverOf(p)} size="sm" />)}
-        </div>
-      </section>
-
-      <section class="catalog__group" data-filter-section aria-labelledby="archive-heading">
-        <div class="catalog__group-head">
-          <h2 id="archive-heading" class="catalog__h2">Archive</h2>
-          <p class="catalog__note">Coursework, hackathons and early experiments.</p>
-        </div>
-        <ol class="catalog__rows" role="list">
-          {archive.map((p) => <ProjectRow project={p} />)}
-        </ol>
-      </section>
-    </div>
-  </section>
+    <Shelf projects={tier(2)} headingId="other-heading" heading="Other projects" stack={4} />
+    <Shelf projects={tier(3)} headingId="archive-heading" heading="Archive" note="Coursework, hackathons and early experiments." stack={3} quiet />
+  </div>
 </BaseLayout>
 
 <script>
-  const STORAGE_KEY = 'hht:work-scroll';
-  const currentKey = () => `${location.pathname}${location.search}`;
-
-  const saveScroll = () => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ key: currentKey(), y: window.scrollY }));
-    } catch {
-      // ignore storage errors in restricted contexts
-    }
-  };
-
-  window.addEventListener('pagehide', saveScroll);
-
-  const restoreIfBack = () => {
-    if (location.hash) return;
-    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (nav?.type !== 'back_forward') return;
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as { key?: string; y?: number };
-      if (saved.key !== currentKey() || typeof saved.y !== 'number' || saved.y <= 0) return;
-      sessionStorage.removeItem(STORAGE_KEY);
-      const apply = () => window.scrollTo({ top: saved.y!, behavior: 'instant' });
-      requestAnimationFrame(apply);
-      void document.fonts?.ready.then(() => requestAnimationFrame(apply));
-    } catch {
-      // ignore storage parse errors
-    }
-  };
-
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-      try {
-        sessionStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // ignore storage errors
-      }
-    }
-  });
-
-  if (document.readyState === 'complete') restoreIfBack();
-  else window.addEventListener('load', restoreIfBack, { once: true });
+  import { initScreening } from '@/lib/screening';
+  initScreening();
 </script>
-
-<style>
-  .catalog {
-    padding-block: clamp(var(--s-6), 4vw, var(--s-8)) clamp(var(--s-8), 8vw, var(--s-10));
-  }
-
-  .catalog__title {
-    margin-bottom: clamp(var(--s-5), 3vw, var(--s-6));
-  }
-
-  .catalog__body {
-    display: grid;
-    gap: clamp(var(--s-8), 6vw, var(--s-9));
-    margin-top: clamp(var(--s-5), 3vw, var(--s-6));
-  }
-
-  .catalog__body,
-  #archive-heading {
-    scroll-margin-top: calc(var(--header-h) + 72px);
-  }
-
-  .catalog__group {
-    display: grid;
-    gap: var(--s-5);
-  }
-
-  .catalog__group-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-4);
-  }
-
-  .catalog__h2 {
-    font-family: var(--font-display);
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    font-stretch: var(--stretch-wide);
-    letter-spacing: 0.01em;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-
-  .catalog__note {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-  }
-
-  .catalog__featured {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--col-gap);
-  }
-
-  @media (min-width: 768px) {
-    .catalog__featured {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .catalog__other {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-3);
-  }
-
-  @media (min-width: 640px) {
-    .catalog__other {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--col-gap);
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .catalog__other {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .catalog__rows {
-    margin: 0;
-    padding: 0;
-  }
-</style>

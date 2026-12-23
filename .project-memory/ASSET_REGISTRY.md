@@ -131,3 +131,21 @@ Astro 6.4 (MIT). No CDN, no remote fonts, no trackers.
 | `still/*.webp` | `stills.mjs` renders ten views of the live scene in two themes and two orientations. | Original portfolio assets | 1600×1000 and 780×1688 WebP, 1,221 KiB total |
 
 The portfolio's AI-assisted build scripts generate the structure and lighting. Shaders draw the planets. The tower reuses the existing 3D room poster.
+
+## Projects screening (`public/films/`, `src/assets/films/`, `src/assets/index/`)
+
+| File | Source | Licence | Optimisation |
+|---|---|---|---|
+| `films/*-{slit,wide,tall}.av1.mp4` and `.mp4` | Our own recordings of the five featured projects, no sound. How each was filmed: `HANDOFFS/WORK-SCREENING.md`. | The owner's projects; same rights as the project images above | AV1 crf 38 (Devil Patrick 42 to 44), H.264 crf 25 to 28, 30 fps, 28 MiB in total, one cut of one codec per visitor and film |
+| `assets/films/*.jpg` | Single frames of the same films | As above | 480×1080, 1920×1080, 864×1080; AVIF/WebP at build |
+| `assets/index/*.jpg` | 19 pictures: own live demos, screenshots in the owner's public repositories, local runs. List in the handoff. | As above | 16:11, AVIF/WebP at build |
+
+## About, the film in the room (`public/about/`, `src/assets/about/`)
+
+| File | Source | Licence | Optimisation |
+|---|---|---|---|
+| `about/<shot>-{day,sun,led,glow,lamp}.avif` | Six views of the owner's room, path-traced in Blender 4.2 from the same master as `/room/`, one picture per light. Scripts in `3d-source/about/`. | Original; the model's own assets are listed under the 3D room | 1920×1200 (sun and lamp 1440×900), AVIF 4:4:4, 25 files, 472 KB in all |
+| `about/rooms.bin` | Shape of the room as seen from the six cameras | Original | gzip, 199 KB |
+| `assets/about/*.jpg` | The same pictures developed as stills | Original | 1920×1200, AVIF/WebP at build |
+
+The Ace canvas on the wall is left out of these pictures: its licence is still open. The sun comes through a four-pane window that is light only, not a documented window of the real room. What the monitor, laptop and tablet show is real.

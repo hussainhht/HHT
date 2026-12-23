@@ -24,10 +24,10 @@ test.describe('desktop navigation', () => {
 
   test('section stays active on project pages', async ({ page }) => {
     await page.goto('work/');
-    const first = page.locator('#catalog-list a').first();
+    const first = page.locator('#catalog-list').getByRole('link').first();
     const href = await first.getAttribute('href');
     test.skip(!href || /^https?:/.test(href), 'no in-site project page');
-    await first.click();
+    await first.press('Enter');
     await expect(page.getByRole('navigation', { name: 'Primary', exact: true }).locator('a[aria-current="page"]')).toHaveText('Projects');
     await expect(page.getByText('Exit to index').first()).toBeVisible();
   });

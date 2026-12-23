@@ -160,7 +160,7 @@ test.describe('Work catalog filters & URL sync', () => {
 
 test.describe('Core pages render, layout & accessibility', () => {
   const routes = [
-    { path: 'about/', heading: /Crimson Architect/i },
+    { path: 'about/', heading: /I’m Hussain/ },
     { path: 'achievements/', heading: /Achievements/i },
     { path: 'contact/', heading: /Contact/i },
     { path: '404/', heading: /Structure\s*not found/i },

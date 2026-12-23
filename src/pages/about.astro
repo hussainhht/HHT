@@ -1,321 +1,268 @@
 ---
+/**
+ * About: a film in one room, the owner's own. Scrolling takes the camera to the desk, where the monitor shows what was built
+ * month by month, then to the things that say the rest: the tablet, the console, the headset stand, the bookshelf.
+ *
+ * Every word is ordinary HTML in one column. `html.seated` (set before first paint, below) draws the room live behind
+ * it (src/lib/about/); without it each part of the page has the same picture as a still.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SectionHeader from '@/components/SectionHeader.astro';
-import Timeline from '@/components/Timeline.astro';
 import Button from '@/components/Button.astro';
+import RoomStill from '@/components/about/RoomStill.astro';
+import { screenOf } from '@/lib/about/screens';
+import { HOME_TINT } from '@/lib/about/tint';
 import { getProfileSection, getProjects, projectHref } from '@/lib/projects';
 import { SITE } from '@/lib/site';
-import { withBase } from '@/lib/url';
+import { isExternal, withBase } from '@/lib/url';
+import nightWide from '@/assets/about/wide-night.jpg';
+import dayWide from '@/assets/about/wide-day.jpg';
+import darkWide from '@/assets/about/wide-dark.jpg';
+import dawnWide from '@/assets/about/wide-dawn.jpg';
+import '@/styles/about.css';
 
 const projects = await getProjects();
-const projectBySlug = new Map(projects.map((p) => [p.id, p]));
-const skillGroups = (await getProfileSection('skills'))?.groups ?? [];
-// Merge the profile groups into six plain, named groups. Names come from the vault; nothing is added.
-const GROUP_MAP: Record<string, string> = {
-  'Languages': 'Programming languages',
-  'Frontend & interaction': 'Frontend & 3D',
-  'Backend & data': 'Backend & data',
-  'Algorithms & systems': 'Tools & engineering practice',
-  'Quality & delivery': 'Tools & engineering practice',
-  'AI engineering': 'AI engineering',
-  'Leadership & communication': 'Leadership & communication',
+const bySlug = new Map(projects.map((p) => [p.id, p]));
+const name = (slug: string) => bySlug.get(slug)!.data.name;
+const link = (slug: string) => {
+  const href = projectHref(bySlug.get(slug)!);
+  return { href: withBase(href), ...(isExternal(href) && { target: '_blank', rel: 'noopener noreferrer' }) };
 };
-const technicalSkills: { name: string; items: string[] }[] = [];
-for (const g of skillGroups) {
-  const name = GROUP_MAP[g.name] ?? g.name;
-  let target = technicalSkills.find((t) => t.name === name);
-  if (!target) technicalSkills.push((target = { name, items: [] }));
-  target.items.push(...g.skills.map((sk) => sk.name));
-}
-const identity = await getProfileSection('identity');
-const education = await getProfileSection('education');
-const journey = await getProfileSection('journey');
+const [identity, education, journey, skills] = await Promise.all([
+  getProfileSection('identity'), getProfileSection('education'), getProfileSection('journey'), getProfileSection('skills'),
+]);
 
-const KIND_LABELS: Record<string, string> = {
-  education: 'Education',
-  project: 'Project',
-  competition: 'Competition',
-  leadership: 'Leadership',
-  community: 'Community',
-  work: 'Work',
-};
-
-const JOURNEY_REFERENCES: Partial<Record<string, string>> = {
+// ── the monitor ──
+const REFERENCES: Partial<Record<string, string>> = {
   'Social Network appears in Reboot Showroom': 'https://showroom.reboot01.com/projects/social-network-hussainali7',
   'NASA Space Apps Challenge 2025, Bahrain': 'https://github.com/hussainhht/Finding-exoplanets#readme',
-  'My first CTF: Bahrain National CTF':
-    'https://www.linkedin.com/feed/update/urn:li:activity:7355312815567523841/',
-  'My first hackathon: BUILD at Reboot':
-    'https://www.linkedin.com/feed/update/urn:li:activity:7375956471479656448/',
-  'Building a Lunar Colony Hackathon':
-    'https://www.linkedin.com/feed/update/urn:li:activity:7497282708725919744/',
-  'Volunteers at NASA Space Apps Challenge 2026':
-    'https://www.linkedin.com/feed/update/urn:li:activity:7533448644000321536/',
+  'My first CTF: Bahrain National CTF': 'https://www.linkedin.com/feed/update/urn:li:activity:7355312815567523841/',
+  'My first hackathon: BUILD at Reboot': 'https://www.linkedin.com/feed/update/urn:li:activity:7375956471479656448/',
+  'Building a Lunar Colony Hackathon': 'https://www.linkedin.com/feed/update/urn:li:activity:7497282708725919744/',
+  'Volunteers at NASA Space Apps Challenge 2026': 'https://www.linkedin.com/feed/update/urn:li:activity:7533448644000321536/',
 };
-
-const timelineItems = (journey?.milestones ?? []).map((m) => {
-  const linked = m.project ? projectBySlug.get(m.project) : undefined;
-  return {
-    date: m.date,
-    title: m.title,
-    kind: KIND_LABELS[m.kind] ?? m.kind,
-    summary: m.summary,
-    status: m.status,
-    href: JOURNEY_REFERENCES[m.title] ?? (linked ? projectHref(linked) : undefined),
-  };
-});
-
-const educationDate = (value: string | undefined) => {
-  if (!value) return '';
-  if (value === 'present') return 'Present';
-  return /^\d{4}-\d{2}$/.test(value)
-    ? new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`))
-    : value;
+const KINDS: Record<string, string> = { education: 'Education', project: 'Project', competition: 'Competition', leadership: 'Leadership', community: 'Community', work: 'Work' };
+/** Pictures that need other words beside a milestone than in the index of projects, because they are newer than it. */
+const PICTURES: Partial<Record<string, { id: string; say: string }>> = {
+  'Starts the Reboot01 program and writes first Go projects': { id: 'net-cat', say: 'net-cat, our chat server, in a later test with made-up names.' },
+  'LinearLab begins': { id: 'linearlab', say: 'The lesson player as it is today.' },
+  'FilsPay FinTech hackathon': { id: 'fils-pay', say: 'The team’s sandbox checkout, no real charges.' },
 };
-const langList = identity?.languages ?? [];
+const month = (value: string, style: 'long' | 'short' = 'long') => /^\d{4}-\d{2}$/.test(value)
+  ? new Intl.DateTimeFormat('en', { month: style, year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`))
+  : value;
+
+const milestones = await Promise.all((journey?.milestones ?? []).map(async (m) => {
+  const project = m.project ? bySlug.get(m.project) : undefined;
+  const href = REFERENCES[m.title] ?? (project && projectHref(project));
+  const other = PICTURES[m.title];
+  const screen = { ...(await screenOf(other?.id ?? m.project, month(m.date))), ...(other && { say: other.say }) };
+  return { ...m, when: month(m.date), kindName: KINDS[m.kind] ?? m.kind, href, screen };
+}));
+const lately = await Promise.all(['spatial-network', 'devil-patrick', 'guidely', 'procurely'].map(async (slug) => [slug, await screenOf(slug, '')] as const));
+const latelyBy = new Map(lately);
+const screen = (slug: string) => ({ 'data-screen': JSON.stringify(latelyBy.get(slug)) });
+
+// ── education ──
+const school = (start: string) => education!.items.find((ed) => ed.institution.startsWith(start))!;
+const [university, reboot] = [school('University of Bahrain'), school('Reboot')];
+const span = (ed: typeof university) => `${month(ed.start!)} to ${month(ed.end ?? 'present')}${ed.end && ed.end !== 'present' ? ' (expected)' : ''}`;
+
+// ── skills: the profile groups under six plain names ──
+const GROUPS: Record<string, string> = {
+  Languages: 'Programming languages', 'Frontend & interaction': 'Frontend and 3D', 'Backend & data': 'Backend and data',
+  'Algorithms & systems': 'Tools and engineering practice', 'Quality & delivery': 'Tools and engineering practice',
+  'AI engineering': 'AI engineering', 'Leadership & communication': 'Leadership and communication',
+};
+const groups: { name: string; skills: { name: string; projects: string[] }[] }[] = [];
+for (const group of skills?.groups ?? []) {
+  const title = GROUPS[group.name] ?? group.name;
+  let into = groups.find((g) => g.name === title);
+  if (!into) groups.push((into = { name: title, skills: [] }));
+  into.skills.push(...group.skills.map((s) => ({ name: s.name, projects: s.projects.filter((p) => bySlug.has(p)) })));
+}
+
+// ── first paint: only the picture of the theme in use is fetched, as early as possible ──
+const WIDTHS = [960, 1440, 1920];
+const SIZES = '(max-aspect-ratio: 6/5) max(100vw, 95svh), max(100vw, 160svh)';
+const early = async (src: ImageMetadata) => (await getImage({ src, format: 'avif', widths: WIDTHS, quality: 58 })).srcSet.attribute;
+const [night, day, dark, dawn] = await Promise.all([nightWide, dayWide, darkWide, dawnWide].map(early));
+const first = { still: { dark: night, light: day }, live: { dark, light: dawn }, sizes: SIZES };
 ---
 
 <BaseLayout
   title="About"
-  description="Full-stack developer in Bahrain: Go backends, React frontends, a four-person team led, AI experiments designed. University of Bahrain and Reboot01."
+  description="Hussain Ali Hassan, full-stack developer in Bahrain: Go backends, React frontends, a four-person team led, an AI experiment designed. University of Bahrain and Reboot01."
   type="profile"
+  bodyClass="about"
 >
-  <!-- ─── A-02 · Hero & Narrative ──────────────────────────────────── -->
-  <section class="section container about-hero" aria-labelledby="about-title">
-    <SectionHeader sheet="A-02" kicker="Who is building" as="h1" size="3xl" id="about-title" reveal>
-      <Fragment slot="title">The Crimson <span class="serif">Architect</span></Fragment>
-    </SectionHeader>
+  <script is:inline slot="head" define:vars={{ first }}>
+    (function () {
+      var d = document.documentElement;
+      // The live room needs motion, WebGL 2 and a visitor who has not asked for less data. ?scene=on|off overrides it.
+      var asked = new URLSearchParams(location.search).get('scene');
+      var net = navigator.connection;
+      var able = 'WebGL2RenderingContext' in window && 'DecompressionStream' in window && 'createImageBitmap' in window;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (net && net.saveData) || 'embed' in d.dataset;
+      var live = able && asked !== 'off' && (!calm || asked === 'on');
+      var pictures = first[live ? 'live' : 'still'];
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.type = 'image/avif';
+      link.imageSrcset = pictures[d.dataset.theme] || pictures.dark;
+      link.imageSizes = first.sizes;
+      link.fetchPriority = 'high';
+      document.head.append(link);
+      if (!live) return;
+      d.classList.add('seated');
+      setTimeout(function () {
+        if (!d.dataset.room) d.classList.remove('seated'); // the module never arrived: show the stills
+      }, 8000);
+    })();
+  </script>
 
-    <div class="about-intro" data-reveal="fade">
-      <p class="about-intro__lead">
-        I’m {SITE.name}, a full-stack developer and computer science student in Bahrain. I’m focusing on
-        AI engineering while continuing to build full-stack products.
-      </p>
-      <div class="prose about-intro__body">
-        <p>
-          I led a four-person team on <a href={withBase('/work/spatial-network/')}>Spatial Network</a> and built its groups and events features.
-          For my ENGL 219 research, I designed the <a href={withBase('/work/devil-patrick/')}>Devil Patrick</a>
-          multi-agent experiment. More recently, I built <a href={withBase('/work/guidely/')}>Guidely</a>, a
-          hybrid retrieval enterprise knowledge assistant, and <a href={withBase('/work/procurely/')}>Procurely</a>,
-          a natural-language procurement analytics tool backed by MongoDB.
-        </p>
-      </div>
-      <div class="cluster about-intro__cta">
-        <Button href="/work/">See the work</Button>
-        <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
-      </div>
+  <div class="room" data-about data-base={withBase('/about/')}>
+    <div class="room__scene" data-scene aria-hidden="true"></div>
+
+    <div class="room__tools" data-tools hidden>
+      <button type="button" data-light>
+        <span class="room__lamp" aria-hidden="true"></span>
+        <span>Change the light</span>
+      </button>
+      <button type="button" data-pause aria-pressed="false" aria-label="Pause the films">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="room__bars" d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.5" /><path class="room__play" d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+      </button>
     </div>
-  </section>
 
-  <!-- ─── A-02.2 · Education & Languages ───────────────────────────── -->
-  <section class="section container" aria-labelledby="edu-title">
-    <SectionHeader sheet="A-02.2" title="Education & languages" id="edu-title" mixed />
-    <div class="grid edu__grid">
-      <div class="span-8">
-        <ol class="edu__list" role="list">
-          {
-            (education?.items ?? []).map((ed) => (
-              <li class="edu__item" data-reveal="fade">
-                <span class="t-mono edu__dates">
-                  {educationDate(ed.start)} — {educationDate(ed.end)}{ed.end && ed.end !== 'present' ? ' (expected)' : ''}
-                </span>
-                <div class="edu__body">
-                  <h3 class="t-xl t-mixed">{ed.institution}</h3>
-                  <p class="edu__prog">{ed.program}</p>
-                </div>
-              </li>
-            ))
-          }
+    <section class="part part--wall part--hero" data-part="wide" aria-labelledby="about-title">
+      <RoomStill shot="wide" widths={WIDTHS} sizes={SIZES} first />
+      <div class="hero">
+        <h1 class="hero__title" id="about-title">I’m Hussain.</h1>
+        <div class="hero__text">
+          <p class="hero__lead">A full-stack developer and computer science student in {SITE.location}.</p>
+          <p>I’m focusing on AI engineering and still building full-stack products.</p>
+          <div class="hero__cta">
+            <Button href="/work/" icon="none">See my projects</Button>
+            <Button href={SITE.cvPath} variant="secondary" download>Download résumé</Button>
+          </div>
+        </div>
+        <p class="hero__note" data-room-entry>My real room, <a href={withBase('/room/')}>rebuilt in 3D</a>. On the monitor: {name('spatial-network')}.</p>
+      </div>
+    </section>
+
+    <section class="part part--desk" data-part="desk" aria-labelledby="journey">
+      <RoomStill shot="desk" />
+      <div class="part__text">
+        <div class="hold" data-step data-screen={JSON.stringify(latelyBy.get('spatial-network'))}>
+          <div class="lately" data-wall>
+            <h2 class="title">Lately</h2>
+            <p>
+              I led a four-person team on <a {...link('spatial-network')} {...screen('spatial-network')}>{name('spatial-network')}</a> and built its
+              groups and events features. For ENGL 219, a report writing course, I designed <a {...link('devil-patrick')} {...screen('devil-patrick')}>{name('devil-patrick')}</a>, an
+              experiment in which AI agents built a game.
+            </p>
+            <p>
+              I also built <a {...link('guidely')} {...screen('guidely')}>{name('guidely')}</a>, an assistant that answers from a company’s own documents
+              using hybrid retrieval, and <a {...link('procurely')} {...screen('procurely')}>{name('procurely')}</a>, which answers plain-English questions about
+              purchasing data in MongoDB.
+            </p>
+            <p class="year__say">On the monitor: <span data-say>{name('spatial-network')}. {latelyBy.get('spatial-network')!.say}</span></p>
+          </div>
+        </div>
+        <h2 class="title title--timeline" id="journey" data-wall data-step data-screen={JSON.stringify(milestones[0]!.screen)}>From the start</h2>
+        <ol class="years" role="list">
+          {milestones.map((m) => (
+            <li class="year" data-wall data-step data-screen={JSON.stringify(m.screen)}>
+              {m.screen.picture && <img class="year__picture" src={m.screen.picture} alt="" width="320" height="180" loading="lazy" decoding="async" />}
+              <p class="year__when"><time datetime={m.date}>{m.when}</time> <span>{m.kindName}</span></p>
+              <h3 class="year__title">
+                {m.href ? (
+                  <a href={withBase(m.href)} {...(isExternal(m.href) && { target: '_blank', rel: 'noopener noreferrer' })}>
+                    {m.title}{isExternal(m.href) && <span class="visually-hidden"> (opens in a new tab)</span>}
+                  </a>
+                ) : m.title}
+              </h3>
+              <p class="year__text">{m.summary}</p>
+              {m.screen.say && <p class="year__say">{m.screen.say}</p>}
+            </li>
+          ))}
         </ol>
       </div>
-      <div class="span-4">
-        <div class="lang-box">
-          <h3 class="t-label lang-box__head">Spoken languages</h3>
-          <dl class="lang-box__list">
-            {
-              langList.map((lang) => (
-                <div class="lang-box__row">
-                  <dt>{lang.name}</dt>
-                  <dd>
-                    <span class="t-muted">{lang.level}</span>
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
+    </section>
+
+    <section class="part" data-part="tablet" aria-labelledby="university-title">
+      <RoomStill shot="tablet" />
+      <div class="part__text">
+        <h2 class="title" id="university-title">{university.institution}</h2>
+        <p class="lead">{university.program}</p>
+        <p>{span(university)}</p>
+        <p class="quiet">The tablet is open at Computer Organization. Team projects from my courses: <a {...link('itcs214-projet')}>ITCS214</a> in Java, <a {...link('database-management-systems-05')}>ITCS285</a> on databases and <a {...link('shot-share')}>ITCS 333</a> in PHP and MySQL.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ─── A-02.3 · Full Journey Timeline ───────────────────────────── -->
-  <section class="section container" id="journey" aria-labelledby="journey-title">
-    <SectionHeader sheet="A-02.3" title="Timeline" id="journey-title" mixed>
-      <span slot="aside" class="t-label">{timelineItems.length} dated milestones · 2024–2026</span>
-    </SectionHeader>
-    <Timeline items={timelineItems} />
-  </section>
+    <section class="part" data-part="reboot" aria-labelledby="reboot-title">
+      <RoomStill shot="reboot" />
+      <div class="part__text">
+        <h2 class="title" id="reboot-title">Reboot01</h2>
+        <p class="lead">{reboot.program} at {reboot.institution.replace(/ \(.*/, '')}</p>
+        <p>{span(reboot)}</p>
+        <p class="quiet">There is a Reboot01 sticker on my PS5. I built <a {...link('hht-js')}>{name('hht-js')}</a> there, and in teams <a {...link('null-pointer-forum')}>{name('null-pointer-forum')}</a>, <a {...link('spatial-network')}>{name('spatial-network')}</a> and the solver behind <a {...link('lem-in-3d')}>{name('lem-in-3d')}</a>.</p>
+      </div>
+    </section>
 
-  <!-- ─── A-02.4 · Technical Skills ────────────────────────────────── -->
-  <section class="section container" aria-labelledby="skills-title">
-    <SectionHeader sheet="A-02.4" title="Technical skills" id="skills-title" mixed />
-    <div class="skills">
-      {
-        technicalSkills.map((group) => (
-          <section class="skills__group" aria-labelledby={`sk-${group.name.replace(/\W+/g, '-').toLowerCase()}`} data-reveal="fade">
-            <h3 class="t-label skills__name" id={`sk-${group.name.replace(/\W+/g, '-').toLowerCase()}`}>{group.name}</h3>
-            <ul class="skills__list" role="list">
-              {group.items.map((item) => <li>{item}</li>)}
-            </ul>
+    <section class="part" data-part="name" aria-labelledby="languages-title">
+      <RoomStill shot="name" />
+      <div class="part__text">
+        <h2 class="title" id="languages-title">{(identity?.languages ?? []).map((l) => l.name).join(' and ')}</h2>
+        <dl class="tongues">
+          {(identity?.languages ?? []).map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
+        </dl>
+        <p class="quiet">The headset stand says <span lang="ar" dir="rtl">حسين</span>, my name in Arabic.</p>
+      </div>
+    </section>
+
+    <section class="part part--shelf" data-part="shelf" aria-labelledby="skills">
+      <RoomStill shot="shelf" />
+      <div class="part__text">
+        <h2 class="title" id="skills">What I work with</h2>
+        {groups.map((group, i) => (
+          <section class="skills" aria-labelledby={`skills-${i}`}>
+            <h3 class="skills__name" id={`skills-${i}`}>{group.name}</h3>
+            <dl class="skills__list">
+              {group.skills.map((skill) => (
+                <div>
+                  <dt>{skill.name}</dt>
+                  <dd>{skill.projects.map((p, n) => <Fragment>{n > 0 && ', '}<a {...link(p)}>{name(p)}</a></Fragment>)}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
-        ))
-      }
-    </div>
-  </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="part part--wall part--end" data-part="wide" data-late data-step data-screen={JSON.stringify({ ...latelyBy.get('spatial-network'), tint: HOME_TINT })} aria-labelledby="end-title">
+      <RoomStill shot="wide" late />
+      <div class="hero">
+        <div class="hero__end" data-wall>
+          <h2 class="hero__title hero__title--end" id="end-title">See the whole room.</h2>
+          <div class="hero__text">
+            <p class="hero__lead" data-room-entry>You can walk around it in 3D and open the laptop.</p>
+            <div class="hero__cta">
+              <Button href="/room/" icon="none" data-room-entry>Walk around my room</Button>
+              <Button href="/contact/" variant="secondary" icon="none">Contact me</Button>
+            </div>
+          </div>
+        </div>
+        <p class="hero__note">On the monitor: {name('spatial-network')}, with fictional people and posts.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { initAbout } from '@/lib/about';
+    initAbout();
+  </script>
 </BaseLayout>
-
-<style>
-  .about-hero {
-    padding-top: clamp(var(--s-7), 7vw, var(--s-9));
-  }
-
-  .about-intro {
-    display: grid;
-    gap: var(--s-5);
-    max-width: 62ch;
-    margin-top: var(--s-6);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--line-strong);
-  }
-
-  .about-intro__lead {
-    font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
-    line-height: 1.35;
-    text-wrap: balance;
-  }
-
-  .about-intro__body {
-    color: var(--muted);
-    line-height: 1.65;
-  }
-
-  .about-intro__cta {
-    margin-top: var(--s-2);
-  }
-
-  .skills {
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--line-strong);
-  }
-
-  .skills__group {
-    display: grid;
-    gap: var(--s-3) var(--s-6);
-    padding-block: var(--s-5);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .skills__name {
-    color: var(--accent-text);
-  }
-
-  .skills__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-1) var(--s-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    line-height: 1.6;
-  }
-
-  @media (min-width: 768px) {
-    .skills__group {
-      grid-template-columns: 14rem minmax(0, 1fr);
-      align-items: baseline;
-    }
-  }
-
-  .edu__grid {
-    align-items: start;
-    row-gap: var(--s-7);
-  }
-
-  .edu__list {
-    display: grid;
-  }
-
-  .edu__item {
-    display: grid;
-    gap: var(--s-3) var(--s-5);
-    padding-block: var(--s-6);
-    border-top: 1px solid var(--line);
-    justify-items: start;
-  }
-
-  .edu__item:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
-  @media (min-width: 768px) {
-    .edu__item {
-      grid-template-columns: 9rem minmax(0, 1fr) auto;
-      align-items: baseline;
-    }
-  }
-
-  .edu__dates {
-    color: var(--accent-text);
-  }
-
-  .edu__body {
-    display: grid;
-    gap: var(--s-2);
-  }
-
-  .edu__prog {
-    font-weight: 500;
-  }
-
-  .lang-box {
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    padding: var(--s-5);
-    display: grid;
-    gap: var(--s-4);
-  }
-
-  .lang-box__head {
-    padding-bottom: var(--s-3);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .lang-box__list {
-    margin: 0;
-    display: grid;
-    gap: var(--s-4);
-  }
-
-  .lang-box__row {
-    display: grid;
-    gap: var(--s-2);
-  }
-
-  .lang-box__row dt {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-stretch: 112%;
-    text-transform: uppercase;
-  }
-
-  .lang-box__row dd {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    font-size: var(--fs-sm);
-  }
-</style>

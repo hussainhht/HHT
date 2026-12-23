@@ -1,0 +1,36 @@
+---
+/** Who built it, when, with what, and where to see it. Shared by the films and the index. */
+import { creditParts, type Project } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+  /** How many technologies to name. */
+  stack: number;
+  /** The entry's own title already leads to the repository. */
+  external?: boolean;
+}
+const { project, stack, external = false } = Astro.props;
+const d = project.data;
+const source = !external && d.repo?.visibility === 'public' ? d.repo.url : undefined;
+---
+
+<p class="credits">
+  <span>{[...creditParts(project), d.year].join(', ')}</span>
+  <span><span class="visually-hidden">Built with </span>{d.stack.slice(0, stack).join(', ')}</span>
+</p>
+{(d.liveDemo || source || external) && (
+  <p class="links">
+    <slot />
+    {external && <span aria-hidden="true">Opens on GitHub</span>}
+    {d.liveDemo && (
+      <a href={d.liveDemo.url} target="_blank" rel="noopener noreferrer">
+        Live demo<span class="visually-hidden"> for {d.name} (opens in a new tab)</span>
+      </a>
+    )}
+    {source && (
+      <a href={source} target="_blank" rel="noopener noreferrer">
+        GitHub<span class="visually-hidden"> repository for {d.name} (opens in a new tab)</span>
+      </a>
+    )}
+  </p>
+)}

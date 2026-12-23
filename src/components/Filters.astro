@@ -7,6 +7,7 @@
  * (what selecting it would yield), long option lists get a find field. URL sync: ?tech=go,rust&q=…
  * OR within a dimension, AND across dimensions and with the search. Hidden without JS (the full
  * list stays visible).
+ * Announces every change as a bubbling `filters:change` event, after the items' `hidden` is up to date.
  *  dimensions  FilterDimension[] (src/lib/filters.ts → buildDimensions)
  *  target      id of the element containing [data-filter-item] children with data-f-<key> and data-search
  *  noun        "project" → "3 of 27 projects"
@@ -297,6 +298,7 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
       if (push) {
         history.replaceState(history.state, '', `${location.pathname}${toQueryWithSearch(state, dims, query)}${location.hash}`);
         settle();
+        root.dispatchEvent(new CustomEvent('filters:change', { bubbles: true }));
       }
     };
 
@@ -445,6 +447,7 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
       query = parseSearch(location.search);
       search.value = query;
       render(false);
+      root.dispatchEvent(new CustomEvent('filters:change', { bubbles: true }));
     });
 
     root.hidden = false;
@@ -514,7 +517,7 @@ const plural = (n: number) => `${n} ${noun}${n === 1 ? '' : 's'}`;
   }
 
   .fsearch__input::-webkit-search-cancel-button {
-    appearance: none;
+    display: none;
   }
 
   .fsearch__input:hover {
