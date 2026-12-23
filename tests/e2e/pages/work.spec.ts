@@ -54,6 +54,13 @@ test.describe('Projects: the films', () => {
     await laidOut(page, /row|column/);
     await rest(page, 2);
     await expect(page.locator('#devil-patrick')).toHaveClass(/is-on/);
+    // is-on switches halfway through the animated opening, before the text has reached its resting position.
+    // Wait for the closed openings to return to equal slivers, then measure the fully open film.
+    await expect.poll(async () => {
+      // The last opening lacks the trailing seam included in all the others.
+      const closed = (await openings(page)).slice(0, -1).filter((_, i) => i !== 1);
+      return Math.max(...closed) - Math.min(...closed);
+    }).toBeLessThan(2);
     const { lens, card, stage } = await page.evaluate(() => {
       const box = (q: string) => { const { left, right, top, bottom, width } = document.querySelector(q)!.getBoundingClientRect(); return { left, right, top, bottom, width }; };
       return { lens: box('#devil-patrick [data-lens]'), card: box('#devil-patrick [data-card]'), stage: box('[data-stage]') };
