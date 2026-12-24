@@ -146,9 +146,9 @@ export const LINKS = [
 ] as const;
 
 export const SHOTS = [
-  { id: 'modes', title: 'Two modes.', caption: 'Classic keeps the original rules. Bad Blood gives each character a signature move on a cooldown.', alt: 'The mode selection screen offering Classic and Bad Blood rule cards' },
-  { id: 'chat', title: 'The restaurant.', caption: 'Pick your character, bot level and rules while you talk in Arabic or English.', alt: 'The restaurant lobby with four characters, Bad Blood selected in the top bar, and open Arabic and English chat' },
-  { id: 'vote', title: 'Map vote.', caption: 'Three arenas are drawn at random from seven; players vote during the ten-second countdown.', alt: 'Map voting overlay showing Desert with Cooking RV, The Money Stash, and A1A Car Wash with live vote counts' },
+  { id: 'start', title: 'Solo play.', caption: 'Enter a nickname and pick a character. Quick Start opens the rules, then starts the vote automatically.', alt: 'Eight character portraits above Enter Lobby and Quick Start on the desert title screen' },
+  { id: 'room', title: 'The restaurant.', caption: 'With Enter Lobby you can change the rules, board size and bot level until you press Start.', alt: 'Four players in the restaurant with Bad Blood, a 13×13 board and Easy bots selected' },
+  { id: 'vote', title: 'Map vote.', caption: 'You have ten seconds to vote. With five seconds left, two bots have picked The Laundry.', alt: 'The Laundry leads Desert with Cooking RV by one vote. Super Meth Lab has no votes.' },
   { id: 'freight', title: 'Midnight Freight.', caption: 'One of three original arenas drawn in vector code, here in Bad Blood mode with Saul’s Fine Print on cooldown.', alt: 'Midnight Freight rail-yard arena with four players, explosions, pickups, and the Fine Print ability cooldown at the bottom' },
   { id: 'desert', title: 'The desert.', caption: 'The same rules on sand. Hank has just been hit, so nothing can hurt him for a second and a half.', alt: 'The desert arena with red rock walls and wooden crates, flames along three corridors, and Hank marked as protected' },
   { id: 'results', title: 'Victory and ranking.', caption: 'Each winner gets a short spotlight scene before the server-ranked standings, with replay and rematch one click away.', alt: 'Post-match ranking screen with Tuco on the winner podium and survival, crate and power-up stats for all four players' },

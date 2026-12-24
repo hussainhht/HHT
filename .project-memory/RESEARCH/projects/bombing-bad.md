@@ -226,3 +226,9 @@ Ten commits after `3e79123` (all under Hussain's identity; `db3b937`, `0e645a5`,
 - VERIFIED — **Searchable room browser & refresh-safe reconnects** (`2316c8b`): public/private lobbies with host approval for private join requests, URL-routed seats (`/match/ABCDEF`) across lobby, match and results, and 60 s waiting lobby with Ready acceleration.
 - VERIFIED — **Updated bilingual bot chat** (`src/client/local/chat.ts`): recognises all 8 characters in Arabic and English, adds Saul/lawyer and snow/Christmas responses, and suggests voting for Car Wash or Junkyard.
 - VERIFIED (README, `2316c8b`) — 888/888 Node unit and integration tests pass; `npm run check` exit 0. Link added: `docs/product/GAME_MODES.md`.
+
+## 15. Solo entry and lobby, 2026-12-25
+
+- Verified against bomberman-dom main d50f3dd (8d3f512, co-authored with Claude) and the published GitHub Pages game in Chromium. Both entry paths ask for a nickname and offer eight characters. Quick Start opens the rules and starts the ten-second vote immediately after choosing Classic or Bad Blood.
+- Enter Lobby lets the player choose rules, map size (11×11, 13×13 or 15×15) and Easy or Hard bots before pressing Start. Solo now uses the online lobby layout with Start in place of Ready.
+- Captured the live start screen, restaurant and map ballot at 1920×1080 with Bad Blood, 13×13 and Easy selected for the latter two.

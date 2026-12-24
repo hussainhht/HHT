@@ -49,12 +49,13 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-hero__in container">
       <div class="bb-hero__copy">
         <h1 id="world-title" class="bb-title">Bombing <span>Bad</span></h1>
-        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. Play it here in Classic or Bad Blood mode against three bots.</p>
-        <p class="bb-hero__role">Reboot01 team project, 2026. I worked on the server and lobby, and built the browser version, Bad Blood abilities, bots and newer arenas.</p>
+        <p class="bb-hero__lead">Pick one of eight characters and vote for the arena. Play Classic or try your character’s signature move in Bad Blood against three bots.</p>
+        <p class="bb-hero__role">We built this HTML and CSS Bomberman for two to four players at Reboot01 in 2026. I worked on the server and built the restaurant lobby and solo game.</p>
         <div class="bb-actions">
           <a class="bb-btn bb-btn--go" href={GAME} data-play>Play now</a>
           <a class="bb-btn" href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>
         </div>
+        <p class="bb-hero__role"><strong>Quick Start</strong> takes you from the rules to the map vote. Choose <strong>Enter Lobby</strong> to set the map size and bot difficulty first.</p>
       </div>
 
       <figure class="bb-screen" data-loop>
@@ -113,9 +114,13 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-head">
       <h2 id="bb-diner">The waiting room is a restaurant</h2>
       <p>
-        Players walk around, pick their character and talk while the room fills up. When the others are bots, they answer
-        in Arabic or English. There is no language model behind them: they match words, and check where they’re standing.
-        Say something.
+        I brought the multiplayer lobby layout to solo play. Pick a character along the bottom, then choose
+        an 11×11, 13×13 or 15×15 board and Easy or Hard bots in the upper right. Press <strong>Start</strong>
+        when you’re ready to vote.
+      </p>
+      <p>
+        Try the lobby chat below. The bots match words in Arabic and English and check where they’re standing
+        to choose a reply.
       </p>
     </div>
 
