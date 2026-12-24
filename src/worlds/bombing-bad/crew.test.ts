@@ -19,6 +19,15 @@ describe('the crew’s phrasebook', () => {
     expect(ask('Gus, where are you?')).toEqual({ speaker: bots[2], text: 'Near the tables.' });
     expect(ask('وينك يا جيسي')).toEqual({ speaker: bots[0], text: 'عند الكاونتر.' });
     expect(ask('hank ready?', 5).speaker.id).toBe('hank');
+    const expanded = [
+      { id: 'saul', at: 'counter' },
+      { id: 'tuco', at: 'tables' },
+      { id: 'skyler', at: 'tables' },
+      { id: 'mike', at: 'counter' },
+    ] as const;
+    expect(crewReply('توكو جاهز؟', expanded, 0)?.speaker.id).toBe('tuco');
+    expect(crewReply('Skyler, where are you?', expanded, 0)).toEqual({ speaker: expanded[2], text: 'Near the tables.' });
+    expect(crewReply('Mike ready?', expanded, 0)?.speaker.id).toBe('mike');
   });
 
   it('takes turns when nobody is named', () => {
@@ -30,12 +39,25 @@ describe('the crew’s phrasebook', () => {
     expect(ask('هـــلا').text).toBe('هلا والله! شخبارك؟');
   });
 
+  it('answers the lawyer and weather lines in either language', () => {
+    expect(ask('Better Call Saul?').text).toBe('Need a lawyer? Better Call Saul! ⚖️');
+    expect(ask('أبي محامي').text).toBe('تحتاج محامي؟ Better Call Saul! ⚖️');
+    expect(ask('look, snow!').text).toBe("❄️ Snow's coming down — Merry Christmas!");
+    expect(ask('ثلج!').text).toBe('❄️ الثلج نزل على الساحة! كل عام وأنت بخير!');
+  });
+
   it('has something to say to anything', () => {
     expect(ask('asdf').text).toBe("I'm hanging out at the restaurant.");
+    expect(ask('asdf', 1).text).toBe('How about voting for the Car Wash or Junkyard?');
     expect(crewReply('hello', [], 0)).toBeUndefined();
   });
 
   it('gives every suggested line a fitting answer', () => {
-    expect(OPENERS.map(({ text }) => ask(text).text)).toEqual(['هلا والله! شخبارك؟', 'Near the tables.', '❤️❤️❤️', 'Ready when you are!']);
+    expect(OPENERS.map(({ text }) => ask(text).text)).toEqual([
+      'هلا والله! شخبارك؟',
+      'Near the tables.',
+      'Need a lawyer? Better Call Saul! ⚖️',
+      '❤️❤️❤️',
+    ]);
   });
 });

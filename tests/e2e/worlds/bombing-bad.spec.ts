@@ -46,7 +46,7 @@ test.describe('Bombing Bad project page', () => {
     const main = page.locator('main');
     await expect(main).toContainText('Bader Alafoo led the team');
     await expect(main).toContainText('Qasim Alnashaba');
-    await expect(main).toContainText('The characters, arenas and restaurant were drawn with image generators, and the menu music was generated too.');
+    await expect(main).toContainText('The characters, four of the arenas and the restaurant were drawn with image generators, and the menu music was generated too.');
     await expect(main).toContainText('Claude co-wrote several of my commits');
     await expect(main).toContainText('A student fan project. Breaking Bad, its characters and its names belong to their owners');
     await expect(page.locator(`main a[href="${REPO}"]`).first()).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('Bombing Bad project page', () => {
     await page.locator('main [data-play]').click();
     const dialog = page.locator('dialog[data-play-dialog]');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Move with the pad. The bomb button drops one.')).toBeVisible();
+    await expect(dialog.getByText('Move with the pad. Bomb and ability sit on the right.')).toBeVisible();
     await expect(dialog.getByText('Move with WASD')).toBeHidden();
     await expect(page.locator('iframe')).toHaveCount(1);
   });
@@ -305,13 +305,44 @@ test.describe('Bombing Bad project page', () => {
     expect(after).toEqual({ blown: true, done: 5, clock: '0.0' });
   });
 
-  test('four pictures open in the viewer, step with the arrows and return focus', async ({ page }) => {
+  test('the Bad Blood roster switches all eight characters by click and keyboard, and all seven arenas load', async ({ page }) => {
+    const errors = collectErrors(page);
+    await open(page);
+    const roster = page.locator('[data-roster]');
+    const tabs = roster.getByRole('tab');
+    await expect(tabs).toHaveCount(8);
+    await expect(roster.getByRole('tabpanel')).toHaveCount(1);
+    await expect(roster.getByRole('tabpanel')).toContainText('Remote Reaction');
+
+    await roster.getByRole('tab', { name: 'Saul' }).click();
+    await expect(roster.getByRole('tabpanel')).toContainText('Fine Print');
+    await expect(roster.getByRole('tabpanel')).toContainText('18s');
+    await expect(roster.getByRole('tabpanel')).toContainText('3 uses');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(roster.getByRole('tab', { name: 'Tuco' })).toBeFocused();
+    await expect(roster.getByRole('tabpanel')).toContainText('Blowout');
+
+    await page.keyboard.press('Home');
+    await expect(roster.getByRole('tab', { name: 'Walter' })).toBeFocused();
+    await expect(roster.getByRole('tabpanel')).toContainText('Remote Reaction');
+
+    const arenas = page.locator('.bb-arena img');
+    await expect(arenas).toHaveCount(7);
+    for (const img of await arenas.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('six pictures open in the viewer, step with the arrows and return focus', async ({ page }) => {
     const errors = collectErrors(page);
     await open(page);
     const gallery = page.getByTestId('bombing-bad-gallery');
     await gallery.scrollIntoViewIfNeeded();
     const links = gallery.getByRole('link', { name: /Enlarge screenshot/ });
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveCount(6);
     for (const img of await gallery.locator('.bb-shots img').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
@@ -320,21 +351,21 @@ test.describe('Bombing Bad project page', () => {
     await links.first().click();
     const dialog = gallery.getByRole('dialog', { name: 'Screenshot viewer' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('1 / 4');
+    await expect(dialog).toContainText('1 / 6');
     await expect.poll(() => dialog.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(1000);
     await dialog.getByRole('button', { name: 'Next screenshot' }).click();
-    await expect(dialog).toContainText('2 / 4');
+    await expect(dialog).toContainText('2 / 6');
     await page.keyboard.press('ArrowRight');
-    await expect(dialog).toContainText('3 / 4');
+    await expect(dialog).toContainText('3 / 6');
     await page.keyboard.press('ArrowLeft');
-    await expect(dialog).toContainText('2 / 4');
+    await expect(dialog).toContainText('2 / 6');
     await dialog.getByRole('button', { name: 'Previous screenshot' }).click();
-    await expect(dialog).toContainText('1 / 4');
+    await expect(dialog).toContainText('1 / 6');
     await page.keyboard.press('ArrowLeft');
-    await expect(dialog).toContainText('4 / 4');
+    await expect(dialog).toContainText('6 / 6');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-    await expect(links.nth(3)).toBeFocused();
+    await expect(links.nth(5)).toBeFocused();
     expect(errors).toEqual([]);
   });
 
@@ -378,18 +409,20 @@ test.describe('Bombing Bad project page', () => {
     await page.goto(ROUTE);
 
     await expect(page.getByRole('heading', { level: 1, name: /Bombing\s*Bad/ })).toBeVisible();
-    for (const name of ['Three of us, one theme', 'The waiting room is a restaurant', 'One bomb, four screens', 'Watch a match', 'Where it stands']) {
+    for (const name of ['Three of us, one theme', 'The waiting room is a restaurant', 'Classic rules, or Bad Blood', 'One bomb, four screens', 'Watch a match', 'Where it stands']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
     await expect(page.getByText('Bader Alafoo led the team')).toBeVisible();
     await expect(page.getByText('You press Space')).toBeAttached();
+    await expect(page.locator('[data-roster] [data-panel]')).toHaveCount(8);
+    await expect(page.locator('[data-roster] .bb-roster__tabs')).toBeHidden();
     // Text selectors skip <noscript>, so it is asked for by element.
     await expect(page.locator('[data-diner] noscript p')).toBeVisible();
     await expect(page.locator('[data-diner] noscript p')).toContainText('The chat needs JavaScript.');
     await expect(page.locator('[data-loop-toggle]')).toBeHidden();
     await expect(page.locator('[data-light]')).toBeHidden();
     await expect(page.locator('video.bb-film')).toBeVisible();
-    await expect(page.getByTestId('bombing-bad-gallery').locator('.bb-shots img')).toHaveCount(4);
+    await expect(page.getByTestId('bombing-bad-gallery').locator('.bb-shots img')).toHaveCount(6);
     await expect(page.locator('main [data-play]')).toHaveAttribute('href', GAME);
     if (!isMobile) {
       await page.getByRole('link', { name: 'Play now' }).click();
