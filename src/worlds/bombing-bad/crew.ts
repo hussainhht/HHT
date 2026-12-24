@@ -1,5 +1,5 @@
 /**
- * The bots' phrasebook, copied from the game: src/client/local/chat.ts in hussainhht/bomberman-dom at 3e5f276.
+ * The bots' phrasebook, copied from the game: src/client/local/chat.ts in hussainhht/bomberman-dom at 9fa793d.
  * Same patterns, same lines. Only the match half is left out, because on this page the crew never leaves the restaurant.
  */
 export interface Speaker {
@@ -9,9 +9,14 @@ export interface Speaker {
 }
 
 const names: Record<string, RegExp> = {
+  walter: /\b(?:walter|walt|heisenberg)\b|والتر|ولتر|هايزنبرغ|هايزنبيرغ/u,
   jesse: /\b(?:jesse|jessie)\b|جيسي|جسي/u,
+  mike: /\bmike\b|مايك/u,
   hank: /\bhank\b|هانك/u,
   gus: /\b(?:gus|fring)\b|غاس|غوس|قاس|جاس|فرينغ/u,
+  saul: /\b(?:saul|goodman|jimmy|mcgill|better call saul)\b|سول|ساول|سوول|جيمي|محامي/u,
+  tuco: /\b(?:tuco|salamanca)\b|توكو|سالامانكا/u,
+  skyler: /\b(?:skyler|skylar)\b|سكايلر|سكيلر/u,
 };
 
 export interface Reply<S extends Speaker = Speaker> {
@@ -41,9 +46,11 @@ export function crewReply<S extends Speaker>(text: string, bots: readonly S[], t
   if (/هههه|\b(lol|haha+|lmao)\b|😂/u.test(words)) return say('ههههه ضحكتني 😂', 'Haha, fair 😂');
   if (/كفو|عاش|مبروك|\b(gg|nice|wp)\b/u.test(words)) return say('كفو عليك، لعبك حلو!', 'GG, well played!');
   if (/قنبل|بوم|\bbombs?\b/u.test(words)) return say('خل لك مخرج قبل ما تحطها!', 'Leave yourself a way out!');
+  if (/محامي|قضية|\b(?:lawyer|sue|better call)\b/u.test(words)) return say('تحتاج محامي؟ Better Call Saul! ⚖️', 'Need a lawyer? Better Call Saul! ⚖️');
+  if (/ثلج|كرسمس|كريسمس|شتاء|\b(snow|christmas|xmas|winter|jingle)\b/u.test(words)) return say('❄️ الثلج نزل على الساحة! كل عام وأنت بخير!', "❄️ Snow's coming down — Merry Christmas!");
   return line([
     ['أنا بانتظارك عند المطعم.', "I'm hanging out at the restaurant."],
-    ['شنو رايك نلعب في الصحراء؟', 'How about a desert round?'],
+    ['شنو رايك نصوّت لمغسلة السيارات أو السكراب؟', 'How about voting for the Car Wash or Junkyard?'],
     ['خذ راحتك، إحنا جاهزين.', "Take your time. We're ready."],
   ]);
 }

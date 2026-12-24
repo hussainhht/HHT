@@ -187,6 +187,44 @@ function fuse(root: HTMLElement) {
   });
 }
 
+/** Eight characters, eight signature moves. Without JS every card is shown; with JS it becomes a compact tab view. */
+function roster(root: HTMLElement) {
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-fighter]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  if (!tabs.length || !panels.length) return;
+  root.classList.add('is-tabbed');
+
+  function pick(id: string, focus = false) {
+    for (const tab of tabs) {
+      const on = tab.dataset.fighter === id;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      if (on && focus) tab.focus();
+    }
+    for (const panel of panels) {
+      const on = panel.dataset.panel === id;
+      panel.classList.toggle('is-active', on);
+      panel.hidden = !on;
+    }
+  }
+
+  pick(tabs[0]!.dataset.fighter!);
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => pick(tab.dataset.fighter!));
+    tab.addEventListener('keydown', (event) => {
+      let next = -1;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      if (next < 0) return;
+      event.preventDefault();
+      pick(tabs[next]!.dataset.fighter!, true);
+    });
+  });
+}
+
 /** A video's poster has no lazy loading of its own. */
 function film(video: HTMLVideoElement) {
   const seen = new IntersectionObserver(([entry]) => {
@@ -202,6 +240,8 @@ export function start() {
   const loop = screen(document.querySelector<HTMLElement>('[data-loop]')!);
   player(document.querySelector<HTMLDialogElement>('[data-play-dialog]')!, document.querySelector<HTMLAnchorElement>('[data-play]')!, loop.hold);
   diner(document.querySelector<HTMLElement>('[data-diner]')!);
+  const rosterEl = document.querySelector<HTMLElement>('[data-roster]');
+  if (rosterEl) roster(rosterEl);
   fuse(document.querySelector<HTMLElement>('[data-fuse]')!);
   film(document.querySelector<HTMLVideoElement>('[data-film]')!);
 }

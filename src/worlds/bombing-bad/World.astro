@@ -1,15 +1,15 @@
 ---
 /**
- * Bombing Bad: the game's own three places in the order a player meets them. The road, where an outdoor screen shows a
- * match and Play opens the real game; the restaurant, where the bots answer; the arena, and what one bomb goes through.
+ * Bombing Bad: the game's own world, from the road and restaurant to Bad Blood abilities, seven arenas, and the server clock.
  */
 import { getImage, Image, Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import WorldLayout from '@/layouts/WorldLayout.astro';
 import Button from '@/components/Button.astro';
 import Screenshots from './Screenshots.astro';
 import { projectHref, type Project } from '@/lib/projects';
 import { withBase } from '@/lib/url';
-import { CREW, FILM, GAME, JOURNEY, LINKS, LOOP, OPENERS, REPO, STACK } from './data';
+import { ARENAS, CREW, FILM, GAME, JOURNEY, LINKS, LOOP, OPENERS, REPO, ROSTER, STACK } from './data';
 import dusk from './dusk.svg?raw';
 import day from './day.svg?raw';
 import loopPoster from '@/assets/projects/bombing-bad/loop-poster.jpg';
@@ -33,6 +33,9 @@ interface Props {
 const { project, next } = Astro.props;
 const d = project.data;
 const sheets = { walter, jesse, hank, gus };
+const rosterAssets = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/bombing-bad/roster-*.webp', { eager: true });
+const abilityAssets = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/bombing-bad/ability-*.svg', { eager: true });
+const arenaAssets = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/bombing-bad/arena-*.webp', { eager: true });
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
 // The scenery fills the first screen. Inside the page it is there at once, instead of after every stylesheet.
 const sky = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg.trim())}")`;
@@ -46,8 +49,8 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-hero__in container">
       <div class="bb-hero__copy">
         <h1 id="world-title" class="bb-title">Bombing <span>Bad</span></h1>
-        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. Play it here against three bots.</p>
-        <p class="bb-hero__role">Reboot01 team project, 2026. I worked on the server, and built the restaurant lobby and this browser version.</p>
+        <p class="bb-hero__lead">A Bomberman for two to four players, drawn entirely with HTML and CSS. Play it here in Classic or Bad Blood mode against three bots.</p>
+        <p class="bb-hero__role">Reboot01 team project, 2026. I worked on the server and lobby, and built the browser version, Bad Blood abilities, bots and newer arenas.</p>
         <div class="bb-actions">
           <a class="bb-btn bb-btn--go" href={GAME} data-play>Play now</a>
           <a class="bb-btn" href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>
@@ -89,16 +92,18 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
       <p>
         Reboot01 asked for a multiplayer Bomberman with no canvas and no WebGL: every wall, bomb and flame has to be an
         ordinary element on the page. We borrowed the cast of <cite>Breaking Bad</cite>, so players meet in a chicken
-        restaurant, then fight in a lab or out in the desert beside an RV.
+        restaurant, pick from eight characters, vote on three of seven arenas, and fight.
       </p>
       <p>
-        Bader Alafoo led the team and made the arena, the characters and the core of the match server. Qasim Alnashaba
-        wrote map generation, movement and pickups. I worked on everything around a match: the messages players may send,
-        chat, pausing, the menus, the restaurant they wait in, and the clock that keeps the server on time.
+        Bader Alafoo led the team and made the arena, the original characters and maps, the first replay system and the
+        core of the match server. Qasim Alnashaba wrote map generation, movement and pickups. I worked on everything
+        around a match: protocol checks, chat, pausing, menus, the restaurant lobby and the clock that keeps the server
+        on time.
       </p>
       <p>
-        The version on this page is mine too. GitHub Pages can’t run a server, so I gave the game a stand-in that runs the
-        same rules inside the browser, and wrote three bots to play against.
+        I also built the browser version and later expansions: Easy and Hard bots that run solo or fill online rooms,
+        <strong>Bad Blood</strong> mode with eight character abilities, five additional arenas with map voting, victory
+        scenes, match ranking, a searchable room browser and refresh-safe reconnects.
       </p>
       <p class="bb-quiet">{d.contribution.ai.map((c) => c.text).join(' ')}</p>
     </div>
@@ -108,8 +113,9 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <div class="bb-head">
       <h2 id="bb-diner">The waiting room is a restaurant</h2>
       <p>
-        Players walk around and talk while the room fills up. When the others are bots, they answer in Arabic or English.
-        There is no language model behind them: they match words, and check where they’re standing. Say something.
+        Players walk around, pick their character and talk while the room fills up. When the others are bots, they answer
+        in Arabic or English. There is no language model behind them: they match words, and check where they’re standing.
+        Say something.
       </p>
     </div>
 
@@ -136,6 +142,105 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
       </ul>
       <p class="visually-hidden" role="log" aria-live="polite" data-log></p>
       <noscript><p class="bb-quiet">The chat needs JavaScript. An example: “هلا شباب” gets “هلا والله! شخبارك؟” from Jesse.</p></noscript>
+    </div>
+  </section>
+
+  <section class="bb-section container" aria-labelledby="bb-modes">
+    <div class="bb-head">
+      <h2 id="bb-modes">Classic rules, or Bad Blood</h2>
+      <p>
+        A host chooses the rules when opening a room. <strong>Classic</strong> leaves Bomberman untouched and makes
+        characters cosmetic. <strong>Bad Blood</strong> gives every one of the eight characters a server-validated move
+        on a cooldown, locked for the first three seconds so nobody opens a round with a cheap hit.
+      </p>
+    </div>
+
+    <div class="bb-roster" data-roster>
+      <div class="bb-roster__tabs" role="tablist" aria-label="Eight characters and their Bad Blood moves">
+        {ROSTER.map((fighter, i) => {
+          const portrait = rosterAssets[`../../assets/projects/bombing-bad/roster-${fighter.id}.webp`]!.default;
+          return (
+            <button
+              class:list={['bb-fighter', i === 0 && 'is-active']}
+              type="button"
+              role="tab"
+              id={`bb-tab-${fighter.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`bb-panel-${fighter.id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-fighter={fighter.id}
+            >
+              <Image src={portrait} alt="" width={64} height={85} loading="lazy" />
+              <span>{fighter.short}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="bb-roster__panels">
+        {ROSTER.map((fighter, i) => {
+          const portrait = rosterAssets[`../../assets/projects/bombing-bad/roster-${fighter.id}.webp`]!.default;
+          const icon = abilityAssets[`../../assets/projects/bombing-bad/ability-${fighter.abilityId}.svg`]!.default;
+          return (
+            <article
+              class:list={['bb-card', i === 0 && 'is-active']}
+              role="tabpanel"
+              id={`bb-panel-${fighter.id}`}
+              aria-labelledby={`bb-tab-${fighter.id}`}
+              data-panel={fighter.id}
+            >
+              <div class="bb-card__art" aria-hidden="true">
+                <Image src={portrait} alt="" width={120} height={160} loading="lazy" />
+              </div>
+              <div class="bb-card__body">
+                <div class="bb-card__top">
+                  <div class="bb-card__head">
+                    <Image class="bb-card__icon" src={icon} alt="" width={44} height={44} loading="lazy" />
+                    <div>
+                      <p class="bb-card__who">{fighter.name}</p>
+                      <h3>{fighter.ability}</h3>
+                    </div>
+                  </div>
+                  <p class="bb-card__cd" aria-label={`Cooldown ${fighter.cooldown}${fighter.limit ? `, ${fighter.limit}` : ''}`}>
+                    <span>{fighter.cooldown}</span>
+                    {fighter.limit && <small>{fighter.limit}</small>}
+                  </p>
+                </div>
+                <p class="bb-card__move">{fighter.summary}</p>
+                <p class="bb-card__counter"><strong>Counterplay:</strong> {fighter.counter}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="bb-arenas">
+      <div class="bb-arenas__head">
+        <h3>Seven arenas, chosen by vote</h3>
+        <p>
+          During the ten-second countdown, players vote on three random cards drawn from seven arenas — including three
+          original vector-code maps with moving details. In 70% of matches, seeded weather (Snowfall, Desert Dust Storm
+          or Blue Sky Shower) sweeps across the board without altering the rules.
+        </p>
+      </div>
+      <ul class="bb-arena-grid" role="list">
+        {ARENAS.map((arena) => {
+          const preview = arenaAssets[`../../assets/projects/bombing-bad/arena-${arena.id}.webp`]!.default;
+          return (
+            <li class="bb-arena">
+              <Image src={preview} alt={`${arena.name}: ${arena.note}`} width={420} height={240} loading="lazy" />
+              <div class="bb-arena__meta">
+                <h4>
+                  {arena.name}
+                  {arena.kind === 'vector' && <span class="bb-tag">Vector</span>}
+                </h4>
+                <p>{arena.note}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </section>
 
@@ -187,6 +292,21 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
         <div><dt>After</dt><dd>05:00</dd></div>
       </dl>
     </div>
+
+    <div class="bb-late bb-late--bots">
+      <div>
+        <h3>Bots that fill seats — and catch disconnects</h3>
+        <p>
+          The same simulation runs in the browser for solo play and on the server when a host fills empty online seats.
+          Bots come in Easy and Hard levels (in 30 recorded matches between the two, Hard won 27) and follow the same
+          speed, diagonal movement and ability cooldowns as people. If a player refreshes or loses their connection, a bot
+          takes over their character so nobody’s match ends early — and hands it back when they return to their room URL.
+        </p>
+      </div>
+      <dl class="bb-clocks">
+        <div><dt>Hard vs Easy</dt><dd>27/30</dd></div>
+      </dl>
+    </div>
   </section>
 
   <section class="bb-section container" id="bb-film" aria-labelledby="bb-film-h">
@@ -206,8 +326,10 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
     <h2 id="bb-state">Where it stands</h2>
     <div class="bb-prose">
       <p>
-        The browser version is finished and online. The multiplayer version is made for friends on the same Wi-Fi: one
-        computer runs the server, and the others join with a link.
+        The browser version is finished and online, with both modes, all eight characters, seven arenas and Easy or Hard
+        bots. The multiplayer version runs on a local Node.js server with public and private lobbies, join requests, bot
+        fill and refresh-safe reconnects. Bad Blood rules, ranking and the newer maps are marked as proposed for team
+        review.
       </p>
       <p><strong>Built with</strong> {STACK}</p>
       <ul class="bb-links" role="list">
@@ -225,7 +347,7 @@ const poster = await getImage({ src: filmPoster, format: 'webp', width: 1440, qu
 
   <dialog class="bb-play" aria-label="Play Bombing Bad" data-play-dialog>
     <div class="bb-play__bar">
-      <p><span class="bb-keys">Move with WASD or the arrows. Space drops a bomb.</span><span class="bb-touch">Move with the pad. The bomb button drops one.</span></p>
+      <p><span class="bb-keys">Move with WASD or the arrows. Space drops a bomb. E uses your Bad Blood move.</span><span class="bb-touch">Move with the pad. Bomb and ability sit on the right.</span></p>
       <div>
         <a href={GAME} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
         <button type="button" data-play-close>Close</button>

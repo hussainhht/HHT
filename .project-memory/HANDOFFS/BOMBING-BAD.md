@@ -73,3 +73,32 @@ Status: done locally on `feature/bombing-bad-lobby` (from `origin/master` `3d487
 - AI sentence now covers the generated restaurant art and menu music.
 - Checks: `astro check` 0 errors; vitest 603 passed, 2 skipped; builds and link checks at `/` and `/HHT`, 0 broken; Bombing Bad e2e 33 passed, 3 skipped at `/HHT`; Bombing Bad, a11y, layout, smoke and theme at `/` 247 passed, 31 skipped. Looked at the room in both themes, desktop and phone.
 - The restaurant-art tool question above is answered (OpenAI ImageGen). The homepage room and `/work/` films show the arena, which did not change.
+
+## Update, 2026-12-24: Bad Blood mode, eight characters, seven arenas, bots and reconnects (game `9fa793d`)
+
+Status: **done; owner requested push and merge into `master` on 2026-12-25.**
+
+### Files changed
+- Content & research: `src/content/projects/bombing-bad.mdx`, `.project-memory/RESEARCH/projects/bombing-bad.md` (§14), `.project-memory/ASSET_REGISTRY.md`, `.project-memory/HANDOFFS/BOMBING-BAD.md`
+- World: `src/worlds/bombing-bad/{World.astro,Screenshots.astro,data.ts,crew.ts,crew.test.ts,page.ts,world.css}`
+- Assets: `src/assets/projects/bombing-bad/{roster-*.webp,ability-*.svg,arena-*.webp,shot-{modes,chat,vote,freight,results}.jpg}` (retired `shot-lab.jpg`)
+- Tests & QA: `tests/e2e/worlds/bombing-bad.spec.ts`, `.project-memory/QA/BOMBING-BAD-UPDATE/page-{1440,390}-{dark,light}.jpg`
+
+### Decisions
+- **Interactive Bad Blood roster + seven arenas.** Added an accessible 8-character tablist (`data-roster`, keyboard Arrow/Home/End, progressive fallback showing all 8 cards with no dead tab buttons when JS is disabled) using real game front-facing portraits and ability SVGs from `9fa793d`, paired with a 4+3 grid of all 7 arena vote cards (grouping the 4 illustrated maps on row 1 and the 3 vector-code maps on row 2 on desktop).
+- **Updated restaurant chat & server story.** Synced `crew.ts` to `src/client/local/chat.ts@9fa793d` (8 character names, Better Call Saul and snow/Christmas lines, Car Wash/Junkyard vote fallback). Added a concise server block covering Easy/Hard bots (27/30), online seat fill, bot takeover on disconnect, and URL-routed reconnects.
+- **Fresh captures + honest film caption.** Replaced outdated lobby and round-over shots and expanded the gallery to 6 fresh 1600×1000 captures from live `9fa793d` (mode select, updated restaurant + chat, map vote, Midnight Freight in Bad Blood, desert chain reaction, and victory/ranking standings). Kept the existing 43 s video and clearly labelled it as recorded from the earlier lab-and-desert browser build.
+- **Attribution & AI provenance.** Explicitly separated personal, team and AI contributions, noting image-generated characters/arenas/restaurant, generated menu music, Claude-co-authored commits, and Claude Opus 5.6 vector code for Midnight Freight, The Money Stash and The Laundry. Noted Bad Blood rules, ranking and newer maps are marked as proposed for team review.
+
+### Checks
+- `npm run check`: 0 errors, 0 warnings (1 unrelated hint in `3d-source/renders/scratch/verify-filters.mjs`)
+- `npm run test`: 46 files, 604 passed, 2 skipped, 0 failed
+- `npm run build` + `npm run check:links`: 27 pages, 2,836 URLs checked at `/`, 0 broken
+- `npm run build:subpath` + `npm run check:links:subpath`: 27 pages checked at `/HHT`, 0 broken
+- Playwright `/` (`bombing-bad.spec.ts`, desktop + mobile): 35 passed, 3 skipped, 0 failed (0 console errors, 0 serious/critical axe violations in dark & light, 0 horizontal overflow 320–1920 px, no-JS full read verified)
+- Playwright `/HHT` (`bombing-bad.spec.ts` + `base-path.spec.ts`, desktop + mobile): 36 passed, 4 skipped, 0 failed
+- Visual review: `.project-memory/QA/BOMBING-BAD-UPDATE/page-{1440,390}-{dark,light}.jpg`
+
+### Risks / open notes
+- The 43 s walkthrough video (`public/worlds/bombing-bad/film*.mp4`) still shows the earlier lab-and-desert build (explicitly noted in its caption); re-recording it would require a capture-mode build of `bomberman-dom`.
+- Branch: `feature/bombing-bad-update` off `origin/master` (`27d4782`).
