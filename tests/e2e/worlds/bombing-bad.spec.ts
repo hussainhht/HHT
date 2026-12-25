@@ -44,6 +44,9 @@ test.describe('Bombing Bad project page', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: /Bombing\s*Bad/ })).toBeVisible();
     const main = page.locator('main');
+    const hero = page.locator('.bb-hero');
+    await expect(hero).toContainText('Quick Start');
+    await expect(hero).toContainText('Enter Lobby');
     await expect(main).toContainText('Bader Alafoo led the team');
     await expect(main).toContainText('Qasim Alnashaba');
     await expect(main).toContainText('The characters, four of the arenas and the restaurant were drawn with image generators, and the menu music was generated too.');
