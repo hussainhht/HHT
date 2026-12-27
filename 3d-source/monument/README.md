@@ -12,12 +12,14 @@ blender -b --factory-startup --python-exit-code 1 --python 3d-source/monument/bu
 blender -b --factory-startup --python-exit-code 1 --python 3d-source/monument/bake.py -- gate 1024 64 6
 ```
 
-Repeat the last command for `drum`, `pool`, `board`, `library`, `hall`, `arena` and `tower`. The last three arguments set the texture size, samples and CPU threads. Raise the sample count for the shadowed columns in the hall. On Windows, Git Bash can bake two parts at once with `bash 3d-source/monument/bake.sh 1024 64`.
+Repeat the last command for `drum`, `pool`, `board`, `library`, `hall`, `arena` and `tower`. The last three arguments set the texture size, samples and CPU threads. On Windows, Git Bash can bake two parts at once with `bash 3d-source/monument/bake.sh 1024 64`.
 
 ```sh
 python 3d-source/monument/pack.py
 node 3d-source/monument/stills.mjs
 ```
+
+The PureCut hall also shows real footage. `film.py` makes it from PureCut's own working folder and finished copy, and needs FFmpeg. Its header lists the three commands: `strip` (one picture of every shot), `screen` (The Kiss before and after) and `page` (the reel on `/work/purecut/`).
 
 Keep `out/` local. The model uses metres with positive Y pointing into the building and positive Z pointing up. The packer converts positions to Three.js coordinates. It stores the three indirect lighting passes side by side in each WebP so the browser can mix sky, bounced sunlight and lamps. Direct shadows and reflections are rendered live.
 

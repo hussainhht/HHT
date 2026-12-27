@@ -6,16 +6,13 @@ const chambers = [
   ['devil-patrick', 'Devil Patrick', 69],
   ['grid-dominion', 'GridDominion', 101],
   ['guidely', 'Guidely', 146],
-  ['procurely', 'Procurely', 193],
+  ['purecut', 'PureCut', 188],
   ['bombing-bad', 'Bombing Bad', 232],
   ['more-builds', 'More builds', 269],
   ['the-room', 'The room', 291],
   ['contact', 'Contact', 311],
 ] as const;
 
-const columns = Array.from({ length: 9 * 13 }, (_, n) => ({
-  i: n % 9, j: Math.floor(n / 9),
-})).filter(({ i, j }) => !((i === 5 || i === 6) && j >= 4 && j <= 6));
 // Every second cell of the 13 by 13 arena is a rock.
 const rocks = Array.from({ length: 36 }, (_, n) => ({ i: (n % 6) * 2 + 1, j: Math.floor(n / 6) * 2 + 1 }));
 ---
@@ -25,7 +22,8 @@ const rocks = Array.from({ length: 36 }, (_, n) => ({ i: (n % 6) * 2 + 1, j: Mat
       <path d="M-17 25V-5H17V25 M-14 46V118H-2.6 M14 46V118H2.6 M-14 84H14"/>
       <g fill="currentColor" stroke="none">
         {[-11.5, -2, 7.5].map(x => <rect x={x} y="0" width="4" height="10"/>)}
-        {columns.map(({ i, j }) => <circle cx={(i - 4) * 3.1} cy={178 + j * 3} r="0.65"/>)}
+        {[-11, 11].map(x => [163.6, 210.3].map(y => <circle cx={x} cy={y} r="1.3"/>))}
+        <rect x="-8.8" y="206" width="17.6" height="1.4"/>
       </g>
       <circle cy="37" r="12"/>
       <path d="M-9 56H10.7V81H-9Z"/>
@@ -33,7 +31,8 @@ const rocks = Array.from({ length: 36 }, (_, n) => ({ i: (n % 6) * 2 + 1, j: Mat
       <circle cx="-2.6" cy="70.2" r="2.15" fill="currentColor"/>
       <rect x="-12" y="91.5" width="24" height="18"/>
       <path d="M-13 118V146H13V118 M-14.2 149.4H14.2V176H-14.2Z"/>
-      <rect x="-15" y="176" width="30" height="41"/>
+      <path d="M-14 149.4V217 M14 149.4V217 M-14 160H-8 M9.9 160H14 M-10 190H-3.2M3.2 190H10M-10 194H-3.2M3.2 194H10M-10 198H-3.2M3.2 198H10M-10 202H-3.2M3.2 202H10"/>
+      <rect x="-12.3" y="162.3" width="24.6" height="49.3" rx="1.3" stroke-dasharray="1.6 0.9"/>
       <path d="M-14 217V246 M14 217V246 M-23 246.2H23 M-23 250.8H23 M-11.6 252H11.6"/>
       <g fill="currentColor" stroke="none">
         {rocks.map(({ i, j }) => <rect x={-11.7 + i * 1.8} y={221.5 + j * 1.8} width="1.8" height="1.8"/>)}

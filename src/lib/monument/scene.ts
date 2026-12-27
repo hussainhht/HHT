@@ -13,6 +13,7 @@ import { clamp, smooth, window4 } from './curve';
 import { lightAt, linear, type RGB } from './hours';
 import { loadModel } from './model';
 import { createArena } from './arena';
+import { createCinema } from './cinema';
 import { createPath, CUT, STOP, type Pose } from './path';
 import { createBeacon, createBoard, createDocuments, createPeople, createPlanets, createWindows, type Match, type Uniforms } from './props';
 
@@ -156,8 +157,6 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   await yieldMain(); // set up in short turns, so the page never stops answering
   /* ── the building ── */
   const palette = model.palette.map((hex) => new Vector3(...linear(hex)));
-  const uScan = { value: new Vector4(0, -193, -1, 0) };
-  const uScanColor = { value: new Vector3(...linear('#FFB300')) };
   const blank = new DataTexture(new Uint8Array([120, 110, 108, 255]), 1, 1, RGBAFormat, UnsignedByteType);
   blank.needsUpdate = true;
   const lightmaps = new Map<string, { value: Texture }>();
@@ -172,7 +171,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     const material = new ShaderMaterial({
       vertexShader: glsl.buildingVertex, fragmentShader: glsl.buildingFragment, side: DoubleSide,
       defines: part.lit ? { LIGHTMAP: '' } : {},
-      uniforms: { ...shared, ...own, uPalette: { value: palette }, uLight: light, uScale: { value: new Vector3(scale.sky, scale.sun, scale.lamp) }, uScan, uScanColor },
+      uniforms: { ...shared, ...own, uPalette: { value: palette }, uLight: light, uScale: { value: new Vector3(scale.sky, scale.sun, scale.lamp) } },
     });
     const mesh = new Mesh(part.geometry, material);
     order.set(mesh, part.min.z + part.span.z / 2);
@@ -195,10 +194,11 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   const documents = createDocuments(facts, shared, propDepth);
   const beacon = createBeacon(facts, shared);
   const arena = createArena(facts, shared, propDepth);
+  const cinema = createCinema(facts, shared, base);
   const picture: { value: Texture | null } = { value: blank };
   const windows = createWindows(facts, shared, picture);
-  scene.add(people.mesh, planets.group, board.props.mesh, documents.props.mesh, beacon.group, windows.group, arena.group);
-  shadows.add(people.shadow, board.props.shadow, documents.props.shadow, arena.shadows);
+  scene.add(people.mesh, planets.group, board.props.mesh, documents.props.mesh, beacon.group, windows.group, arena.group, cinema.group);
+  shadows.add(people.shadow, board.props.shadow, documents.props.shadow, arena.shadows, cinema.shadows);
 
   await yieldMain();
   /* ── sea and sky ── */
@@ -311,10 +311,14 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     } else if (near(STOP.guidely) > 0) {
       P.set(documents.center.x, documents.center.y, documents.center.z, 9);
       C.set(1, 0.42, 0.3).multiplyScalar((0.35 + 1.3 * lamps) * near(STOP.guidely) * retrieved);
-    } else if (t > 6.55 && t < 7.9) {
+    } else if (t > 5.6 && t <= 6.76) {
+      const { x, y, z } = cinema.light;
+      P.set(x, y, z, 17);
+      C.set(0.86, 0.84, 0.8).multiplyScalar((0.3 + 1.7 * lamps) * window4(5.6, 5.95, 6.58, 6.76, t));
+    } else if (t > 6.76 && t < 7.9) {
       const { at, level, color } = arena.light;
       P.set(at.x, at.y, at.z, at.w);
-      C.copy(color).multiplyScalar(level * (0.6 + 0.9 * lamps) * window4(6.55, 6.9, 7.6, 7.9, t));
+      C.copy(color).multiplyScalar(level * (0.6 + 0.9 * lamps) * window4(6.76, 6.96, 7.6, 7.9, t));
     } else if (t > 7.9 && t < CUT) {
       const w = facts.windows[0]!;
       P.set(w.x, w.z, -w.y + 4.5, 13);
@@ -345,8 +349,6 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   }
 
   let retrieved = 0;
-  let scanClock = 0;
-  const scan = { x: 0, z: -184, hold: 0 };
 
   function play(dt: number): void {
     const L = u.uLamp.value.x;
@@ -378,16 +380,14 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     windows.group.visible = t > 5.8 || t < 2;
     windows.update(dt, L);
 
-    // Procurely: a question goes out, a ring of light crosses the hall and touches every column.
-    scan.hold = Math.max(0, scan.hold - dt);
-    if (over && t > 5.9 && t < 7 && cursor.moved > 0 && scan.hold === 0) {
-      const p = hit(1, facts.floor + 0.3);
-      if (p && p.z < -176 && p.z > -217) { scan.x = p.x; scan.z = p.z; scan.hold = 2.2; scanClock = 0; }
+    // PureCut: the film runs round the hall, and the pointer draws the line between the original and the copy.
+    const hall = (t > 4.9 && t < 7.04) || t >= CUT;
+    cinema.group.visible = hall;
+    cinema.shadows.visible = hall && t > 5.6;
+    if (hall) {
+      if (over && cursor.moved > 0 && t > 5.9 && t < 6.8) { const p = hit(2, -facts.hall.screen.y); if (p) cinema.wipe(p.x, p.y); }
+      cinema.update(dt, lamps, window4(5.55, 5.85, 6.76, 6.9, t));
     }
-    scanClock += dt;
-    if (scanClock > 6.5) { scanClock = 0; scan.x = -1.55; scan.z = -181; }
-    const present = window4(5.6, 5.95, 6.85, 7.05, t);
-    uScan.value.set(scan.x, scan.z, scanClock * 8.5, present * (0.35 + 1.5 * lamps) * (1 - smooth(3.6, 5.6, scanClock)));
     cursor.moved = 0;
   }
 
@@ -401,11 +401,11 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   let mirrorDirty = true;
   let lastSlowPass = -1;
   function draw(): void {
-    // Only the board, the shelves and the arena move in the depth pass. Water ripples do not cast shadows.
+    // Only the board, the shelves, the film and the arena move in the depth pass. Water ripples do not cast shadows.
     const relight = !lastShadow.equals(u.uShadowMatrix.value);
     const sunriseOnly = coarse && dawn < 1 && t < 0.6;
     const throttlePass = sunriseOnly && lastSlowPass >= 0 && time - lastSlowPass < 0.05;
-    if (!throttlePass && (relight || board.props.shadow.visible || documents.props.shadow.visible || arena.shadows.visible)) {
+    if (!throttlePass && (relight || board.props.shadow.visible || documents.props.shadow.visible || cinema.shadows.visible || arena.shadows.visible)) {
       renderer.setRenderTarget(shadowTarget);
       renderer.clear();
       renderer.render(shadows, lamp);
@@ -449,12 +449,14 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
     await yieldMain();
     if (!disposed && !signal.aborted) renderer.initTexture(texture);
   }));
-  const rest = Promise.allSettled(['pool', 'board', 'library', 'hall', 'arena', 'picture'].map(async (g) => {
+  const rest = Promise.allSettled(['pool', 'board', 'library', 'hall', 'strip', 'kiss', 'arena', 'picture'].map(async (g) => {
     const poster = g === 'picture';
-    const texture = await loadImage(poster ? options.picture : `${base}light-${g}.webp`, signal, poster);
+    const film = g === 'strip' || g === 'kiss';
+    const texture = await loadImage(poster ? options.picture : `${base}${film ? '' : 'light-'}${g}.webp`, signal, poster);
     await upload(texture);
     if (disposed || signal.aborted) return texture.dispose();
     if (poster) picture.value = texture;
+    else if (film) cinema.show(g, texture);
     else lightmaps.get(g)!.value = texture;
     mirrorDirty = true;
   })).then(() => {});
@@ -485,7 +487,8 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
       if (p) board.hover(p.x, p.z);
       const w = t > 5 && t < 5.8 ? hit(2, -facts.library.y) : null;
       if (w) documents.hover(w.x, w.y);
-      if (t > 5.9 && t < 7) { const f = hit(1, facts.floor + 0.3); if (f) { scan.x = f.x; scan.z = f.z; scanClock = 0; } }
+      const screen = t > 5.9 && t < 6.8 ? hit(2, -facts.hall.screen.y) : null;
+      if (screen) cinema.wipe(screen.x, screen.y);
       const sand = t > 6.8 && t < 7.8 ? hit(1, facts.arena.z) : null;
       if (sand) arena.drop(sand.x, sand.z);
     },
@@ -529,6 +532,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
       materials.forEach((m) => m.dispose());
       const textures = new Set([blank, picture.value, ...Array.from(lightmaps.values(), (light) => light.value)]);
       textures.forEach((texture) => texture?.dispose());
+      cinema.dispose();
       u.uNoise.value.dispose();
       shadowTarget.dispose();
       reflection.dispose();
@@ -565,7 +569,7 @@ export async function createMonument(options: MonumentOptions, signal: AbortSign
   }
   // Warm up offscreen room shaders in the background after the first frame is ready.
   void (async () => {
-    for (const obj of [planets.bodies[0]!, beacon.group, arena.group]) {
+    for (const obj of [planets.bodies[0]!, beacon.group, cinema.group, arena.group]) {
       await yieldMain();
       if (disposed || signal.aborted) return;
       await renderer.compileAsync(obj, camera, scene).catch(() => {});

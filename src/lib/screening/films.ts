@@ -67,6 +67,15 @@ export const FILMS: Record<string, Film> = {
     from: [1.3, 0, 3.4],
     until: 4.8,
   },
+  purecut: {
+    alt: 'PureCut Review Studio playing The Kiss (1896) twice, untouched and hidden behind grey squares, then a finding of graphic violence being marked as a false positive before a robot from Tears of Steel plays the same in both pictures',
+    say: 'Filmed in its Review Studio, on a reel it had just filtered. Films: The Kiss (1896) and Tears of Steel, © Blender Foundation, CC BY 3.0.',
+    night: '#0a0a0c',
+    day: '#f3f1f1',
+    level: 0.42,
+    from: [1.7, 0, 0],
+    until: 4,
+  },
   'bombing-bad': {
     alt: 'A desert Bomberman arena seen from above: bombs explode in crosses of flame among wooden crates and red rocks while four characters run between them',
     say: 'A real match in the browser version, played by its own bots. Name tags are hidden.',

@@ -106,7 +106,7 @@ export function figureGeometry(): BufferGeometry {
 
 /** Where the visitor's companion stands: always a little ahead, looking at the work. (x, floor, y in plan, turn) */
 const PEOPLE: [number, number, number, number][] = [
-  [-4.4, 0.4, -24, 0], [-5.6, 0.42, 38.4, -1.2], [-10.6, 0.4, 62.5, -1.1], [-13.5, 9, 97, -1.6], [0.9, 0.4, 141.6, 0.2], [-1.5, 0.7, 183, 0], [-6.4, 0.4, 220, -0.3], [0.8, 0.4, 287, 0],
+  [-4.4, 0.4, -24, 0], [-5.6, 0.42, 38.4, -1.2], [-10.6, 0.4, 62.5, -1.1], [-13.5, 9, 97, -1.6], [0.9, 0.4, 141.6, 0.2], [-3.9, 0.4, 187.4, 0], [-4.6, 0.4, 187.7, -0.12], [-6.4, 0.4, 220, -0.3], [0.8, 0.4, 287, 0],
 ];
 
 export function createPeople(shared: Uniforms, depth: ShaderMaterial): Props {
@@ -339,7 +339,7 @@ export function createBeacon(facts: Facts, shared: Uniforms) {
   };
 }
 
-/* ── The tower: a window for each of the eight other builds, and the room ── */
+/* ── The tower: a window for each of the nine other builds, and the room ── */
 export function createWindows(facts: Facts, shared: Uniforms, picture: { value: Texture | null }) {
   const group = new Group();
   const lit = new Map<string, { level: IUniform; now: number; to: number; base: number }>();

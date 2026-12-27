@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import type { Facts } from './model';
 import { replay } from './match';
 import { createDocuments } from './props';
+import strip from './strip.json';
 
 // Check what is actually packed for the browser, including on a checkout without Blender.
 const packed = gunzipSync(readFileSync('public/monument/monument.bin'));
@@ -12,7 +13,9 @@ const { facts } = JSON.parse(packed.toString('utf8', 4, 4 + packed.readUInt32LE(
 
 it('matches the physical installations to the featured projects', () => {
   expect(facts.library.slots).toHaveLength(386);
-  expect(facts.hall.columns).toHaveLength(111);
+  expect(facts.hall.shots).toBe(strip.shots);
+  expect(strip.columns * strip.rows).toBeGreaterThanOrEqual(strip.shots);
+  expect(strip.silenced.every(shot => shot < strip.shots)).toBe(true);
   expect(facts.board.cols * facts.board.rows).toBe(replay().owner.length);
 });
 

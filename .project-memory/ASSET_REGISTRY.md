@@ -126,11 +126,14 @@ Astro 6.4 (MIT). No CDN, no remote fonts, no trackers.
 
 | File | Source | Licence | Optimisation |
 |---|---|---|---|
-| `monument.bin` | `3d-source/monument/build.py` builds the HHT mark in Blender and `pack.py` packs the geometry. The lettering uses the site's Archivo font. | Original portfolio asset. Archivo under SIL OFL 1.1. | Quantised positions and light coordinates, gzip, 632 KiB |
-| `light-{gate,drum,pool,board,library,hall,arena,tower}.webp` | `bake.py` bakes sky, bounced sunlight and lamps into separate channels in Cycles. | Original portfolio assets | WebP, 755 KiB total |
-| `still/*.webp` | `stills.mjs` renders eleven views of the live scene in two themes and two orientations. | Original portfolio assets | 1600×1000 and 780×1688 WebP, 1,431 KiB total |
+| `monument.bin` | `3d-source/monument/build.py` builds the HHT mark in Blender and `pack.py` packs the geometry. The lettering uses the site's Archivo font. | Original portfolio asset. Archivo under SIL OFL 1.1. | Quantised positions and light coordinates, gzip, 599 KiB |
+| `light-{gate,drum,pool,board,library,hall,arena,tower}.webp` | `bake.py` bakes sky, bounced sunlight and lamps into separate channels in Cycles. | Original portfolio assets | WebP, 738 KiB total |
+| `still/*.webp` | `stills.mjs` renders eleven views of the live scene in two themes and two orientations. | Original portfolio assets | 1600×1000 and 780×1688 WebP, 1,513 KiB total |
 
 `src/lib/monument/arena.json` (11 kB) is one full four-bot match exported from Bombing Bad's own simulation; the replay was checked against the game's rules. The van in that court is a new model measured off the game's side view (`arena.ts`).
+
+| `strip.webp`, `src/lib/monument/strip.json` | `film.py strip`: one frame of each of the 157 shots PureCut found in Tears of Steel | (CC) Blender Foundation, mango.blender.org, CC BY 3.0; credited on the plate | 2496×1040 WebP, 369 kB |
+| `kiss{.av1.mp4,.mp4,.webp}` | `film.py screen`: The Kiss (1896) above PureCut's copy of it | Public domain | 640×904, no sound |
 
 The portfolio's AI-assisted build scripts generate the structure and lighting. Shaders draw the planets. The tower reuses the existing 3D room poster.
 
@@ -138,9 +141,9 @@ The portfolio's AI-assisted build scripts generate the structure and lighting. S
 
 | File | Source | Licence | Optimisation |
 |---|---|---|---|
-| `films/*-{slit,wide,tall}.av1.mp4` and `.mp4` | Our own recordings of the six featured projects, no sound. How each was filmed: `HANDOFFS/WORK-SCREENING.md`; Bombing Bad and the three narrow cuts made again for six openings: `HANDOFFS/BOMBING-BAD.md`. | The owner's projects; same rights as the project images above | AV1 crf 38 (Devil Patrick 42 to 44, Bombing Bad wide 42), H.264 crf 25 to 28, 30 fps, 36 MiB in total, one cut of one codec per visitor and film |
+| `films/*-{slit,wide,tall}.av1.mp4` and `.mp4` | Our own recordings of the six featured projects and Procurely, no sound. How each was filmed: `HANDOFFS/WORK-SCREENING.md`; PureCut: `HANDOFFS/PURECUT.md`; Bombing Bad and the three narrow cuts made again for six openings: `HANDOFFS/BOMBING-BAD.md`. | The owner's projects; same rights as the project images above | AV1 crf 38 (Devil Patrick 42 to 44, Bombing Bad wide 42), H.264 crf 25 to 28, 30 fps, about 40 MiB in total, one cut of one codec per visitor and film |
 | `assets/films/*.jpg` | Single frames of the same films | As above | 480×1080, 1920×1080, 864×1080; AVIF/WebP at build |
-| `assets/index/*.jpg` | 19 pictures: own live demos, screenshots in the owner's public repositories, local runs. List in the handoff. | As above | 16:11, AVIF/WebP at build |
+| `assets/index/*.jpg` | 20 pictures: own live demos, screenshots in the owner's public repositories, local runs. List in the handoff. | As above | 16:11, AVIF/WebP at build |
 
 ## About, the film in the room (`public/about/`, `src/assets/about/`)
 
@@ -151,6 +154,16 @@ The portfolio's AI-assisted build scripts generate the structure and lighting. S
 | `assets/about/*.jpg` | The same pictures developed as stills | Original | 1920×1200, AVIF/WebP at build |
 
 The Ace canvas on the wall is left out of these pictures: its licence is still open. The sun comes through a four-pane window that is light only, not a documented window of the real room. What the monitor, laptop and tablet show is real.
+
+## PureCut (`src/worlds/purecut/`, `src/assets/projects/purecut/`, `public/worlds/purecut/`)
+
+The project is https://github.com/hussainhht/PureCut (Apache-2.0, the owner's). All footage is PureCut's real output at `f9dae00` with `--blur-style pixelate`, made on 2026-12-28.
+
+| File | Source | Licence | Optimisation |
+|---|---|---|---|
+| `public/worlds/purecut/reel{.av1.mp4,.mp4}`, `reel.json` | `film.py page`: a 3 min reel above PureCut's copy of it, and the shots, waveform, edits and subtitles of the same run | Tears of Steel and Sintel: © Blender Foundation, CC BY 3.0, shortened and filtered, credited on the page. The Kiss (1896): public domain | 800×900, no sound, fetched on request |
+| `reel-{before,after}.jpg` | Second 48.5 of the reel and of the copy | The Kiss: public domain | AVIF/WebP at build |
+| `studio-*.jpg` | The Review Studio running on that reel | As above | 2160×1350, WebP at build |
 
 ## Bombing Bad (`src/worlds/bombing-bad/`, `src/assets/projects/bombing-bad/`, `public/worlds/bombing-bad/`)
 

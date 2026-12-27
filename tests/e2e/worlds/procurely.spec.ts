@@ -72,17 +72,12 @@ test.describe('Procurely project page', () => {
     expect(played.duration).toBeCloseTo(390, 0);
   });
 
-  test('featured card on homepage navigates to /work/procurely/ and links GitHub', async ({ page }) => {
+  test('the homepage lists it under More builds', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('', { waitUntil: 'networkidle' });
-
-    const card = page.getByRole('article', { name: 'Procurely' });
-    await expect(card).toBeVisible();
-    await expect(card).toContainText('346,018 California purchase order records into validated MongoDB queries');
-    await expect(card.locator('a[href="https://github.com/hussainhht/Procurely"]')).toBeVisible();
-
-    const viewLink = card.getByRole('link', { name: /View Project for Procurely/i });
-    await Promise.all([page.waitForURL(/\/work\/procurely\/?$/), viewLink.click()]);
+    await page.goto('?scene=off', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('article', { name: 'Procurely' })).toHaveCount(0);
+    const link = page.getByRole('list', { name: 'More builds' }).getByRole('link', { name: 'Procurely', exact: true });
+    await Promise.all([page.waitForURL(/\/work\/procurely\/?$/), link.click()]);
     await expect(page.getByRole('heading', { level: 1, name: 'Procurely' })).toBeVisible();
     expect(errors).toEqual([]);
   });

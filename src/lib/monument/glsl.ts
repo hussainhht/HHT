@@ -153,8 +153,6 @@ export const buildingFragment = /* glsl */ `
   ${COMMON}
   ${PLASTER}
   uniform vec3 uScale;       // sky, sun, lamp: what a full texel stands for
-  uniform vec4 uScan;        // a wave of light crossing the floor: centre x, z, radius, strength
-  uniform vec3 uScanColor;
   varying vec3 vP, vN, vAlbedo;
   varying float vLampFace, vSign;
   #ifdef LIGHTMAP
@@ -184,11 +182,6 @@ export const buildingFragment = /* glsl */ `
     #ifndef LIGHTMAP
       e += sign;
     #endif
-    if (uScan.w > .001) {
-      float r = length(vP.xz - uScan.xy);
-      float w = exp(-pow((r - uScan.z) / 1.7, 2.0)) + .35 * exp(-pow(max(uScan.z - r, 0.0) / 7.0, 2.0)) * step(r, uScan.z);
-      e += uScanColor * uScan.w * w * (1.0 - smoothstep(0.0, 12.0, vP.y)) * a.r;
-    }
     vec3 color = albedo * e;
     color = mix(color, vec3(1.0, .6, .33) * (uLamp.r * 2.6) + albedo * e, vLampFace);
     gl_FragColor = finish(haze(color, vP));
@@ -398,5 +391,125 @@ export const paneFragment = /* glsl */ `
     vec2 b = abs(vUv - .5) * 2.0;
     float soft = 1.0 - .35 * pow(max(b.x, b.y), 3.0);
     gl_FragColor = finish(haze(uColor * uLevel * soft, vP));
+  }
+`;
+
+/** PureCut's strip of film: three laps round four rollers. A vertex knows its frame and its place on it; the path does the rest. */
+const STRIP = /* glsl */ `
+  uniform vec4 uLoop;        // half the distance across, near end, far end (plan metres), radius of the turns
+  uniform vec4 uLap;         // height of the first lap, rise per lap, laps, height of the strip
+  uniform float uRun, uFrames;
+  attribute vec3 aFrame;     // number, and where on it: along and up, 0 to 1
+  // Where the strip is after s metres: x and y in plan, and the direction it runs in.
+  vec4 along(float s) {
+    float a = uLoop.x, b = uLoop.z - uLoop.y, r = uLoop.w, q = 1.5707963 * r;
+    s = mod(s + a, 4.0 * a + 2.0 * b + 4.0 * q);   // starts in the middle of the near side
+    float side = 2.0 * a + q, end = b + q;
+    vec2 at, go, turn;
+    float d;
+    if (s < side) { d = s; at = vec2(a, uLoop.y - r); go = vec2(-1.0, 0.0); turn = vec2(0.0, 1.0); at.x -= min(d, 2.0 * a); d -= 2.0 * a; }
+    else if (s < side + end) { d = s - side; at = vec2(-a - r, uLoop.y); go = vec2(0.0, 1.0); turn = vec2(1.0, 0.0); at.y += min(d, b); d -= b; }
+    else if (s < 2.0 * side + end) { d = s - side - end; at = vec2(-a, uLoop.z + r); go = vec2(1.0, 0.0); turn = vec2(0.0, -1.0); at.x += min(d, 2.0 * a); d -= 2.0 * a; }
+    else { d = s - 2.0 * side - end; at = vec2(a + r, uLoop.z); go = vec2(0.0, -1.0); turn = vec2(-1.0, 0.0); at.y -= min(d, b); d -= b; }
+    float w = max(d, 0.0) / r;
+    return vec4(at + r * (go * sin(w) + turn * (1.0 - cos(w))), go * cos(w) + turn * sin(w));
+  }
+  vec3 strip(out vec3 inward, out float frame) {
+    float lap = 4.0 * uLoop.x + 2.0 * (uLoop.z - uLoop.y) + 6.2831853 * uLoop.w;
+    float whole = lap * uLap.z, pitch = whole / uFrames;
+    float start = mod(aFrame.x * pitch + uRun, whole);
+    float s = start + aFrame.y * pitch;
+    vec4 p = along(s);
+    float open = smoothstep(0.0, pitch, start) * (1.0 - smoothstep(whole - 2.0 * pitch, whole - pitch, start));
+    inward = vec3(p.w, 0.0, p.z);
+    frame = aFrame.x;
+    return vec3(p.x, uLap.x + uLap.y * s / lap + (aFrame.z - .5) * uLap.w * open, -p.y);
+  }
+`;
+export const stripVertex = /* glsl */ `
+  uniform float uMirror;
+  ${STRIP}
+  varying vec3 vP, vN;
+  varying vec2 vUv;
+  varying float vFrame;
+  void main() {
+    vUv = aFrame.yz;
+    vec4 world = vec4(strip(vN, vFrame), 1.0);
+    ${PROJECT}
+  }
+`;
+export const stripDepthVertex = /* glsl */ `
+  ${STRIP}
+  void main() { vec3 n; float f; gl_Position = projectionMatrix * viewMatrix * vec4(strip(n, f), 1.0); }
+`;
+export const stripFragment = /* glsl */ `
+  ${COMMON}
+  uniform sampler2D uShots;
+  uniform vec4 uSheet;       // columns, rows, and the share of a cell that is picture
+  uniform float uHead;       // the frame the light is passing
+  uniform float uFrames;
+  uniform vec4 uCuts;        // the shots with a silenced word (-1: none)
+  varying vec3 vP, vN;
+  varying vec2 vUv;
+  varying float vFrame;
+  void main() {
+    if (uMirror < 0.0 && vP.y < 0.0) discard;
+    float n = floor(vFrame + .5);
+    // Four holes a frame along both edges, with round corners.
+    vec2 hole = vec2((fract(vUv.x * 8.0) - .5) / 8.0 * 2.79, (min(vUv.y, 1.0 - vUv.y) - .066) * 1.55);
+    vec2 h = abs(hole) - vec2(.075, .05) + .03;
+    if (length(max(h, 0.0)) + min(max(h.x, h.y), 0.0) < .03) discard;
+    vec2 pic = vec2((vUv.x - .5) / .955 + .5, (vUv.y - .125) / .75);
+    vec2 soft = max(fwidth(pic), vec2(.0005));
+    vec2 inside = 1.0 - smoothstep(vec2(.5) - soft, vec2(.5) + soft * .2, abs(pic - .5));
+    float row = floor((n + .5) / uSheet.x);
+    vec2 cell = vec2(n - row * uSheet.x, row);
+    vec2 at = (vec2(cell.x, uSheet.y - 1.0 - cell.y) + .5 + (clamp(pic, 0.0, 1.0) - .5) * uSheet.zw) / uSheet.xy;
+    vec3 c = texture2D(uShots, at).rgb;
+    c *= c;
+    float d = abs(n - uHead);
+    d = min(d, uFrames - d);
+    float pass = exp(-d * d * .16);
+    bool cut = any(lessThan(abs(uCuts - n), vec4(.5)));
+    vec3 e = uSkyLight * .55 + uSunColor * .3 * abs(dot(normalize(vN), uSun)) + vec3(.3, .28, .26) + vec3(.62, .58, .54) * uLamp + vec3(1.0, .8, .66) * pass * 1.1;
+    vec3 film = vec3(.018, .012, .013) * (uSkyLight + uSunColor * .4 + .5);
+    vec3 col = mix(film, c * e, inside.x * inside.y);
+    // The sound runs beside the picture. Where a word was silenced, the edge is red.
+    if (cut && inside.y < .5) col = vec3(.9, .055, .05) * (.55 + pass);
+    gl_FragColor = finish(haze(col, vP));
+  }
+`;
+
+/** The screen: both versions of the film lie one above the other in one picture; the original is left of the line. */
+export const screenFragment = /* glsl */ `
+  ${COMMON}
+  uniform sampler2D uMap;
+  uniform float uSplit, uShape;
+  varying vec2 vUv;
+  varying vec3 vP;
+  void main() {
+    if (uMirror < 0.0 && vP.y < 0.0) discard;
+    float right = step(uSplit, vUv.x);
+    vec3 c = texture2D(uMap, vec2(vUv.x, clamp(vUv.y, .004, .996) * .5 + .5 * (1.0 - right))).rgb;
+    float d = abs(vUv.x - uSplit), w = max(fwidth(vUv.x), .0035);
+    float line = 1.0 - smoothstep(w * .5, w * 1.2, d);
+    // A pointed handle at both ends, like the playhead in the Review Studio.
+    float y = min(vUv.y, 1.0 - vUv.y) / uShape;
+    line = max(line, step(d + y * .7, .024));
+    c = mix(c * vec3(1.0, .97, .92), vec3(.94, .16, .16), line);
+    if (uScreen < .5) c = pow(c, vec3(2.2));
+    gl_FragColor = vec4(c, 1.0);
+  }
+`;
+/** Light on its way from the lens to the screen, seen in the dust. */
+export const throwFragment = /* glsl */ `
+  ${COMMON}
+  varying vec2 vUv;
+  varying vec3 vP;
+  uniform float uBeam;
+  void main() {
+    float dust = texture2D(uNoise, vec2(vUv.x * 2.2 - uTime * .012, vUv.y * .8 + uTime * .006)).r;
+    float a = uBeam * (.35 + dust) * pow(1.0 - vUv.x, .8) * smoothstep(0.0, .02, vUv.x);
+    gl_FragColor = vec4(vec3(1.0, .93, .82) * a, a);
   }
 `;

@@ -434,13 +434,13 @@ test.describe('Bombing Bad project page', () => {
     await context.close();
   });
 
-  test('is the last of the featured films, and leads on to The Other Me', async ({ page }) => {
+  test('is the last of the featured films, and leads on to Procurely', async ({ page }) => {
     await page.goto('work/');
     const link = page.getByRole('link', { name: 'Bombing Bad', exact: true });
     await expect(link).toHaveAttribute('href', /\/work\/bombing-bad\/$/);
     await expect(page.getByRole('region', { name: 'Other projects' }).locator('[data-entry="bombing-bad"]')).toHaveCount(0);
     await page.goto(ROUTE);
-    await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: 'Next: The Other Me' }).click();
-    await expect(page).toHaveURL(/\/work\/the-other-me\/$/);
+    await page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: 'Next: Procurely' }).click();
+    await expect(page).toHaveURL(/\/work\/procurely\/$/);
   });
 });

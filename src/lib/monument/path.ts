@@ -16,7 +16,7 @@ const k = (t: number, x: number, y: number, z: number, yaw: number, pitch: numbe
 });
 
 /** Section indices, shared with the page. */
-export const STOP = { hero: 0, about: 1, spatial: 2, patrick: 3, grid: 4, guidely: 5, procurely: 6, arena: 7, builds: 8, room: 9, contact: 10 } as const;
+export const STOP = { hero: 0, about: 1, spatial: 2, patrick: 3, grid: 4, guidely: 5, purecut: 6, arena: 7, builds: 8, room: 9, contact: 10 } as const;
 /** While t is inside [n + HOLD[0], n + HOLD[1]] the camera drifts and the text of section n is up. */
 export const HOLD = [0.02, 0.5] as const;
 /** The cut to the aerial view happens here, behind the full-bleed picture of the room. */
@@ -43,13 +43,15 @@ const WIDE: Key<Channel>[] = [
   k(4.88, 0, 114.6, 3.1, 0, 0, 56, 0, -0.12),
   k(5.02, 0.6, 119.4, 3.1, 0, 0, 56, -0.13, -0.21),
   k(5.5, 0.2, 121.6, 3.1, 0, 0, 56, -0.13, -0.21),
-  k(5.72, 4.5, 138, 3.1, 0, 0, 56, 0, -0.14),
-  k(5.88, 4.5, 150.6, 3.0, 0, 0, 56, 0.05, -0.13),
-  k(6.02, 0.8, 151, 2.9, 0, 0, 60, 0.18, -0.17),
-  k(6.5, 0.2, 154.4, 2.9, 0, 0, 65, 0.18, -0.17),
-  k(6.68, -1.55, 178, 3.0, 0, 0, 56, 0, -0.1),
-  k(6.84, -1.55, 206, 3.4, 0, 0, 54, 0, -0.06),
-  k(6.94, -0.8, 214.6, 6.2, 0, -7, 56, -0.08, 0.02),
+  k(5.66, 4.4, 137, 3.1, 0, 0, 56, 0, -0.14),
+  k(5.78, 4.4, 150, 3.0, 0, 0, 56, 0.02, -0.13),
+  k(5.9, 2.2, 165, 2.9, 0, 0, 58, 0.1, -0.15),
+  k(6.02, 0.8, 182.6, 2.9, 0, 0, 60, 0.18, -0.17),
+  k(6.5, 0.2, 185.8, 2.9, 0, 0, 60, 0.18, -0.17),
+  k(6.68, 0, 197, 2.6, 0, 0, 56, 0, -0.1),
+  k(6.8, 0, 205, 2.5, 0, 0, 54, 0, -0.06),
+  k(6.9, 0, 212.2, 3.0, 0, -2, 55, -0.03, 0),
+  k(6.96, 0, 215.4, 5.8, 0, -9, 56, -0.1, 0.05),
   k(7.02, 0, 219, 9.8, 0, -18, 56, -0.2, 0.1),
   k(7.5, 0, 220.6, 10.6, 0, -19, 56, -0.2, 0.1),
   k(7.72, 0, 236, 5.4, 0, -5, 54, 0, 0),
@@ -75,8 +77,8 @@ const TALL: Record<number, Partial<Pose>> = {
   4.5: { y: 78.5, z: 26, pitch: -39.5, fov: 82, sy: 0.24 },
   5.02: { x: -2.6, y: 119.4, fov: 84, sy: 0.06 },
   5.5: { x: -2.4, y: 120.6, fov: 84, sy: 0.06 },
-  6.02: { x: 0, y: 150.9, fov: 93, sy: 0.12 },
-  6.5: { x: 0, y: 152.4, fov: 96, sy: 0.12 },
+  6.02: { x: 0, y: 180.6, fov: 84, sy: 0.1 },
+  6.5: { x: 0, y: 183, fov: 84, sy: 0.1 },
   7.02: { y: 216.8, z: 8.2, pitch: -21, fov: 82, sy: 0.18 },
   7.5: { y: 218.2, z: 9, pitch: -22, fov: 82, sy: 0.18 },
   8.02: { x: -0.4, y: 257.6, fov: 80, sy: 0.05 },

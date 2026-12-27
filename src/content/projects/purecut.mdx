@@ -1,0 +1,76 @@
+---
+name: PureCut
+tier: 1
+order: 5
+tagline: Makes a family-friendly copy of a film on your own computer, and never touches the original.
+summary: >-
+  PureCut finds kissing, nudity, graphic violence and swearing in a film, then blurs, cuts or silences only those
+  moments in a new copy. It is a skill for coding agents with a local Python engine behind it, and a review studio
+  that plays the original and the copy side by side.
+status: in-development
+year: 2026
+dates:
+  start: 2026-12
+role: Solo developer
+team:
+  kind: solo
+  status: verified
+contribution:
+  personal:
+    - text: Built the engine that turns a film into signals, a validated edit list and a checked copy.
+      status: verified
+      source: "repo:f9dae00 docs/ARCHITECTURE.md"
+    - text: Built the Review Studio, which plays both versions on one clock and collects a verdict for every edit.
+      status: verified
+      source: "repo:f9dae00 src/purecut/studio"
+    - text: Wrote the content policy and the agent skills that drive the engine from Claude Code, Codex, OpenCode or Gemini CLI.
+      status: verified
+      source: "repo:f9dae00 skills, src/purecut/policies/POLICY.md"
+  team: []
+  ai: []
+domain: research-ai
+stack: [Python, FFmpeg, ONNX Runtime, OpenCV, CLIP, SigLIP 2, faster-whisper, OmniASR, llama.cpp, JavaScript]
+languages: [Python, JavaScript]
+categories: [AI Engineering, Computer Vision, Speech Recognition, Video Processing]
+repo:
+  url: https://github.com/hussainhht/PureCut
+  visibility: public
+  status: verified
+recognition: []
+metrics:
+  - label: Largest sound offset after a cut
+    value: "5 ms"
+    unit: measured on generated test videos
+    status: verified
+    source: "repo:f9dae00 docs/RESEARCH.md"
+  - label: Words written wrong in clear English speech
+    value: "6.5%"
+    unit: 20 FLEURS clips; Arabic 16%, Hindi 27%
+    status: verified
+    source: "repo:f9dae00 docs/RESEARCH.md"
+world:
+  prefix: PC
+  theme:
+    bg: "#0B0B0D"
+    surface: "#151518"
+    fg: "#F5F5F5"
+    muted: "#A1A1AA"
+    accent: "#B91C1C"
+    accent2: "#EF4444"
+    line: "#2B2B31"
+  hasDemo: false
+sources:
+  - https://github.com/hussainhht/PureCut
+  - repo:f9dae00 README.md
+  - repo:f9dae00 docs/ARCHITECTURE.md
+  - repo:f9dae00 docs/RESEARCH.md
+draft: false
+---
+
+## Overview
+
+PureCut makes a family-friendly copy of a film. An agent or a person starts it with one command; the picture and speech models run on the same computer and the original file is only read.
+
+## How it decides
+
+Detectors write down what they saw, when, and how sure they are. A planner applies a written content policy to those signals and produces an edit list, which FFmpeg renders and a last pass checks against the original. A reviewer can approve, reject or move any edit before the copy is made again.

@@ -7,7 +7,17 @@ export interface Facts {
   beacon: [number, number, number];
   board: { x: number; y: number; tile: number; cols: number; rows: number; z: number };
   library: { y: number; depth: number; slots: [number, number][] };
-  hall: { columns: [number, number][]; clearing: [number, number, number, number] };
+  /**
+   * The cinema: how many shots the strip carries, the rollers it runs round (half their distance across, near and far
+   * end, radius), its lowest lap and what each lap rises, the screen and the lens above the gate.
+   */
+  hall: {
+    shots: number;
+    rollers: [number, number, number, number];
+    strip: { z: number; rise: number; laps: number; high: number };
+    screen: { x: number; y: number; z: number; w: number; h: number };
+    lens: [number, number, number];
+  };
   /** The desert arena: its near left corner, a cell, the sand, and the road behind it (near edge, far edge, height). */
   arena: { x: number; y: number; tile: number; n: number; z: number; road: [number, number, number] };
   windows: { id: string; x: number; y: number; z: number; w: number; h: number; color: string }[];

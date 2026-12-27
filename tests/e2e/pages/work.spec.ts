@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const FILMS = ['spatial-network', 'devil-patrick', 'grid-dominion', 'guidely', 'procurely', 'bombing-bad'];
+const FILMS = ['spatial-network', 'devil-patrick', 'grid-dominion', 'guidely', 'purecut', 'bombing-bad'];
 const reel = (page: Page) => page.locator('[data-reel]');
 const laidOut = (page: Page, layout: string | RegExp) => expect(reel(page)).toHaveAttribute('data-layout', layout);
 
@@ -169,10 +169,10 @@ test.describe('Projects: the index', () => {
     test.skip(isMobile, 'the frame belongs to wide screens');
     await page.goto('work/');
     await laidOut(page, 'row');
-    const [first, second] = [page.locator('[data-entry="the-other-me"]'), page.locator('[data-entry="lem-in-3d"]')];
+    const [first, second] = [page.locator('[data-entry="procurely"]'), page.locator('[data-entry="lem-in-3d"]')];
     await page.locator('#other-heading').evaluate((el) => scrollBy({ top: el.getBoundingClientRect().top - 160, behavior: 'instant' }));
     await expect(first).toHaveClass(/is-lit/);
-    await expect(page.locator('[data-shot="the-other-me"] img')).toBeInViewport();
+    await expect(page.locator('[data-shot="procurely"] img')).toBeInViewport();
     await second.getByRole('link', { name: 'Lem-in 3D', exact: true }).hover();
     await expect(second).toHaveClass(/is-lit/);
     await expect(first).not.toHaveClass(/is-lit/);

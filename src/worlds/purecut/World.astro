@@ -1,0 +1,230 @@
+---
+/**
+ * PureCut: the page is a small copy of its Review Studio. The reel at the top is PureCut's real output beside the film it was given,
+ * and the timeline under it is drawn from the same run. Everything reads without JavaScript; page.ts adds the playing.
+ */
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Button from '@/components/Button.astro';
+import ProjectViewer from '@/components/world/ProjectViewer.astro';
+import WorldLayout from '@/layouts/WorldLayout.astro';
+import strip from '@/lib/monument/strip.json';
+import { projectHref, type Project } from '@/lib/projects';
+import { withBase } from '@/lib/url';
+import before from '@/assets/projects/purecut/reel-before.jpg';
+import after from '@/assets/projects/purecut/reel-after.jpg';
+import alarm from '@/assets/projects/purecut/studio-false-alarm.jpg';
+import { clock, DECISIONS, EDITS, FLOW, LINKS, REEL, REPO, RESULTS, SHOTS, STACK } from './data';
+import './world.css';
+
+interface Props {
+  project: Project;
+  next?: Project | undefined;
+  position: { n: number; of: number };
+}
+const { project, next } = Astro.props;
+const d = project.data;
+
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/purecut/studio-*.jpg', { eager: true });
+const shots = await Promise.all(SHOTS.map(async (shot) => {
+  const src = pictures[`../../assets/projects/purecut/studio-${shot.id}.jpg`]!.default;
+  return { ...shot, src, full: (await getImage({ src, format: 'webp', quality: 88 })).src };
+}));
+const alarmFull = (await getImage({ src: alarm, format: 'webp', quality: 88 })).src;
+
+// The waveform: one bar for each slice of sound, 420 across. Slices inside a silenced passage are drawn on their own, as they were.
+const bar = (h: number, i: number) => `M${i + 0.5} ${(50 - h * 46).toFixed(1)}V${(50 + h * 46).toFixed(1)}`;
+const slice = REEL.duration / REEL.was.length;
+const silenced = REEL.was.map((_, i) => EDITS.some((e) => e.start < (i + 1) * slice && e.end > i * slice));
+const kept = REEL.was.map((h, i) => (silenced[i] ? '' : bar(h, i))).join('');
+const gone = REEL.was.map((h, i) => (silenced[i] ? bar(Math.max(h, 0.06), i) : '')).join('');
+const at = (t: number) => `${((t / REEL.duration) * 100).toFixed(3)}%`;
+const opening = EDITS.find((e) => e.kind === 'intimacy')!;
+const rows = Array.from({ length: strip.rows - 1 }, (_, row) => ({
+  row,
+  silenced: strip.silenced.filter((n) => Math.floor(n / strip.columns) === row).map((n) => n % strip.columns),
+}));
+---
+
+<WorldLayout slug={project.id} name={d.name} theme={d.world.theme} description={d.summary} title="PureCut: a family-friendly copy of a film, made on your own computer">
+  <section class="pc-hero container" aria-labelledby="world-title">
+    <div class="pc-hero__copy">
+      <h1 id="world-title">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><path class="pc-mark__a" d="M2 2H24L21 7H2Z" /><path class="pc-mark__b" d="M2 9H8V24H2ZM10 9H20L16 16H10Z" /></svg>
+        PureCut
+      </h1>
+      <p class="pc-lead">Give it a film and it makes a copy you can watch with your family. The original stays exactly as it was.</p>
+      <p>I built it on my own in December 2026. It works as a skill for coding agents such as Claude Code and Codex, or from the command line.</p>
+      <div class="pc-actions">
+        <a class="pc-btn pc-btn--main" href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a class="pc-btn" href="#pc-how">How it works</a>
+      </div>
+    </div>
+
+    <div class="pc-studio" data-studio data-reel={withBase(REEL.file)} data-duration={REEL.duration} data-start={opening.start}>
+      <div class="pc-stage" data-stage style="--cut: 50%">
+        <Image src={after} alt="The Kiss (1896): a couple cheek to cheek, untouched on the left of a red line and hidden behind large grey squares on its right" widths={[480, 960, 1280]} sizes="(min-width: 1000px) 60vw, 94vw" loading="eager" fetchpriority="high" />
+        <Image class="pc-stage__before" src={before} alt="" widths={[480, 960, 1280]} sizes="(min-width: 1000px) 60vw, 94vw" loading="eager" />
+        <canvas width={REEL.width} height={REEL.height} data-canvas aria-hidden="true"></canvas>
+        <span class="pc-stage__tag" aria-hidden="true">Original</span>
+        <span class="pc-stage__tag pc-stage__tag--copy" aria-hidden="true">Filtered</span>
+        <span class="pc-stage__line" aria-hidden="true"></span>
+        <input class="pc-stage__wipe" type="range" min="0" max="100" value="50" step="1" aria-label="How much of the original to show" data-wipe hidden />
+      </div>
+      <p class="pc-says" data-says>The Kiss (1896)</p>
+    </div>
+
+    <div class="pc-timeline" data-timeline>
+      <div class="pc-transport">
+        <button class="pc-play" type="button" aria-label="Play the reel" data-play hidden>
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="pc-play__go" d="M4 2v12l9.5-6z" /><path class="pc-play__stop" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" /></svg>
+        </button>
+        <span class="pc-clock"><span data-clock>{clock(opening.start)}</span> / {clock(REEL.duration)}</span>
+      </div>
+      <div class="pc-track" style={`--at: ${at(opening.start)}`} data-track>
+        <div class="pc-shots" aria-hidden="true">{REEL.shots.slice(1).map((t) => <span style={`left:${at(t)}`}></span>)}</div>
+        <svg class="pc-wave" viewBox={`0 0 ${REEL.was.length} 100`} preserveAspectRatio="none" aria-hidden="true"><path d={kept} /><path class="pc-wave__gone" d={gone} /></svg>
+        <div class="pc-marks" aria-hidden="true">{EDITS.map((e) => <span class={`is-${e.kind}`} style={`left:${at(e.start)};width:${at(e.end - e.start)}`}></span>)}</div>
+        <span class="pc-track__head" aria-hidden="true"></span>
+        <input type="range" min="0" max={REEL.duration} step="0.1" value={opening.start} aria-label="Position in the reel" data-seek hidden />
+      </div>
+      <ul class="pc-edits" role="list" aria-label="What PureCut changed in this reel">
+        {EDITS.map((e) => (
+          <li>
+            <button class={`is-${e.kind}`} type="button" disabled data-edit={e.start} data-end={e.end}>
+              <span class="pc-edits__at">{clock(e.start)}</span>
+              <strong>{e.what}</strong>
+              <span>{e.how}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="pc-credit">
+        A silent reel made for this page, run through PureCut. Films: <a href="https://mango.blender.org/">Tears of Steel</a> and <a href="https://durian.blender.org/">Sintel</a>, © Blender Foundation
+        (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened and filtered here), and The Kiss from 1896, in the public domain.
+      </p>
+    </div>
+  </section>
+
+  <section class="pc-section container pc-split" aria-labelledby="pc-about">
+    <h2 id="pc-about">Only the moments that need it</h2>
+    <div class="pc-prose">
+      <p>
+        PureCut looks for kissing, nudity, sex scenes, graphic wounds and swearing in English, Arabic and Hindi. It blurs a kiss and leaves
+        the conversation alone. It silences one word and leaves the sentence. If a whole scene has to go and people said something
+        important in it, a short card tells you what you missed.
+      </p>
+      <p>
+        The models run on your computer and PureCut uploads nothing. If you let your agent look at pictures itself, its provider sees
+        them, so the skill asks you first.
+      </p>
+      <p class="pc-quiet">It can miss things. Every run ends with a report of what it checked, what it changed and what it isn’t sure about, and it never calls a film completely clean.</p>
+    </div>
+  </section>
+
+  <section class="pc-how" id="pc-how" aria-labelledby="pc-how-h">
+    <div class="container">
+      <h2 id="pc-how-h">It watches the whole film first</h2>
+      <p class="pc-intro">PureCut found {strip.shots} shots in Tears of Steel. These are frames from them. A red outline marks a shot where it silenced a word.</p>
+    </div>
+    <div class="pc-wall" role="img" aria-label="Rows of small frames from the shots of Tears of Steel, laid out like strips of film on a tilted table">
+      <div class="pc-wall__plane">
+        {rows.map(({ row, silenced }) => (
+          <div class="pc-wall__row" style={`--row:${row};background-image:url(${withBase('/monument/strip.webp')})`}>
+            {silenced.map((col) => <span style={`--col:${col}`}></span>)}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="container">
+      <ol class="pc-decisions" role="list">
+        {DECISIONS.map(({ title, body }) => <li><h3>{title}</h3><p>{body}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="pc-section container pc-alarm" aria-labelledby="pc-alarm">
+    <div class="pc-prose">
+      <h2 id="pc-alarm">It took a kiss for a wound</h2>
+      <p>
+        At the end of The Kiss, the models agreed on something that isn’t there: gore, with a score of 0.73. That is why the Review
+        Studio exists. It plays the original and the copy together, and every edit gets a verdict from you.
+      </p>
+      <p>
+        Here the verdict is “False positive”. The Studio turns it into a task for your agent, which rejects the edit and makes the
+        copy again. The reel at the top is that second copy.
+      </p>
+    </div>
+    <figure>
+      <a href={alarmFull} data-shot data-title="A false alarm." data-caption="The inspector shows what the models said and asks for a verdict." aria-label="Enlarge screenshot: a false alarm">
+        <Image src={alarm} alt="The Review Studio with a gore finding selected in The Kiss, its score of 73 percent and the False positive verdict chosen" format="webp" quality={86} widths={[640, 960, 1440]} sizes="(min-width: 1000px) 58vw, 94vw" loading="lazy" />
+      </a>
+      <ProjectViewer prefix="pc" />
+    </figure>
+  </section>
+
+  <section class="pc-section container" aria-labelledby="pc-flow">
+    <h2 id="pc-flow">From your film to the copy</h2>
+    <p class="pc-intro">Each step leaves a file behind, so a run that stops halfway picks up where it left off, and you can read or change the plan before anything is cut.</p>
+    <ol class="pc-flow" role="list" data-testid="purecut-flow">
+      {FLOW.map((step) => (
+        <li class={`pc-flow__${step.id}`}>
+          <h3>{step.name}</h3>
+          <p>{step.role}</p>
+          {'tech' in step && <p class="pc-flow__tech">{step.tech}</p>}
+        </li>
+      ))}
+    </ol>
+    <div class="pc-loops">
+      <p><strong>You or your agent</strong> can add findings to the signals, and approve, reject or move anything on the edit list.</p>
+      <p><strong>If the check finds something new</strong>, it goes back to the signals and the film is planned again. Pieces that didn’t change are kept.</p>
+    </div>
+  </section>
+
+  <section class="pc-section container pc-split" aria-labelledby="pc-tools">
+    <h2 id="pc-tools">Built with</h2>
+    <dl class="pc-stack">
+      {STACK.map(({ job, items }) => <div><dt>{job}</dt><dd>{items}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="pc-section container" aria-labelledby="pc-shots">
+    <h2 id="pc-shots">The Review Studio</h2>
+    <div class="pc-gallery" data-testid="purecut-gallery">
+      <ul role="list">
+        {shots.map((shot) => (
+          <li>
+            <figure>
+              <a href={shot.full} data-shot data-title={shot.title} data-caption={shot.caption} aria-label={`Enlarge screenshot: ${shot.title}`}>
+                <Image src={shot.src} alt={shot.alt} format="webp" quality={84} widths={[480, 720, 1080]} sizes="(min-width: 1360px) 630px, (min-width: 700px) 46vw, 92vw" loading="lazy" />
+              </a>
+              <figcaption><strong>{shot.title}</strong> {shot.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <ProjectViewer prefix="pc" />
+    </div>
+  </section>
+
+  <section class="pc-section container" aria-labelledby="pc-results">
+    <h2 id="pc-results">What I measured</h2>
+    <dl class="pc-results">
+      {RESULTS.map(({ value, what, where }) => <div><dt>{value}</dt><dd>{what} <span>{where}</span></dd></div>)}
+    </dl>
+    <p class="pc-quiet">I haven’t measured how much nudity it misses yet, so look through a copy before children see it.</p>
+    <ul class="pc-links" role="list">
+      {LINKS.map(({ label, href }) => <li><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+    </ul>
+  </section>
+
+  <nav class="pc-next container cluster" aria-label="More projects">
+    {next && <Button href={projectHref(next)}>Next: {next.data.name}</Button>}
+    <Button href="/work/" variant="secondary">All projects</Button>
+  </nav>
+
+  <script>
+    import { initPureCut } from './page';
+    initPureCut();
+  </script>
+</WorldLayout>

@@ -1,6 +1,6 @@
-"""The monument: the HHT monogram built at 26 m, and the five rooms behind it, standing in the sea.
+"""The monument: the HHT monogram built at 26 m, and the six rooms behind it, standing in the sea.
    blender -b --python build.py   ->  out/monument.blend, out/facts.json
-Counts that mean something are asserted here: 386 documents (Guidely), 111 departments (Procurely), a 20 x 15 board,
+Counts that mean something are asserted here: 386 documents (Guidely), 157 shots (PureCut), a 20 x 15 board,
 the 36 rocks of Bombing Bad's desert arena."""
 import json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -163,28 +163,40 @@ s.box(dx1, 13, 145.7, 145.8, F, F + .08, 'lamp', skip='b')
 say('GUIDELY', s.text('GUIDELY', 1.15, (-4.6, 146, 16.46), 'rose'))
 facts['library'] = dict(y=Y, depth=.9, slots=slots)
 
-# ---------------------------------------------------------------- Procurely: a hall of 111 columns
-NX, NY, SX, SY, HY = 9, 13, 3.1, 3.0, 178
-GAP = {(i, j) for i in (5, 6) for j in (4, 5, 6)}                      # six left out: the clearing under the sky
+# ---------------------------------------------------------------- PureCut: an open-air cinema with one strip of film wound round it
+HY, HE, HH = 160, 216.6, 12.4                                         # the gate, the end of the side walls, their height
+SY, SW, SH, SB = 206, 14, 14 / (1532 / 1080), 4.7                     # the screen has the shape of the film shown on it
 g, s = Part('hall'), Part('hall', 'soft')
-g.box(-14.2, 14.2, 149.4, 176, -1, F, 'floor', skip='bfk')
-g.box(-15, 15, 176, 217, -1, F + .3, 'oxblood', skip='bk', f='floor', l='floor', r='floor')
-g.box(-15, 15, 175.6, 176, -1, F + .15, 'floor', skip='bk')
+g.box(-14.2, 14.2, 149.4, HY, -1, F, 'floor', skip='bfk')
+g.box(-14.2, 14.2, HY, 217, -1, F, 'oxblood', skip='bfk')
+g.box(-2.6, 2.6, HY, 217, F, F + .02, 'floor', skip='bfk')
 for x0, x1 in ((-14.2, -13.2), (13.2, 14.2)):
-    g.box(x0, x1, 149.4, 175.6, F, 4.2, 'crimson', skip='bf', t='rose')
-cols = [(-(NX - 1) * SX / 2 + i * SX, HY + j * SY) for j in range(NY) for i in range(NX) if (i, j) not in GAP]
-assert len(cols) == 111, len(cols)
-for x, y in cols:
-    g.cone(x, y, .52, .44, F + .3, 9, 'crimson', seg=20, skip='tb')
-hx0, hx1 = -(NX - 1) * SX / 2 + 4.5 * SX, -(NX - 1) * SX / 2 + 6.5 * SX
-hy0, hy1 = HY + 3.5 * SY, HY + 6.5 * SY
-g.plate('z', [(-14.6, 176.2), (14.6, 176.2), (14.6, 216.2), (-14.6, 216.2)], [[(hx0, hy0), (hx1, hy0), (hx1, hy1), (hx0, hy1)]], 9, 10.4, 'crimson', reveal='rose')
-g.box(-14.6, 14.6, 175.4, 176.2, 9, 12.4, 'crimson')
-say('PROCURELY', s.text('PROCURELY', 1.9, (0, 175.4, 9.75), 'rose'))
-for i in range(1, NX, 2):
-    x = -(NX - 1) * SX / 2 + i * SX + SX / 2
-    if x < 13: s.box(x - .05, x + .05, 177, 215.6, 8.9, 8.98, 'lamp', skip='t') if not hx0 < x < hx1 else [s.box(x - .05, x + .05, a, b, 8.9, 8.98, 'lamp', skip='t') for a, b in ((177, hy0 - .2), (hy1 + .2, 215.6))]
-facts['hall'] = dict(columns=[[round(x, 3), y] for x, y in cols], clearing=[hx0, hx1, hy0, hy1])
+    g.box(x0, x1, 149.4, HY, F, 4.2, 'crimson', skip='bfk', t='rose')
+    g.box(x0, x1, HY + 1.4, HE, F, HH, 'crimson', skip='bf', t='rose')
+# The gate leans like the right edge of PureCut's mark (3 across for 5 up).
+gate = [(-14.2, F), (-8, F), (-8, 8.6), (5, 8.6), (5 + 8.2 * .6, F), (14.2, F), (14.2, HH), (-14.2, HH)]
+g.plate('y', gate, [], HY, HY + 1.4, 'crimson')
+g.box(-1.6, 1.6, HY - .3, HY + 1.7, HH, HH + 2.1, 'crimson', skip='b', t='rose')
+s.box(-.34, .34, HY + 1.7, HY + 1.78, HH + .72, HH + 1.24, 'lamp', skip='f')
+g.plate('y', [(-8.8, F), (-2.2, F), (-2.2, 3.9), (2.2, 3.9), (2.2, F), (8.8, F), (8.8, 15.2), (-8.8, 15.2)], [], SY, SY + 1.4, 'crimson')
+g.box(-SW / 2 - .35, SW / 2 + .35, SY - .3, SY, SB - .35, SB + SH + .35, 'ink', skip='k')
+say('PURECUT', s.text('PURECUT', 1.9, (0, SY + .5, 15.2), 'rose', depth=.5))
+RX, RY0, RY1, RR = 11, 163.6, 210.3, 1.3                              # four rollers carry the strip
+for x in (-RX, RX):
+    for y in (RY0, RY1):
+        g.cone(x, y, RR - .05, RR - .05, F, 12.9, 'rose', seg=28, skip='b')
+        for z in (4.1, 12.6):
+            g.cone(x, y, RR + .35, RR + .35, z, z + .16, 'crimson', seg=28)
+for j in range(7):                                                    # benches, with a light at the end of each row
+    y0 = 189.5 + j * 2.1
+    for x0, x1, e0, e1 in ((-10, -3.2, -3.2, -3.12), (3.2, 10, 3.12, 3.2)):
+        g.box(x0, x1, y0, y0 + .6, F, F + .46, 'crimson', skip='b', t='rose')
+        s.box(e0, e1, y0 + .1, y0 + .5, F + .06, F + .14, 'lamp', skip='')
+for x0, x1 in ((-13.2, -13.1), (13.1, 13.2)):
+    s.box(x0, x1, HY + 1.6, HE - .2, F, F + .1, 'lamp', skip='b')
+SHOTS = 157                                                           # shots PureCut found in Tears of Steel
+facts['hall'] = dict(shots=SHOTS, rollers=[RX, RY0, RY1, RR + .05], strip=dict(z=5.4, rise=2.2, laps=3, high=1.55),
+                     screen=dict(x=0, y=SY - .33, z=round(SB + SH / 2, 3), w=SW, h=round(SH, 3)), lens=[0, HY + 1.8, HH + .98])
 
 # ---------------------------------------------------------------- Bombing Bad: the desert arena as a sand court, and the road beside it
 N, T, AY = 13, 1.8, 221.5                                             # 13 x 13 cells inside the border; every second one is a rock
@@ -233,7 +245,7 @@ g.box(-11.6, 11.6, SY - .4, SY, SZ - .12, SZ, 'crimson', skip='k')
 say('BOMBING BAD', s.text('BOMBING BAD', 1.66, (0, SY, SZ + .8), 'rose', depth=.4))
 facts['arena'] = dict(x=AX, y=AY, tile=T, n=N, z=SAND, road=[round(RY0, 3), round(RY1, 3), F - .12])
 
-# ---------------------------------------------------------------- the tower: eight windows for eight more builds, and one that is home
+# ---------------------------------------------------------------- the tower: nine windows for nine more builds, and one that is home
 g, s = Part('tower'), Part('tower', 'soft')
 TY, TT, TW, TH = 294, 2.4, 9, 27
 g.box(-2.75, 2.75, EY, TY + 14, -1, F, 'floor', skip='bfk')
@@ -244,10 +256,12 @@ WIN = {  # id: (centre x, centre z, width, height, splay left, right, down, up)
     'lem-in-3d': (-1.4, 21.5, 3.2, 1.0, .6, .6, .3, 1.2), 'null-pointer-forum': (5.9, 15.8, 1.2, 3.2, .9, .4, .6, .6),
     'real-time-forum': (5.2, 9.0, 2.4, 1.5, .5, 1.0, .3, .9), 'tetris-optimizer': (-6.5, 7.7, 1.3, 2.6, .5, .9, .4, .8),
     'hht-js': (-1.0, 7.9, 1.6, 1.6, .9, .5, .4, .4), 'reboot-guild-hall': (-6.6, 18.6, .9, .9, .5, .5, .4, .5),
+    'procurely': (1.7, 18.6, 2.0, .9, .5, .9, .3, .7),
 }
 # Glass takes the accent of the project it stands for (src/content/projects/*.mdx, world.theme); the room glows with its own LED violet.
 GLASS = {'room': '#8A35FF', 'the-other-me': '#E4BF7F', 'linearlab': '#3F74E8', 'lem-in-3d': '#6BDFC3', 'null-pointer-forum': '#C042FF',
-         'real-time-forum': '#F4B9B8', 'tetris-optimizer': '#EF4444', 'hht-js': '#2CC4B3', 'reboot-guild-hall': '#C6A35D'}
+         'real-time-forum': '#F4B9B8', 'tetris-optimizer': '#EF4444', 'hht-js': '#2CC4B3', 'reboot-guild-hall': '#C6A35D',
+         'procurely': '#FFB300'}
 holes, W = [], []
 for k, (x, z, w, h, l, r, dn, up) in WIN.items():
     a = [(x - w / 2 - l, z - h / 2 - dn), (x + w / 2 + r, z - h / 2 - dn), (x + w / 2 + r, z + h / 2 + up), (x - w / 2 - l, z + h / 2 + up)]

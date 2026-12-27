@@ -2,7 +2,7 @@
 
 /** Picked by hand from what each project shows on the monitor. */
 export const TINTS: Record<string, string> = {
-  'spatial-network': '#5a6bff', 'devil-patrick': '#38b6ff', 'grid-dominion': '#ff4f86', guidely: '#ff2d3a', procurely: '#19d3b0',
+  'spatial-network': '#5a6bff', 'devil-patrick': '#38b6ff', 'grid-dominion': '#ff4f86', guidely: '#ff2d3a', procurely: '#19d3b0', purecut: '#ff3b30',
   'finding-exoplanets': '#2f6bff', 'ascii-art-web': '#2bff4a', 'net-cat': '#8fd0ff', linearlab: '#43e08a', 'tetris-optimizer': '#ffa04d',
   'real-time-forum': '#8f7bff', 'hht-js': '#1fe0d0', 'the-other-me': '#ffb03a', 'lem-in-3d': '#1fa2ff', 'fils-pay': '#1fd67a',
   'null-pointer-forum': '#c13bff',

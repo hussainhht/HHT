@@ -11,6 +11,7 @@ export interface IndexPicture {
 }
 
 const SAY: Record<string, readonly [alt: string, say: string]> = {
+  procurely: ['A dark chat page with the California Capitol and four suggested questions about state purchases', 'The start page, before the first question'],
   'the-other-me': ['One laboratory split down the middle: warm and lit on the left, dark and overgrown with violet crystals on the right', 'The same room in both players’ time, two screenshots side by side'],
   linearlab: ['A three-row augmented matrix with the first row halved to make its leading entry 1', 'A row operation in the lesson player'],
   'lem-in-3d': ['Ants in four colours following four routes between rooms from start to end', 'Ants on their routes in the browser replay'],
