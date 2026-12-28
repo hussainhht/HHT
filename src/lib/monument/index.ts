@@ -4,6 +4,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onScenes, setScenes } from '@/lib/scenes';
 import { closeContext, openContext } from './context';
 import { clamp, smooth } from './curve';
 import { stopAt } from './journey';
@@ -46,12 +47,26 @@ const painted = (): Promise<void> => new Promise((resolve) => {
   setTimeout(resolve, 3000); // a browser that never reports paints
 });
 
+/** Between the live walk and the stills the page changes length: stay at the stop that was being read. */
+function keepPlace(target: number, change: () => void): void {
+  const stop = scrollY > 0 ? stops[Math.round(target)] : undefined;
+  change();
+  ScrollTrigger.refresh();
+  // ScrollTrigger restores the old offset during refresh. Wait for that and the new layout.
+  if (stop) requestAnimationFrame(() => {
+    stop.scrollIntoView({ behavior: 'instant' });
+    ScrollTrigger.update();
+  });
+}
+
+/** Ends the walk that is running, back to the stills. */
+let leave: (() => void) | null = null;
+
 export function initHome(): void {
   gsap.registerPlugin(ScrollTrigger);
   measure();
   let target = stopAt(tops, scrollY);
   mark(target);
-  const walking = root.classList.contains('walk');
   ScrollTrigger.create({
     start: 0,
     end: 'max',
@@ -65,22 +80,29 @@ export function initHome(): void {
       if (!root.dataset.walk) mark(target);
     },
   });
-  if (walking) void painted().then(() => {
-    if (root.classList.contains('walk')) void walk(() => target);
+  const begin = (): void => void painted().then(() => {
+    if (root.classList.contains('walk') && !root.dataset.walk) void walk(() => target);
+  });
+  if (root.classList.contains('walk')) begin();
+  onScenes((now) => {
+    const walking = root.classList.contains('walk');
+    if (now === 'on' && !walking) {
+      keepPlace(target, () => root.classList.add('walk'));
+      begin();
+    } else if (now !== 'on' && walking) {
+      if (leave) leave();
+      else keepPlace(target, () => root.classList.remove('walk'));
+    }
   });
 }
 
 async function walk(target: () => number): Promise<void> {
   const host = document.querySelector<HTMLElement>('[data-scene]')!;
-  const stopWalking = (): void => {
-    delete root.dataset.walk;
-    root.classList.remove('walk');
-    ScrollTrigger.refresh();
-  };
   const gl = openContext(new URLSearchParams(location.search).get('scene') === 'on');
-  if (!gl) return stopWalking();
+  if (!gl) return setScenes('none');
   root.dataset.walk = 'on';
 
+  const pause = document.querySelector<HTMLButtonElement>('[data-scene-pause]');
   const plates = stops.map((stop) => stop.querySelector<HTMLElement>('[data-plate]'));
   const view = document.querySelector<HTMLElement>('.stop--window .stop__stage');
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -170,31 +192,28 @@ async function walk(target: () => number): Promise<void> {
   const end = (): void => {
     if (signal.aborted) return;
     quit.abort();
+    leave = null;
     gsap.ticker.remove(tick);
     gsap.killTweensOf(sky);
     if (scene) gsap.killTweensOf(scene.canvas);
     scene?.dispose();
     scene = null;
     closeContext(gl);
+    host.classList.remove('is-ready');
+    pause?.setAttribute('aria-pressed', 'false');
   };
-  const fallback = (): void => {
-    // Preserve the reader's place when the long pinned sections collapse into stills.
-    const stop = stops[Math.round(target())];
-    const reposition = stop && scrollY > 0;
+  leave = () => keepPlace(target(), () => {
     end();
-    stopWalking();
-    // ScrollTrigger restores the old offset during refresh. Wait for that and the new layout.
-    if (reposition) requestAnimationFrame(() => {
-      stop.scrollIntoView({ behavior: 'instant' });
-      ScrollTrigger.update();
-    });
-  };
+    delete root.dataset.walk;
+    root.classList.remove('walk');
+  });
+  const fail = (): void => setScenes('off');
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
-    if (event.matches) fallback();
+    if (event.matches) setScenes('none');
   }, { signal });
   addEventListener('pagehide', (event) => { if (!event.persisted) end(); }, { signal });
 
-  const deadline = window.setTimeout(fallback, 15000);
+  const deadline = window.setTimeout(fail, 15000);
   signal.addEventListener('abort', () => clearTimeout(deadline));
   try {
     const { createMonument } = await import('./scene');
@@ -208,12 +227,12 @@ async function walk(target: () => number): Promise<void> {
     void made.rest.then(() => draw(0));
   } catch (error) {
     if (signal.aborted) return;
-    fallback();
+    fail();
     if (import.meta.env.DEV) console.warn('The live scene did not start.', error);
     return;
   }
 
-  scene.canvas.addEventListener('webglcontextlost', fallback, { signal });
+  scene.canvas.addEventListener('webglcontextlost', fail, { signal });
   const fit = (): void => {
     scene?.resize(host.clientWidth, host.clientHeight, dpr);
     draw(0.001);
@@ -241,7 +260,6 @@ async function walk(target: () => number): Promise<void> {
   signal.addEventListener('abort', () => themes.disconnect());
 
   /* Water, planets and the match can be stopped; walking and the time of day still work. */
-  const pause = document.querySelector<HTMLButtonElement>('[data-scene-pause]');
   pause?.addEventListener('click', () => {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));

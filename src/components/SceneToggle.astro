@@ -1,0 +1,132 @@
+---
+/**
+ * SceneToggle: turns the site's 3D off, so slower devices get rendered pictures instead. State lives in src/lib/scenes.ts.
+ * Hidden without JS and where there is no 3D to turn off (html[data-scenes='none']).
+ *  full  a row with words, for the mobile menu
+ */
+interface Props { full?: boolean }
+const { full = false } = Astro.props;
+---
+
+<button
+  class:list={['scenes', full && 'scenes--full']}
+  type="button"
+  role="switch"
+  aria-checked="true"
+  aria-label={full ? undefined : '3D scenes'}
+  title={full ? undefined : 'Turn 3D on or off. Off shows pictures, for slower devices.'}
+  data-scenes-toggle
+>
+  {full ? (
+    <span class="scenes__words">
+      <span class="scenes__name">3D scenes</span>
+      <span class="scenes__note">Turn off to see pictures on a slower device</span>
+    </span>
+  ) : <span class="scenes__short" aria-hidden="true">3D</span>}
+  <span class="scenes__track" aria-hidden="true"></span>
+</button>
+
+<script>
+  import { initScenes } from '@/lib/scenes';
+  initScenes();
+</script>
+
+<style>
+  .scenes {
+    display: inline-grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    width: 44px;
+    height: 44px;
+    color: var(--c-platinum);
+  }
+
+  :global(html:not(.js)) .scenes,
+  :global(html[data-scenes='none']) .scenes {
+    display: none;
+  }
+
+  .scenes[aria-checked='false'] :is(.scenes__short, .scenes__track) {
+    color: var(--c-titanium);
+  }
+
+  @media (hover: hover) {
+    .scenes:hover :is(.scenes__short, .scenes__name) {
+      color: var(--c-red);
+    }
+  }
+
+  .scenes__short {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .scenes__track {
+    position: relative;
+    width: 24px;
+    height: 12px;
+    border: 1px solid currentColor;
+  }
+
+  .scenes__track::after {
+    content: '';
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: 8px;
+    background: currentColor;
+    transition: transform var(--t-ui) var(--ease-out);
+  }
+
+  .scenes[aria-checked='true'] .scenes__track::after {
+    background: var(--c-red);
+    transform: translateX(10px);
+  }
+
+  .scenes--full {
+    grid-template-columns: minmax(0, 1fr) auto;
+    place-content: center stretch;
+    align-items: center;
+    justify-items: start;
+    gap: var(--s-4);
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    text-align: start;
+  }
+
+  .scenes__words {
+    display: grid;
+    gap: 2px;
+  }
+
+  .scenes__name {
+    font-weight: 600;
+  }
+
+  .scenes__note {
+    font-size: 0.875rem;
+    color: var(--c-titanium);
+  }
+
+  .scenes--full .scenes__track {
+    width: 40px;
+    height: 20px;
+  }
+
+  .scenes--full .scenes__track::after {
+    width: 14px;
+  }
+
+  .scenes--full[aria-checked='true'] .scenes__track::after {
+    transform: translateX(20px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scenes__track::after {
+      transition: none;
+    }
+  }
+</style>

@@ -9,9 +9,11 @@
  *
  * Lifecycle: IntersectionObserver (200px margin) → dynamic import(loader) → mount.
  * Loop runs only while on screen AND the tab is visible AND motion is allowed.
+ * 3D switched off → poster stays and nothing loads (data-scene-state="off"); mount again when it is switched on.
  * Reduced motion → one still frame. No WebGL → poster stays (data-scene-state="fallback").
  * `pagehide` (and the returned teardown) dispose everything.
  */
+import { scenes } from '@/lib/scenes';
 import { getRenderDpr } from './dpr';
 import type { MountedScene, SceneLoader, SceneState } from './types';
 import { hasWebGL, prefersReducedMotion } from './webgl';
@@ -23,7 +25,11 @@ function setState(el: HTMLElement, state: SceneState): void {
 }
 
 export function mountLazyScene(el: HTMLElement, loader: SceneLoader): () => void {
-  if (el.dataset.sceneState && el.dataset.sceneState !== 'idle') return () => {};
+  if (el.dataset.sceneState && !/^(idle|off)$/.test(el.dataset.sceneState)) return () => {};
+  if (scenes() === 'off') {
+    setState(el, 'off');
+    return () => {};
+  }
   if (!hasWebGL()) {
     setState(el, 'fallback');
     return () => {};
