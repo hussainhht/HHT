@@ -28,6 +28,8 @@ First 6 seconds on a phone-sized window, uncompressed: homepage 993 KB → 291 K
 | Playwright: live About on desktop; theme, nav, webgl, layout | Passed |
 | Playwright: smoke, room, motion, the phone run of all pages | Not completed here: too slow on this computer. Timeouts that were rerun alone passed. CI runs the full suite |
 
+The first CI run passed 604 tests and failed one: the long `/room/` Objects test ran out of time (limit 2.25 min). It took 1.8 to 2.2 min in five earlier runs, and nothing of the room changed here, so its limit is now 4 min. What it checks is the same.
+
 Evidence: `.project-memory/QA/3D-SWITCH/`.
 
 ## Risks

@@ -250,7 +250,7 @@ test('intro can be skipped and lighting/audio controls have live effects', async
 });
 
 test('the monitor, panels, tour and moving furniture all work from the Objects list', async ({ page, isMobile }) => {
-  test.slow();
+  test.setTimeout(240_000); // takes about two minutes with CI's software renderer
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
