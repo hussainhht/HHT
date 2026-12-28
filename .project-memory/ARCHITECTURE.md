@@ -76,7 +76,7 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 
 ## The film in the room (`/about/`)
 - **Page**: `src/pages/about.astro` is ordinary HTML, seven `[data-part]`s, each naming the shot it is seen in. Without the live room every part has the same picture as a still (`components/about/RoomStill.astro`), in the same place.
-- **Who gets the live room**: as on the homepage (motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed). `html.seated` is set before first paint and removed on any failure. `?scene=on|off` overrides it.
+- **Who gets the live room**: as on the homepage (3D switched on, motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed). `html.seated` is set before first paint and removed on any failure. `?scene=on|off` overrides it.
 - **No Three.js and no scene.** Six camera positions were path-traced in Blender, one picture per light: day, sun, strips, screens, bedside lamp. The browser adds the lights up in linear light, develops them (AgX) and lays each picture over a light mesh of what that camera saw, so the camera can move. Corners of the mesh beside the edge of a thing sit exactly on that edge (measured with rays in Blender), otherwise every outline would show the steps of the grid. Raw WebGL 2, about 9 KB of script.
 - **Runtime** (`src/lib/about/`): `index.ts` page logic · `shots.ts` framing and drift per shot · `camera.ts` view arithmetic (pure) · `director.ts` scroll → shot (pure) · `mesh.ts` decoder · `room.ts` and `glsl.ts` drawing · `monitor.ts` what plays on the monitor · `tint.ts` strip colours · `screens.ts` build time only: picture and film per project, reused from the screening.
 - **`shots.json` is generated** together with `public/about/` and `src/assets/about/`. Never edit it.
@@ -86,13 +86,21 @@ Adding a project = one `.mdx` file (+ optional `src/worlds/<slug>/`). `pages/wor
 
 ## The monument (`/`)
 - **Page**: `src/pages/index.astro` is ordinary HTML, one `[data-stop]` per stop. `src/styles/home.css` pins it over the scene when `html.walk` is set; otherwise every stop shows a rendered still (`components/monument/Still.astro`).
-- **Who gets the live scene**: motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed in the 3D room. `?scene=on|off` overrides it (tests, support). Any failure drops back to the stills.
+- **Who gets the live scene**: 3D switched on, motion allowed, WebGL 2 on a real GPU, no Save-Data, not framed in the 3D room. `?scene=on|off` overrides it (tests, support). Any failure drops back to the stills.
 - **Runtime** (`src/lib/monument/`): `index.ts` page logic and gating · `journey.ts` scroll ↔ walk position · `path.ts` camera keys (wide and portrait) · `hours.ts` light by position and theme · `scene.ts` renderer · `glsl.ts` shaders · `props.ts` what stands in the rooms · `model.ts` loader · `match.ts` the GridDominion match, played at build time · `arena.ts` the Bombing Bad court, with `arena.json`: one full four-bot match exported from the game's own simulation · `cinema.ts` the PureCut hall: a film strip with one frame of each shot (`strip.json`) and a screen whose video holds the original above the copy.
 - **Assets**: `3d-source/monument/` builds the model in Blender (`build.py`), bakes sky, sun bounce and lamps separately (`bake.sh`), packs them (`pack.py`) and renders the stills (`stills.mjs`) into `public/monument/`.
 - **Numbers in the building are project facts** (386 slabs, 157 shots on the film strip, 36 arena rocks, 8 planet themes, one tower window per tier-2 project). `build.py` asserts the first three; if a fact changes, change the building. A new tier-1 project needs a room: a group in `kit.py`, `pack.py` and `bake.sh`, a stop in `path.ts` (everything after it moves one section on), a chamber in `FloorPlan.astro` and stills. A new tier-2 project needs a window: add it to `WIN` and `GLASS` in `build.py`, bake `tower` again, pack, and take the stills. `src/lib/monument/assets.test.ts` fails until that is done.
 - **Cost controls**: DPR ≤ 1.75 (1.25 on touch) and falling when frames are slow, half rate when nothing moves, no drawing behind the full-bleed room picture or in hidden tabs, everything disposed on `pagehide`.
 - **Start-up order matters**: wait for the first paint entry, open one WebGL context (`context.ts`; it is both the capability test and the canvas), then set up, upload textures and compile shaders one per turn. `outputColorSpace` stays linear because the shaders encode sRGB themselves; naming sRGB compiles every program twice.
 - **Known gap**: Lighthouse mobile performance is 73–87, under the 90 target for `/`. The rest is first layout and the 3.6 s sunrise. See `HANDOFFS/HOME-MONUMENT.md`.
+
+## The 3D switch
+- **One choice for the whole site**, for slower devices: `components/SceneToggle.astro` in the header and, with words, in the phone menu. State in `src/lib/scenes.ts`, saved as `hht-3d=off` in localStorage.
+- `<html data-scenes>` is set before first paint in `BaseLayout`: `on`, `off`, or `none` (no WebGL 2, reduced motion, Save-Data, framed: nothing to choose, so the switch is hidden). It is the only gate; `/` and `/about/` read it, `mountLazyScene` checks it. `?scene=on|off` still overrides it for one page.
+- **Off downloads nothing of the scenes.** The pages show the stills they already had. Switching works in place, both ways, and keeps the reader's stop or milestone.
+- A scene that fails sets `off` without saving it, so the switch tells the truth and can try again. A software renderer sets `none`.
+- `/room/` is not affected: it loads only when "Enter 3D Experience" is pressed.
+- **A new scene** must stay unloaded while `scenes() !== 'on'` (or go through `mountLazyScene`) and listen with `onScenes()`.
 
 ## Resilience
 - `prefers-reduced-motion`: no scroll-scrubbed motion, no auto-rotation, instant reveals; 3D shows a still frame.

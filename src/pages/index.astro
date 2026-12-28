@@ -89,14 +89,10 @@ const rooms: Record<string, Room> = {
   compactFooter
 >
   <script is:inline slot="head">
-    // The live walk needs motion, WebGL 2 and a visitor who has not asked for less data. ?scene=on|off overrides it.
+    // The live walk, unless this visit gets pictures (decided in BaseLayout).
     (function () {
       var d = document.documentElement;
-      var asked = new URLSearchParams(location.search).get('scene');
-      var link = navigator.connection;
-      var able = 'WebGL2RenderingContext' in window && 'DecompressionStream' in window && 'IntersectionObserver' in window;
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (link && link.saveData) || 'embed' in d.dataset;
-      if (!able || asked === 'off' || (calm && asked !== 'on')) return;
+      if (d.dataset.scenes !== 'on') return;
       d.classList.add('walk');
       setTimeout(function () {
         if (!d.dataset.walk) d.classList.remove('walk'); // the module never arrived: show the stills

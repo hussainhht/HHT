@@ -1,3 +1,4 @@
+import { onScenes } from '@/lib/scenes';
 import { mountLazyScene } from '@/lib/three';
 import { getPlanet, isPlanetId, planetChangeEvent, planetStorageKey, planetTokens, type PlanetId } from '@/lib/data/spatial-network/themes';
 
@@ -55,10 +56,12 @@ export function activatePlanets(root: HTMLElement) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mount = () => mountLazyScene(scene, () => import('./planet-scene'));
   let teardown = mount();
-  motion.addEventListener('change', () => {
+  const remount = () => {
     teardown();
     teardown = mount();
-  });
+  };
+  motion.addEventListener('change', remount);
+  onScenes(remount);
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) teardown = mount();
   });

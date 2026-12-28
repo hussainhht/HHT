@@ -22,4 +22,4 @@ export interface MountedScene {
 export type SceneFactory = (ctx: SceneContext) => MountedScene | Promise<MountedScene>;
 export type SceneLoader = () => Promise<{ default: SceneFactory }>;
 
-export type SceneState = 'idle' | 'loading' | 'ready' | 'fallback' | 'error';
+export type SceneState = 'idle' | 'off' | 'loading' | 'ready' | 'fallback' | 'error';

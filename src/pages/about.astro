@@ -100,12 +100,8 @@ const first = { still: { dark: night, light: day }, live: { dark, light: dawn },
   <script is:inline slot="head" define:vars={{ first }}>
     (function () {
       var d = document.documentElement;
-      // The live room needs motion, WebGL 2 and a visitor who has not asked for less data. ?scene=on|off overrides it.
-      var asked = new URLSearchParams(location.search).get('scene');
-      var net = navigator.connection;
-      var able = 'WebGL2RenderingContext' in window && 'DecompressionStream' in window && 'createImageBitmap' in window;
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (net && net.saveData) || 'embed' in d.dataset;
-      var live = able && asked !== 'off' && (!calm || asked === 'on');
+      // The live room, unless this visit gets pictures (decided in BaseLayout).
+      var live = d.dataset.scenes === 'on';
       var pictures = first[live ? 'live' : 'still'];
       var link = document.createElement('link');
       link.rel = 'preload';

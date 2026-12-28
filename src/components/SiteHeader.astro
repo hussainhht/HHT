@@ -5,11 +5,13 @@
  * Mobile: "Menu" opens a full-screen sheet (<dialog>): large expanded type, focus trap,
  * Esc closes, aria-expanded on the trigger, body scroll lock, focus returns to the trigger.
  * Theme: one ThemeToggle in the bar (every width) and one in the sheet; both drive src/lib/theme.ts.
+ * 3D: one SceneToggle in the bar and one with words in the sheet; both drive src/lib/scenes.ts.
  *  world  optional { name, href? } → shows "● NAME" + "Exit to index"
  */
 import { NAV, SITE } from '@/lib/site';
 import { isActive, withBase } from '@/lib/url';
 import Monogram from './Monogram.astro';
+import SceneToggle from './SceneToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
@@ -64,7 +66,7 @@ const cv = withBase(SITE.cvPath);
       </ul>
     </nav>
 
-    <div class="hdr__theme"><ThemeToggle /></div>
+    <div class="hdr__theme"><SceneToggle /><ThemeToggle /></div>
 
     <a class="hdr__cv" href={cv} download>
       <span>Résumé</span><span aria-hidden="true" class="hdr__cv-icon">↓</span>
@@ -112,6 +114,7 @@ const cv = withBase(SITE.cvPath);
       </ol>
     </nav>
     <div class="menu__foot container">
+      <SceneToggle full />
       <a class="t-mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <div class="menu__socials">
         <a class="t-mono" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -371,6 +374,8 @@ const cv = withBase(SITE.cvPath);
   }
 
   .hdr__theme {
+    display: flex;
+    flex: none;
     margin-inline: auto calc(var(--s-3) * -1);
   }
 
@@ -424,6 +429,30 @@ const cv = withBase(SITE.cvPath);
 
     .hdr__world + .hdr__nav {
       margin-inline-start: auto;
+    }
+  }
+
+  /* Phones: the brand gives way to the two switches. */
+  @media (max-width: 430px) {
+    .hdr .hdr__brand {
+      gap: 8px;
+    }
+
+    .hdr .hdr__sub {
+      font-size: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+  }
+
+  @media (max-width: 389px) {
+    .hdr .hdr__sub {
+      display: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .hdr__menu {
+      gap: 6px;
     }
   }
 

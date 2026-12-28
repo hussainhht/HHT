@@ -3,6 +3,7 @@
  * room. The page works without any of this; the room is drawn only for visitors with a real GPU who like motion.
  */
 import { closeContext, openContext } from '@/lib/monument/context';
+import { onScenes, setScenes } from '@/lib/scenes';
 import { between, clamp, ease, mix, walk, type View } from './camera';
 import { momentAt, restsOf, type Rest } from './director';
 import { Room, type Levels, type Light } from './room';
@@ -29,21 +30,38 @@ const painted = (): Promise<void> => new Promise((resolve) => {
   setTimeout(resolve, 3000);
 });
 
+/** Takes the live room away, back to the stills. */
+let leave: (() => void) | null = null;
+
 export function initAbout(): void {
-  if (root.classList.contains('seated')) void painted().then(sit);
+  const begin = (): void => void painted().then(() => { if (!root.dataset.room) void sit(); });
+  if (root.classList.contains('seated')) begin();
+  onScenes((now) => {
+    const seated = root.classList.contains('seated');
+    if (now === 'on' && !seated) {
+      const reading = [...document.querySelectorAll<HTMLElement>('[data-part], [data-step]')]
+        .filter((el) => el.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+      const moved = scrollY > 40;
+      root.classList.add('seated');
+      if (moved && reading) {
+        const head = document.querySelector<HTMLElement>('.hdr')?.offsetHeight ?? 0;
+        scrollTo({ top: reading.getBoundingClientRect().top + scrollY - head - ('part' in reading.dataset ? 0 : 32), behavior: 'instant' });
+      }
+      begin();
+    } else if (now !== 'on' && seated) {
+      if (leave) leave();
+      else root.classList.remove('seated');
+    }
+  });
 }
 
 async function sit(): Promise<void> {
   const page = document.querySelector<HTMLElement>('[data-about]');
   const host = page?.querySelector<HTMLElement>('[data-scene]');
-  const leave = (): void => {
-    delete root.dataset.room;
-    root.classList.remove('seated');
-  };
   if (!page || !host || !root.classList.contains('seated')) return;
   const params = new URLSearchParams(location.search);
   const gl = openContext(params.get('scene') === 'on');
-  if (!gl) return leave();
+  if (!gl) return setScenes('none');
   root.dataset.room = 'on';
 
   const quit = new AbortController();
@@ -62,10 +80,12 @@ async function sit(): Promise<void> {
   } catch (error) {
     closeContext(gl);
     if (import.meta.env.DEV) console.warn('The room did not start.', error);
-    return leave();
+    delete root.dataset.room;
+    return setScenes('off');
   }
   const stop = (): void => {
     quit.abort();
+    leave = null;
     cancelAnimationFrame(frameId);
     monitor.dispose();
     room.dispose();
@@ -73,17 +93,22 @@ async function sit(): Promise<void> {
     gl.canvas instanceof HTMLCanvasElement && gl.canvas.remove();
   };
   /** Back to the page of stills, at the words that were being read. */
-  const end = (): void => {
-    if (signal.aborted) return;
+  leave = (): void => {
     const { part: on, way } = momentAt(rests, scrollY);
     const part = parts[way > 0.5 ? on + 1 : on];
     const at = part?.shot === 'desk' && shown < steps.length - 1 ? steps[shown] : part;
     const moved = scrollY > 40;
     stop();
     for (const el of onWall) el.removeAttribute('style');
-    leave();
+    told();
+    page.querySelector<HTMLElement>('[data-tools]')!.hidden = true;
+    page.querySelector('[data-tools] [data-pause]')!.setAttribute('aria-pressed', 'false');
+    delete root.dataset.room;
+    root.classList.remove('seated');
     if (moved && at) scrollTo({ top: at.el.getBoundingClientRect().top + scrollY - head - (part === at ? 0 : 32), behavior: 'instant' });
   };
+
+  const fail = (): void => { if (!signal.aborted) setScenes('off'); };
 
   // ── the page ──
   const parts = [...page.querySelectorAll<HTMLElement>('[data-part]')].map((el) => ({
@@ -320,7 +345,7 @@ async function sit(): Promise<void> {
           if (mine !== round || signal.aborted) return;
           if (import.meta.env.DEV) console.warn(error);
           wake(); // a light it can do without may be the one that failed
-          if (last && i === part && !room.has(shot, needs(late))) return end();
+          if (last && i === part && !room.has(shot, needs(late))) return fail();
           if (!last) await new Promise((resolve) => { setTimeout(resolve, 700); });
           if (mine !== round || signal.aborted) return;
         }
@@ -331,13 +356,13 @@ async function sit(): Promise<void> {
   // ── start ──
   measure();
   addEventListener('pagehide', (event) => { if (!event.persisted && !signal.aborted) stop(); }, { signal });
-  (gl.canvas as HTMLCanvasElement).addEventListener('webglcontextlost', end, { signal });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => { if (event.matches) end(); }, { signal });
+  (gl.canvas as HTMLCanvasElement).addEventListener('webglcontextlost', fail, { signal });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => { if (event.matches) setScenes('none'); }, { signal });
   let deadline = 0;
   /** A page that is not looked at draws nothing, so its time does not count. */
   const patience = (): void => {
     clearTimeout(deadline);
-    if (!live && !document.hidden) deadline = window.setTimeout(end, 15000);
+    if (!live && !document.hidden) deadline = window.setTimeout(fail, 15000);
   };
   patience();
   document.addEventListener('visibilitychange', patience, { signal });
@@ -351,7 +376,7 @@ async function sit(): Promise<void> {
     ]);
   } catch (error) {
     if (!signal.aborted && import.meta.env.DEV) console.warn('The room did not load.', error);
-    return end();
+    return fail();
   }
   if (signal.aborted) return;
   wanted = HOME_TINT; // the room starts in its own colour
